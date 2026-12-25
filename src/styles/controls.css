@@ -1,0 +1,47 @@
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--hit); padding: 0 9px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--raised); white-space: nowrap; }
+.btn .icon { width: 16px; height: 16px; }
+.icon-btn { width: var(--hit); padding: 0; }
+.panel-head .btn, .header-actions .icon-btn, .panel-toggle { border-color: transparent; background: none; }
+.views .btn { background: none; border-color: transparent; color: var(--dim); padding: 0 6px; flex: none; }
+@media (hover: hover) { .btn:not(:disabled):hover { border-color: var(--line-strong); color: var(--text); } }
+.btn:not(:disabled):active { background: var(--line); }
+.btn[aria-pressed='true'], .btn[aria-expanded='true'] { border-color: var(--brass); color: var(--brass); }
+.panel-toggle[aria-expanded='true'] { border-color: transparent; }
+.link-btn { min-height: 24px; color: var(--dim); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.link-btn:hover { color: var(--text); }
+
+.segmented { display: flex; border: 1px solid var(--line); border-radius: var(--radius); }
+.segmented button { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: calc(var(--hit) - 2px); padding: 0 8px; color: var(--dim); }
+.segmented button + button { border-inline-start: 1px solid var(--line); }
+.segmented button:hover { color: var(--text); }
+.segmented [aria-checked='true'], .segmented [aria-pressed='true'] { color: var(--brass); background: var(--raised); box-shadow: inset 0 -2px var(--brass); }
+
+.select, input[type='time'], input[type='search'] { min-height: var(--hit); border: 1px solid var(--line); border-radius: var(--radius); background: var(--raised); padding: 0 7px; min-width: 0; }
+.select { cursor: pointer; }
+
+.field { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+.field-label, .range label { color: var(--dim); }
+.range { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; }
+.range input { grid-column: 1 / -1; }
+.range output { text-align: end; }
+input[type='range'] { appearance: none; width: 100%; height: 22px; margin: 0; background: none; cursor: pointer; touch-action: pan-y; }
+input[type='range']::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(to right, var(--brass) var(--fill, 0%), var(--line-strong) var(--fill, 0%)); }
+input[type='range']::-moz-range-track { height: 2px; background: var(--line-strong); }
+input[type='range']::-moz-range-progress { height: 2px; background: var(--brass); }
+input[type='range']::-webkit-slider-thumb { appearance: none; width: 10px; height: 18px; margin-top: -8px; border: 0; border-radius: 1px; background: var(--text); }
+input[type='range']::-moz-range-thumb { width: 10px; height: 18px; border: 0; border-radius: 1px; background: var(--text); }
+
+.check { display: flex; align-items: center; gap: 9px; min-height: var(--hit); cursor: pointer; }
+.check input { appearance: none; flex: none; display: grid; place-content: center; width: 16px; height: 16px; margin: 0; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--bg); cursor: pointer; }
+.check input:checked { background: var(--brass); border-color: var(--brass); }
+.check input:checked::before { content: ''; width: 9px; height: 5px; margin-top: -2px; border: solid var(--bg); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+
+.pair, .trio { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
+.pair .btn, .trio .btn { white-space: normal; text-align: center; padding: 4px 8px; line-height: 1.25; }
+.trio { grid-template-columns: 1fr auto 1fr; }
+.pair .btn:last-child .icon, .trio .btn:last-child .icon { order: 2; }
+
+.popover { position: absolute; top: 100%; inset-inline-end: 8px; margin-top: 1px; width: 320px; max-height: calc(100dvh - 180px); display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line-strong); box-shadow: 0 8px 24px rgb(0 0 0 / 0.45); }
+.popover-body { padding: 4px 14px 14px; overflow-y: auto; overscroll-behavior: contain; }
+.popover h4 { margin: 14px 0 2px; }
+.checks { display: grid; }

@@ -1,0 +1,127 @@
+import type { Subsystem } from '../data/types';
+import { t, type I18nKey } from '../i18n';
+import { SPEEDS, type Speed } from '../simulation/SimulationClock';
+import { VIEWS } from '../state/AppApi';
+import { SUBSYSTEMS } from './ComponentTree';
+import { iconButton, select, slider, textButton } from './controls';
+import { touches, type Keys, type Panel, type UiContext } from './context';
+import { h, setText } from './dom';
+import { clock, fixed, num } from './format';
+import { swapIcon } from './icons';
+
+const PRESETS = ['10:08', '21:00', '23:55'] as const;
+
+function toSeconds(hhmm: string): number | null {
+  const m = /^(\d{2}):(\d{2})/.exec(hhmm);
+  return m ? Number(m[1]) * 3600 + Number(m[2]) * 60 : null;
+}
+
+export interface BarActions { tree(): void; details(): void; more(): void }
+
+/** Transport, simulated time, explode and camera views. On phones everything but the first group moves to a sheet. */
+export class BottomBar implements Panel {
+  readonly el: HTMLElement;
+  /** Extra controls: inline on wide screens, sheet on phones. */
+  readonly sheet: HTMLElement;
+  readonly treeButton: HTMLButtonElement;
+  readonly moreButton: HTMLButtonElement;
+  readonly detailsButton: HTMLButtonElement;
+  private readonly play = h('button', { type: 'button', class: 'btn icon-btn play' });
+  private readonly speed: HTMLSelectElement;
+  private readonly time = h('span', { class: 'num time' });
+  private readonly date = h('span', { class: 'num date' });
+  private readonly frequency = h('span', { class: 'num' });
+  private readonly system = h('button', { type: 'button', class: 'btn system-time' });
+  private readonly fps = h('span', { class: 'num' });
+  private readonly explode;
+  private readonly explodeButton: HTMLButtonElement;
+  private readonly explodeText = h('span');
+  private readonly subsystem: HTMLSelectElement;
+
+  constructor(private readonly ctx: UiContext, actions: BarActions) {
+    const { api } = ctx;
+    this.play.addEventListener('click', () => api.setPlaying(!api.state.playing));
+    this.speed = select(ctx, 'transport.speed', SPEEDS.map((s) => ({ value: String(s), text: () => `${num(s)}×` })), (v) => api.setSpeed(Number(v) as Speed));
+    this.speed.classList.add('num');
+    const transport = ctx.label(h('div', { class: 'group transport', role: 'group' }, this.play,
+      iconButton(ctx, 'step', 'transport.step', () => api.step()),
+      iconButton(ctx, 'reset', 'transport.reset', () => api.resetSimulation()), this.speed), 'transport.group');
+    const shown = ctx.tooltip(h('div', { class: 'group clock' }, ctx.text(h('span', { class: 'sr-only' }), 'time.shown'), this.time, this.date), 'time.shown');
+
+    this.explode = slider(ctx, { key: 'explode.label', min: 0, max: 100, step: 1, format: (v) => `${num(v, 0)} %`, onInput: (v) => api.setExplode(v / 100) });
+    this.subsystem = select(ctx, 'explode.subsystem',
+      [{ value: '', text: () => t('explode.all') }, ...SUBSYSTEMS.map((s) => ({ value: s as string, text: () => t(`subsystem.${s}`) }))],
+      (v) => api.setExplodeSubsystem(v === '' ? null : (v as Subsystem)));
+    this.explodeButton = h('button', { type: 'button', class: 'btn explode-btn' }, this.explodeText);
+    this.explodeButton.addEventListener('click', () => api.animateExplode(api.state.explode > 0.5 ? 0 : 1));
+
+    const views = ctx.label(h('div', { class: 'group views', role: 'group' }, ...VIEWS.map((v) => textButton(ctx, `view.${v}`, () => api.setView(v)))), 'view.group');
+    this.sheet = h('div', { class: 'bar-sheet' }, this.timeSetter(),
+      h('div', { class: 'group reads' }, this.read('read.frequency', this.frequency), this.read('read.fps', this.fps)),
+      h('div', { class: 'bar-break' }),
+      h('div', { class: 'group explode' }, this.explode.el, this.subsystem, this.explodeButton), views);
+
+    this.treeButton = textButton(ctx, 'action.tree', actions.tree, 'list');
+    this.moreButton = textButton(ctx, 'action.more', actions.more, 'settings', 'action.toggleMore');
+    this.detailsButton = textButton(ctx, 'action.details', actions.details, 'info');
+    this.el = h('footer', { class: 'bar' }, transport, shown, this.sheet,
+      h('div', { class: 'phone-tabs' }, this.treeButton, this.moreButton, this.detailsButton));
+  }
+
+  refresh(keys: Keys): void {
+    const { state } = this.ctx.api;
+    if (touches(keys, 'playing')) {
+      swapIcon(this.play, state.playing ? 'pause' : 'play');
+      const text = t(state.playing ? 'transport.pause' : 'transport.play');
+      this.play.setAttribute('aria-label', text);
+      this.play.title = text;
+    }
+    if (touches(keys, 'speed')) this.speed.value = String(state.speed);
+    if (touches(keys, 'systemTime')) this.system.setAttribute('aria-pressed', String(state.systemTime));
+    if (touches(keys, 'explode')) {
+      this.explode.set(Math.round(state.explode * 100));
+      setText(this.explodeText, t(state.explode > 0.5 ? 'explode.close' : 'explode.open'));
+    }
+    if (touches(keys, 'explodeSubsystem')) this.subsystem.value = state.explodeSubsystem ?? '';
+    if (keys === null) this.tick();
+  }
+
+  tick(): void {
+    const m = this.ctx.api.telemetry;
+    setText(this.time, clock(m.handTime));
+    setText(this.date, t('time.date', { n: m.date }));
+    setText(this.frequency, `${fixed(m.frequency, 0)} ${t('unit.hz')}`);
+    setText(this.fps, `${num(m.fps, 0)} ${t('unit.fps')}`);
+  }
+
+  private read(key: I18nKey, value: HTMLElement): HTMLElement {
+    return h('span', { class: 'read' }, this.ctx.text(h('span', { class: 'read-label' }), key), value);
+  }
+
+  private timeSetter(): HTMLElement {
+    const { ctx } = this;
+    const input = ctx.label(h('input', { type: 'time', class: 'num', value: PRESETS[0], required: true }), 'time.input', true);
+    const form = h('form', { class: 'time-form' }, input, ctx.text(h('button', { type: 'submit', class: 'btn' }), 'time.set'));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const s = toSeconds(input.value);
+      if (s !== null) ctx.api.setHandTime(s);
+    });
+    const presets = PRESETS.map((p) => {
+      const b = h('button', { type: 'button', class: 'btn num' }, p);
+      ctx.bind(() => {
+        b.title = t('time.preset', { time: p });
+        b.setAttribute('aria-label', b.title);
+      });
+      b.addEventListener('click', () => {
+        input.value = p;
+        const s = toSeconds(p);
+        if (s !== null) ctx.api.setHandTime(s);
+      });
+      return b;
+    });
+    ctx.tooltip(ctx.text(this.system, 'time.system'), 'time.systemTip');
+    this.system.addEventListener('click', () => ctx.api.setSystemTime(!ctx.api.state.systemTime));
+    return ctx.label(h('div', { class: 'group time-set', role: 'group' }, this.system, form, ...presets), 'time.group');
+  }
+}
