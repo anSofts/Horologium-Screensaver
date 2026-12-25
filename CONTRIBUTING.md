@@ -13,13 +13,17 @@ npm ci
 npm run dev
 ```
 
-Before opening a pull request, run the same checks as the CI:
+This project uses no cloud CI. Before opening a pull request, run all checks locally and report the result in its description:
 
 ```bash
+npm ci
 npm run typecheck
 npm test
 npm run build
+npm run preview
 ```
+
+With the preview open, check that the application starts and that the changed parts work.
 
 ## Guidelines
 

@@ -2,7 +2,6 @@
 
 **Interactive Watchmaking Laboratory**
 
-[![CI](https://github.com/anSofts/horologium/actions/workflows/ci.yml/badge.svg)](https://github.com/anSofts/horologium/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 An interactive, browser-based 3D mechanical watch simulator built with Three.js, designed to teach the principles of mechanical horology through detailed geometry, real-time kinematics and interactive visualization.
@@ -133,7 +132,7 @@ Then open http://localhost:5173.
 3. Upload [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) as well, because the bundle does not contain the license texts of its dependencies.
 4. Open the folder with a trailing slash, or let the server redirect to it.
 
-Opening `index.html` from disk does not work, because browsers block JavaScript modules on `file://`. This repository has no automatic deployment.
+Opening `index.html` from disk does not work, because browsers block JavaScript modules on `file://`. This repository holds source code and documentation only. Checks run locally, and the maintainer deploys by hand.
 
 ## Compatibility
 
