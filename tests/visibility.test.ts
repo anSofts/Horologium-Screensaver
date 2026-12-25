@@ -1,0 +1,25 @@
+import { describe, expect, it } from 'vitest';
+import { PART_OPTIONS, VisibilityManager } from '../src/interaction/VisibilityManager';
+import { NH35Movement } from '../src/movement/NH35Movement';
+import { KinematicEngine } from '../src/simulation/KinematicEngine';
+import type { AppState } from '../src/state/AppApi';
+import { stubLibrary } from './helpers/stubLibrary';
+
+describe('dial and hands visibility', () => {
+  const movement = NH35Movement.create(new KinematicEngine(), stubLibrary());
+  const v = new VisibilityManager(movement, { selected: null, hovered: null, isolated: false } as unknown as AppState);
+  const shown = (id: string): boolean => {
+    v.apply();
+    return movement.part(id).root.visible;
+  };
+  it('are parts of the tree that can be hidden one by one and shown again', () => {
+    for (const id of [...PART_OPTIONS.dial, ...PART_OPTIONS.hands]) {
+      expect(shown(id), id).toBe(true);
+      v.set([id], 'hidden');
+      expect(shown(id), id).toBe(false);
+      expect(shown('dateDial')).toBe(true);
+      v.set([id], 'visible');
+      expect(shown(id), id).toBe(true);
+    }
+  });
+});
