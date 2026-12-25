@@ -6,7 +6,7 @@ import it from './it';
 export type I18nKey = keyof typeof it;
 
 const dictionaries: Record<Lang, Record<string, string>> = { it, en };
-let current: Lang = 'it';
+let current: Lang = 'en';
 
 export function setLang(lang: Lang): void {
   current = lang;

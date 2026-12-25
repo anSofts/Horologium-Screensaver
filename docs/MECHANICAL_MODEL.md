@@ -1,58 +1,60 @@
-# Modello meccanico
+# Mechanical model
 
-## Riferimento
+**English** | [Italiano](it/MECHANICAL_MODEL.md)
 
-1 unità = 1 mm. L'origine è sull'asse delle sfere, alla quota dell'asse dell'albero di carica. +Z va verso il quadrante, −Z verso il fondello, +X verso la corona (ore 3), +Y verso le ore 12. L'appoggio del quadrante è a +1,92, il fondello a −3,40.
+## Reference frame
 
-## Treno del tempo
+1 unit = 1 mm. The origin is on the axis of the hands, at the height of the winding stem axis. +Z points to the dial, −Z to the caseback, +X to the crown (3 o'clock) and +Y to 12 o'clock. The dial seat is at +1.92 and the caseback at −3.40.
 
-| Ingranamento | Denti | Rapporto |
+## Going train
+
+| Mesh | Teeth | Ratio |
 | --- | --- | --- |
-| bariletto → pignone centrale | 98:14 | 7 |
-| centrale → pignone terza | 64:10 | 6,4 |
-| terza → pignone quarta | 75:8 | 9,375 |
-| quarta → pignone scappamento | 84:7 | 12 |
+| barrel → centre pinion | 98:14 | 7 |
+| centre → third pinion | 64:10 | 6.4 |
+| third → fourth pinion | 75:8 | 9.375 |
+| fourth → escape pinion | 84:7 | 12 |
 
-- Centrale → quarta: 6,4 × 9,375 = **60**, quindi un giro dei secondi al minuto.
-- Ruota di scappamento: 15 denti, un giro in 5 s.
-- Frequenza: 60 × 12 × 15 × 2 = **21.600 alternanze/ora** = 6 al secondo = 3 Hz.
-- Minuteria: (45/15) × (48/12) = **12**.
-- Data: 48:24 e 11:44, un giro ogni 24 ore.
+- Centre → fourth: 6.4 × 9.375 = **60**, so the seconds hand turns once per minute.
+- Escape wheel: 15 teeth, one turn in 5 s.
+- Frequency: 60 × 12 × 15 × 2 = **21,600 vibrations per hour** = 6 per second = 3 Hz.
+- Motion works: (45/15) × (48/12) = **12**.
+- Date: 48:24 and 11:44, one turn every 24 hours.
 
-I versi di rotazione derivano dal grafo degli ingranaggi. Dal quadrante le sfere girano in senso orario.
+Directions of rotation come from the gear graph. Seen from the dial, the hands turn clockwise.
 
-## Scappamento
+## Escapement
 
-Macchina a otto fasi: disimpegno, impulso, caduta e riposo, per ciascuna delle due leve. La ruota avanza di 12° per alternanza e resta ferma per gran parte del tempo. L'impulso è diviso come nell'ancora svizzera: prima il becco del dente scorre sulla faccia obliqua del rubino (5,5° di ancora), poi lo spigolo del rubino scorre sul tallone del dente (2,5°). L'ampiezza è regolabile, 270° all'avvio. Il pulsante di passo si ferma all'inizio della fase successiva.
+An eight-phase state machine: unlocking, impulse, drop and locking for each of the two pallet stones. The wheel advances 12° per beat and rests for most of the time. The impulse is shared as in the Swiss lever: first the locking corner of the tooth slides along the oblique face of the stone (5.5° of fork motion), then the corner of the stone slides along the club of the tooth (2.5°). The amplitude is adjustable and starts at 270°. The step button stops at the start of the next phase.
 
-## Tempo e velocità
+## Time and speed
 
-La simulazione è separata dai fotogrammi: 30, 60 e 144 fps danno lo stesso stato. Oltre 2× bilanciere e ancora sono disegnati su un orologio visivo rallentato, perché a schermo l'oscillazione reale sembrerebbe ferma o invertita.
+The simulation is independent of the frame rate: 30, 60 and 144 fps give the same state. Above 2× the balance and the pallet fork are drawn on a slower visual clock, because on screen the real oscillation would look still or reversed.
 
-### Ora di sistema
+### System time
 
-A velocità 1× il movimento segue l'orologio del dispositivo. I minuti interi agiscono sul pignone calzante, i secondi sul treno, così la sfera dei secondi resta legata allo scappamento e avanza a sei scatti al secondo. Lo scarto rispetto all'ora reale è inferiore a 0,2 s.
+At 1× the movement follows the clock of the device. Whole minutes act on the cannon pinion and seconds on the train, so the seconds hand stays linked to the escapement and moves in six steps per second. The difference from the real time is under 0.2 s.
 
-Pausa e rallentatore sospendono la sincronia, che riprende tornando a 1×. Dopo una sospensione della pagina le sfere vengono riposizionate senza consumare la riserva. Nei mesi di meno di 31 giorni il disco passa a mezzanotte dal 30 al 31, come nel movimento reale; la data corretta torna alla sincronizzazione successiva.
+Pause and slow motion suspend the link, which resumes at 1×. After the page has been suspended, the hands are set again without using the power reserve. In months with fewer than 31 days the disc moves from 30 to 31 at midnight, as in the real movement; the correct date returns at the next synchronization.
 
-## Energia
+## Energy
 
-- Molla piena: 8 giri. Il bariletto fa un giro in 7 ore.
-- 41 ore consumano 5,857 giri. All'arresto ne restano circa 2,14.
-- Carica manuale: 55 giri di corona riempiono una molla scarica, come indicato da TMI. Poi la briglia slitta.
-- Carica automatica: rotore 55:55, eccentrico, Magic Lever e ruota a 157 denti di arpione. La carica avviene nei due versi.
-- Dal modello risultano circa 1.620 giri del rotore per la carica completa. La prova TMI (30 giri/min per 60 min) ne prevede 1.800.
+- Full spring: 8 turns. The barrel turns once in 7 hours.
+- 41 hours use 5.857 turns. About 2.14 turns remain when the movement stops.
+- Manual winding: 55 crown turns fill a let-down spring, as stated by TMI. After that the bridle slips.
+- Automatic winding: 55:55 rotor gearing, eccentric, Magic Lever and a wheel with 157 ratchet teeth. Both directions wind.
+- The model needs about 1,620 rotor turns for a full wind. The TMI test (30 rpm for 60 min) uses 1,800.
 
-## Corona
+## Crown
 
-| Posizione | Orario | Antiorario |
+| Position | Clockwise | Anticlockwise |
 | --- | --- | --- |
-| 0 | carica | a vuoto |
-| 1 | a vuoto | avanza la data |
-| 2 | sfere avanti, 64 min per giro | sfere indietro |
+| 0 | winds | turns freely |
+| 1 | turns freely | advances the date |
+| 2 | hands forward, 64 min per turn | hands back |
 
-I versi sono visti dall'esterno. In posizione 2 la leva tocca il bilanciere e ferma i secondi. Quando si richiude la corona, la sfera dei minuti si riallinea a quella dei secondi, con una correzione di 30 secondi al massimo.
+Directions are seen from outside. In position 2 the lever touches the balance and stops the seconds. When the crown is pushed in, the minute hand is aligned with the seconds hand, with a correction of 30 seconds at most.
 
-## Calendario
+## Calendar
 
-Il dito inizia a spingere alle 22:30, porta il disco a 0,55 passi e il saltarello completa lo scatto a mezzanotte. Riportare le sfere prima di mezzanotte non riporta indietro la data. Fra le 21:00 e le 04:00 la correzione rapida è vietata da TMI: il programma avvisa ma non la impedisce.
+The finger starts to push at 22:30 and moves the disc by 0.55 of a step; the jumper completes the change at midnight. Turning the hands back before midnight does not move the date back. TMI forbids quick date setting between 21:00 and 04:00: the program warns but does not prevent it.

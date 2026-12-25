@@ -1,5 +1,7 @@
 # Third-party notices
 
+**English** | [Italiano](THIRD_PARTY_NOTICES.it.md)
+
 The MIT License of Horologium covers only its original code. The material below keeps its own terms.
 
 ## Packages included in the production build

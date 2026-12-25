@@ -2,21 +2,23 @@
 
 **Interactive Watchmaking Laboratory**
 
+**English** | [Italiano](README.it.md)
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 An interactive, browser-based 3D mechanical watch simulator built with Three.js, designed to teach the principles of mechanical horology through detailed geometry, real-time kinematics and interactive visualization.
 
-**[Open the live demo](https://ansofts.it/horologium)**. No account or installation is needed.
+**[Open the live demo](https://ansofts.it/horologium)**, or clone the repository and run it on your computer.
 
 ![Complete movement seen from the dial side](docs/screenshots/dial.webp)
 
-Version 1.0.0 supports one calibre, the automatic **TMI NH35A**. The interface shows it under the title "Calibre NH35 — Mechanical Anatomy", in English and Italian.
+Version 1.0.0 supports one calibre, the automatic **TMI NH35A**. The interface shows it under the title "Calibre NH35 — Mechanical Anatomy", in English (default) and Italian.
 
 > Horologium is an independent educational project. It is not affiliated with, endorsed by or sponsored by TMI (Time Module), Seiko or any other manufacturer. Product names belong to their owners and are used only to identify the movement.
 
 ## Contents
 
-[Screenshots](#screenshots) · [Goals](#educational-goals) · [Features](#features) · [NH35A](#nh35a-specifications) · [Architecture](#architecture) · [Kinematic engine](#kinematic-engine) · [Getting started](#getting-started) · [Deployment](#deployment) · [Compatibility](#compatibility) · [Sources](#sources) · [Limitations](#limitations) · [Roadmap](#roadmap) · [Contributing](#contributing) · [License](#license)
+[Screenshots](#screenshots) · [Goals](#educational-goals) · [Features](#features) · [NH35A](#nh35a-specifications) · [Architecture](#architecture) · [Kinematic engine](#kinematic-engine) · [Getting started](#getting-started) · [Privacy](#privacy) · [Compatibility](#compatibility) · [Sources](#sources) · [Limitations](#limitations) · [Roadmap](#roadmap) · [Contributing](#contributing) · [License](#license)
 
 ## Screenshots
 
@@ -83,7 +85,7 @@ tests/          kinematic, geometric and structural tests
 docs/           technical documentation and screenshots
 ```
 
-**Stack:** TypeScript in strict mode, Three.js on WebGL 2, Vite and Vitest. `polygon-clipping` handles 2D boolean operations. There is no UI framework, backend or tracking.
+**Stack:** TypeScript in strict mode, Three.js on WebGL 2, Vite and Vitest. `polygon-clipping` handles 2D boolean operations. There is no UI framework or backend.
 
 ## Kinematic engine
 
@@ -113,7 +115,7 @@ npm ci
 npm run dev
 ```
 
-Then open http://localhost:5173.
+Then open http://localhost:5173. After the installation, the application needs no internet connection.
 
 | Command | Purpose |
 | --- | --- |
@@ -123,22 +125,17 @@ Then open http://localhost:5173.
 | `npm run build` | Type checking and production build in `dist/` |
 | `npm run preview` | Local server for the production build |
 
-## Deployment
+The production build in `dist/` is a static site with relative paths, so any static web server can serve it, at the root of a domain or in a subfolder.
 
-`npm run build` creates a static site in `dist/`. Asset paths are relative, so the same build works at the root of a domain or in a subfolder such as `/horologium/`.
+## Privacy
 
-1. Run `npm ci && npm run build`.
-2. Upload the **contents** of `dist/` to the target folder, keeping `index.html` and `assets/` together.
-3. Upload [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) as well, because the bundle does not contain the license texts of its dependencies.
-4. Open the folder with a trailing slash, or let the server redirect to it.
-
-Opening `index.html` from disk does not work, because browsers block JavaScript modules on `file://`. This repository holds source code and documentation only. Checks run locally, and the maintainer deploys by hand.
+Horologium runs entirely in your browser, both on the website and in a local copy. It has no accounts, cookies, analytics or tracking, and it neither stores nor sends your data. The system time is read on your device and never leaves it.
 
 ## Compatibility
 
 The application needs a browser with WebGL 2. The layout adapts to desktop, tablet and phone, with mouse and touch input.
 
-The maintainer has tested the published version on several devices. The recorded checks in [VALIDATION.md](docs/VALIDATION.md) cover Chromium on an Apple M4 Pro; there is no formal matrix of browsers and devices yet. Reports are welcome.
+The maintainer has tested the application on several devices. The recorded checks in [VALIDATION.md](docs/VALIDATION.md) cover Chromium on an Apple M4 Pro; there is no formal matrix of browsers and devices yet. Reports are welcome.
 
 ## Sources
 
@@ -146,7 +143,7 @@ The maintainer has tested the published version on several devices. The recorded
 - [TMI Specification Sheet, NH35A](https://www.timemodule.com/upload/category/24/spec_sheet/NH35_SS.pdf)
 - [TMI Parts List, NH35A](https://www.timemodule.com/upload/category/24/parts_list/NH35_PL.pdf)
 
-The documents are linked, not redistributed. The detailed technical notes are in Italian:
+The documents are linked, not redistributed. Detailed technical notes:
 
 - [Mechanical model](docs/MECHANICAL_MODEL.md)
 - [Accuracy and confidence levels](docs/ACCURACY.md)

@@ -1,5 +1,7 @@
 # Contributing to Horologium
 
+**English** | [Italiano](CONTRIBUTING.it.md)
+
 Thank you for your interest. Issues and pull requests are welcome in English or Italian.
 
 ## Reporting a problem
@@ -13,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-This project uses no cloud CI. Before opening a pull request, run all checks locally and report the result in its description:
+Before opening a pull request, run these checks and report the result in its description:
 
 ```bash
 npm ci
@@ -32,7 +34,8 @@ With the preview open, check that the application starts and that the changed pa
 - Put dimensions and mechanical data in `src/data/`, not in the code.
 - Add or update tests when kinematics or geometry change.
 - Add every interface text in both `src/i18n/it.ts` and `src/i18n/en.ts`.
-- Record notable changes in `CHANGELOG.md`.
+- English is the main language. Keep the Italian documents (`*.it.md` and `docs/it/`) in step with the English ones.
+- Record notable changes in `CHANGELOG.md` and `CHANGELOG.it.md`.
 
 ## Mechanical data
 

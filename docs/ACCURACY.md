@@ -1,46 +1,48 @@
-# Accuratezza
+# Accuracy
 
-Ogni componente dichiara tre gradi separati.
+**English** | [Italiano](it/ACCURACY.md)
 
-- **VERIFIED**: riportato in un documento TMI.
-- **RECONSTRUCTED**: ricavato da disegni TMI o da vincoli geometrici e cinematici.
-- **ESTIMATED**: ipotesi plausibile, non confermata.
+Each component declares three separate confidence levels.
 
-| Su 111 componenti | VERIFIED | RECONSTRUCTED | ESTIMATED |
+- **VERIFIED**: stated in a TMI document.
+- **RECONSTRUCTED**: derived from TMI drawings, or from geometric and kinematic constraints.
+- **ESTIMATED**: plausible assumption, not confirmed.
+
+| Out of 111 components | VERIFIED | RECONSTRUCTED | ESTIMATED |
 | --- | --- | --- | --- |
-| Identità | 84 | 6 | 21 |
-| Posizione | 7 | 103 | 1 |
-| Forma | 0 | 65 | 46 |
+| Identity | 84 | 6 | 21 |
+| Position | 7 | 103 | 1 |
+| Shape | 0 | 65 | 46 |
 
-Nessuna forma è dichiarata verificata.
+No shape is declared as verified.
 
-## Verificato
+## Verified
 
-Diametro 27,40 mm (29,36 con distanziale), altezza 5,32 mm, rotore Ø26,80, asse dell'albero 1,92 mm sotto l'appoggio del quadrante, corse dell'albero 0,399 e 0,40 mm, tubo delle ore r 0,753, pignone calzante Ø0,891, perno dei secondi Ø0,215, altezze delle sfere. Anche 24 rubini, 21.600 alternanze/ora, circa 41 ore, 8 giri di molla e 55 giri di corona.
+Diameter 27.40 mm (29.36 with the spacer), height 5.32 mm, rotor Ø26.80, stem axis 1.92 mm below the dial seat, stem strokes 0.399 and 0.40 mm, hour tube r 0.753, cannon pinion Ø0.891, seconds pivot Ø0.215 and hand heights. Also 24 jewels, 21,600 vibrations per hour, about 41 hours, 8 mainspring turns and 55 crown turns.
 
-## Ricostruito
+## Reconstructed
 
-- Posizioni in pianta, lette dai disegni vettoriali in scala 3:1.
-- Contorni di ponti, leve e platina.
-- Ancora e rubini (0301 383), ricalcati dal dettaglio in pianta del catalogo TMI, pagina 8, figura 33. L'inclinazione dei rubini è adattata alla geometria di contatto con la ruota.
-- Denti di bariletto, centrale, terza, quarta, cricchetto, minuteria e prima riduzione, contati o ricavati con analisi armonica dei disegni.
+- Plan positions, read from vector drawings at 3:1 scale.
+- Outlines of bridges, levers and main plate.
+- Pallet fork and stones (0301 383), traced from the plan detail in the TMI catalogue, page 8, figure 33. The tilt of the stones is adapted to the contact geometry with the wheel.
+- Teeth of the barrel, centre, third, fourth, ratchet, motion works and first reduction wheels, counted or obtained by harmonic analysis of the drawings.
 
-## Stimato
+## Estimated
 
-- Quasi tutte le quote Z interne e gli spessori.
-- Ripartizione dei 24 rubini fra le singole sedi.
-- Pignoni di terza (10), quarta (8) e scappamento (7).
-- Dentatura del rotore, rinvii di carica e ruote della correzione rapida.
-- Molla motrice, coperchio e albero del bariletto, eccentrico.
-- Profilo dei denti della ruota di scappamento e ripartizione dell'impulso fra dente e rubino.
-- Quadrante: proporzioni ricavate da una fotografia di riferimento, con diametro scelto di 28,5 mm. Colore, spessore e rilievi sono liberi.
-- Corona e sfere a matita: dimostrative, non fanno parte del movimento fornito.
+- Almost all internal Z levels and thicknesses.
+- Distribution of the 24 jewels among the individual seats.
+- Third (10), fourth (8) and escape (7) pinions.
+- Rotor teeth, winding intermediate wheels and quick-correction wheels.
+- Mainspring, barrel cover, barrel arbor and eccentric.
+- Tooth profile of the escape wheel, and split of the impulse between tooth and stone.
+- Dial: proportions taken from a reference photograph, with a chosen diameter of 28.5 mm. Colour, thickness and relief are free choices.
+- Crown and pencil hands: for demonstration, not part of the supplied movement.
 
-## Semplificazioni note
+## Known simplifications
 
-- Il collegamento fra il rinvio E e la ruota correttrice non è visibile nelle tavole. Il rapporto usato (0,5) è stimato, quindi lo è anche il numero di date per giro di corona.
-- Il correttore non si disinnesta durante lo scatto di mezzanotte.
-- Lo scappamento non calcola forze, attriti o variazioni di ampiezza con la carica.
-- I denti hanno profilo approssimato, non cicloidale certificato.
-- Le parti a contatto funzionale (denti, leve, molle) possono compenetrarsi leggermente.
-- Le finiture sono ispirate a fotografie, non misurate.
+- The link between transmission wheel E and the corrector wheel is not visible in the plates. The ratio used (0.5) is estimated, and so is the number of dates per crown turn.
+- The corrector does not disengage during the midnight change.
+- The escapement does not compute forces, friction or changes of amplitude with winding.
+- Tooth profiles are approximate, not certified cycloidal.
+- Parts in functional contact (teeth, levers, springs) may overlap slightly.
+- Finishes are inspired by photographs, not measured.

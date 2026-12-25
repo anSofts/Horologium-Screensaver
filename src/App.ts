@@ -26,7 +26,7 @@ const DEG = Math.PI / 180;
 const FLOW_STEP = 0.75;
 
 const initialState = (quality: Quality): AppState => ({
-  lang: 'it', mode: 'complete', selected: null, hovered: null, isolated: false, showConnected: false, showPath: false,
+  lang: 'en', mode: 'complete', selected: null, hovered: null, isolated: false, showConnected: false, showPath: false,
   explode: 0, explodeSubsystem: null, labels: false, arrows: true, dial: true, hands: true, crown: true, autoBridgeGhost: false, barrelLid: true,
   orthographic: false, quality, pixelRatioCap: 2, exposure: 1, shadows: quality !== 'low', speed: 1, playing: true, systemTime: true,
   amplitudeDeg: dims.escapement.defaultAmplitudeDeg, rotorMode: 'off', rotorTiltDeg: 60, rotorDirectionDeg: -90, crownPosition: 0,

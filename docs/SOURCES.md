@@ -1,30 +1,32 @@
-# Fonti
+# Sources
 
-Solo documenti effettivamente consultati. Nessun file o immagine delle fonti è incluso nel progetto.
+**English** | [Italiano](it/SOURCES.md)
 
-## Primarie (TMI)
+Only documents that were actually consulted. No source file or image is included in the project.
 
-| Documento | Uso |
+## Primary (TMI)
+
+| Document | Use |
 | --- | --- |
-| [Technical Guide & Parts Catalogue, serie NH3](https://www.timemodule.com/upload/category/24/technical_guide/NH35_TG.pdf) | codici, tavole esplose, ordine di smontaggio, lubrificazione, versi della corona, giri di carica |
-| [Specification Sheet NH35A](https://www.timemodule.com/upload/category/24/spec_sheet/NH35_SS.pdf) | quote, viste in pianta vettoriali, altezze delle sfere, corse dell'albero |
-| [Parts List NH35A](https://www.timemodule.com/upload/category/24/parts_list/NH35_PL.pdf) | codici specifici dell'NH35A |
+| [Technical Guide & Parts Catalogue, NH3 series](https://www.timemodule.com/upload/category/24/technical_guide/NH35_TG.pdf) | part codes, exploded plates, disassembly order, oiling, crown directions, winding turns |
+| [Specification Sheet NH35A](https://www.timemodule.com/upload/category/24/spec_sheet/NH35_SS.pdf) | dimensions, vector plan views, hand heights, stem strokes |
+| [Parts List NH35A](https://www.timemodule.com/upload/category/24/parts_list/NH35_PL.pdf) | part codes specific to the NH35A |
 
-## Secondarie
+## Secondary
 
-| Documento | Uso |
+| Document | Use |
 | --- | --- |
-| [Movement Bench, NH35](https://movementbench.com/movements/nh35) | confronto della sequenza di smontaggio |
-| [Caliber Corner, NH35A](https://calibercorner.com/seiko-caliber-nh35a/) | osservazione delle finiture in due fotografie del fondello |
+| [Movement Bench, NH35](https://movementbench.com/movements/nh35) | cross-check of the disassembly sequence |
+| [Caliber Corner, NH35A](https://calibercorner.com/seiko-caliber-nh35a/) | observation of finishes in two caseback photographs |
 
-Per le sfere a matita (lati paralleli e punta triangolare) ho usato una ricerca sulle guide agli stili di lancette, fra cui [Crown & Caliber](https://www.crownandcaliber.com/p/the-nicknames-of-watch-hands-part-2) e [Windup Watch Shop](https://windupwatchshop.com/blogs/chronicle/what-are-the-different-types-of-watch-hands): letti i riassunti dei risultati, non le pagine intere.
+The pencil hands (parallel sides and triangular point) follow a search on hand-style guides, including [Crown & Caliber](https://www.crownandcaliber.com/p/the-nicknames-of-watch-hands-part-2) and [Windup Watch Shop](https://windupwatchshop.com/blogs/chronicle/what-are-the-different-types-of-watch-hands). Only the result summaries were read, not the full pages.
 
-Per il quadrante: una fotografia di riferimento, usata solo per proporzioni e disposizione degli indici. Non è inclusa nel progetto.
+The dial follows a reference photograph, used only for proportions and marker layout. It is not included in the project.
 
-## Non consultate o non trovate
+## Not consulted or not found
 
-- Una guida di smontaggio dell'NH36 su WatchRepairTalk: vista solo fra i risultati di ricerca, non letta e non usata.
-- Numeri di denti pubblicati da TMI o Seiko: non trovati. I denti derivano dai disegni e dai vincoli cinematici.
-- Disegni costruttivi quotati delle singole parti: non trovati in forma pubblica.
+- An NH36 disassembly guide on WatchRepairTalk: seen only among search results, neither read nor used.
+- Tooth counts published by TMI or Seiko: not found. Teeth come from drawings and kinematic constraints.
+- Dimensioned manufacturing drawings of single parts: not found in public form.
 
-La guida TMI copre più calibri. Le parti di NH34, NH36, NH37, NH38 e NH39 sono escluse: nessun disco dei giorni, nessuna lancetta 24 ore.
+The TMI guide covers several calibres. Parts of the NH34, NH36, NH37, NH38 and NH39 are excluded: there is no day disc and no 24-hour hand.

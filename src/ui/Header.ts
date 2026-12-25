@@ -6,7 +6,7 @@ import { h, revealIn, setAttr, setText } from './dom';
 import { swapIcon } from './icons';
 import { SettingsPopover } from './SettingsPopover';
 
-const LANGS: readonly Lang[] = ['it', 'en'];
+const LANGS: readonly Lang[] = ['en', 'it'];
 /** Each language is named in itself, whatever the current one. */
 const LANG_NAMES: Record<Lang, string> = { it: 'Italiano', en: 'English' };
 

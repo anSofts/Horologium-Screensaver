@@ -1,12 +1,8 @@
 # Changelog
 
+**English** | [Italiano](CHANGELOG.it.md)
+
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
-
-## [Unreleased]
-
-### Removed
-
-- GitHub Actions workflow. All checks now run locally before each commit and release.
 
 ## [1.0.0] - 2026-12-25
 
@@ -21,7 +17,8 @@ First public release, with the TMI NH35A calibre.
 - Speeds from 0.01× to 3600× and single steps through the escapement phases.
 - Demonstration dial and pencil hands that can be hidden.
 - Guided tour of ten lessons.
-- English and Italian interface for desktop, tablet and phone.
-- Kinematic, geometric and structural tests, and continuous integration.
+- Interface in English (default) and Italian, for desktop, tablet and phone.
+- Kinematic, geometric and structural tests.
+- Documentation in English and Italian.
 
 [1.0.0]: https://github.com/anSofts/horologium/releases/tag/v1.0.0
