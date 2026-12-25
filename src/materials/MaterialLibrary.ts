@@ -1,0 +1,412 @@
+import * as THREE from 'three';
+import type { IMaterialLibrary, Look } from '../core/contracts';
+import type { MaterialName } from '../data/types';
+import { installSection, setSectionActive, type CutStyle } from './SectionShader';
+import { disposeTextures, grainTexture, type GrainName } from './Textures';
+
+/**
+ * Metals are described by what makes them recognisable: reflectance colour, roughness, and the finish
+ * left by the tool. The grain is evaluated from object-space position rather than UVs, because the same
+ * part mixes extrusions (UV in mm) and lathes (UV 0..1); every arbor-centred part turns about its own Z.
+ */
+interface Finish {
+  color: number;
+  metalness: number;
+  roughness: number;
+  grain?: {
+    texture: GrainName;
+    /** Direction of the strokes on the flat faces; the walls always carry turning marks. */
+    pattern: 'straight' | 'circular';
+    /** Tiles per mm along and across the strokes. */
+    scale: readonly [number, number];
+    /** Slope of the scratches and amplitude of the roughness variation. */
+    slope: number;
+    rough: number;
+    /** Stroke direction for straight grain, degrees from +X. */
+    angle?: number;
+  };
+  /** Stretches highlights across the strokes, 0..1. */
+  anisotropy?: number;
+  clearcoat?: number;
+  specular?: number;
+  /** Light scattered inside a translucent body: centre glow and edge tint. */
+  glow?: number;
+  edge?: number;
+  cut: CutStyle;
+}
+
+const FINISHES: Record<MaterialName, Finish> = {
+  // Nickel-plated brass, very fine circular satin.
+  plate: {
+    color: 0x9d9a93, metalness: 1, roughness: 0.4, anisotropy: 0.45,
+    grain: { texture: 'satin', pattern: 'circular', scale: [0.6, 0.42], slope: 0.16, rough: 0.16 },
+    cut: { color: 0xa39a84, direction: 1, spacing: 8 },
+  },
+  // Nickel, straight brushed, slightly warm.
+  bridge: {
+    color: 0xc2beb5, metalness: 1, roughness: 0.33, anisotropy: 0.5,
+    grain: { texture: 'brushed', pattern: 'straight', scale: [0.09, 0.3], slope: 0.26, rough: 0.24, angle: 24 },
+    cut: { color: 0xc0b394, direction: -1, spacing: 7 },
+  },
+  steel: {
+    color: 0x9ea4ac, metalness: 1, roughness: 0.27, anisotropy: 0.25,
+    grain: { texture: 'satin', pattern: 'straight', scale: [0.2, 0.5], slope: 0.1, rough: 0.12, angle: -35 },
+    cut: { color: 0x7f8b99, direction: 1, spacing: 5 },
+  },
+  polished: { color: 0xd3d5d8, metalness: 1, roughness: 0.09, cut: { color: 0xa9b4c0, direction: -1, spacing: 4 } },
+  // Circular-brushed steel of the rotor and ratchet wheel.
+  satin: {
+    color: 0xbfc0c1, metalness: 1, roughness: 0.32, anisotropy: 0.62,
+    grain: { texture: 'brushed', pattern: 'circular', scale: [0.35, 0.3], slope: 0.24, rough: 0.2 },
+    cut: { color: 0x98a0a8, direction: 1, spacing: 6 },
+  },
+  brass: {
+    color: 0xd9ac58, metalness: 1, roughness: 0.26, anisotropy: 0.4,
+    grain: { texture: 'satin', pattern: 'circular', scale: [0.35, 0.45], slope: 0.13, rough: 0.14 },
+    cut: { color: 0xd19a35, direction: -1, spacing: 5 },
+  },
+  nickelBrass: {
+    color: 0xbaab86, metalness: 1, roughness: 0.3, anisotropy: 0.45,
+    grain: { texture: 'satin', pattern: 'circular', scale: [0.35, 0.4], slope: 0.15, rough: 0.16 },
+    cut: { color: 0xb8a56f, direction: 1, spacing: 6 },
+  },
+  ruby: { color: 0x66021c, metalness: 0, roughness: 0.14, clearcoat: 0.8, specular: 0.4, glow: 0.45, edge: 0.16, cut: { color: 0xd0174f, direction: -1, spacing: 4 } },
+  plastic: {
+    color: 0x17181a, metalness: 0, roughness: 0.62,
+    grain: { texture: 'blasted', pattern: 'straight', scale: [0.35, 0.35], slope: 0.1, rough: 0.12 },
+    cut: { color: 0x4b5158, direction: -1, spacing: 9 },
+  },
+  dateWhite: { color: 0xc9c7bf, metalness: 0, roughness: 0.55, cut: { color: 0xcfcbbf, direction: 1, spacing: 6 } },
+  blued: { color: 0x8593a6, metalness: 1, roughness: 0.22, cut: { color: 0x6f86a6, direction: 1, spacing: 3 } },
+  spring: {
+    color: 0x7d8188, metalness: 1, roughness: 0.24, anisotropy: 0.3,
+    grain: { texture: 'satin', pattern: 'straight', scale: [0.12, 0.45], slope: 0.09, rough: 0.12, angle: 60 },
+    cut: { color: 0x6d7f88, direction: -1, spacing: 4 },
+  },
+  // Sintered tungsten alloy: darker, denser and duller than the rotor disc.
+  weight: {
+    color: 0x84837f, metalness: 1, roughness: 0.42, anisotropy: 0.6,
+    grain: { texture: 'brushed', pattern: 'circular', scale: [0.35, 0.36], slope: 0.2, rough: 0.18 },
+    cut: { color: 0x6b6963, direction: -1, spacing: 8 },
+  },
+  darkSteel: {
+    color: 0x55585d, metalness: 1, roughness: 0.34, anisotropy: 0.2,
+    grain: { texture: 'satin', pattern: 'straight', scale: [0.2, 0.5], slope: 0.1, rough: 0.12 },
+    cut: { color: 0x4c5661, direction: 1, spacing: 5 },
+  },
+  balanceAlloy: { color: 0xd6bd84, metalness: 1, roughness: 0.2, cut: { color: 0xd2b878, direction: 1, spacing: 5 } },
+  // Glossy lacquer over a metallic blue: light enough to stand out from the background.
+  dial: { color: 0x0a4f7a, metalness: 0.35, roughness: 0.32, clearcoat: 1, cut: { color: 0x3f83b5, direction: -1, spacing: 6 } },
+  lume: { color: 0xd3e2d6, metalness: 0, roughness: 0.6, cut: { color: 0xcfe0d2, direction: 1, spacing: 4 } },
+  hand: { color: 0xdcdde0, metalness: 1, roughness: 0.13, cut: { color: 0xb4bcc6, direction: 1, spacing: 4 } },
+};
+
+interface LookStyle {
+  /** Colour the surface is pulled towards, and by how much. */
+  tint?: readonly [number, number];
+  /** Even light added everywhere. */
+  emissive?: readonly [number, number];
+  /** Light added at grazing angles: colour, strength, falloff exponent. */
+  rim?: readonly [number, number, number];
+  /** 0 = grey. */
+  saturation?: number;
+  gain?: number;
+  roughness?: number;
+  opacity?: number;
+  edgeOpacity?: number;
+}
+
+const LOOKS: Record<Look, LookStyle> = {
+  base: {},
+  hover: { emissive: [0xd9a441, 0.07], rim: [0xf0c26a, 0.35, 2.2] },
+  selected: { tint: [0xd98a1c, 0.68], emissive: [0xd07a10, 0.13], rim: [0xffa52e, 0.9, 1.8] },
+  connected: { tint: [0xb0603a, 0.42], emissive: [0xa04c26, 0.06], rim: [0xd07a4a, 0.45, 2.2] },
+  path: { tint: [0x2f93bd, 0.62], emissive: [0x1580b0, 0.12], rim: [0x4fbfe8, 0.75, 1.8] },
+  ghost: { saturation: 0.5, opacity: 0.12, edgeOpacity: 0.5 },
+  dim: { saturation: 0.25, gain: 0.2, roughness: 0.15 },
+};
+
+const VERTEX_PARS = /* glsl */ `
+#include <common>
+varying vec3 nhPos;
+varying vec3 nhNormal;
+varying vec3 nhAxisX;
+varying vec3 nhAxisY;`;
+
+const VERTEX_MAIN = /* glsl */ `
+#include <begin_vertex>
+nhPos = position;
+nhNormal = normal;
+#ifdef USE_INSTANCING
+  nhAxisX = normalMatrix * ( mat3( instanceMatrix ) * vec3( 1.0, 0.0, 0.0 ) );
+  nhAxisY = normalMatrix * ( mat3( instanceMatrix ) * vec3( 0.0, 1.0, 0.0 ) );
+#else
+  nhAxisX = normalMatrix[ 0 ];
+  nhAxisY = normalMatrix[ 1 ];
+#endif`;
+
+const FRAGMENT_PARS = /* glsl */ `
+#include <common>
+varying vec3 nhPos;
+varying vec3 nhNormal;
+varying vec3 nhAxisX;
+varying vec3 nhAxisY;
+uniform sampler2D nhGrainMap;
+uniform vec4 nhGrain;
+uniform vec2 nhAcross;`;
+
+/** Scratches tilt the normal across the strokes; the slope channel averages out in the mipmaps. */
+const FRAGMENT_GRAIN = /* glsl */ `
+#include <normal_fragment_maps>
+vec3 nhT;
+{
+  vec2 nhUv;
+  if ( abs( nhNormal.z ) > 0.6 * length( nhNormal ) ) {
+    #ifdef NH_CIRCULAR
+      float nhR = length( nhPos.xy );
+      vec2 nhA = nhPos.xy / max( nhR, 1e-4 );
+      // abs() mirrors the pattern on the X axis, which avoids the mipmap seam of atan at +-180 deg.
+      nhUv = vec2( abs( atan( nhA.y, nhA.x ) ) * 5.0 * nhGrain.x, nhR * nhGrain.y );
+    #else
+      vec2 nhA = nhAcross;
+      nhUv = vec2( ( nhPos.x * nhA.y - nhPos.y * nhA.x ) * nhGrain.x, dot( nhPos.xy, nhA ) * nhGrain.y );
+    #endif
+    nhT = nhAxisX * nhA.x + nhAxisY * nhA.y;
+  } else {
+    nhUv = vec2( ( nhPos.x + nhPos.y ) * nhGrain.x, nhPos.z * nhGrain.y );
+    nhT = cross( nhAxisX, nhAxisY );
+  }
+  vec4 nhS = texture2D( nhGrainMap, nhUv );
+  float nhSlow = texture2D( nhGrainMap, nhPos.xy * 0.045 ).a - 0.5;
+  nhT -= normal * dot( nhT, normal );
+  nhT /= max( length( nhT ), 1e-4 );
+  normal = normalize( normal + nhT * ( nhS.b - 0.5 ) * nhGrain.z );
+  roughnessFactor = clamp( roughnessFactor + ( nhS.g - 0.5 + nhSlow * 0.35 ) * nhGrain.w, 0.05, 1.0 );
+}`;
+
+/** The highlight of a brushed face spreads across the strokes. */
+const FRAGMENT_ANISO = /* glsl */ `
+#include <lights_physical_fragment>
+#ifdef USE_ANISOTROPY
+  material.anisotropyT = nhT;
+  material.anisotropyB = cross( normal, nhT );
+#endif`;
+
+const RIM_PARS = /* glsl */ `
+#include <common>
+uniform vec4 nhRim;
+uniform float nhEdge;`;
+
+const FRAGMENT_RIM = /* glsl */ `
+#include <emissivemap_fragment>
+{
+  vec3 nhV = isOrthographic ? vec3( 0.0, 0.0, 1.0 ) : normalize( vViewPosition );
+  float nhF = pow( 1.0 - saturate( abs( dot( normal, nhV ) ) ), nhRim.w );
+  totalEmissiveRadiance += nhRim.rgb * nhF;
+  if ( nhEdge > 0.0 ) diffuseColor.a = mix( diffuseColor.a, diffuseColor.a * nhEdge, nhF );
+}`;
+
+/**
+ * Metal hardly answers to a directional light away from the mirror angle, so ordinary shadows vanish on it.
+ * The same shadow term also dims the reflected studio: parts sit on each other instead of floating.
+ */
+const SHADOW_LINE = /directLight\.color \*= ([^;]*getShadow\( directionalShadowMap[^;]*);/g;
+const FRAGMENT_LIGHTS = `float nhShadow = 1.0;\n${THREE.ShaderChunk.lights_fragment_begin.replace(SHADOW_LINE, '{ float nhLit = $1; directLight.color *= nhLit; nhShadow = min( nhShadow, nhLit ); }')}`;
+const FRAGMENT_OCCLUSION = /* glsl */ `
+#include <lights_fragment_end>
+{
+  float nhK = mix( 0.4, 1.0, nhShadow );
+  reflectedLight.indirectSpecular *= nhK;
+  reflectedLight.indirectDiffuse *= mix( 0.65, 1.0, nhShadow );
+  #ifdef USE_CLEARCOAT
+    clearcoatSpecularIndirect *= nhK;
+  #endif
+}`;
+
+interface SurfaceUniforms {
+  rim: { value: THREE.Vector4 };
+  edge: { value: number };
+}
+
+const isStandard = (m: THREE.Material): m is THREE.MeshStandardMaterial => (m as THREE.MeshStandardMaterial).isMeshStandardMaterial === true;
+const hasColor = (m: THREE.Material): m is THREE.Material & { color: THREE.Color } => (m as THREE.MeshStandardMaterial).color?.isColor === true;
+
+const scratch = new THREE.Color();
+
+export class MaterialLibrary implements IMaterialLibrary {
+  /** World-space cutting plane shared by every material; the kept side is where the distance is positive. */
+  readonly sectionPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
+  private readonly planes = [this.sectionPlane];
+  private readonly named = new Map<string, THREE.Material>();
+  private readonly derived = new WeakMap<THREE.Material, Partial<Record<Look, THREE.Material>>>();
+  /** Where an owned material comes from, so that derive() can be fed its own output. */
+  private readonly origin = new WeakMap<THREE.Material, MaterialName | THREE.Material>();
+  private readonly owned = new Set<THREE.Material>();
+  private active = false;
+
+  get(name: MaterialName, look: Look = 'base'): THREE.Material {
+    const key = `${name}|${look}`;
+    let m = this.named.get(key);
+    if (!m) {
+      m = this.build(name, look);
+      this.named.set(key, m);
+      this.adopt(m, name);
+    }
+    return m;
+  }
+
+  /**
+   * The base is never touched: even the 'base' look is a clone, because only library materials know
+   * how to be cut by the section plane.
+   */
+  derive(base: THREE.Material, look: Look): THREE.Material {
+    const from = this.origin.get(base);
+    if (typeof from === 'string') return this.get(from, look);
+    const root = from ?? base;
+    let looks = this.derived.get(root);
+    if (!looks) {
+      looks = {};
+      this.derived.set(root, looks);
+    }
+    let m = looks[look];
+    if (!m) {
+      m = root.clone();
+      m.onBeforeCompile = root.onBeforeCompile;
+      // The default key is the source of onBeforeCompile, which finish() is about to wrap: freeze the original one.
+      const rootKey = root.customProgramCacheKey();
+      m.customProgramCacheKey = () => rootKey;
+      const cut = new THREE.Color(hasColor(root) ? root.color : 0x808080).multiplyScalar(0.7);
+      this.finish(m, look, { color: cut });
+      looks[look] = m;
+      this.adopt(m, root);
+    }
+    return m;
+  }
+
+  /** True for materials made here, which therefore follow the section plane. */
+  owns(material: THREE.Material): boolean {
+    return this.owned.has(material);
+  }
+
+  setSection(active: boolean): void {
+    if (active === this.active) return;
+    this.active = active;
+    for (const m of this.owned) setSectionActive(m, active, this.planes);
+  }
+
+  dispose(): void {
+    for (const m of this.owned) m.dispose();
+    this.owned.clear();
+    this.named.clear();
+    disposeTextures();
+  }
+
+  private adopt(m: THREE.Material, from: MaterialName | THREE.Material): void {
+    this.owned.add(m);
+    this.origin.set(m, from);
+    if (this.active) setSectionActive(m, true, this.planes);
+  }
+
+  private build(name: MaterialName, look: Look): THREE.Material {
+    const f = FINISHES[name];
+    const parameters: THREE.MeshStandardMaterialParameters = { name, color: f.color, metalness: f.metalness, roughness: f.roughness };
+    const physical = f.anisotropy !== undefined || f.clearcoat !== undefined;
+    let m: THREE.MeshStandardMaterial;
+    if (physical) {
+      const p = new THREE.MeshPhysicalMaterial(parameters);
+      p.anisotropy = f.anisotropy ?? 0;
+      p.clearcoat = f.clearcoat ?? 0;
+      p.clearcoatRoughness = 0.04;
+      p.specularIntensity = f.specular ?? 1;
+      m = p;
+    } else {
+      m = new THREE.MeshStandardMaterial(parameters);
+    }
+    if (f.glow) {
+      m.emissive.set(f.color);
+      m.emissiveIntensity = f.glow;
+    }
+    this.installGrain(m, f);
+    this.finish(m, look, f.cut, f.edge ? new THREE.Vector4(...new THREE.Color(0xff2f62).multiplyScalar(f.edge).toArray(), 1.6) : undefined);
+    return m;
+  }
+
+  private installGrain(m: THREE.Material, f: Finish): void {
+    const g = f.grain;
+    if (!g) return;
+    const angle = THREE.MathUtils.degToRad((g.angle ?? 0) + 90);
+    const map = { value: grainTexture(g.texture) };
+    const grain = { value: new THREE.Vector4(g.scale[0], g.scale[1], g.slope, g.rough) };
+    const across = { value: new THREE.Vector2(Math.cos(angle), Math.sin(angle)) };
+    const circular = g.pattern === 'circular';
+    m.onBeforeCompile = (s) => {
+      Object.assign(s.uniforms, { nhGrainMap: map, nhGrain: grain, nhAcross: across });
+      s.vertexShader = s.vertexShader.replace('#include <common>', VERTEX_PARS).replace('#include <begin_vertex>', VERTEX_MAIN);
+      s.fragmentShader = `${circular ? '#define NH_CIRCULAR\n' : ''}${s.fragmentShader
+        .replace('#include <common>', FRAGMENT_PARS)
+        .replace('#include <normal_fragment_maps>', FRAGMENT_GRAIN)
+        .replace('#include <lights_physical_fragment>', FRAGMENT_ANISO)}`;
+    };
+    m.customProgramCacheKey = () => `grain-${g.pattern}`;
+  }
+
+  /** Applies a look to a material that nobody else uses yet, then the section code. */
+  private finish(m: THREE.Material, look: Look, cut: CutStyle, bodyRim?: THREE.Vector4): void {
+    const s = LOOKS[look];
+    const cutColor = new THREE.Color(cut.color);
+    if (hasColor(m)) this.recolor(m.color, s);
+    this.recolor(cutColor, s);
+    if (s.opacity !== undefined) {
+      m.transparent = true;
+      m.opacity *= s.opacity;
+      m.depthWrite = false;
+      m.forceSinglePass = true;
+    }
+    if (isStandard(m)) {
+      const uniforms: SurfaceUniforms = {
+        rim: { value: new THREE.Vector4(0, 0, 0, 2) },
+        edge: { value: s.edgeOpacity !== undefined && s.opacity ? s.edgeOpacity / s.opacity : 0 },
+      };
+      if (bodyRim && look !== 'dim') uniforms.rim.value.copy(bodyRim);
+      if (s.gain !== undefined) m.emissiveIntensity *= s.gain;
+      if (s.roughness) m.roughness = Math.min(1, m.roughness + s.roughness);
+      if (s.emissive) {
+        // Folded into one colour so that it adds to the glow of ruby.
+        m.emissive.multiplyScalar(m.emissiveIntensity).add(scratch.set(s.emissive[0]).multiplyScalar(s.emissive[1]));
+        m.emissiveIntensity = 1;
+      }
+      if (s.rim) {
+        scratch.set(s.rim[0]).multiplyScalar(s.rim[1]);
+        uniforms.rim.value.set(scratch.r, scratch.g, scratch.b, s.rim[2]);
+      }
+      this.installRim(m, uniforms);
+    }
+    installSection(m, { ...cut, color: cutColor });
+  }
+
+  private recolor(c: THREE.Color, s: LookStyle): void {
+    if (s.saturation !== undefined) {
+      const l = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+      c.lerp(scratch.setRGB(l, l, l), 1 - s.saturation);
+    }
+    if (s.gain !== undefined) c.multiplyScalar(s.gain);
+    if (s.tint) c.lerp(scratch.set(s.tint[0]), s.tint[1]);
+  }
+
+  /** Same program for every look: hover and selection only change uniforms, so they never compile a shader. */
+  private installRim(m: THREE.Material, u: SurfaceUniforms): void {
+    const compile = m.onBeforeCompile;
+    const key = m.customProgramCacheKey;
+    m.onBeforeCompile = (s, r) => {
+      compile.call(m, s, r);
+      s.uniforms.nhRim = u.rim;
+      s.uniforms.nhEdge = u.edge;
+      s.fragmentShader = s.fragmentShader
+        .replace('#include <common>', RIM_PARS)
+        .replace('#include <emissivemap_fragment>', FRAGMENT_RIM)
+        .replace('#include <lights_fragment_begin>', FRAGMENT_LIGHTS)
+        .replace('#include <lights_fragment_end>', FRAGMENT_OCCLUSION);
+    };
+    m.customProgramCacheKey = () => `${key.call(m)}|rim`;
+  }
+}
