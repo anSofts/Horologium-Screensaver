@@ -43,15 +43,23 @@ describe('lever escapement', () => {
     let last = sm.sample(0);
     let w = last.wheel;
     let f = last.fork;
+    // Extremes over all samples, checked once: an assertion per sample is too slow on shared machines.
+    let forkStep = 0;
+    let advance = 0;
+    let recoil = 0;
     for (let i = 1; i <= 200000; i++) {
       const s = sm.sample(i / 200000 / 3, sm.amplitude, last);
-      expect(Math.abs(s.fork - f) * DEG).toBeLessThan(0.2);
-      expect((s.wheel - w) * DEG).toBeLessThan(0.6);
-      expect((s.wheel - w) * DEG).toBeGreaterThan(-0.05);
+      forkStep = Math.max(forkStep, Math.abs(s.fork - f) * DEG);
+      advance = Math.max(advance, (s.wheel - w) * DEG);
+      recoil = Math.min(recoil, (s.wheel - w) * DEG);
       w = s.wheel;
       f = s.fork;
       last = s;
     }
+    expect(forkStep).toBeGreaterThan(0);
+    expect(forkStep).toBeLessThan(0.2);
+    expect(advance).toBeLessThan(0.6);
+    expect(recoil).toBeGreaterThan(-0.05);
   });
   it('fork angle stays inside the bankings', () => {
     for (let i = 0; i < 3000; i++) expect(Math.abs(sm.sample(i / 3000).fork)).toBeLessThanOrEqual(sm.geometry.psiMax + 1e-12);
