@@ -1,0 +1,49 @@
+{
+  "name": "horologium",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An interactive, browser-based 3D mechanical watch simulator built with Three.js, designed to teach the principles of mechanical horology through detailed geometry, real-time kinematics and interactive visualization.",
+  "keywords": [
+    "horology",
+    "watchmaking",
+    "mechanical-watch",
+    "nh35",
+    "threejs",
+    "webgl",
+    "kinematics",
+    "education",
+    "simulation",
+    "typescript"
+  ],
+  "homepage": "https://ansofts.it/horologium",
+  "bugs": {
+    "url": "https://github.com/anSofts/horologium/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anSofts/horologium.git"
+  },
+  "license": "MIT",
+  "author": "Anthony Alessio Tralongo",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "polygon-clipping": "^0.15.7",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^4.1.12"
+  }
+}
