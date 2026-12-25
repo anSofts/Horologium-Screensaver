@@ -1,0 +1,52 @@
+[
+ {
+  "id": "tg",
+  "title": "TMI Technical Guide & Parts Catalogue, Cal. NH3 Series",
+  "url": "https://www.timemodule.com/upload/category/24/technical_guide/NH35_TG.pdf",
+  "kind": "primary",
+  "used": {
+   "it": "Codici, tavole esplose, ordine di smontaggio, lubrificazione, versi della corona, giri di carica.",
+   "en": "Part codes, exploded plates, disassembly order, oiling, crown directions, winding turns."
+  }
+ },
+ {
+  "id": "ss",
+  "title": "TMI Specification Sheet, Cal. NH35A",
+  "url": "https://www.timemodule.com/upload/category/24/spec_sheet/NH35_SS.pdf",
+  "kind": "primary",
+  "used": {
+   "it": "Dimensioni quotate, viste in pianta vettoriali, altezze delle sfere, corse dell’albero.",
+   "en": "Dimensioned drawings, vector plan views, hand heights, stem strokes."
+  }
+ },
+ {
+  "id": "pl",
+  "title": "TMI Parts List, Cal. NH35A",
+  "url": "https://www.timemodule.com/upload/category/24/parts_list/NH35_PL.pdf",
+  "kind": "primary",
+  "used": {
+   "it": "Codici dei ricambi specifici dell’NH35A.",
+   "en": "Part codes specific to the NH35A."
+  }
+ },
+ {
+  "id": "mb",
+  "title": "Movement Bench, NH35 guide",
+  "url": "https://movementbench.com/movements/nh35",
+  "kind": "secondary",
+  "used": {
+   "it": "Confronto della sequenza di smontaggio.",
+   "en": "Cross-check of the disassembly sequence."
+  }
+ },
+ {
+  "id": "cc",
+  "title": "Caliber Corner, Seiko NH35A",
+  "url": "https://calibercorner.com/seiko-caliber-nh35a/",
+  "kind": "secondary",
+  "used": {
+   "it": "Solo osservazione delle finiture in due fotografie del lato fondello.",
+   "en": "Only to observe finishes in two caseback photographs."
+  }
+ }
+]

@@ -1,0 +1,506 @@
+{
+ "_comment": "Millimetres. Frame: X = 3 o'clock (crown), Y = 12 o'clock, Z = dial side. Z = 0 is the winding-stem axis plane, which TMI places 1.92 mm below the dial seat (NH35_SS p.5). Coordinates marked in docs/ACCURACY.md.",
+ "overall": {
+  "movementDiameter": 27.4,
+  "casingDiameter": 29.36,
+  "spacerBodyDiameter": 29.255,
+  "height": 5.32,
+  "rotorDiameter": 26.8,
+  "dialSeatZ": 1.92,
+  "casebackZ": -3.4,
+  "stemStroke1": 0.399,
+  "stemStroke2": 0.4
+ },
+ "axes": {
+  "center": [
+   0,
+   0
+  ],
+  "barrel": [
+   2.02,
+   6.321
+  ],
+  "third": [
+   2.017,
+   -2.864
+  ],
+  "escape": [
+   -1.636,
+   -3.05
+  ],
+  "pallet": [
+   -4.165,
+   -1.832
+  ],
+  "balance": [
+   -6.823,
+   -0.558
+  ],
+  "firstReduction": [
+   -0.415,
+   -5.488
+  ],
+  "secondReduction": [
+   5.349,
+   2.397
+  ],
+  "sliding": [
+   4.7642,
+   0.5398
+  ],
+  "crownIdler": [
+   6.55,
+   -0.04
+  ],
+  "minute": [
+   3.06,
+   0
+  ],
+  "intermediateDate": [
+   0.3166,
+   3.6583
+  ],
+  "dateDriver": [
+   -3.656,
+   4.478
+  ],
+  "corrector": [
+   6.563,
+   -2.693
+  ],
+  "transB": [
+   10.55,
+   2.1
+  ],
+  "transC": [
+   10.5,
+   0
+  ],
+  "transD": [
+   8.36,
+   2.77
+  ],
+  "transE": [
+   6.35,
+   2.1
+  ],
+  "leverPivot": [
+   6.59,
+   -8.932
+  ],
+  "settingPivot": [
+   11.2,
+   -2.5
+  ]
+ },
+ "levels": {
+  "plateWeb": [
+   0,
+   0.62
+  ],
+  "plateSeat": [
+   0.62,
+   1.4
+  ],
+  "plateRim": [
+   0.62,
+   1.6
+  ],
+  "plateWall": [
+   -0.35,
+   0
+  ],
+  "plateRibs": [
+   -0.7,
+   -0.35
+  ],
+  "cannonGear": [
+   0.72,
+   1.0
+  ],
+  "minuteWheel": [
+   0.74,
+   0.92
+  ],
+  "minutePinion": [
+   0.92,
+   1.22
+  ],
+  "hourWheel": [
+   1.02,
+   1.2
+  ],
+  "interWheel": [
+   1.02,
+   1.2
+  ],
+  "interPinion": [
+   0.74,
+   1.02
+  ],
+  "dateWheel": [
+   0.78,
+   0.96
+  ],
+  "dateFinger": [
+   1.27,
+   1.33
+  ],
+  "dateTeeth": [
+   1.26,
+   1.46
+  ],
+  "dateDisc": [
+   1.46,
+   1.6
+  ],
+  "jumper": [
+   1.35,
+   1.44
+  ],
+  "maintaining": [
+   1.63,
+   1.79
+  ],
+  "trans": [
+   1.0,
+   1.24
+  ],
+  "transEStar": [
+   1.16,
+   1.29
+  ],
+  "corrector": [
+   1.3,
+   1.44
+  ],
+  "guard": [
+   1.27,
+   1.41
+  ],
+  "barrelDrum": [
+   -1.62,
+   -0.28
+  ],
+  "barrelTeeth": [
+   -0.62,
+   -0.28
+  ],
+  "barrelLid": [
+   -1.68,
+   -1.58
+  ],
+  "mainspring": [
+   -1.52,
+   -0.46
+  ],
+  "centerWheel": [
+   -0.22,
+   -0.08
+  ],
+  "centerPinion": [
+   -0.75,
+   -0.22
+  ],
+  "thirdPinion": [
+   -0.3,
+   0
+  ],
+  "thirdWheel": [
+   -1.58,
+   -1.44
+  ],
+  "fourthPinion": [
+   -1.72,
+   -1.4
+  ],
+  "fourthWheel": [
+   -1.86,
+   -1.72
+  ],
+  "escapePinion": [
+   -1.92,
+   -1.5
+  ],
+  "escapeWheel": [
+   -0.68,
+   -0.54
+  ],
+  "fork": [
+   -0.68,
+   -0.54
+  ],
+  "stones": [
+   -0.76,
+   -0.46
+  ],
+  "impulseRoller": [
+   -0.48,
+   -0.36
+  ],
+  "impulseJewel": [
+   -0.74,
+   -0.36
+  ],
+  "safetyRoller": [
+   -0.9,
+   -0.8
+  ],
+  "balanceRim": [
+   -1.66,
+   -1.26
+  ],
+  "balanceArms": [
+   -1.52,
+   -1.36
+  ],
+  "hairspring": [
+   -1.99,
+   -1.83
+  ],
+  "centerBridge": [
+   -1.2,
+   -0.88
+  ],
+  "palletBridge": [
+   -1.18,
+   -0.92
+  ],
+  "bridgeTop": [
+   -2.2,
+   -1.92
+  ],
+  "bridgeBody": [
+   -1.92,
+   -1.3
+  ],
+  "lowerPlate": [
+   -1.9,
+   -1.76
+  ],
+  "slidingWheel": [
+   -2.16,
+   -2.0
+  ],
+  "crownIdlerUpper": [
+   -2.16,
+   -2.0
+  ],
+  "crownIdlerLower": [
+   -1.12,
+   -0.97
+  ],
+  "secondWheel": [
+   -2.38,
+   -2.26
+  ],
+  "secondPinion": [
+   -2.66,
+   -1.98
+  ],
+  "pawlLever": [
+   -2.38,
+   -2.26
+  ],
+  "firstWheel": [
+   -2.76,
+   -2.64
+  ],
+  "eccentric": [
+   -2.64,
+   -2.22
+  ],
+  "ratchetWheel": [
+   -2.62,
+   -2.46
+  ],
+  "ratchetScrew": [
+   -2.77,
+   -2.62
+  ],
+  "autoBridge": [
+   -2.95,
+   -2.78
+  ],
+  "balanceBridge": [
+   -2.52,
+   -2.24
+  ],
+  "regulator": [
+   -2.64,
+   -2.53
+  ],
+  "studSupport": [
+   -2.76,
+   -2.65
+  ],
+  "rotorGear": [
+   -2.78,
+   -2.64
+  ],
+  "rotorDisc": [
+   -3.25,
+   -3.0
+  ],
+  "rotorWeight": [
+   -3.25,
+   -1.75
+  ],
+  "rotorBearing": [
+   -3.4,
+   -2.76
+  ],
+  "stopLever": [
+   -0.49,
+   -0.37
+  ],
+  "settingLever": [
+   -0.66,
+   -0.52
+  ],
+  "yoke": [
+   -0.83,
+   -0.69
+  ],
+  "yokeSpring": [
+   -1.0,
+   -0.86
+  ],
+  "click": [
+   -2.0,
+   -1.8
+  ],
+  "dial": [
+   1.92,
+   2.32
+  ],
+  "dialMarkers": [
+   2.3,
+   2.52
+  ]
+ },
+ "gears": {
+  "dedendum": 1.55,
+  "wheelAddendum": 1.35,
+  "pinionAddendum": 0.95,
+  "arborRadius": 0.13,
+  "pivotRadius": 0.07
+ },
+ "barrel": {
+  "drumRadius": 5.6,
+  "innerRadius": 5.12,
+  "arborRadius": 1.1,
+  "springThickness": 0.1,
+  "pitch": 0.1475,
+  "arborTurnsToFull": 8
+ },
+ "balance": {
+  "outerRadius": 4.65,
+  "innerRadius": 4.0,
+  "arms": 2,
+  "collet": 0.45,
+  "springOuter": 2.48,
+  "coils": 12,
+  "springThickness": 0.035,
+  "studRadius": 3.0,
+  "studAngleDeg": 183.5,
+  "regulatorAngleDeg": 125.5,
+  "terminalRadius": 3.0,
+  "terminalSpanDeg": 128
+ },
+ "escapement": {
+  "teeth": 15,
+  "wheelRadius": 2.431,
+  "forkHalfAngleDeg": 5.25,
+  "unlockDeg": 1.75,
+  "impulseDeg": 8.0,
+  "impulseWheelDeg": 10.0,
+  "dropDeg": 2.0,
+  "liftAngleDeg": 53,
+  "rollerRadius": 0.515,
+  "defaultAmplitudeDeg": 270,
+  "stoneImpulseDeg": 5.5,
+  "stoneWheelDeg": 6.3,
+  "stoneLength": 0.93,
+  "entryDrawDeg": 15,
+  "exitDrawDeg": 12
+ },
+ "magicLever": {
+  "eccentricity": 0.124,
+  "ratchetRadius": 3.1
+ },
+ "rotor": {
+  "hubRadius": 4.2,
+  "discRadius": 10.4,
+  "weightInner": 11.2,
+  "weightOuter": 13.4,
+  "chamferRadius": 11.97,
+  "weightEdge": -1.3
+ },
+ "dateRing": {
+  "outer": 12.35,
+  "inner": 8.95,
+  "toothTip": 8.3,
+  "numeralRadius": 10.7
+ },
+ "hands": {
+  "hourLength": 7.4,
+  "minuteLength": 10.8,
+  "secondLength": 11.6,
+  "hourTopZ": 3.1,
+  "minuteTopZ": 3.69,
+  "secondTopZ": 4.23,
+  "hourThk": 0.18,
+  "minuteThk": 0.18,
+  "secondThk": 0.1,
+  "hourHalfWidth": 0.62,
+  "minuteHalfWidth": 0.5
+ },
+ "posts": {
+  "hourTubeR": 0.753,
+  "hourTubeTop": 3.1,
+  "cannonR": 0.4455,
+  "cannonTop": 3.72,
+  "fourthTipR": 0.1075,
+  "fourthTop": 4.187
+ },
+ "stem": {
+  "radius": 0.45,
+  "innerX": 4.55,
+  "outerX": 25.05,
+  "crownRadius": 3.0,
+  "crownLength": 3.2,
+  "crownX": 17.6
+ },
+ "dial": {
+  "diameter": 28.5,
+  "hole": 2.2,
+  "window": {
+   "from": 9.15,
+   "to": 12.2,
+   "halfHeight": 0.98,
+   "bevel": 0.38
+  },
+  "frame": 0.16,
+  "triangle": {
+   "outer": 12.24,
+   "inner": 8.15,
+   "halfWidth": 1.72
+  },
+  "dotOrbit": 10.95,
+  "dotRadius": 1.22,
+  "bar": {
+   "inner": 8.45,
+   "outer": 12.3,
+   "halfWidth": 0.77
+  },
+  "track": {
+   "inner": 12.65,
+   "outer": 13.45,
+   "minuteHalfWidth": 0.05,
+   "hourHalfWidth": 0.09
+  },
+  "textY": -5.4,
+  "textWidth": 5.9
+ }
+}

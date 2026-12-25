@@ -1,0 +1,410 @@
+{
+ "_comment": "Kinematic graph. Each gear belongs to an arbor; meshes multiply the ratio by -Na/Nb (external) or +Na/Nb (internal). 'contrate' = crown mesh between perpendicular axes (sign given for rotations about +X and +Z).",
+ "gears": [
+  {
+   "id": "barrel",
+   "arbor": "barrelDrum",
+   "axis": "barrel",
+   "teeth": 98,
+   "kind": "wheel",
+   "confidence": "RECONSTRUCTED",
+   "evidence": "Harmonic analysis of NH35_SS p.3 plan view (peak N = 98)"
+  },
+  {
+   "id": "centerPinion",
+   "arbor": "center",
+   "axis": "center",
+   "teeth": 14,
+   "kind": "pinion",
+   "confidence": "RECONSTRUCTED",
+   "evidence": "Rectified TG p.10 + centre distance 6.636 mm / barrel tip radius"
+  },
+  {
+   "id": "centerWheel",
+   "arbor": "center",
+   "axis": "center",
+   "teeth": 64,
+   "kind": "wheel",
+   "confidence": "RECONSTRUCTED",
+   "evidence": "Harmonic fit of TG p.10 #49 (N = 64)"
+  },
+  {
+   "id": "thirdPinion",
+   "arbor": "third",
+   "axis": "third",
+   "teeth": 10,
+   "kind": "pinion",
+   "confidence": "ESTIMATED",
+   "evidence": "Hidden in the plates; only integer solution of (64/x)(75/y) = 60 compatible with the tip radii"
+  },
+  {
+   "id": "thirdWheel",
+   "arbor": "third",
+   "axis": "third",
+   "teeth": 75,
+   "kind": "wheel",
+   "confidence": "RECONSTRUCTED",
+   "evidence": "Harmonic fit of TG p.9 #43 (N = 75)"
+  },
+  {
+   "id": "fourthPinion",
+   "arbor": "fourth",
+   "axis": "center",
+   "teeth": 8,
+   "kind": "pinion",
+   "confidence": "ESTIMATED",
+   "evidence": "See thirdPinion"
+  },
+  {
+   "id": "fourthWheel",
+   "arbor": "fourth",
+   "axis": "center",
+   "teeth": 84,
+   "kind": "wheel",
+   "confidence": "RECONSTRUCTED",
+   "evidence": "TG p.9 #42: fit gives 82-84; 84 satisfies 21 600 vph with a 15-tooth escape wheel"
+  },
+  {
+   "id": "escapePinion",
+   "arbor": "escape",
+   "axis": "escape",
+   "teeth": 7,
+   "kind": "pinion",
+   "confidence": "ESTIMATED",
+   "evidence": "84/7 = 12 is required by 21 600 vph and 15 escape teeth"
+  },
+  {
+   "id": "cannon",
+   "arbor": "cannon",
+   "axis": "center",
+   "teeth": 15,
+   "kind": "pinion",
+   "confidence": "RECONSTRUCTED",
+   "evidence": "12:1 motion works with 45/12/48 and equal centre distance"
+  },
+  {
+   "id": "minuteWheel",
+   "arbor": "minute",
+   "axis": "minute",
+   "teeth": 45,
+   "kind": "wheel",
+   "confidence": "RECONSTRUCTED",
+   "evidence": "Harmonic fit of TG p.6 #15 (43-45)"
+  },
+  {
+   "id": "minutePinion",
+   "arbor": "minute",
+   "axis": "minute",
+   "teeth": 12,
+   "kind": "pinion",
+   "confidence": "RECONSTRUCTED",
+   "evidence": "12:1 constraint"
+  },
+  {
+   "id": "hourWheel",
+   "arbor": "hour",
+   "axis": "center",
+   "teeth": 48,
+   "kind": "wheel",
+   "confidence": "RECONSTRUCTED",
+   "evidence": "Harmonic fit of TG p.6 #14 (N = 48)"
+  },
+  {
+   "id": "interWheel",
+   "arbor": "interDate",
+   "axis": "intermediateDate",
+   "teeth": 24,
+   "kind": "wheel",
+   "confidence": "RECONSTRUCTED",
+   "evidence": "Harmonic fit of TG p.6 #16 (N = 24)"
+  },
+  {
+   "id": "interPinion",
+   "arbor": "interDate",
+   "axis": "intermediateDate",
+   "teeth": 11,
+   "kind": "pinion",
+   "confidence": "ESTIMATED",
+   "evidence": "Hidden under #16; required by one turn per 24 h"
+  },
+  {
+   "id": "dateWheel",
+   "arbor": "dateDriver",
+   "axis": "dateDriver",
+   "teeth": 44,
+   "kind": "wheel",
+   "confidence": "RECONSTRUCTED",
+   "evidence": "Harmonic fit of TG p.6 #17 (44-46)"
+  },
+  {
+   "id": "ratchet",
+   "arbor": "barrelArbor",
+   "axis": "barrel",
+   "teeth": 62,
+   "kind": "wheel",
+   "confidence": "RECONSTRUCTED",
+   "evidence": "Harmonic analysis of NH35_SS p.3 plan view (peak N = 62)"
+  },
+  {
+   "id": "secondPinion",
+   "arbor": "secondReduction",
+   "axis": "secondReduction",
+   "teeth": 12,
+   "kind": "pinion",
+   "confidence": "RECONSTRUCTED",
+   "evidence": "Centre distance 5.146 mm and ratchet pitch radius"
+  },
+  {
+   "id": "slidingWheel",
+   "arbor": "sliding",
+   "axis": "sliding",
+   "teeth": 16,
+   "kind": "pinion",
+   "confidence": "RECONSTRUCTED",
+   "evidence": "Count on TG p.13 *1/*2"
+  },
+  {
+   "id": "crownIdlerUpper",
+   "arbor": "crownIdler",
+   "axis": "crownIdler",
+   "teeth": 11,
+   "kind": "pinion",
+   "confidence": "RECONSTRUCTED",
+   "evidence": "Count on TG p.13 *1"
+  },
+  {
+   "id": "crownIdlerLower",
+   "arbor": "crownIdler",
+   "axis": "crownIdler",
+   "teeth": 17,
+   "kind": "wheel",
+   "confidence": "ESTIMATED",
+   "evidence": "Hidden; chosen to satisfy TMI's 55 crown turns = 8 ratchet turns"
+  },
+  {
+   "id": "windingPinion",
+   "arbor": "windingPinion",
+   "axis": "center",
+   "teeth": 14,
+   "kind": "pinion",
+   "confidence": "ESTIMATED",
+   "evidence": "See crownIdlerLower"
+  },
+  {
+   "id": "firstWheel",
+   "arbor": "firstReduction",
+   "axis": "firstReduction",
+   "teeth": 55,
+   "kind": "wheel",
+   "confidence": "RECONSTRUCTED",
+   "evidence": "Harmonic analysis of NH35_SS p.3 (peak N = 55, next 0.01)"
+  },
+  {
+   "id": "rotorGear",
+   "arbor": "rotor",
+   "axis": "center",
+   "teeth": 55,
+   "kind": "wheel",
+   "confidence": "ESTIMATED",
+   "evidence": "Centre distance 5.504 mm; 1:1 makes the timing mark of TG p.14 meaningful"
+  },
+  {
+   "id": "transC",
+   "arbor": "transC",
+   "axis": "transC",
+   "teeth": 12,
+   "kind": "wheel",
+   "confidence": "ESTIMATED",
+   "evidence": "Centre distance to B (2.10 mm) with equal wheels"
+  },
+  {
+   "id": "transB",
+   "arbor": "transB",
+   "axis": "transB",
+   "teeth": 12,
+   "kind": "wheel",
+   "confidence": "ESTIMATED",
+   "evidence": "TG p.6 #12, apparent size"
+  },
+  {
+   "id": "transD",
+   "arbor": "transD",
+   "axis": "transD",
+   "teeth": 14,
+   "kind": "wheel",
+   "confidence": "ESTIMATED",
+   "evidence": "Unlisted wheel visible at *2 on TG p.6; size from the centre distances B-D and D-E"
+  },
+  {
+   "id": "transE",
+   "arbor": "transE",
+   "axis": "transE",
+   "teeth": 10,
+   "kind": "wheel",
+   "confidence": "ESTIMATED",
+   "evidence": "TG p.6 #8; size from the centre distance D-E"
+  },
+  {
+   "id": "transA",
+   "arbor": "transA",
+   "axis": "center",
+   "teeth": 14,
+   "kind": "pinion",
+   "confidence": "RECONSTRUCTED",
+   "evidence": "Tooth count on TG p.10 #58",
+   "pitchRadius": 1.05
+  }
+ ],
+ "meshes": [
+  {
+   "a": "barrel",
+   "b": "centerPinion",
+   "type": "external"
+  },
+  {
+   "a": "centerWheel",
+   "b": "thirdPinion",
+   "type": "external"
+  },
+  {
+   "a": "thirdWheel",
+   "b": "fourthPinion",
+   "type": "external"
+  },
+  {
+   "a": "fourthWheel",
+   "b": "escapePinion",
+   "type": "external"
+  },
+  {
+   "a": "cannon",
+   "b": "minuteWheel",
+   "type": "external"
+  },
+  {
+   "a": "minutePinion",
+   "b": "hourWheel",
+   "type": "external"
+  },
+  {
+   "a": "hourWheel",
+   "b": "interWheel",
+   "type": "external"
+  },
+  {
+   "a": "interPinion",
+   "b": "dateWheel",
+   "type": "external"
+  },
+  {
+   "a": "secondPinion",
+   "b": "ratchet",
+   "type": "external"
+  },
+  {
+   "a": "slidingWheel",
+   "b": "secondPinion",
+   "type": "external"
+  },
+  {
+   "a": "crownIdlerUpper",
+   "b": "slidingWheel",
+   "type": "external"
+  },
+  {
+   "a": "windingPinion",
+   "b": "crownIdlerLower",
+   "type": "contrate",
+   "sign": 1
+  },
+  {
+   "a": "rotorGear",
+   "b": "firstWheel",
+   "type": "external"
+  },
+  {
+   "a": "transC",
+   "b": "transB",
+   "type": "external"
+  },
+  {
+   "a": "transB",
+   "b": "transD",
+   "type": "external"
+  },
+  {
+   "a": "transD",
+   "b": "transE",
+   "type": "external"
+  },
+  {
+   "a": "transA",
+   "b": "transC",
+   "type": "contrate",
+   "sign": 1
+  }
+ ],
+ "couplings": [
+  {
+   "a": "center",
+   "b": "cannon",
+   "type": "friction",
+   "note": "Cannon pinion slips on the centre arbor while setting the time"
+  },
+  {
+   "a": "barrelArbor",
+   "b": "barrelDrum",
+   "type": "spring",
+   "note": "Mainspring"
+  },
+  {
+   "a": "firstReduction",
+   "b": "secondReduction",
+   "type": "pawl",
+   "note": "Magic Lever, rectifying"
+  },
+  {
+   "a": "dateDriver",
+   "b": "dateRing",
+   "type": "intermittent",
+   "ratio": 31,
+   "note": "One tooth per turn"
+  },
+  {
+   "a": "corrector",
+   "b": "dateRing",
+   "type": "intermittent",
+   "ratio": 31,
+   "note": "Quick correction"
+  },
+  {
+   "a": "escape",
+   "b": "balance",
+   "type": "escapement",
+   "note": "15 teeth, 2 beats per tooth"
+  },
+  {
+   "a": "transE",
+   "b": "corrector",
+   "type": "hidden",
+   "ratio": 0.5,
+   "note": "ESTIMATED: the TMI plates do not show how wheel E drives the corrector; sign fixed by the documented crown direction"
+  }
+ ],
+ "secondReductionRatchetTeeth": 157,
+ "dateRingTeeth": 31,
+ "correctorTeeth": 8,
+ "transmissionA": 14,
+ "clutchTeeth": 16,
+ "documented": {
+  "vph": 21600,
+  "crownTurnsToFull": 55,
+  "ratchetTurnsToFull": 8,
+  "powerReserveHours": 41,
+  "windingMachineRpm": 30,
+  "windingMachineMinutes": 60,
+  "noQuickSetFrom": 21,
+  "noQuickSetTo": 4,
+  "barrelHoursPerTurn": 7
+ }
+}

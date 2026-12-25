@@ -1,0 +1,27 @@
+export const SPEEDS = [0.01, 0.1, 0.25, 0.5, 1, 2, 10, 60, 3600] as const;
+export type Speed = (typeof SPEEDS)[number];
+
+/** Local civil time as the hands and the date ring show it. */
+export interface WallTime {
+  /** Seconds since local midnight, with fractions. */
+  seconds: number;
+  /** Day of the month, 1..31. */
+  date: number;
+}
+
+export function readSystemTime(now = new Date()): WallTime {
+  return { seconds: now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() + now.getMilliseconds() / 1000, date: now.getDate() };
+}
+
+/** Simulation clock decoupled from the frame rate: every tick converts real elapsed time to simulated time. */
+export class SimulationClock {
+  speed: Speed = 1;
+  running = true;
+  /** Real-time clamp that prevents a jump after the tab was suspended. */
+  readonly maxFrame = 0.25;
+
+  tick(realSeconds: number): number {
+    if (!this.running) return 0;
+    return Math.min(Math.max(realSeconds, 0), this.maxFrame) * this.speed;
+  }
+}

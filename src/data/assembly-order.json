@@ -1,0 +1,212 @@
+[
+ {
+  "id": "hands",
+  "title": {
+   "it": "Sfere e quadrante (dimostrativi)",
+   "en": "Hands and dial (demonstration)"
+  },
+  "note": {
+   "it": "Sfere e quadrante non appartengono al movimento: si tolgono prima di aprire il calendario.",
+   "en": "Hands and dial are not part of the movement: remove them before opening the calendar."
+  },
+  "from": 0,
+  "to": 0.9,
+  "side": 1
+ },
+ {
+  "id": "date",
+  "title": {
+   "it": "Disco della data",
+   "en": "Date dial"
+  },
+  "note": {
+   "it": "Togli le quattro viti, la piastra di ritenuta, il disco e il saltarello.",
+   "en": "Remove the four screws, the maintaining plate, the date dial and the jumper."
+  },
+  "from": 4,
+  "to": 7,
+  "side": 1
+ },
+ {
+  "id": "quickset",
+  "title": {
+   "it": "Correzione rapida",
+   "en": "Quick correction"
+  },
+  "note": {
+   "it": "Togli i rinvii E, C, B, D, la loro guardia e la ruota correttrice.",
+   "en": "Remove transmission wheels E, C, B, D, their guard and the corrector wheel."
+  },
+  "from": 8,
+  "to": 13.9,
+  "side": 1
+ },
+ {
+  "id": "motion",
+  "title": {
+   "it": "Minuteria",
+   "en": "Motion works"
+  },
+  "note": {
+   "it": "Estrai ruota delle ore, ruota dei minuti, ruote della data e pignone calzante.",
+   "en": "Lift out hour wheel, minute wheel, date wheels and cannon pinion."
+  },
+  "from": 14,
+  "to": 18,
+  "side": 1
+ },
+ {
+  "id": "spacer",
+  "title": {
+   "it": "Distanziale e antiurto inferiore",
+   "en": "Spacer and lower shock absorber"
+  },
+  "note": {
+   "it": "Sfila il distanziale, poi molla, rubino di spinta e castone dell’antiurto.",
+   "en": "Remove the spacer, then the shock spring, cap jewel and jewel frame."
+  },
+  "from": 19,
+  "to": 22,
+  "side": 1
+ },
+ {
+  "id": "rotor",
+  "title": {
+   "it": "Massa oscillante",
+   "en": "Oscillating weight"
+  },
+  "note": {
+   "it": "Svita la massa oscillante con il suo cuscinetto.",
+   "en": "Unscrew the oscillating weight with its ball bearing."
+  },
+  "from": 23,
+  "to": 23.9,
+  "side": -1
+ },
+ {
+  "id": "auto",
+  "title": {
+   "it": "Ponte dell’automatico",
+   "en": "Automatic train bridge"
+  },
+  "note": {
+   "it": "Togli il ponte e la seconda ruota di riduzione.",
+   "en": "Remove the bridge and the second reduction wheel."
+  },
+  "from": 24,
+  "to": 26,
+  "side": -1
+ },
+ {
+  "id": "ratchet",
+  "title": {
+   "it": "Ruota a cricchetto",
+   "en": "Ratchet wheel"
+  },
+  "note": {
+   "it": "Scarica la molla prima di togliere la vite e la ruota a cricchetto.",
+   "en": "Let the mainspring down before removing the screw and the ratchet wheel."
+  },
+  "from": 27,
+  "to": 28,
+  "side": -1
+ },
+ {
+  "id": "balance",
+  "title": {
+   "it": "Bilanciere",
+   "en": "Balance"
+  },
+  "note": {
+   "it": "Togli il ponte del bilanciere con bilanciere, spirale e antiurto.",
+   "en": "Remove the balance bridge with balance, hairspring and shock absorber."
+  },
+  "from": 29,
+  "to": 30.9,
+  "side": -1
+ },
+ {
+  "id": "fork",
+  "title": {
+   "it": "Ancora",
+   "en": "Pallet fork"
+  },
+  "note": {
+   "it": "Togli il ponte e poi l’ancora: la molla deve essere scarica.",
+   "en": "Remove the bridge, then the fork: the mainspring must be let down."
+  },
+  "from": 31,
+  "to": 33.9,
+  "side": -1
+ },
+ {
+  "id": "bridge",
+  "title": {
+   "it": "Ponte bariletto e treno",
+   "en": "Barrel and train wheel bridge"
+  },
+  "note": {
+   "it": "Togli tre viti e solleva il ponte con Magic Lever, prima riduzione e rinvii.",
+   "en": "Remove three screws and lift the bridge with Magic Lever, first reduction wheel and winding wheels."
+  },
+  "from": 34,
+  "to": 41.9,
+  "side": -1
+ },
+ {
+  "id": "train",
+  "title": {
+   "it": "Treno del tempo e bariletto",
+   "en": "Going train and barrel"
+  },
+  "note": {
+   "it": "Estrai quarta ruota, terza ruota, cricchetto e bariletto.",
+   "en": "Lift out fourth wheel, third wheel, click and barrel."
+  },
+  "from": 42,
+  "to": 45,
+  "side": -1
+ },
+ {
+  "id": "center",
+  "title": {
+   "it": "Ruota centrale e scappamento",
+   "en": "Centre wheel and escape wheel"
+  },
+  "note": {
+   "it": "Togli il ponte centrale, la ruota di scappamento e la ruota centrale.",
+   "en": "Remove the centre bridge, the escape wheel and the centre wheel."
+  },
+  "from": 46,
+  "to": 49,
+  "side": -1
+ },
+ {
+  "id": "keyless",
+  "title": {
+   "it": "Meccanismo della corona",
+   "en": "Keyless works"
+  },
+  "note": {
+   "it": "Togli molla della bascula, bascula, tiretta, leva di arresto e albero con i pignoni.",
+   "en": "Remove yoke spring, yoke, setting lever, stop lever and the stem with its pinions."
+  },
+  "from": 50,
+  "to": 58,
+  "side": -1
+ },
+ {
+  "id": "plate",
+  "title": {
+   "it": "Platina",
+   "en": "Main plate"
+  },
+  "note": {
+   "it": "Resta la platina con i rubini inferiori. Il rimontaggio segue l’ordine inverso, dalla figura 58 alla 1.",
+   "en": "The main plate with its lower jewels remains. Reassembly runs in reverse, from figure 58 to figure 1."
+  },
+  "from": 58.1,
+  "to": 59,
+  "side": -1
+ }
+]
