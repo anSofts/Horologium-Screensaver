@@ -9,7 +9,7 @@ Verifiche del 26 dicembre 2026 sulla base Horologium 2.1.1, su un Mac Apple Sili
 ## Da verificare su macOS
 
 - Host reale di Impostazioni di Sistema, avvio per inattività, preferenze su disco.
-- Pulsante **Opzioni** nell'host reale: segnalato intermittente, non risolto.
+- Pulsante **Opzioni** nell'host reale: il 26 dicembre, con la build 1, 7 aperture su 36 non hanno mostrato il pannello. Il modulo restituiva la finestra, Impostazioni di Sistema non la presentava. La build 2 riusa la stessa finestra: è una mitigazione, da confermare con `tools/screensaver/options-log.sh`. Se il pannello non compare, chiudi e riapri Impostazioni di Sistema.
 - `Horologium Preview.app` avviata a mano sul nuovo pacchetto: la prova automatica usa la stessa vista ma non l'applicazione.
 - Più monitor, sospensione e ripresa, consumo prolungato.
 - Mac Intel (la slice x86_64 è solo compilata) e versioni di macOS diverse da quella di sviluppo.
