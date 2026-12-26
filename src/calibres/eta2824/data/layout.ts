@@ -36,12 +36,12 @@ export type AxisId = keyof typeof AXES;
 /** Depth ranges below the dial seat, [towards the dial, towards the caseback]. */
 export const DEPTHS = {
   // Dial side: calendar, motion works, keyless works.
-  dialSupport: [0, 0.8], hourWheel: [0.09, 0.31], dateRing: [0.15, 0.38], dateFinger: [0.17, 0.36], interDateWheel: [0.09, 0.31], interDatePinion: [0.32, 0.56], dateDriver: [0.41, 0.54],
+  dialSupport: [0, 0.8], hourWheel: [0.09, 0.3], dateRing: [0.15, 0.38], dateFinger: [0.17, 0.36], interDateWheel: [0.09, 0.31], interDatePinion: [0.32, 0.56], dateDriver: [0.41, 0.54],
   dateJumper: [0.19, 0.36], jumperPlate: [0.02, 0.14], minuteBridge: [0.02, 0.07], minutePinion: [0.1, 0.34], minuteWheel: [0.35, 0.55], cannonGear: [0.325, 0.575], cannonDriver: [0.59, 0.7],
-  settingWheel: [0.4, 1.02], correctorWheel: [0.6, 0.95], correctorFinger: [0.17, 0.36], settingLeverJumper: [0.42, 0.56], settingLever: [0.62, 0.8], yoke: [0.92, 1.1], correctorLever: [1.13, 1.26],
+  settingWheel: [0.4, 1.02], correctorWheel: [0.6, 0.95], correctorFinger: [0.17, 0.36], settingLeverJumper: [0.42, 0.56], settingLever: [0.62, 0.8], yoke: [1.04, 1.19], correctorLever: [1.2, 1.32],
   // Plate and train.
   mainPlate: [0.4, 2.1], flange: [0.8, 1.2], barrel: [1.12, 2.5], barrelTeeth: [2, 2.35], intermediateWheel: [0.95, 1.07], intermediatePinion: [1.9, 2.45], thirdPinion: [0.52, 1.24], thirdWheel: [2.56, 2.68],
-  secondsPinion: [2.4, 2.84], secondsWheel: [2.85, 2.955], escapeWheel: [1.55, 1.68], escapePinion: [2.7, 3.02], palletFork: [1.52, 1.66], roller: [1.5, 1.62], palletBridge: [1.74, 1.99],
+  secondsPinion: [2.4, 2.84], secondsWheel: [2.85, 2.955], escapeWheel: [1.55, 1.68], escapePinion: [2.7, 2.98], palletFork: [1.52, 1.66], roller: [1.5, 1.62], palletBridge: [1.74, 1.99],
   balanceWheel: [2.05, 2.48], hairspring: [2.62, 2.82], balanceBridge: [2.95, 3.34], stopLever: [2.18, 2.34],
   barrelBridge: [2.56, 3.15], trainBridge: [2.99, 3.33], ratchetWheel: [3.2, 3.42], crownWheel: [2.95, 3.4], click: [2.98, 3.2],
   // Self-winding module.
@@ -134,7 +134,7 @@ export const KEYLESS = {
   settingTeeth: 12, correctorTeeth: 19, slidingTeeth: 12,
   /** Fingers of the date corrector (estimate from the drawing of part 35). */
   correctorFingers: 2,
-  settingLever: [10.55, -1.4], leverPin: [10.95, 0], leverCam: [11.35, 1.6],
+  settingLever: [10.55, -1.4], leverPin: [10.95, 0], leverCam: [10.55, 1.66],
   yoke: [9.4, 5.72], correctorLever: [8.8, 2], stopLever: [8.7, 3.19],
   /** Axis of the setting wheel at rest, between the date corrector and the minute wheel. */
   settingWheel: [7.2, -0.13],

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
-import { circle, difference, extrude, lathe, merge, polygon, rod, toShapes, tube, type Pt, type Region } from '../../geometry/PlanGeometry';
+import { circle, difference, extrude, lathe, merge, polygon, rod, slot, toShapes, tube, union, type Pt, type Region } from '../../geometry/PlanGeometry';
 
 /** Construction helpers shared by the calibres whose layers are given as depths below the dial seat, in millimetres. */
 export type Depth = readonly [number, number];
@@ -80,6 +80,12 @@ export const arc = (c: Pt, r: number, a0: number, a1: number, n = 24): Pt[] =>
 /** Smooth centre line through a few points. */
 export const curve = (pts: readonly Pt[], n = 40): Pt[] =>
   new THREE.CatmullRomCurve3(pts.map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'centripetal').getPoints(n).map((v) => [v.x, v.y] as Pt);
+
+/** Region grown by r on every side: room for a part that moves inside a plate. */
+export function grown(pts: readonly Pt[], r: number): Region {
+  const edges = pts.map((p, i) => slot(p, pts[(i + 1) % pts.length], r, 4));
+  return union(polygon(pts), edges[0], ...edges.slice(1));
+}
 
 export interface Kit {
   /** Plate cut out of a layer: extrusion between two depths. */

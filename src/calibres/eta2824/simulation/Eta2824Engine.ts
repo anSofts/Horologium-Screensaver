@@ -57,6 +57,7 @@ export class Eta2824Engine extends WatchEngine implements CalibreEngine {
     this.resetCommon();
     this.correctorAngle = 0;
     this.calendar.reset(0, this.startTime);
+    this.engageSetting(0);
     this.ease(1);
     this.write();
   }
@@ -66,7 +67,7 @@ export class Eta2824Engine extends WatchEngine implements CalibreEngine {
   }
 
   override setCrown(p: CrownPosition): void {
-    if (p !== this.position && p !== 0) this.engageSetting(p);
+    if (p !== this.position) this.engageSetting(p);
     super.setCrown(p);
   }
 
@@ -115,12 +116,12 @@ export class Eta2824Engine extends WatchEngine implements CalibreEngine {
     return h >= NO_QUICK_SET.from || h < NO_QUICK_SET.to;
   }
 
-  /** The setting wheel arrives on its partner with a tooth in a gap: it turns by less than half a pitch. */
-  private engageSetting(p: 1 | 2): void {
+  /** The setting wheel arrives on its partner with a tooth in a gap: it turns by less than half a pitch. At rest it already faces the corrector. */
+  private engageSetting(p: CrownPosition): void {
     const [x, y] = settingAxis(LEVER_ANGLES[p]);
-    const partner = p === 1 ? AXES.corrector : AXES.minuteWheel;
-    const teeth = p === 1 ? KEYLESS.correctorTeeth : this.graph.gear('minuteWheel').teeth;
-    const angle = p === 1 ? this.correctorAngle : this.graph.gear('minuteWheel').phase + this.state.angles.minuteWheel;
+    const partner = p === 2 ? AXES.minuteWheel : AXES.corrector;
+    const teeth = p === 2 ? this.graph.gear('minuteWheel').teeth : KEYLESS.correctorTeeth;
+    const angle = p === 2 ? this.graph.gear('minuteWheel').phase + this.state.angles.minuteWheel : this.correctorAngle;
     const beta = Math.atan2(y - partner[1], x - partner[0]);
     const pitch = TAU / KEYLESS.settingTeeth;
     const wanted = beta + Math.PI + ((beta - angle) * teeth - Math.PI) / KEYLESS.settingTeeth;

@@ -124,6 +124,8 @@ const it = {
   'material.counterBlue': 'Contatore blu scuro',
   'material.handRed': 'Lacca rossa',
   'material.print': 'Stampa bianca',
+  'material.dialSilver': 'Quadrante argento soleil',
+  'material.handBlue': 'Acciaio azzurrato a caldo',
   'material.note': 'Resa visiva del modello, non una specifica {maker}.',
 
   'dim.diameter': 'Diametro',

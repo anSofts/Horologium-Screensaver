@@ -41,6 +41,14 @@ export function settingLeverAngle(travel: number): number {
   const r = Math.hypot(x, y);
   return Math.asin(x / r) - Math.asin(Math.min(1, (x + travel) / r));
 }
+/**
+ * Track that the cam pin of the setting lever follows in the corrector lever, relative to the lever itself:
+ * the slot cut along it is what turns the pull of the stem into the swing of the setting wheel.
+ */
+export const camTrack = (n = 8): Pt[] => [0, 1].flatMap((leg) => Array.from({ length: n + 1 }, (_, i) => {
+  const mix = (v: readonly number[]): number => v[leg] + ((v[leg + 1] - v[leg]) * i) / n;
+  return rotate(rotate(KEYLESS.leverCam, settingLeverAngle(mix(STEM_TRAVEL)), KEYLESS.settingLever), -mix(LEVER_ANGLES), KEYLESS.correctorLever);
+}));
 /** Rotation of the yoke that moves the sliding pinion by `slide` along the stem. */
 export const yokeAngle = (slide: number): number => Math.asin(slide / KEYLESS.yoke[1]);
 

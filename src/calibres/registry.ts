@@ -1,3 +1,4 @@
+import { eta2824Meta } from './eta2824/meta';
 import { eta7750Meta } from './eta7750/meta';
 import { nh35aMeta } from './nh35a/meta';
 import type { CalibreEntry, CalibreId } from './types';
@@ -6,6 +7,7 @@ import type { CalibreEntry, CalibreId } from './types';
 export const CALIBRES: readonly CalibreEntry[] = [
   { meta: nh35aMeta, load: async () => (await import('./nh35a')).nh35a },
   { meta: eta7750Meta, load: async () => (await import('./eta7750')).eta7750 },
+  { meta: eta2824Meta, load: async () => (await import('./eta2824')).eta2824 },
 ];
 
 export const DEFAULT_CALIBRE: CalibreId = 'nh35a';

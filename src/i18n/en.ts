@@ -126,6 +126,8 @@ const en: Record<keyof typeof it, string> = {
   'material.counterBlue': 'Dark blue counter',
   'material.handRed': 'Red lacquer',
   'material.print': 'White print',
+  'material.dialSilver': 'Silver sunburst dial',
+  'material.handBlue': 'Heat-blued steel',
   'material.note': 'Visual rendering of the model, not a {maker} specification.',
 
   'dim.diameter': 'Diameter',

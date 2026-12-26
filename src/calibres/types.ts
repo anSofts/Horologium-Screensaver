@@ -12,13 +12,13 @@ import type { I18nKey } from '../i18n';
 
 /** Contracts that every calibre implements. Shared code (App, interaction, ui) knows calibres only through these. */
 
-export type CalibreId = 'nh35a' | 'eta7750';
+export type CalibreId = 'nh35a' | 'eta7750' | 'eta2824';
 
 export interface CalibreCapabilities {
   chronograph: boolean;
   /** Day of the week next to the date. */
   dayDisplay: boolean;
-  /** 'both' = Magic Lever, 'single' = one direction winds and the other one turns freely. */
+  /** 'both' = either direction winds, 'single' = one direction winds and the other one turns freely. */
   automaticWinding: 'both' | 'single';
   assembly: boolean;
 }
