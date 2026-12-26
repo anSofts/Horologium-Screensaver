@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { expect, it } from 'vitest';
 import { DIAL_SEAT } from '../src/calibres/eta7750/data/layout';
-import { COUNTERS, dial, DIAL, HAND_LEVELS, SECTOR_CENTRE } from '../src/calibres/eta7750/geometry/dialParts';
+import { COUNTERS, dial, DIAL, HAND_LEVELS, LOGO_BOX } from '../src/calibres/eta7750/geometry/dialParts';
 import { raisedLogo } from '../src/geometry/LogoFactory';
 import { LOGO_FINISHES, logoFinish, type LogoFinish } from '../src/materials/LogoFinish';
 
@@ -26,13 +26,16 @@ it('gives the logo a named metal or any colour', () => {
   expect((logoFinish(0x2e6b4f) as THREE.MeshPhysicalMaterial).color.getHex()).toBe(0x2e6b4f);
 });
 
-it('stands in the centre of the sector from 12 to 3 of the 7750, clear of hands, counter and indices', () => {
+it('fills the rectangle chosen on the dial of the 7750, clear of hands, counter and indices', () => {
   const { logo } = dial();
   logo.computeBoundingBox();
-  const middle = logo.boundingBox!.getCenter(new THREE.Vector3());
-  expect(SECTOR_CENTRE).toBeCloseTo(5.496, 3);
-  expect(middle.x).toBeCloseTo(SECTOR_CENTRE, 1);
-  expect(middle.y).toBeCloseTo(SECTOR_CENTRE, 1);
+  const box = logo.boundingBox!;
+  const [middle, size] = [box.getCenter(new THREE.Vector3()), box.getSize(new THREE.Vector3())];
+  expect(Math.abs(middle.x - LOGO_BOX.x)).toBeLessThan(0.01);
+  expect(Math.abs(middle.y - LOGO_BOX.y)).toBeLessThan(0.01);
+  // As wide as the rectangle, and inside it: the width is what limits the size.
+  expect(Math.abs(size.x - LOGO_BOX.width)).toBeLessThan(0.01);
+  expect(size.y).toBeLessThan(LOGO_BOX.height);
   const p = logo.getAttribute('position');
   let [z, hub, counter, index] = [-Infinity, Infinity, Infinity, Infinity];
   for (let i = 0; i < p.count; i++) {
