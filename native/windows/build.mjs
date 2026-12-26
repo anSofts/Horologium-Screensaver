@@ -57,4 +57,9 @@ process.chdir('.build');
 if (windows) run('powershell.exe', '-NoProfile', '-Command',
   'Compress-Archive -Force Horologium Horologium-Windows.zip');
 else run('zip', '-q', '-FS', '-r', 'Horologium-Windows.zip', 'Horologium');
-console.log(resolve('Horologium-Windows.zip'));
+process.chdir('..');
+run('csc', '-nologo', '-optimize+', '-deterministic', '-warnaserror+', '-target:winexe',
+  '-platform:anycpu', '-win32manifest:host.manifest', '-r:System.Windows.Forms.dll',
+  '-r:System.IO.Compression.dll', '-resource:.build/Horologium-Windows.zip,Payload',
+  '-out:.build/Horologium-Setup.exe', 'Setup.cs');
+console.log(resolve('.build/Horologium-Windows.zip'), resolve('.build/Horologium-Setup.exe'));
