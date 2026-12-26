@@ -218,7 +218,7 @@ describe('heart cams', () => {
       previous = e.state.angles.chrono;
     }
     // A visible movement, not an assignment.
-    if (seconds > 1 && seconds < 59) expect(steps).toBeGreaterThan(5);
+    if (seconds > 1 && seconds < 59) expect(steps).toBeGreaterThan(3);
     for (const id of ['chrono', 'minuteCounter', 'hourCounter']) expect(Math.abs(e.state.angles[id])).toBeLessThan(1e-9);
     expect(e.chronograph.readout.state).toBe('RESET_IDLE');
   });

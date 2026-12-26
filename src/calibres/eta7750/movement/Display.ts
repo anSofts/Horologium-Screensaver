@@ -2,8 +2,6 @@ import { chronoSecondHand, COUNTERS, counterHand, counterScale, dial, hourHand, 
 import { counterNumerals, dialPrint } from '../geometry/lettering';
 import type { Eta7750Context } from './Context';
 
-/** Stroke of the pushers, mm. */
-const STROKE = 0.9;
 
 /** Demonstration dial, hands and pushers: they belong to a watch, not to the movement. */
 export function buildDisplay(ctx: Eta7750Context): void {
@@ -31,14 +29,15 @@ export function buildDisplay(ctx: Eta7750Context): void {
   for (const id of ['smallSecondHand', 'minuteCounterHand', 'hourCounterHand']) put(id, small);
 
   const button = pusher();
-  for (const [id, key] of [['pusherStart', 'startPusher'], ['pusherReset', 'resetPusher']] as const) {
+  // Travel in mm: rotation of the lever times the distance of its tab from the pivot.
+  for (const [id, key, stroke] of [['pusherStart', 'startPusher', 1], ['pusherReset', 'resetPusher', 1.24]] as const) {
     const part = ctx.part(id).add(button);
     const [x, y] = part.def.position;
     const r = Math.hypot(x, y);
     part.body.position.z = 0;
     part.body.rotation.z = Math.atan2(y, x);
     ctx.pose(id, (s, body) => {
-      const travel = STROKE * s.chrono[key];
+      const travel = stroke * s.chrono[key];
       body.position.x = (-x / r) * travel;
       body.position.y = (-y / r) * travel;
     });

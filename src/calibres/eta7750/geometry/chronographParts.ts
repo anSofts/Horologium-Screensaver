@@ -25,8 +25,8 @@ const lever = (id: LeverId, d: Depth, hole: number, extra: THREE.BufferGeometry[
 const SWITCHED_DISTANCE = Math.hypot(AXES.oscillating[0], AXES.oscillating[1]);
 export const CHRONO_PITCH = { wheel: (SWITCHED_DISTANCE * 200) / 225, pinion: (SWITCHED_DISTANCE * 25) / 225 } as const;
 
-/** Finger of the chronograph arbor: at zero it has just left the minute-counter driving wheel. */
-export const FINGER = { radius: 2.13, angle: Math.atan2(AXES.minuteDriver[1], AXES.minuteDriver[0]) - 3 * DEG } as const;
+/** Finger of the chronograph arbor. It passes the line of centres before pushing, so that at zero it is already clear of the driving wheel. */
+export const FINGER = { radius: 2.13, angle: Math.atan2(AXES.minuteDriver[1], AXES.minuteDriver[0]) - 10 * DEG } as const;
 
 export function chronoWheel(): { wheel: THREE.BufferGeometry; low: THREE.BufferGeometry; arbor: THREE.BufferGeometry; heart: THREE.BufferGeometry } {
   const rp = CHRONO_PITCH.wheel;
@@ -158,7 +158,9 @@ export const operatingLever = (): THREE.BufferGeometry => {
   const joint = from(LEVERS.reverser.pivot, o);
   return lever('operatingLever', depthOf('operatingLever'), 0.44, [tab(PUSHER_TABS.startStop, o, [4.2, 5.49], 1.05), pin(joint, 0.3, [5.45, 5.9])]);
 };
-export const reverserLever = (): THREE.BufferGeometry => lever('reverser', depthOf('reverser'), 0.31, [], [], 0.12);
+/** Drawn on its exact working outline: rounding the beaks would open the contacts. */
+export const reverserLever = (): THREE.BufferGeometry =>
+  slab(difference(polygon(relative(LEVERS.reverser.outline, LEVERS.reverser.pivot)), circle(0, 0, 0.31, 28)), depthOf('reverser'), 0.015);
 
 export const resetLever = (): THREE.BufferGeometry => {
   const o = LEVERS.resetLever.pivot;

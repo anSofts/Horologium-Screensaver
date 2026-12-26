@@ -1,8 +1,9 @@
 import type { ChronoLogicalState, ChronographControl, ChronographReadout, PusherId } from '../../types';
 import { AXES } from '../data/layout';
-import { CAM_ANGLE, CAM_NOTCH, CAM_STEP, HAMMER_DROP, HEARTS, LEVERS, SWING_JOINT } from '../data/levers';
-import { HOUR_HAMMER_RESET_ANGLE } from '../geometry/hammers';
+import { CAM_ANGLE, CAM_NOTCH, CAM_STEP, HEARTS, LEVERS, LINKAGE, SWING_JOINT } from '../data/levers';
+import { DETENT_RESET_ANGLE, HAMMER_RESET_ANGLE, HOUR_FACE, HOUR_HAMMER_RESET_ANGLE, JOINT_RESET, SWING_FACES, hourHammerPivot, rotate } from '../geometry/hammers';
 import { heartOutline } from '../geometry/heart';
+import { pushCam, release, resetCam, RESET_STROKE, type CamStroke } from './CamDrive';
 import { HeartReset } from './HeartReset';
 import type { ChronoPose } from './state';
 
@@ -19,17 +20,35 @@ export type CamPosition = 'reset' | 'stopped' | 'running';
 
 /** Pusher stroke at normal speed, seconds. Declared estimates: no source gives them. */
 const STROKE = { press: 0.11, hold: 0.05, release: 0.13 };
-/** Part of the pusher stroke during which a lever turns the cam; before it the free play is taken up. */
-const CAM_DRIVE = [0.32, 0.88] as const;
 /** Fall of the hammer under its spring, seconds. */
 const HAMMER_FALL = 0.028;
+/** Fall of the brake under its spring, seconds: long enough not to reach the wheel when the cam only passes by. */
+const BRAKE_FALL = 0.04;
 /** Longest internal step, seconds: the levers and the train advance together in these slices. */
 const SLICE = 1 / 500;
 const INHIBITED_FOR = 1.6;
 /** Radial travel of the upper pivot of the oscillating pinion, as lever rotation. */
 const CLUTCH_SWING = 4 * DEG;
-/** Finger of the chronograph arbor: it touches the driving wheel this long before the full minute, and the jumper finishes the step. */
-export const MINUTE_STEP = { from: 58.2, snap: 59.92, pushed: 0.52 } as const;
+/**
+ * Step of the minute counter: second of the minute and part of a tooth pushed by the finger, solved on the
+ * drawn outlines of finger and driving wheel. Past half a tooth the jumper finishes the step by itself.
+ */
+export const MINUTE_STEP: readonly (readonly [second: number, tooth: number])[] = [[58.08, 0], [58.3, 0.078], [58.6, 0.176], [58.9, 0.27], [59.2, 0.358], [59.5, 0.44], [59.8, 0.51], [59.9, 0.524], [59.97, 1], [60, 1]];
+/** Largest roll of the double hammer on its joint. */
+const SWING_LIMIT = 0.12;
+/** Pusher travel against stroke of the hour hammer. The first half is the contact with its lever, the end is a declared simplification. */
+const HOUR_STRIKE: readonly (readonly [number, number])[] = [[0.44, 0], [0.6, 0.29], [0.7, 0.47], [0.82, 0.68], [0.99, 1]];
+
+/** Value read on a table of straight segments. */
+function along(table: readonly (readonly [number, number])[], v: number): number {
+  if (v <= table[0][0]) return table[0][1];
+  for (let i = 1; i < table.length; i++) {
+    const [a0, b0] = table[i - 1];
+    const [a1, b1] = table[i];
+    if (v <= a1) return b0 + ((b1 - b0) * (v - a0)) / (a1 - a0);
+  }
+  return table[table.length - 1][1];
+}
 
 interface Push {
   id: PusherId;
@@ -58,6 +77,12 @@ export class Chronograph implements ChronographControl {
   private position: CamPosition = 'reset';
   private push: Push | null = null;
   private queued: PusherId | null = null;
+  /** Levers of the current stroke and the position they had reached at its end. */
+  private stroke: CamStroke = { cam: 0, reverser: 0, lever: 0 };
+  private strokeEnd: CamStroke | null = null;
+  private swing = 0;
+  /** 1 = brake lifted, 0 = on the wheel. */
+  private brake = 1;
   /** 0 = lifted, 1 = resting on the hearts. */
   private drop = 1;
   private inhibitedTimer = 0;
@@ -80,12 +105,17 @@ export class Chronograph implements ChronographControl {
   }
 
   get moving(): boolean {
-    return this.push !== null || this.queued !== null || this.inhibitedTimer > 0 || Math.abs(this.drop - this.dropAllowed()) > 1e-6;
+    return this.active || this.inhibitedTimer > 0;
+  }
+
+  /** A spring is still closing the gap left by the cam. */
+  private get settling(): boolean {
+    return Math.abs(this.drop - this.dropAllowed()) > 1e-6 || Math.abs(this.brake - this.brakeLift()) > 1e-6;
   }
 
   /** Levers still in motion, i.e. the interval that must be integrated in slices. */
   private get active(): boolean {
-    return this.push !== null || this.queued !== null || Math.abs(this.drop - this.dropAllowed()) > 1e-6;
+    return this.push !== null || this.queued !== null || this.settling;
   }
 
   get coupled(): boolean {
@@ -93,7 +123,7 @@ export class Chronograph implements ChronographControl {
   }
 
   get braked(): boolean {
-    return this.brakeLift() < 0.2;
+    return this.brake < 0.05;
   }
 
   /** True while the hour-counter disc is free of its lock. */
@@ -129,6 +159,10 @@ export class Chronograph implements ChronographControl {
     this.camAngle = CAM_ANGLE.reset;
     this.position = 'reset';
     this.push = null;
+    this.stroke = { cam: 0, reverser: 0, lever: 0 };
+    this.strokeEnd = null;
+    this.swing = 0;
+    this.brake = 1;
     this.queued = null;
     this.drop = 1;
     this.inhibitedTimer = 0;
@@ -172,6 +206,11 @@ export class Chronograph implements ChronographControl {
     return ramp(Math.abs(this.cam), 0.08, 0.5);
   }
 
+  /** Rotation of the detent shaft, whose head follows the slot of the cam. */
+  private detent(): number {
+    return (this.cam < 0 ? -38 : -32) * DEG * this.cam;
+  }
+
   /** Top level: the hammer may fall only past the middle position, towards reset. */
   private dropAllowed(): number {
     return ramp(-this.cam, 0.45, 0.95);
@@ -204,6 +243,7 @@ export class Chronograph implements ChronographControl {
     // The arm of the reset lever finds the cam only in the middle position; while running it passes in front of it.
     else if (from === 'stopped') to = 'reset';
     this.push = { id, time: 0, from, to };
+    this.strokeEnd = null;
     if (id === 'reset' && from === 'running') this.inhibitedTimer = INHIBITED_FOR * Math.max(this.leverSpeed, 0.05);
   }
 
@@ -212,11 +252,11 @@ export class Chronograph implements ChronographControl {
     if (p) {
       p.time += dt;
       const u = this.travel();
-      if (p.from !== p.to && this.position !== p.to) {
-        const f = clamp01((u - CAM_DRIVE[0]) / (CAM_DRIVE[1] - CAM_DRIVE[0]));
-        this.camAngle = CAM_ANGLE[p.from] + (CAM_ANGLE[p.to] - CAM_ANGLE[p.from]) * f;
+      if (p.id === 'startStop') this.driveUpper(p, u);
+      else if (this.position === 'stopped') {
+        this.camAngle = resetCam(RESET_STROKE * u);
         // The jumper has dropped into the new notch: from here on the cam stays, whatever the lever does.
-        if (f >= 1) this.position = p.to;
+        if (u >= 1) this.position = 'reset';
       }
       if (p.time >= STROKE.press + STROKE.hold + STROKE.release) {
         this.push = null;
@@ -230,7 +270,24 @@ export class Chronograph implements ChronographControl {
     const allowed = this.dropAllowed();
     // The cam lifts the hammer positively; only the fall is left to the spring.
     this.drop = this.drop > allowed ? allowed : Math.min(allowed, this.drop + dt / HAMMER_FALL);
+    // The cam also lifts the brake positively and leaves its fall to the spring.
+    const lifted = this.brakeLift();
+    this.brake = this.brake < lifted ? lifted : Math.max(lifted, this.brake - dt / BRAKE_FALL);
     this.driveHearts();
+  }
+
+  /** Upper pusher: while it goes down the beak turns the cam, while it comes back the cam stays. */
+  private driveUpper(p: Push, u: number): void {
+    if (this.strokeEnd) {
+      this.stroke = release(this.strokeEnd, u);
+      return;
+    }
+    this.stroke = pushCam(CAM_ANGLE[p.from], p.to === 'running' ? 'running' : 'stopped', u);
+    this.camAngle = this.stroke.cam;
+    if (u >= 1) {
+      this.strokeEnd = this.stroke;
+      this.position = p.to;
+    }
   }
 
   /** Rotation of the seconds train handed over by the parts that are engaged now. */
@@ -240,43 +297,79 @@ export class Chronograph implements ChronographControl {
     if (this.hourFree) this.hourSeconds += seconds;
   }
 
-  /** Distance of the hammer faces from the arbors, from the rotation of the hammer. */
-  private faceHeight(): number {
-    const p = LEVERS.hammer.pivot;
-    const x = SWING_JOINT[0] - p[0];
-    const y = SWING_JOINT[1] - p[1];
-    const height = (a: number): number => x * Math.cos(a) - y * Math.sin(a);
-    return height(this.drop * HAMMER_DROP) - height(HAMMER_DROP);
+  /**
+   * Line of a hammer face: angle of its normal and distance from the arbor of the heart. The hammer turns
+   * about its own pivot, so the face is square to the hearts only at the very end of the fall.
+   */
+  private face(which: 'chrono' | 'minute', swing: number): { angle: number; height: number } {
+    const hammer = this.drop * HAMMER_RESET_ANGLE;
+    const angle = hammer - HAMMER_RESET_ANGLE + swing;
+    const joint = rotate(SWING_JOINT, hammer, LEVERS.hammer.pivot);
+    const axis = which === 'chrono' ? AXES.center : AXES.minuteCounter;
+    const height = (joint[0] - axis[0]) * Math.cos(angle) + (joint[1] - axis[1]) * Math.sin(angle) + SWING_FACES[which].x - JOINT_RESET[0];
+    return { angle, height };
+  }
+
+  /** Room left between a face and its heart, negative when the heart has to give way. */
+  private room(which: 'chrono' | 'minute', heart: number, swing: number): number {
+    const f = this.face(which, swing);
+    return f.height - this.heart[which].heightAt(heart - f.angle);
   }
 
   private driveHearts(): void {
-    const lift = this.faceHeight();
-    if (this.drop > 0) {
-      const chrono = this.heart.chrono;
-      const minute = this.heart.minute;
-      const a = Number.isNaN(this.chronoHeart) ? this.freeChronoAngle() : this.chronoHeart;
-      const m = Number.isNaN(this.minuteHeart) ? this.freeMinuteAngle() : this.minuteHeart;
-      this.chronoHeart = chrono.push(a, chrono.rest + lift);
-      this.minuteHeart = minute.push(m, minute.rest + lift);
-      if (this.drop >= 1 - 1e-9) this.seconds = 0;
-    }
-    if (this.drop <= 0 || this.drop >= 1 - 1e-9) {
+    if (this.drop > 0 && this.drop < 1) {
+      let a = Number.isNaN(this.chronoHeart) ? this.freeChronoAngle() : this.chronoHeart;
+      let m = Number.isNaN(this.minuteHeart) ? this.freeMinuteAngle() : this.minuteHeart;
+      for (let pass = 0; pass < 6; pass++) {
+        this.swing = this.balance(a, m);
+        const fa = this.face('chrono', this.swing);
+        const fm = this.face('minute', this.swing);
+        a = this.heart.chrono.push(a - fa.angle, fa.height) + fa.angle;
+        m = this.heart.minute.push(m - fm.angle, fm.height) + fm.angle;
+      }
+      this.chronoHeart = a;
+      this.minuteHeart = m;
+    } else {
+      if (this.drop >= 1) this.seconds = 0;
+      this.swing = 0;
       this.chronoHeart = NaN;
       this.minuteHeart = NaN;
     }
     const strike = this.hourStrike();
-    if (strike > 0) {
-      const hour = this.heart.hour;
+    if (strike > 0 && strike < 1) {
+      const pivot = hourHammerPivot(this.detent());
+      const angle = HOUR_HAMMER_RESET_ANGLE * (strike - 1);
+      const c = AXES.hourCounter;
+      const height = (pivot[0] - c[0]) * Math.cos(angle) + (pivot[1] - c[1]) * Math.sin(angle) + HOUR_FACE.x - hourHammerPivot(DETENT_RESET_ANGLE)[0];
       const h = Number.isNaN(this.hourHeart) ? this.freeHourAngle() : this.hourHeart;
-      this.hourHeart = hour.push(h, hour.rest + (1 - strike) * 3.2);
-      if (strike >= 1 - 1e-9) this.hourSeconds = 0;
+      this.hourHeart = this.heart.hour.push(h - angle, height) + angle;
+    } else {
+      if (strike >= 1) this.hourSeconds = 0;
+      this.hourHeart = NaN;
     }
-    if (strike <= 0 || strike >= 1 - 1e-9) this.hourHeart = NaN;
   }
 
-  /** Stroke of the hour hammer: it follows the reset button, and only where the detent has placed its pivot within reach. */
+  /** The double hammer rolls on its joint until both hearts share the push. */
+  private balance(chrono: number, minute: number): number {
+    const difference = (swing: number): number => this.room('chrono', chrono, swing) - this.room('minute', minute, swing);
+    if (this.room('chrono', chrono, 0) >= 0 && this.room('minute', minute, 0) >= 0) return 0;
+    let lo = -SWING_LIMIT;
+    let hi = SWING_LIMIT;
+    const up = difference(lo) < difference(hi);
+    for (let i = 0; i < 18; i++) {
+      const mid = (lo + hi) / 2;
+      if (difference(mid) < 0 === up) lo = mid;
+      else hi = mid;
+    }
+    return (lo + hi) / 2;
+  }
+
+  /**
+   * Stroke of the hour hammer: it follows the reset button from the point at which its lever reaches it.
+   * While the chronograph runs the detent has moved its pivot away, and the lever passes in front of it.
+   */
   private hourStrike(): number {
-    return this.push?.id === 'reset' && this.cam < -0.5 ? ramp(this.travel(), 0.62, 0.96) : 0;
+    return this.push?.id === 'reset' && this.push.from !== 'running' ? along(HOUR_STRIKE, this.travel()) : 0;
   }
 
   // ---- counters ----------------------------------------------------------------------------
@@ -289,10 +382,7 @@ export class Chronograph implements ChronographControl {
   private minuteTeeth(): number {
     const whole = Math.floor(this.seconds / 60 + 1e-9);
     const s = this.seconds - whole * 60;
-    if (s <= MINUTE_STEP.from) return whole;
-    if (s < MINUTE_STEP.snap) return whole + (MINUTE_STEP.pushed * (s - MINUTE_STEP.from)) / (MINUTE_STEP.snap - MINUTE_STEP.from);
-    const v = clamp01((s - MINUTE_STEP.snap) / (60 - MINUTE_STEP.snap));
-    return whole + MINUTE_STEP.pushed + (1 - MINUTE_STEP.pushed) * v;
+    return whole + along(MINUTE_STEP, s);
   }
 
   private freeMinuteAngle(): number {
@@ -320,23 +410,21 @@ export class Chronograph implements ChronographControl {
     const o = this.pose;
     const u = this.travel();
     const p = this.push;
-    const start = p?.id === 'startStop' ? u : 0;
+    // The pusher follows its lever, which the cam stops earlier when the chronograph is stopped.
+    const start = p?.id === 'startStop' ? u * (p.to === 'stopped' ? LINKAGE.stopTravel : 1) : 0;
     const reset = p?.id === 'reset' ? u : 0;
     o.cam = this.camAngle;
-    o.hammer = this.drop * HAMMER_DROP;
-    // Rolls a little on its joint while the two hearts are still at different heights.
-    const uneven = this.heart.chrono.heightAt(this.chronoAngle) - this.heart.minute.heightAt(this.minuteAngle);
-    o.swing = this.drop > 0 && this.drop < 1 ? 0.12 * Math.sin(Math.PI * this.drop) * Math.max(-1, Math.min(1, uneven)) : 0;
+    o.hammer = this.drop * HAMMER_RESET_ANGLE;
+    o.swing = this.swing;
     o.hammerSpring = 0.03 * this.drop;
     const e = this.engagement();
     o.clutchLever = -CLUTCH_SWING * e;
     o.pinionTilt = pinionOffset(CLUTCH_SWING * (1 - e));
-    o.brake = -3.3 * DEG * this.brakeLift();
-    o.detent = (this.cam < 0 ? -38 : -32) * DEG * this.cam;
-    o.operatingLever = -6.4 * DEG * start;
-    const pushing = ramp(start, CAM_DRIVE[0], CAM_DRIVE[1]);
-    o.reverser = (p?.from === 'running' ? 10 : -14) * DEG * pushing;
-    o.resetLever = 13 * DEG * reset;
+    o.brake = -3.3 * DEG * this.brake;
+    o.detent = this.detent();
+    o.operatingLever = p?.id === 'startStop' ? this.stroke.lever : 0;
+    o.reverser = p?.id === 'startStop' ? this.stroke.reverser : 0;
+    o.resetLever = RESET_STROKE * reset;
     o.hourResetLever = 12 * DEG * reset;
     const between = Math.abs(this.cam - Math.round(this.cam));
     o.camJumper = (CAM_NOTCH.depth * Math.sin(Math.PI * between)) / 10.4;
