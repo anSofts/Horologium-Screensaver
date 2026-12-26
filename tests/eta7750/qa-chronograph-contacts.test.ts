@@ -202,4 +202,21 @@ describe('chronograph contacts measured on the meshes', () => {
   it('the brake never touches the wheel while the cam passes from reset to running', () => {
     expect(Math.min(...during('reset', 'startStop', 'brakeLever', 'chronoWheel', 5.7))).toBeGreaterThan(0.05);
   });
+
+  it('every follower stays out of the cam during all four pushes', () => {
+    const pairs = [['clutchLever', 6], ['hammer', 6.4], ['camJumper', 5.6], ['brakeLever', 5.7]] as const;
+    for (const [from, id] of [['reset', 'startStop'], ['stopped', 'startStop'], ['running', 'startStop'], ['stopped', 'reset']] as const) {
+      for (const [part, depth] of pairs) {
+        const worst = Math.min(...during(from, id, part, 'camAssembly', depth));
+        expect(worst, `${part}, ${id} from ${from}`).toBeGreaterThan(-0.03);
+      }
+    }
+  });
+
+  it('the cam carries the hammer while it is lifted', () => {
+    for (const s of ['stopped', 'running'] as const) {
+      go(s);
+      expect(gap('hammer', 'camAssembly', 6.4), s).toBeLessThan(0.05);
+    }
+  });
 });

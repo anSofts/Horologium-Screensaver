@@ -27,7 +27,9 @@ const BRAKE_FALL = 0.04;
 /** Longest internal step, seconds: the levers and the train advance together in these slices. */
 const SLICE = 1 / 500;
 const INHIBITED_FOR = 1.6;
-/** Radial travel of the upper pivot of the oscillating pinion, as lever rotation. */
+/** Rotation of the clutch lever against the cam angle, degrees: the lever leans on the nose of the middle level. */
+const CLUTCH: readonly (readonly [number, number])[] = [[-13.5, 0.25], [-10.5, 0.45], [-7.5, 0.62], [-4.5, 0.42], [-1.5, 0.05], [0, 0], [1.5, -0.58], [4.5, -1.27], [7.5, -2.08], [10.5, -2.9], [12, -3.3], [13.5, -4]];
+/** Rotation of the clutch lever between disengaged and meshed. */
 const CLUTCH_SWING = 4 * DEG;
 /**
  * Step of the minute counter: second of the minute and part of a tooth pushed by the finger, solved on the
@@ -196,9 +198,9 @@ export class Chronograph implements ChronographControl {
     return this.camAngle / CAM_STEP;
   }
 
-  /** Middle level: the nose frees the clutch lever only close to the running position. */
+  /** Middle level: its nose lets the clutch lever come in as the cam turns; 1 = meshed. */
   private engagement(): number {
-    return ramp(this.cam, 0.35, 0.95);
+    return -along(CLUTCH, this.camAngle / DEG) / 4;
   }
 
   /** Bottom level: the nose of the brake falls into its slot only around the middle position. */

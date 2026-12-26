@@ -127,7 +127,7 @@ export function camAssembly(): { lower: THREE.BufferGeometry; middle: THREE.Buff
   return {
     lower: level3('camLower', difference(union(polygon(relative(LEVERS.camLower.outline, CAM_AXIS)), land), ...notches), 0.015),
     middle: merge([level3('camMiddle', leverPlan('camMiddle', 0.3), 0.02), ring(O, 0.5, 1, [5.81, 5.86])]),
-    upper: merge([level3('camUpper', leverPlan('camUpper', 0.3), 0.02), ring(O, 0.5, 1, [6.23, 6.28]), pin([-1.05, -1.7], 0.14, [6.4, 6.52]), pin([1, 1.6], 0.14, [6.4, 6.52])]),
+    upper: merge([level3('camUpper', polygon(relative(LEVERS.camUpper.outline, CAM_AXIS)), 0.02), ring(O, 0.5, 1, [6.23, 6.28]), pin([-1.05, -1.7], 0.14, [6.4, 6.52]), pin([1, 1.6], 0.14, [6.4, 6.52])]),
   };
 }
 
@@ -139,7 +139,7 @@ export function camJumper(): { body: THREE.BufferGeometry; blade: THREE.BufferGe
   return {
     body: slab(difference(plate([...o.slice(0, 6), ...o.slice(10)], 0.35), circle(0, 0, 0.44, 28), slot([second[0] - 0.1, second[1] - 0.1], [second[0] + 0.1, second[1] + 0.1], 0.44)), d),
     // The nose of the elastic arm stands in a notch of the cam.
-    blade: slab(polygon([[o[5][0] - 0.02, o[5][1] - 0.3], o[5], [nose[0] - 0.42, nose[1] - 0.62], [nose[0], nose[1] - 0.06], [nose[0], nose[1] + 0.06], [nose[0] - 0.42, nose[1] + 0.6], [nose[0] - 0.72, nose[1] + 0.72], [nose[0] - 0.74, nose[1] - 0.6], [o[10][0], o[10][1]], [o[10][0] - 0.02, o[10][1] - 0.4]]), d, 0.015),
+    blade: slab(polygon([[o[5][0] - 0.02, o[5][1] - 0.3], o[5], [nose[0] - 0.42, nose[1] - 0.26], [nose[0], nose[1] - 0.02], [nose[0], nose[1] + 0.02], [nose[0] - 0.42, nose[1] + 0.26], [nose[0] - 0.72, nose[1] + 0.72], [nose[0] - 0.74, nose[1] - 0.6], [o[10][0], o[10][1]], [o[10][0] - 0.02, o[10][1] - 0.4]]), d, 0.015),
   };
 }
 

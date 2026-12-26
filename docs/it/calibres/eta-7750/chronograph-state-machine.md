@@ -112,7 +112,7 @@ Semplificazioni dichiarate:
 
 - **Martello delle ore.** Parte quando la sua leva lo raggiunge, al 44 % della corsa. Da lì la sua corsa segue una tabella, e alla fine resta fra i due un gioco fino a circa 0,13 mm.
 - **Molla delle ore.** Non si flette, quindi il martello ne attraversa il braccio durante la corsa di azzeramento.
-- **Altre coppie.** Seguono l'angolo della camma e non sono risolte. Le compenetrazioni massime misurate sono 0,10 mm per lo scatto della camma, 0,06 mm per la leva d'innesto e 0,04 mm per il martello contro la camma. La leva di azzeramento entra nel comando delle ore per circa 0,4 mm, e la leva d'innesto nella sua molla per circa 0,2 mm.
+- **Altri pezzi mossi dalla camma.** La leva d'innesto segue una tabella di contatto con il livello intermedio, e il bordo del livello superiore che sostiene il martello è modellato sul martello stesso. Scatto e freno seguono l'angolo della camma con funzioni semplici. Un test mantiene la compenetrazione di tutti e quattro sotto 0,03 mm in ogni spinta. Restano due coppie non risolte. La leva di azzeramento entra nel comando delle ore per circa 0,4 mm, e la leva d'innesto nella sua molla per circa 0,2 mm.
 
 ## Contatori
 

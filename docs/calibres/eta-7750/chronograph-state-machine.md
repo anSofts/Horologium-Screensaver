@@ -112,7 +112,7 @@ Declared simplifications:
 
 - **Hour hammer.** It starts when its lever reaches it, at 44 % of the travel. After that its stroke follows a table, and a gap of up to about 0.13 mm remains between the two at the end.
 - **Hour spring.** It does not bend, so the hammer passes through its arm during the reset stroke.
-- **Other pairs.** They follow the angle of the cam and are not solved. The largest penetrations measured are 0.10 mm for the cam jumper, 0.06 mm for the clutch lever and 0.04 mm for the hammer against the cam. The reset lever enters the hour reset lever by about 0.4 mm, and the clutch lever its spring by about 0.2 mm.
+- **Other followers of the cam.** The clutch lever follows a table of contact with the middle level, and the edge of the upper level that carries the hammer is shaped on the hammer itself. Cam jumper and brake follow the angle of the cam by simple functions. A test keeps the penetration of all four under 0.03 mm during every push. Two pairs remain unsolved. The reset lever enters the hour reset lever by about 0.4 mm, and the clutch lever its spring by about 0.2 mm.
 
 ## Counters
 
