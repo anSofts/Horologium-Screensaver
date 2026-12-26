@@ -4,6 +4,16 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [2.1.1] - 2026-12-26
+
+### Changed
+
+- The Horologium logo stands in relief on the three dials: satin white on the NH35A, steel on the 7750 and heat-blued on the 2824-2. It takes the place of the printed name. Mechanics and hands are unchanged.
+
+### Added
+
+- Shared 3D logo that can be placed at any size on a dial, in a choice of finishes.
+
 ## [2.1.0] - 2026-12-26
 
 Third calibre, the ETA 2824-2, and a landing page with an address for each calibre. The maintainer approved the mechanics of the 2824-2 on 26 December 2026.
@@ -63,6 +73,7 @@ First public release, with the TMI NH35A calibre.
 - Kinematic, geometric and structural tests.
 - Documentation in English and Italian.
 
+[2.1.1]: https://github.com/anSofts/horologium/releases/tag/v2.1.1
 [2.1.0]: https://github.com/anSofts/horologium/releases/tag/v2.1.0
 [2.0.0]: https://github.com/anSofts/horologium/releases/tag/v2.0.0
 [1.0.0]: https://github.com/anSofts/horologium/releases/tag/v1.0.0

@@ -44,7 +44,8 @@ for (const { slug, meta } of CATALOGUE) {
   await app.load(() => undefined);
   app.setQuality('ultra');
   app.setSystemTime(false);
-  app.setHandTime(10 * 3600 + 8 * 60);
+  // At eight past ten the minute hand would cover the logo of the 7750.
+  app.setHandTime(meta.id === 'eta7750' ? 7 * 3600 + 52 * 60 : 10 * 3600 + 8 * 60);
   // Until the seconds hand is clear of the hours and of the date.
   for (let i = 0; i < 360; i++) app.frame(0.1);
   app.setPlaying(false);
