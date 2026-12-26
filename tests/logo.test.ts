@@ -66,6 +66,5 @@ it('stands between the hands and the triangle of the NH35A, under the hour hand'
   expect(max.y).toBeLessThan(dims.dial.triangle.inner - 0.5);
   expect(min.y).toBeGreaterThan(2);
   expect(max.z).toBeLessThan(hour.position[2] - 0.2);
-  // Hands and logo share one metal, which no other calibre uses.
-  expect(hour.material).toBe(logoFinish('darkSteel'));
+  for (const id of ['hourHand', 'minuteHand', 'secondHand']) expect(data.find((c) => c.id === id)!.material).toBe('hand');
 });
