@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CALIBRES, calibreEntry, calibreFromSearch, DEFAULT_CALIBRE, urlForCalibre } from '../src/calibres/registry';
+import { CALIBRES, calibreEntry, calibreFromSearch, DEFAULT_CALIBRE } from '../src/calibres/registry';
 import type { ChronoLogicalState, LessonSpec, PusherId } from '../src/calibres/types';
 import { gearTrain } from '../src/data';
 import { t, setCalibreTexts, setLang } from '../src/i18n';
@@ -25,12 +25,6 @@ describe('registry', () => {
     expect(DEFAULT_CALIBRE).toBe('nh35a');
     for (const search of ['', '?debug', '?calibre=', '?calibre=nh36', '?calibre=__proto__']) expect(calibreFromSearch(search), search).toBe('nh35a');
     for (const { meta } of CALIBRES) expect(calibreFromSearch(`?debug&calibre=${meta.id}`)).toBe(meta.id);
-  });
-  it('writes the address without touching the rest of it', () => {
-    const base = 'https://example.org/horologium/?debug=1#part';
-    const other = urlForCalibre(base, 'eta7750');
-    expect(other).toBe('https://example.org/horologium/?debug=1&calibre=eta7750#part');
-    expect(urlForCalibre(other, 'nh35a')).toBe(base);
   });
 });
 

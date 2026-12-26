@@ -29,6 +29,7 @@ const it = {
   'action.settings': 'Impostazioni',
   'action.fullscreen': 'Schermo intero',
   'action.exitFullscreen': 'Esci da schermo intero',
+  'action.home': 'Tutti i calibri',
   'action.language': 'Lingua',
   'action.tour': 'Visita guidata',
   'action.modes': 'Modalità di visualizzazione',

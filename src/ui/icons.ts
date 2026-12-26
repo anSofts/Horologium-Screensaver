@@ -17,6 +17,7 @@ const paths = {
   tour: '<circle cx="10" cy="10" r="6.75"/><path d="m12.8 7.2-1.6 4-4 1.6 1.6-4z"/>',
   panelLeft: '<path d="M3.5 4.5h13v11h-13zM8 4.5v11"/>',
   panelRight: '<path d="M3.5 4.5h13v11h-13zM12 4.5v11"/>',
+  grid: '<path d="M4 4h4.5v4.5H4zM11.5 4H16v4.5h-4.5zM4 11.5h4.5V16H4zM11.5 11.5H16V16h-4.5z"/>',
   list: '<path d="M7 5.5h9.5M7 10h9.5M7 14.5h9.5M3.5 5.5h.5M3.5 10h.5M3.5 14.5h.5"/>',
   info: '<circle cx="10" cy="10" r="6.75"/><path d="M10 9.25v4M10 6.5v.5"/>',
   visible: '<path d="M2.5 10S5.2 5.25 10 5.25 17.5 10 17.5 10 14.8 14.75 10 14.75 2.5 10 2.5 10z"/><circle cx="10" cy="10" r="2.25"/>',

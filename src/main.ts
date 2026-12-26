@@ -1,7 +1,8 @@
 import { App } from './App';
-import { calibreEntry, calibreFromSearch, DEFAULT_CALIBRE, urlForCalibre } from './calibres/registry';
+import { calibreEntry, DEFAULT_CALIBRE } from './calibres/registry';
 import type { CalibreDefinition } from './calibres/types';
-import { t } from './i18n';
+import { setLang, t } from './i18n';
+import { calibreFromPath, langFromSearch, urlForCalibre, urlForLang } from './routes';
 import { UserInterface } from './ui/UserInterface';
 import './styles/annotations.css';
 
@@ -33,7 +34,7 @@ function createApp(root: HTMLElement, viewport: HTMLElement, definition: Calibre
 
 /** The calibre named in the address, or the default one when it cannot be loaded. */
 async function firstDefinition(): Promise<{ definition: CalibreDefinition; failed: boolean }> {
-  const wanted = calibreFromSearch(location.search);
+  const wanted = calibreFromPath(location.pathname) ?? DEFAULT_CALIBRE;
   try {
     return { definition: await calibreEntry(wanted).load(), failed: false };
   } catch (error) {
@@ -45,6 +46,7 @@ async function firstDefinition(): Promise<{ definition: CalibreDefinition; faile
 
 /** Start-up: the interface needs the application state, the application needs the interface's viewport. */
 async function start(root: HTMLElement): Promise<void> {
+  setLang(langFromSearch(location.search));
   const viewport = document.createElement('div');
   viewport.style.cssText = 'position:absolute;inset:0';
   let first: Awaited<ReturnType<typeof firstDefinition>>;
@@ -56,6 +58,7 @@ async function start(root: HTMLElement): Promise<void> {
   }
   const app = createApp(root, viewport, first.definition);
   if (!app) return;
+  app.setLang(langFromSearch(location.search));
   if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug')) window.__horologium = app;
   const ui = new UserInterface(root, app);
   ui.viewport.append(viewport);
@@ -70,17 +73,28 @@ async function start(root: HTMLElement): Promise<void> {
     return;
   }
   ui.setLoading(1, true);
-  const syncAddress = (): void => {
-    const url = urlForCalibre(location.href, app.state.calibre);
-    if (url !== location.href) history.replaceState(history.state, '', url);
+  /** The address follows the calibre on screen and the language; only a calibre makes a step of the history. */
+  const syncAddress = (step: boolean): void => {
+    const { calibre, lang } = app.state;
+    const url = urlForLang(urlForCalibre(location.href, calibre), lang);
+    if (url === location.href) return;
+    if (step && calibreFromPath(location.pathname) !== calibre) history.pushState(null, '', url);
+    else history.replaceState(null, '', url);
   };
-  // An unknown or superfluous value does not stay in the address.
-  syncAddress();
-  app.on('change', (keys) => { if (keys.has('calibre')) syncAddress(); });
+  syncAddress(false);
+  app.on('change', (keys) => { if (keys.has('calibre') || keys.has('lang')) syncAddress(true); });
+  // Back and forward between calibres. The landing page is another document: the browser goes there by itself.
+  window.addEventListener('popstate', () => {
+    const id = calibreFromPath(location.pathname);
+    if (!id) return;
+    // The language is a preference: it does not go back with the history.
+    void app.setCalibre(id).then(() => { if (app.state.switching === null) syncAddress(false); });
+  });
   if (first.failed) app.notify('calibreFailed');
   root.inert = false;
   let last = performance.now();
   let lostFor = 0;
+  let request = 0;
   const loop = (now: number): void => {
     const dt = (now - last) / 1000;
     last = now;
@@ -91,9 +105,15 @@ async function start(root: HTMLElement): Promise<void> {
     }
     app.frame(dt);
     ui.update(dt);
-    requestAnimationFrame(loop);
+    request = requestAnimationFrame(loop);
   };
-  requestAnimationFrame(loop);
+  request = requestAnimationFrame(loop);
+  // A browser may keep a page that was left, to come back to it quickly, and with it the memory of the graphics card.
+  window.addEventListener('pagehide', () => {
+    cancelAnimationFrame(request);
+    app.dispose();
+  }, { once: true });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 }
 
 const root = document.getElementById('app');

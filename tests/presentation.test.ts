@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { CALIBRES, urlForCalibre } from '../src/calibres/registry';
+import { CALIBRES } from '../src/calibres/registry';
 import type { CalibreDefinition, CalibreMovement } from '../src/calibres/types';
 import { CameraManager, freeArea } from '../src/core/CameraManager';
 import { ExplodedViewManager } from '../src/interaction/ExplodedViewManager';
@@ -150,9 +150,4 @@ describe('framing beside the panels', () => {
     const n = c.camera.projectionMatrix.elements;
     expect(n[5] / n[0]).toBeCloseTo(500 / 900, 9);
   });
-});
-
-it('leaves an address without the calibre parameter as it is', () => {
-  expect(urlForCalibre('https://example.org/?debug', 'nh35a')).toBe('https://example.org/?debug');
-  expect(urlForCalibre('https://example.org/?calibre=zzz', 'nh35a')).toBe('https://example.org/');
 });

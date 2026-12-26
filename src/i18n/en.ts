@@ -31,6 +31,7 @@ const en: Record<keyof typeof it, string> = {
   'action.settings': 'Settings',
   'action.fullscreen': 'Full screen',
   'action.exitFullscreen': 'Exit full screen',
+  'action.home': 'All calibres',
   'action.language': 'Language',
   'action.tour': 'Guided tour',
   'action.modes': 'Display mode',

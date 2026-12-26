@@ -441,7 +441,8 @@ export class App implements AppApi {
 
   setLang(lang: Lang): void {
     this.store.set('lang', lang);
-    this.annotations.setLanguage(lang);
+    // Before the movement is built there are no labels; it takes the language of the state when it comes.
+    this.session?.annotations.setLanguage(lang);
     this.dirty = true;
   }
 
@@ -746,6 +747,18 @@ export class App implements AppApi {
 
   tourGo(index: number): void {
     this.tourCtl.go(index);
+  }
+
+  /** Frees the movement, the listeners and the graphics context. The application cannot be used again. */
+  dispose(): void {
+    // A calibre that is still loading gives up.
+    this.request++;
+    this.selection?.dispose();
+    this.session?.dispose();
+    this.camera.dispose();
+    this.lights.dispose();
+    this.world.dispose();
+    this.gfx.dispose();
   }
 
   get contextLost(): boolean {

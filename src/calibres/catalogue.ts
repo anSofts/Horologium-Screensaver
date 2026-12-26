@@ -1,0 +1,24 @@
+import { eta2824Meta } from './eta2824/meta.ts';
+import { eta7750Meta } from './eta7750/meta.ts';
+import { nh35aMeta } from './nh35a/meta.ts';
+import type { CalibreId, CalibreMetadata } from './types';
+
+/** Name in the address and specification card: all that the landing page and the build need to know of a calibre. */
+export interface CatalogueEntry {
+  readonly meta: CalibreMetadata;
+  /** Folder under `calibres/`. */
+  readonly slug: string;
+}
+
+/** Every calibre, in the order in which it is shown. Picture of the landing page: `src/landing/previews/<slug>-*.webp`. */
+export const CATALOGUE: readonly CatalogueEntry[] = [
+  { slug: 'nh35', meta: nh35aMeta },
+  { slug: '7750', meta: eta7750Meta },
+  { slug: '2824-2', meta: eta2824Meta },
+];
+
+export function slugOf(id: CalibreId): string {
+  const entry = CATALOGUE.find((c) => c.meta.id === id);
+  if (!entry) throw new Error(`Unknown calibre ${id}`);
+  return entry.slug;
+}
