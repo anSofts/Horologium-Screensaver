@@ -26,16 +26,15 @@ it('gives the logo a named metal or any colour', () => {
   expect((logoFinish(0x2e6b4f) as THREE.MeshPhysicalMaterial).color.getHex()).toBe(0x2e6b4f);
 });
 
-it('fills the rectangle chosen on the dial of the 7750, clear of hands, counter and indices', () => {
+it('stands on the lower side of the rectangle chosen on the dial of the 7750, clear of hands, counter and indices', () => {
   const { logo } = dial();
   logo.computeBoundingBox();
   const box = logo.boundingBox!;
   const [middle, size] = [box.getCenter(new THREE.Vector3()), box.getSize(new THREE.Vector3())];
   expect(Math.abs(middle.x - LOGO_BOX.x)).toBeLessThan(0.01);
   expect(Math.abs(middle.y - LOGO_BOX.y)).toBeLessThan(0.01);
-  // As wide as the rectangle, and inside it: the width is what limits the size.
-  expect(Math.abs(size.x - LOGO_BOX.width)).toBeLessThan(0.01);
-  expect(size.y).toBeLessThan(LOGO_BOX.height);
+  expect(Math.abs(box.min.y - (LOGO_BOX.y - LOGO_BOX.height / 2))).toBeLessThan(0.01);
+  expect(size.x).toBeGreaterThan(LOGO_BOX.width);
   const p = logo.getAttribute('position');
   let [z, hub, counter, index] = [-Infinity, Infinity, Infinity, Infinity];
   for (let i = 0; i < p.count; i++) {

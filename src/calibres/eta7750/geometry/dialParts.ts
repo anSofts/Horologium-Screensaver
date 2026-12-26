@@ -22,9 +22,9 @@ const centres = Object.values(COUNTERS) as Pt[];
 
 /** Rectangle that the owner of the project drew on the dial for the logo: centre and size, mm. */
 export const LOGO_BOX = { x: 5.419, y: 3.971, width: 5.829, height: 3.746 } as const;
-/** The largest logo that fits in it, with the same centre. The round letters reach 2 units under the foot of the wording. */
+/** Logo with the same centre, enlarged until its letters stand on the lower side; the wording passes the sides. The round letters reach 2 units under its foot. */
 const logoInBox = (): THREE.BufferGeometry => {
-  const k = Math.min(LOGO_BOX.width / LOGO.width, LOGO_BOX.height / (LOGO.height + 2));
+  const k = LOGO_BOX.height / (LOGO.height + 2);
   return raisedLogo({ width: k * LOGO.width, x: LOGO_BOX.x, foot: LOGO_BOX.y - (LOGO.height / 2 - 1) * k, face: DIAL_SEAT - TOP });
 };
 
