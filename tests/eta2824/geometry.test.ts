@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { DIAL_LOGO } from '../../src/calibres/eta2824/data/dialLogo';
+import { LOGO } from '../../src/data/logo';
 import { components } from '../../src/calibres/eta2824/data/components';
 import { AXES, CASEBACK, DEPTHS, DIAL_SEAT, FLANGE_RADIUS, GEARS, HAND_HEIGHTS, HEIGHT, MESHES, type LevelId } from '../../src/calibres/eta2824/data/layout';
 import { SCREWS } from '../../src/calibres/eta2824/data/screws';
@@ -199,7 +199,7 @@ it('keeps the open areas of the applied logo open, and its lower triangle solid'
   let backwards = 0;
   // Upper triangle, first O, slot under the bar, lower triangle: points in the units of the drawing.
   const covered = [0, 0, 0, 0];
-  const points = [[-90, 480], [-463, 44], [120, 344], [100, 260]].map(([x, y]) => [(x * 7.6) / DIAL_LOGO.width, 4.1 + (y * 7.6) / DIAL_LOGO.width]);
+  const points = [[-90, 480], [-463, 44], [120, 344], [100, 260]].map(([x, y]) => [(x * 7.6) / LOGO.width, 4.1 + (y * 7.6) / LOGO.width]);
   for (let i = 0; i < p.count; i += 3) {
     const v = [0, 1, 2].map((k) => [p.getX(i + k), p.getY(i + k), p.getZ(i + k)]);
     const area = ((v[1][0] - v[0][0]) * (v[2][1] - v[0][1]) - (v[1][1] - v[0][1]) * (v[2][0] - v[0][0])) / 2;

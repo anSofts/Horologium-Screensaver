@@ -1,9 +1,9 @@
 /**
- * Applied logo of the dial of the 2824-2, traced on the drawing supplied by the owner of the project.
- * It belongs to this dial only. The lower triangle, open in the drawing, is solid but for a slot under the bar: the owner chose it so. Units of the drawing, y upwards, origin in the middle of the foot of the wording:
- * every shape is an outline followed by its holes, as x, y pairs.
+ * Horologium logo with its wording, traced on the drawing supplied by the owner of the project. The lower triangle, open in the
+ * drawing, is solid but for a slot under the bar: the owner chose it so. Units of the drawing, y upwards, origin in the middle of
+ * the foot of the wording: every shape is an outline followed by its holes, as x, y pairs.
  */
-export const DIAL_LOGO = {
+export const LOGO = {
   width: 1319,
   height: 657,
   shapes: [
