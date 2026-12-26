@@ -19,7 +19,13 @@ export interface LeverDef {
   pivot: Pt;
   outline: Pt[];
 }
-const lever = (map: (x: number, y: number) => Pt, pivot: Pt, flat: readonly number[]): LeverDef => ({ pivot: map(...pivot), outline: trace(map, flat) });
+/** The patent has a slightly different abscissa scale: points beyond the casing diameter are drawn back to its edge. */
+const EDGE = 14.85;
+const inside = (p: Pt): Pt => {
+  const k = Math.min(1, EDGE / Math.hypot(p[0], p[1]));
+  return [p[0] * k, p[1] * k];
+};
+const lever = (map: (x: number, y: number) => Pt, pivot: Pt, flat: readonly number[]): LeverDef => ({ pivot: map(...pivot), outline: trace(map, flat).map(inside) });
 
 const DEG = Math.PI / 180;
 
@@ -65,7 +71,7 @@ export const MINUTE_JUMPER = {
 } as const;
 export const CLUTCH_SPRING: Pt[] = trace(fig1, [775, 1553, 735, 1400, 722, 1230, 710, 990]);
 /** Pusher axes: direction from the case towards the lever tabs 34 and 35. */
-export const PUSHER_TABS = { startStop: fig1(1345, 350), reset: fig1(560, 305) } as const;
+export const PUSHER_TABS = { startStop: inside(fig1(1345, 350)), reset: inside(fig1(560, 305)) } as const;
 
 /** Heart cam, zero position: the notch faces the hammer. Radii in mm; r grows linearly with the angle from the notch. */
 export const HEARTS = {

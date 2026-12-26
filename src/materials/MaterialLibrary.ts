@@ -101,23 +101,23 @@ const FINISHES: Record<MaterialName, Finish> = {
   hand: { color: 0xdcdde0, metalness: 1, roughness: 0.13, cut: { color: 0xb4bcc6, direction: 1, spacing: 4 } },
   // Bright galvanic coating of bridges and rotor, cooler than nickel.
   rhodium: {
-    color: 0xc6c9cd, metalness: 1, roughness: 0.3, anisotropy: 0.45,
+    color: 0xb0b4ba, metalness: 1, roughness: 0.32, anisotropy: 0.45,
     grain: { texture: 'brushed', pattern: 'straight', scale: [0.1, 0.32], slope: 0.2, rough: 0.2, angle: 68 },
     cut: { color: 0xaeb4bc, direction: -1, spacing: 7 },
   },
   // Anodised aluminium wheel of the automatic winding.
   redAnodised: {
-    color: 0xb03a2a, metalness: 0.85, roughness: 0.34, anisotropy: 0.3,
+    color: 0x9c3226, metalness: 0.85, roughness: 0.34, anisotropy: 0.3,
     grain: { texture: 'satin', pattern: 'circular', scale: [0.35, 0.45], slope: 0.1, rough: 0.12 },
     cut: { color: 0xc04a38, direction: 1, spacing: 5 },
   },
   // Dark blue lacquer over fine radial strokes.
   dialBlue: {
-    color: 0x0d2c5c, metalness: 0.75, roughness: 0.36, anisotropy: 0.75, clearcoat: 0.6,
+    color: 0x152a52, metalness: 0.9, roughness: 0.42, anisotropy: 0.7,
     grain: { texture: 'satin', pattern: 'radial', scale: [0.05, 0.9], slope: 0.12, rough: 0.12 },
     cut: { color: 0x3f6fb5, direction: -1, spacing: 6 },
   },
-  counterBlue: { color: 0x0a1f42, metalness: 0.6, roughness: 0.34, clearcoat: 0.5, cut: { color: 0x355c96, direction: 1, spacing: 5 } },
+  counterBlue: { color: 0x0d1b36, metalness: 0.85, roughness: 0.42, cut: { color: 0x355c96, direction: 1, spacing: 5 } },
   handRed: { color: 0xc8231c, metalness: 0.1, roughness: 0.35, clearcoat: 0.6, cut: { color: 0xd2493f, direction: 1, spacing: 4 } },
   print: { color: 0xe6e8ea, metalness: 0, roughness: 0.6, cut: { color: 0xe6e8ea, direction: 1, spacing: 4 } },
 };

@@ -21,7 +21,12 @@ export function heartOutline(low: number, high: number, segments = 72): Pt[] {
   }
   // Both lobes are cut back to x = low: the crossing of the spiral with that line, beyond its maximum.
   let phi0 = end;
-  while (phi0 < Math.PI / 2 && spiral(phi0) * Math.cos(phi0) > low) phi0 += 1e-4;
+  let beyond = Math.PI / 2;
+  for (let i = 0; i < 48; i++) {
+    const mid = (phi0 + beyond) / 2;
+    if (spiral(mid) * Math.cos(mid) > low) phi0 = mid;
+    else beyond = mid;
+  }
   const pts: Pt[] = [];
   for (let i = 0; i <= segments; i++) {
     const phi = phi0 + ((2 * Math.PI - 2 * phi0) * i) / segments;

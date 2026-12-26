@@ -345,7 +345,8 @@ export class Chronograph implements ChronographControl {
     o.minuteJumper = 0.42 * Math.sin(Math.PI * partial);
     const strike = this.hourStrike();
     o.hourHammer = HOUR_HAMMER_RESET_ANGLE * strike;
-    o.hourLock = 3.5 * DEG * Math.max(ramp(this.cam, 0.3, 0.95), ramp(strike, 0, 0.4));
+    // Its round head rides in a notch of the hour hammer, which carries it further during the reset stroke.
+    o.hourLock = DEG * Math.max(3.5 * ramp(this.cam, 0.3, 0.95), 16 * strike);
     o.startPusher = start;
     o.resetPusher = reset;
   }
