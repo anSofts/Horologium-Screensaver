@@ -27,7 +27,7 @@ export function buildMotionWorks(ctx: BuildContext): void {
   hour.add(tube(0.47, p.hourTubeR, z1 - 0.02, p.hourTubeTop, 48)).spin();
 
   const { plate, frames, lume: markers, track, logo } = createDial();
-  const dial = ctx.part('dial').add(plate).add(frames, 'hand').add(markers, 'lume').add(track, 'dateWhite').add(logo, logoFinish('darkSteel'));
+  const dial = ctx.part('dial').add(plate).add(frames, 'hand').add(markers, 'lume').add(track, 'dateWhite').add(logo, logoFinish('white'));
   const text = dialText('AUTOMATIC', dims.dial.textWidth, dims.dial.textY, level('dial')[1]);
   if (text) dial.addMesh(text.mesh, text.material);
 

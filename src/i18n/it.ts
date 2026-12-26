@@ -123,7 +123,7 @@ const it = {
   'material.redAnodised': 'Metallo anodizzato rosso',
   'material.dialBlue': 'Quadrante blu soleil',
   'material.counterBlue': 'Contatore blu scuro',
-  'material.handSteel': 'Metallo delle sfere',
+  'material.logoWhite': 'Bianco satinato',
   'material.handRed': 'Lacca rossa',
   'material.print': 'Stampa bianca',
   'material.dialSilver': 'Quadrante argento soleil',

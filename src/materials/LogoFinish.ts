@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import type { MaterialName } from '../data/types';
 
-/** Metals of the applied logo. Those of the hands are the materials of the library, so that logo and hands match. */
+/** Finishes of the applied logo. Those of the hands are the materials of the library, so that logo and hands match. */
 export const LOGO_FINISHES = {
   blue: 'handBlue',
   steel: 'hand',
-  darkSteel: 'handSteel',
+  white: 'logoWhite',
   gold: 0xd9ab4e,
   roseGold: 0xcf8d6d,
   black: 0x1b1c1f,
