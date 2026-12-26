@@ -34,7 +34,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "validate": "VALIDATION_REPORT=1 vitest run tests/validation"
   },
   "dependencies": {
     "polygon-clipping": "^0.15.7",

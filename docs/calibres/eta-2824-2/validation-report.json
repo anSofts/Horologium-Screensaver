@@ -1,0 +1,2893 @@
+{
+ "results": [
+  {
+   "id": "GEO-01",
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Hairspring",
+    "Spirale"
+   ],
+   "unit": "turns",
+   "expected": -12,
+   "tolerance": 0.5,
+   "method": [
+    "At rest: turns made from the collet outwards, + = anticlockwise from the dial",
+    "A riposo: giri dalla virola verso l’esterno, + = antiorario dal quadrante"
+   ],
+   "why": [
+    "The terminal arc adds less than half a turn; the sign is what matters",
+    "L’arco terminale aggiunge meno di mezzo giro; conta il segno"
+   ],
+   "limit": [
+    "Direction read on CT p. 14; the number of coils is reconstructed",
+    "Verso letto su CT p. 14; il numero di spire è ricostruito"
+   ],
+   "measured": -12.161111092089062,
+   "outcome": "PASS"
+  },
+  {
+   "id": "GEO-02",
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Stud",
+    "Pitone"
+   ],
+   "unit": "°",
+   "expected": 147.31306345898946,
+   "tolerance": 3,
+   "method": [
+    "Angle about the balance axis against the drawing CT p. 14",
+    "Angolo attorno all’asse del bilanciere rispetto al disegno CT p. 14"
+   ],
+   "why": [
+    "Reading error of 0.15 mm at 3 mm from the axis",
+    "Errore di lettura di 0,15 mm a 3 mm dall’asse"
+   ],
+   "measured": 147,
+   "outcome": "PASS"
+  },
+  {
+   "id": "GEO-03",
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Pins of the index",
+    "Spinette"
+   ],
+   "unit": "°",
+   "expected": 210.25643716352928,
+   "tolerance": 3,
+   "method": [
+    "Angle about the balance axis against the drawing CT p. 14",
+    "Angolo attorno all’asse del bilanciere rispetto al disegno CT p. 14"
+   ],
+   "why": [
+    "Reading error of 0.15 mm at 3 mm from the axis",
+    "Errore di lettura di 0,15 mm a 3 mm dall’asse"
+   ],
+   "measured": 210,
+   "outcome": "PASS"
+  },
+  {
+   "id": "GEO-04",
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Terminal arc",
+    "Arco terminale"
+   ],
+   "unit": "mm",
+   "expected": 3,
+   "tolerance": 0.1,
+   "method": [
+    "Radius against the strip visible on ETA’s photograph of the caseback",
+    "Raggio rispetto alla lamina visibile nella fotografia ETA del fondello"
+   ],
+   "why": [
+    "Three pixels of the photograph",
+    "Tre pixel della fotografia"
+   ],
+   "measured": 3,
+   "outcome": "PASS"
+  },
+  {
+   "id": "GEO-05",
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Terminal arc",
+    "Arco terminale"
+   ],
+   "unit": "mm",
+   "expected": 0,
+   "tolerance": 0.0001,
+   "side": "max",
+   "method": [
+    "Largest distance from a circle about the balance axis, from the stud to 2° beyond the pins",
+    "Massima distanza da un cerchio attorno all’asse del bilanciere, dal pitone a 2° oltre le spinette"
+   ],
+   "why": [
+    "The index can slide without moving the strip only if the arc is concentric; one tenth of a micron is below any effect",
+    "La racchetta scorre senza spostare la lamina solo se l’arco è concentrico; un decimo di micron non ha effetti"
+   ],
+   "measured": 9.47644797300029e-7,
+   "outcome": "PASS"
+  },
+  {
+   "id": "GEO-06",
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Index 24-3",
+    "Racchetta 24-3"
+   ],
+   "unit": "mm",
+   "expected": 0.018,
+   "tolerance": 1e-9,
+   "method": [
+    "Play on each side between strip and pins",
+    "Gioco su ogni lato fra lamina e spinette"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "limit": [
+    "Estimated value: ETA prescribes how to set it, not how much",
+    "Valore stimato: ETA prescrive come regolarlo, non quanto"
+   ],
+   "measured": 0.018000000000000002,
+   "outcome": "PASS"
+  },
+  {
+   "id": "GEO-07",
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Eccentric and fork",
+    "Eccentrico e forcella"
+   ],
+   "unit": "mm",
+   "expected": 0,
+   "tolerance": 1e-9,
+   "side": "max",
+   "method": [
+    "Distance of the head centre from the middle line of the fork, in 9 positions of the screw",
+    "Distanza del centro della testa dalla mezzeria della forcella, in 9 posizioni della vite"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "measured": 2.7755575615628914e-17,
+   "outcome": "PASS"
+  },
+  {
+   "id": "GEO-08",
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Vertical order",
+    "Ordine verticale"
+   ],
+   "unit": "mm",
+   "expected": 0.1,
+   "tolerance": 0,
+   "side": "min",
+   "method": [
+    "Smallest height between hairspring and balance arms or bridge",
+    "Minima altezza fra spirale e bracci del bilanciere o ponte"
+   ],
+   "why": [
+    "Room for the end shake of the staff, a few hundredths of a millimetre",
+    "Spazio per il gioco assiale dell’asse, pochi centesimi di millimetro"
+   ],
+   "limit": [
+    "Heights of these parts are estimated",
+    "Le altezze di questi pezzi sono stimate"
+   ],
+   "measured": 0.15000000000000036,
+   "outcome": "PASS"
+  },
+  {
+   "id": "GEO-09",
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Regulator assembly",
+    "Gruppo di regolazione"
+   ],
+   "unit": "mm³",
+   "expected": 0,
+   "tolerance": 0.005,
+   "side": "max",
+   "method": [
+    "Largest shared volume between the 8 parts of the regulator and every other part, in 5 positions of the screw",
+    "Massimo volume in comune fra gli 8 pezzi del regolatore e ogni altro pezzo, in 5 posizioni della vite"
+   ],
+   "why": [
+    "Resolution of the solid model, cells of 0.08 mm",
+    "Risoluzione del modello solido, celle di 0,08 mm"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Hairspring",
+    "Spirale"
+   ],
+   "id": "SPR-01",
+   "unit": "mm",
+   "expected": 0,
+   "tolerance": 1e-9,
+   "side": "max",
+   "method": [
+    "Movement of the strip at the pins. 4332 states: amplitudes 90, 200, 290, 315°, screw at -90, 0, +90°, 360 states an oscillation",
+    "Spostamento della lamina alle spinette. 4332 stati: ampiezze 90, 200, 290, 315°, vite a -90, 0, +90°, 360 stati per oscillazione"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "limit": [
+    "Massless elastic line clamped by the pins: contact with the two pins in turn is not simulated",
+    "Linea elastica senza massa bloccata dalle spinette: il contatto alterno con le due spinette non è simulato"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Hairspring",
+    "Spirale"
+   ],
+   "id": "SPR-02",
+   "unit": "mm",
+   "expected": 0,
+   "tolerance": 0.000001,
+   "side": "max",
+   "method": [
+    "Distance of the inner end from its place on the collet. 4332 states: amplitudes 90, 200, 290, 315°, screw at -90, 0, +90°, 360 states an oscillation",
+    "Distanza dell’estremità interna dal suo posto sulla virola. 4332 stati: ampiezze 90, 200, 290, 315°, vite a -90, 0, +90°, 360 stati per oscillazione"
+   ],
+   "why": [
+    "The solver stops at 1e-10; four orders of margin",
+    "Il calcolo si ferma a 1e-10; quattro ordini di margine"
+   ],
+   "measured": 6.803550581458373e-11,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Hairspring",
+    "Spirale"
+   ],
+   "id": "SPR-03",
+   "unit": "mm",
+   "expected": 0,
+   "tolerance": 0.000001,
+   "side": "max",
+   "method": [
+    "Change of the active length while bending. 4332 states: amplitudes 90, 200, 290, 315°, screw at -90, 0, +90°, 360 states an oscillation",
+    "Variazione della lunghezza attiva durante la flessione. 4332 stati: ampiezze 90, 200, 290, 315°, vite a -90, 0, +90°, 360 stati per oscillazione"
+   ],
+   "why": [
+    "A strip that only bends keeps its length",
+    "Una lamina che si flette soltanto conserva la lunghezza"
+   ],
+   "measured": 2.0463630789890885e-12,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Hairspring",
+    "Spirale"
+   ],
+   "id": "SPR-04",
+   "unit": "mm",
+   "expected": 0.23029076935875167,
+   "tolerance": 0,
+   "side": "max",
+   "method": [
+    "Largest movement of a point between two states. 4332 states: amplitudes 90, 200, 290, 315°, screw at -90, 0, +90°, 360 states an oscillation",
+    "Massimo spostamento di un punto fra due stati. 4332 stati: ampiezze 90, 200, 290, 315°, vite a -90, 0, +90°, 360 stati per oscillazione"
+   ],
+   "why": [
+    "No point can move faster than the outer coil would if it turned rigidly with the balance; a jump of the shape would exceed it",
+    "Nessun punto può muoversi più in fretta della spira esterna se girasse rigida con il bilanciere; un salto della forma lo supererebbe"
+   ],
+   "measured": 0.09391447829509462,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Hairspring",
+    "Spirale"
+   ],
+   "id": "SPR-05",
+   "unit": "mm",
+   "expected": 0,
+   "tolerance": 0.018,
+   "side": "max",
+   "method": [
+    "Distance of the strip from the middle of the pins. 4332 states: amplitudes 90, 200, 290, 315°, screw at -90, 0, +90°, 360 states an oscillation",
+    "Distanza della lamina dal centro fra le spinette. 4332 stati: ampiezze 90, 200, 290, 315°, vite a -90, 0, +90°, 360 stati per oscillazione"
+   ],
+   "why": [
+    "Beyond the play of 0.018 mm it would cross a pin",
+    "Oltre il gioco di 0,018 mm attraverserebbe una spinetta"
+   ],
+   "limit": [
+    "Massless elastic line clamped by the pins: contact with the two pins in turn is not simulated",
+    "Linea elastica senza massa bloccata dalle spinette: il contatto alterno con le due spinette non è simulato"
+   ],
+   "measured": 8.73482005836479e-7,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Hairspring",
+    "Spirale"
+   ],
+   "id": "SPR-06",
+   "unit": "mm",
+   "expected": 0,
+   "tolerance": 0,
+   "side": "min",
+   "method": [
+    "Free distance between the other coils and the pins. 4332 states: amplitudes 90, 200, 290, 315°, screw at -90, 0, +90°, 360 states an oscillation",
+    "Distanza libera fra le altre spire e le spinette. 4332 stati: ampiezze 90, 200, 290, 315°, vite a -90, 0, +90°, 360 stati per oscillazione"
+   ],
+   "why": [
+    "Any negative value is an intersection",
+    "Ogni valore negativo è un’intersezione"
+   ],
+   "measured": 0.5589037704759169,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Hairspring",
+    "Spirale"
+   ],
+   "id": "SPR-07",
+   "unit": "mm",
+   "expected": 0,
+   "tolerance": 0,
+   "side": "min",
+   "method": [
+    "Free distance between neighbouring coils. 4332 states: amplitudes 90, 200, 290, 315°, screw at -90, 0, +90°, 360 states an oscillation",
+    "Distanza libera fra spire vicine. 4332 stati: ampiezze 90, 200, 290, 315°, vite a -90, 0, +90°, 360 stati per oscillazione"
+   ],
+   "why": [
+    "Any negative value is an intersection",
+    "Ogni valore negativo è un’intersezione"
+   ],
+   "measured": 0.025262946763848437,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Hairspring",
+    "Spirale"
+   ],
+   "id": "SPR-08",
+   "unit": "mm",
+   "expected": 0,
+   "tolerance": 0,
+   "side": "min",
+   "method": [
+    "Free distance between the coils and the stud. 4332 states: amplitudes 90, 200, 290, 315°, screw at -90, 0, +90°, 360 states an oscillation",
+    "Distanza libera fra le spire e il pitone. 4332 stati: ampiezze 90, 200, 290, 315°, vite a -90, 0, +90°, 360 stati per oscillazione"
+   ],
+   "why": [
+    "Any negative value is an intersection",
+    "Ogni valore negativo è un’intersezione"
+   ],
+   "measured": 0.46241705025211177,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Hairspring",
+    "Spirale"
+   ],
+   "id": "SPR-09",
+   "unit": "mm",
+   "expected": 4.7,
+   "tolerance": 0,
+   "side": "max",
+   "method": [
+    "Largest radius of the strip against the rim of the balance. 4332 states: amplitudes 90, 200, 290, 315°, screw at -90, 0, +90°, 360 states an oscillation",
+    "Massimo raggio della lamina rispetto all’orlo del bilanciere. 4332 stati: ampiezze 90, 200, 290, 315°, vite a -90, 0, +90°, 360 stati per oscillazione"
+   ],
+   "why": [
+    "The strip lies above the arms and inside the rim",
+    "La lamina sta sopra i bracci e dentro l’orlo"
+   ],
+   "measured": 3.0229009498650115,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Hairspring",
+    "Spirale"
+   ],
+   "id": "SPR-10",
+   "unit": "1",
+   "expected": 0,
+   "tolerance": 0.05,
+   "side": "max",
+   "method": [
+    "Departure of the couple from proportionality with angle / active length. 4332 states: amplitudes 90, 200, 290, 315°, screw at -90, 0, +90°, 360 states an oscillation",
+    "Scarto della coppia dalla proporzionalità con angolo / lunghezza attiva. 4332 stati: ampiezze 90, 200, 290, 315°, vite a -90, 0, +90°, 360 stati per oscillazione"
+   ],
+   "why": [
+    "A flat spring without end curves departs by a few per cent; the frequency uses the ideal law",
+    "Una spirale piana senza curve terminali devia di qualche per cento; la frequenza usa la legge ideale"
+   ],
+   "limit": [
+    "Isochronism is not simulated",
+    "L’isocronismo non è simulato"
+   ],
+   "measured": 0.022921343903466562,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Hairspring",
+    "Spirale"
+   ],
+   "id": "SPR-11",
+   "unit": "mm",
+   "expected": 0,
+   "tolerance": 0,
+   "side": "max",
+   "method": [
+    "The same angle solved again after other angles",
+    "Lo stesso angolo risolto di nuovo dopo altri angoli"
+   ],
+   "why": [
+    "The shape is a function of the state, not of the frames before",
+    "La forma dipende dallo stato, non dai fotogrammi precedenti"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Eccentric, index, hairspring",
+    "Eccentrico, racchetta, spirale"
+   ],
+   "id": "REG-01",
+   "unit": "°",
+   "expected": 0,
+   "tolerance": 1e-9,
+   "side": "max",
+   "method": [
+    "Index against the triangle balance axis - screw - head, in 9 positions of the screw",
+    "Racchetta rispetto al triangolo asse - vite - testa, in 9 posizioni della vite"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "measured": 2.220446049250313e-16,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Eccentric, index, hairspring",
+    "Eccentrico, racchetta, spirale"
+   ],
+   "id": "REG-02",
+   "unit": "s/d",
+   "expected": 0,
+   "tolerance": 0.000001,
+   "side": "max",
+   "method": [
+    "Rate against 86400 (f / f0 - 1) with f from the square root of the length, in 9 positions of the screw",
+    "Marcia rispetto a 86400 (f / f0 - 1) con f dalla radice della lunghezza, in 9 posizioni della vite"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "limit": [
+    "Range and eccentricity are estimates, not data of ETA",
+    "Intervallo ed eccentricità sono stime, non dati ETA"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Eccentric, index, hairspring",
+    "Eccentrico, racchetta, spirale"
+   ],
+   "id": "REG-03",
+   "unit": "s/d",
+   "expected": 0,
+   "tolerance": 0.13,
+   "side": "max",
+   "method": [
+    "Gain of the hands in 24 simulated hours against the rate shown, in 9 positions of the screw",
+    "Anticipo delle lancette in 24 ore simulate rispetto alla marcia indicata, in 9 posizioni della vite"
+   ],
+   "why": [
+    "The hands move in steps of one vibration, 0.125 s",
+    "Le lancette avanzano a passi di un’alternanza, 0,125 s"
+   ],
+   "measured": 0.06185268212175288,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Eccentric, index, hairspring",
+    "Eccentrico, racchetta, spirale"
+   ],
+   "id": "REG-04",
+   "unit": "1",
+   "expected": 8,
+   "tolerance": 0,
+   "method": [
+    "Steps towards + in which the index advances, the active length falls and frequency and rate rise",
+    "Passi verso + in cui la racchetta avanza, la lunghezza attiva cala e frequenza e marcia salgono"
+   ],
+   "why": [
+    "Every step must agree",
+    "Ogni passo deve concordare"
+   ],
+   "measured": 8,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Eccentric, index, hairspring",
+    "Eccentrico, racchetta, spirale"
+   ],
+   "id": "REG-05",
+   "unit": "s/d",
+   "expected": 0,
+   "tolerance": 0,
+   "method": [
+    "Rate with the screw back at the middle after +90, -90 and +30°",
+    "Marcia con la vite tornata al centro dopo +90, -90 e +30°"
+   ],
+   "why": [
+    "The nominal state must come back exactly",
+    "Lo stato nominale deve tornare esatto"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Eccentric, index, hairspring",
+    "Eccentrico, racchetta, spirale"
+   ],
+   "id": "REG-06",
+   "unit": "s/d",
+   "expected": 0.2,
+   "tolerance": 0,
+   "side": "max",
+   "method": [
+    "Largest change of rate for half a degree of the screw",
+    "Massima variazione di marcia per mezzo grado della vite"
+   ],
+   "why": [
+    "360 steps over about 37 s/d give 0.1 on average; a jump would exceed twice that",
+    "360 passi su circa 37 s/d danno 0,1 in media; un salto supererebbe il doppio"
+   ],
+   "measured": 0.1584575919117981,
+   "outcome": "PASS"
+  },
+  {
+   "id": "FRQ-E1",
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Balance",
+    "Bilanciere"
+   ],
+   "unit": "1",
+   "expected": 8,
+   "tolerance": 0,
+   "method": [
+    "Crossings of the dead point in 1 s of simulated time, no rendering",
+    "Passaggi dal punto morto in 1 s di tempo simulato, senza rendering"
+   ],
+   "why": [
+    "A count: one unit of error is a fault",
+    "È un conteggio: un’unità di errore è un difetto"
+   ],
+   "measured": 8,
+   "outcome": "PASS"
+  },
+  {
+   "id": "FRQ-E60",
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Balance",
+    "Bilanciere"
+   ],
+   "unit": "1",
+   "expected": 480,
+   "tolerance": 0,
+   "method": [
+    "Crossings of the dead point in 60 s of simulated time, no rendering",
+    "Passaggi dal punto morto in 60 s di tempo simulato, senza rendering"
+   ],
+   "why": [
+    "A count: one unit of error is a fault",
+    "È un conteggio: un’unità di errore è un difetto"
+   ],
+   "measured": 480,
+   "outcome": "PASS"
+  },
+  {
+   "id": "FRQ-E3600",
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Balance",
+    "Bilanciere"
+   ],
+   "unit": "1",
+   "expected": 28800,
+   "tolerance": 0,
+   "method": [
+    "Crossings of the dead point in 3600 s of simulated time, no rendering",
+    "Passaggi dal punto morto in 3600 s di tempo simulato, senza rendering"
+   ],
+   "why": [
+    "A count: one unit of error is a fault",
+    "È un conteggio: un’unità di errore è un difetto"
+   ],
+   "measured": 28800,
+   "outcome": "PASS"
+  },
+  {
+   "id": "FRQ-EM",
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Balance",
+    "Bilanciere"
+   ],
+   "unit": "1",
+   "expected": 0,
+   "tolerance": 0,
+   "method": [
+    "Vibrations missing or repeated in one hour",
+    "Alternanze mancanti o duplicate in un’ora"
+   ],
+   "why": [
+    "A count: one unit of error is a fault",
+    "È un conteggio: un’unità di errore è un difetto"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "id": "FRQ-ET",
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Balance",
+    "Bilanciere"
+   ],
+   "unit": "s",
+   "expected": 0,
+   "tolerance": 0.000001,
+   "side": "max",
+   "method": [
+    "Error of the escapement time after one hour of small steps",
+    "Errore del tempo di scappamento dopo un’ora a piccoli passi"
+   ],
+   "why": [
+    "Sum of 363,600 roundings",
+    "Somma di 363.600 arrotondamenti"
+   ],
+   "measured": 1.1640622687991709e-8,
+   "outcome": "PASS"
+  },
+  {
+   "id": "FRQ-V1",
+   "calibre": "ETA 7750",
+   "component": [
+    "Balance",
+    "Bilanciere"
+   ],
+   "unit": "1",
+   "expected": 8,
+   "tolerance": 0,
+   "method": [
+    "Crossings of the dead point in 1 s of simulated time, no rendering",
+    "Passaggi dal punto morto in 1 s di tempo simulato, senza rendering"
+   ],
+   "why": [
+    "A count: one unit of error is a fault",
+    "È un conteggio: un’unità di errore è un difetto"
+   ],
+   "measured": 8,
+   "outcome": "PASS"
+  },
+  {
+   "id": "FRQ-V60",
+   "calibre": "ETA 7750",
+   "component": [
+    "Balance",
+    "Bilanciere"
+   ],
+   "unit": "1",
+   "expected": 480,
+   "tolerance": 0,
+   "method": [
+    "Crossings of the dead point in 60 s of simulated time, no rendering",
+    "Passaggi dal punto morto in 60 s di tempo simulato, senza rendering"
+   ],
+   "why": [
+    "A count: one unit of error is a fault",
+    "È un conteggio: un’unità di errore è un difetto"
+   ],
+   "measured": 480,
+   "outcome": "PASS"
+  },
+  {
+   "id": "FRQ-V3600",
+   "calibre": "ETA 7750",
+   "component": [
+    "Balance",
+    "Bilanciere"
+   ],
+   "unit": "1",
+   "expected": 28800,
+   "tolerance": 0,
+   "method": [
+    "Crossings of the dead point in 3600 s of simulated time, no rendering",
+    "Passaggi dal punto morto in 3600 s di tempo simulato, senza rendering"
+   ],
+   "why": [
+    "A count: one unit of error is a fault",
+    "È un conteggio: un’unità di errore è un difetto"
+   ],
+   "measured": 28800,
+   "outcome": "PASS"
+  },
+  {
+   "id": "FRQ-VM",
+   "calibre": "ETA 7750",
+   "component": [
+    "Balance",
+    "Bilanciere"
+   ],
+   "unit": "1",
+   "expected": 0,
+   "tolerance": 0,
+   "method": [
+    "Vibrations missing or repeated in one hour",
+    "Alternanze mancanti o duplicate in un’ora"
+   ],
+   "why": [
+    "A count: one unit of error is a fault",
+    "È un conteggio: un’unità di errore è un difetto"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "id": "FRQ-VT",
+   "calibre": "ETA 7750",
+   "component": [
+    "Balance",
+    "Bilanciere"
+   ],
+   "unit": "s",
+   "expected": 0,
+   "tolerance": 0.000001,
+   "side": "max",
+   "method": [
+    "Error of the escapement time after one hour of small steps",
+    "Errore del tempo di scappamento dopo un’ora a piccoli passi"
+   ],
+   "why": [
+    "Sum of 363,600 roundings",
+    "Somma di 363.600 arrotondamenti"
+   ],
+   "measured": 1.1640622687991709e-8,
+   "outcome": "PASS"
+  },
+  {
+   "id": "FRQ-N1",
+   "calibre": "TMI NH35A",
+   "component": [
+    "Balance",
+    "Bilanciere"
+   ],
+   "unit": "1",
+   "expected": 6,
+   "tolerance": 0,
+   "method": [
+    "Crossings of the dead point in 1 s of simulated time, no rendering",
+    "Passaggi dal punto morto in 1 s di tempo simulato, senza rendering"
+   ],
+   "why": [
+    "A count: one unit of error is a fault",
+    "È un conteggio: un’unità di errore è un difetto"
+   ],
+   "measured": 6,
+   "outcome": "PASS"
+  },
+  {
+   "id": "FRQ-N60",
+   "calibre": "TMI NH35A",
+   "component": [
+    "Balance",
+    "Bilanciere"
+   ],
+   "unit": "1",
+   "expected": 360,
+   "tolerance": 0,
+   "method": [
+    "Crossings of the dead point in 60 s of simulated time, no rendering",
+    "Passaggi dal punto morto in 60 s di tempo simulato, senza rendering"
+   ],
+   "why": [
+    "A count: one unit of error is a fault",
+    "È un conteggio: un’unità di errore è un difetto"
+   ],
+   "measured": 360,
+   "outcome": "PASS"
+  },
+  {
+   "id": "FRQ-N3600",
+   "calibre": "TMI NH35A",
+   "component": [
+    "Balance",
+    "Bilanciere"
+   ],
+   "unit": "1",
+   "expected": 21600,
+   "tolerance": 0,
+   "method": [
+    "Crossings of the dead point in 3600 s of simulated time, no rendering",
+    "Passaggi dal punto morto in 3600 s di tempo simulato, senza rendering"
+   ],
+   "why": [
+    "A count: one unit of error is a fault",
+    "È un conteggio: un’unità di errore è un difetto"
+   ],
+   "measured": 21600,
+   "outcome": "PASS"
+  },
+  {
+   "id": "FRQ-NM",
+   "calibre": "TMI NH35A",
+   "component": [
+    "Balance",
+    "Bilanciere"
+   ],
+   "unit": "1",
+   "expected": 0,
+   "tolerance": 0,
+   "method": [
+    "Vibrations missing or repeated in one hour",
+    "Alternanze mancanti o duplicate in un’ora"
+   ],
+   "why": [
+    "A count: one unit of error is a fault",
+    "È un conteggio: un’unità di errore è un difetto"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "id": "FRQ-NT",
+   "calibre": "TMI NH35A",
+   "component": [
+    "Balance",
+    "Bilanciere"
+   ],
+   "unit": "s",
+   "expected": 0,
+   "tolerance": 0.000001,
+   "side": "max",
+   "method": [
+    "Error of the escapement time after one hour of small steps",
+    "Errore del tempo di scappamento dopo un’ora a piccoli passi"
+   ],
+   "why": [
+    "Sum of 363,600 roundings",
+    "Somma di 363.600 arrotondamenti"
+   ],
+   "measured": 1.1640622687991709e-8,
+   "outcome": "PASS"
+  },
+  {
+   "id": "FRQ-P",
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Balance",
+    "Bilanciere"
+   ],
+   "unit": "ms",
+   "expected": 250,
+   "tolerance": 0.000001,
+   "method": [
+    "Period between crossings in the same direction",
+    "Periodo fra passaggi nello stesso verso"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "measured": 250,
+   "outcome": "PASS"
+  },
+  {
+   "id": "FRQ-H",
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Balance",
+    "Bilanciere"
+   ],
+   "unit": "ms",
+   "expected": 125,
+   "tolerance": 0.000001,
+   "method": [
+    "Half oscillation between two crossings",
+    "Semioscillazione fra due passaggi"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "measured": 125,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Lever escapement",
+    "Scappamento ad ancora"
+   ],
+   "id": "ESC-E1",
+   "unit": "1",
+   "expected": 0,
+   "tolerance": 0,
+   "method": [
+    "Phases out of the order lock, unlock, impulse, drop, on alternate stones; two oscillations, 40,000 states",
+    "Fasi fuori dall’ordine arresto, liberazione, impulso, caduta, a levate alterne; due oscillazioni, 40.000 stati"
+   ],
+   "why": [
+    "A count: one unit of error is a fault",
+    "È un conteggio: un’unità di errore è un difetto"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Lever escapement",
+    "Scappamento ad ancora"
+   ],
+   "id": "ESC-E2",
+   "unit": "rad",
+   "expected": 0,
+   "tolerance": 1e-9,
+   "side": "max",
+   "method": [
+    "Movement of the wheel while the lever rests on its banking; two oscillations, 40,000 states",
+    "Moto della ruota mentre l’ancora appoggia al pilastrino; due oscillazioni, 40.000 stati"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Lever escapement",
+    "Scappamento ad ancora"
+   ],
+   "id": "ESC-E8",
+   "unit": "°",
+   "expected": 0.25,
+   "tolerance": 0,
+   "side": "max",
+   "method": [
+    "Advance of the wheel between lock and banking (draw); two oscillations, 40,000 states",
+    "Avanzamento della ruota fra arresto e pilastrino (tiraggio); due oscillazioni, 40.000 stati"
+   ],
+   "why": [
+    "It is the same recoil that unlocking takes back",
+    "È lo stesso rinculo che la liberazione riprende"
+   ],
+   "limit": [
+    "Lock and draw angles are estimated",
+    "Gli angoli di riposo e tiraggio sono stimati"
+   ],
+   "measured": 0.05918671802041263,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Lever escapement",
+    "Scappamento ad ancora"
+   ],
+   "id": "ESC-E3",
+   "unit": "1",
+   "expected": 0,
+   "tolerance": 0,
+   "method": [
+    "States of impulse in which fork and balance do not turn in opposite directions; two oscillations, 40,000 states",
+    "Stati di impulso in cui ancora e bilanciere non girano in versi opposti; due oscillazioni, 40.000 stati"
+   ],
+   "why": [
+    "A count: one unit of error is a fault",
+    "È un conteggio: un’unità di errore è un difetto"
+   ],
+   "limit": [
+    "Forces are not computed",
+    "Le forze non sono calcolate"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Lever escapement",
+    "Scappamento ad ancora"
+   ],
+   "id": "ESC-E4",
+   "unit": "°",
+   "expected": 9,
+   "tolerance": 1e-9,
+   "method": [
+    "Advance of the wheel for each vibration, over one turn of the wheel",
+    "Avanzamento della ruota per alternanza, su un giro di ruota"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "measured": 9,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Lever escapement",
+    "Scappamento ad ancora"
+   ],
+   "id": "ESC-E5",
+   "unit": "°",
+   "expected": 0.25,
+   "tolerance": 0,
+   "side": "max",
+   "method": [
+    "Recoil of the wheel at unlocking in one step; two oscillations, 40,000 states",
+    "Rinculo della ruota alla liberazione in un passo; due oscillazioni, 40.000 stati"
+   ],
+   "why": [
+    "Draw makes the wheel turn back by a fraction of a degree; more would be a jump",
+    "Il tiraggio fa arretrare la ruota di una frazione di grado; di più sarebbe un salto"
+   ],
+   "measured": 0.002603801137438213,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 7750",
+   "component": [
+    "Lever escapement",
+    "Scappamento ad ancora"
+   ],
+   "id": "ESC-V1",
+   "unit": "1",
+   "expected": 0,
+   "tolerance": 0,
+   "method": [
+    "Phases out of the order lock, unlock, impulse, drop, on alternate stones; two oscillations, 40,000 states",
+    "Fasi fuori dall’ordine arresto, liberazione, impulso, caduta, a levate alterne; due oscillazioni, 40.000 stati"
+   ],
+   "why": [
+    "A count: one unit of error is a fault",
+    "È un conteggio: un’unità di errore è un difetto"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 7750",
+   "component": [
+    "Lever escapement",
+    "Scappamento ad ancora"
+   ],
+   "id": "ESC-V2",
+   "unit": "rad",
+   "expected": 0,
+   "tolerance": 1e-9,
+   "side": "max",
+   "method": [
+    "Movement of the wheel while the lever rests on its banking; two oscillations, 40,000 states",
+    "Moto della ruota mentre l’ancora appoggia al pilastrino; due oscillazioni, 40.000 stati"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 7750",
+   "component": [
+    "Lever escapement",
+    "Scappamento ad ancora"
+   ],
+   "id": "ESC-V8",
+   "unit": "°",
+   "expected": 0.25,
+   "tolerance": 0,
+   "side": "max",
+   "method": [
+    "Advance of the wheel between lock and banking (draw); two oscillations, 40,000 states",
+    "Avanzamento della ruota fra arresto e pilastrino (tiraggio); due oscillazioni, 40.000 stati"
+   ],
+   "why": [
+    "It is the same recoil that unlocking takes back",
+    "È lo stesso rinculo che la liberazione riprende"
+   ],
+   "limit": [
+    "Lock and draw angles are estimated",
+    "Gli angoli di riposo e tiraggio sono stimati"
+   ],
+   "measured": 0.06139809475413342,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 7750",
+   "component": [
+    "Lever escapement",
+    "Scappamento ad ancora"
+   ],
+   "id": "ESC-V3",
+   "unit": "1",
+   "expected": 0,
+   "tolerance": 0,
+   "method": [
+    "States of impulse in which fork and balance do not turn in opposite directions; two oscillations, 40,000 states",
+    "Stati di impulso in cui ancora e bilanciere non girano in versi opposti; due oscillazioni, 40.000 stati"
+   ],
+   "why": [
+    "A count: one unit of error is a fault",
+    "È un conteggio: un’unità di errore è un difetto"
+   ],
+   "limit": [
+    "Forces are not computed",
+    "Le forze non sono calcolate"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 7750",
+   "component": [
+    "Lever escapement",
+    "Scappamento ad ancora"
+   ],
+   "id": "ESC-V4",
+   "unit": "°",
+   "expected": 9,
+   "tolerance": 1e-9,
+   "method": [
+    "Advance of the wheel for each vibration, over one turn of the wheel",
+    "Avanzamento della ruota per alternanza, su un giro di ruota"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "measured": 9,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 7750",
+   "component": [
+    "Lever escapement",
+    "Scappamento ad ancora"
+   ],
+   "id": "ESC-V5",
+   "unit": "°",
+   "expected": 0.25,
+   "tolerance": 0,
+   "side": "max",
+   "method": [
+    "Recoil of the wheel at unlocking in one step; two oscillations, 40,000 states",
+    "Rinculo della ruota alla liberazione in un passo; due oscillazioni, 40.000 stati"
+   ],
+   "why": [
+    "Draw makes the wheel turn back by a fraction of a degree; more would be a jump",
+    "Il tiraggio fa arretrare la ruota di una frazione di grado; di più sarebbe un salto"
+   ],
+   "measured": 0.002674845001715448,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "TMI NH35A",
+   "component": [
+    "Lever escapement",
+    "Scappamento ad ancora"
+   ],
+   "id": "ESC-N1",
+   "unit": "1",
+   "expected": 0,
+   "tolerance": 0,
+   "method": [
+    "Phases out of the order lock, unlock, impulse, drop, on alternate stones; two oscillations, 40,000 states",
+    "Fasi fuori dall’ordine arresto, liberazione, impulso, caduta, a levate alterne; due oscillazioni, 40.000 stati"
+   ],
+   "why": [
+    "A count: one unit of error is a fault",
+    "È un conteggio: un’unità di errore è un difetto"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "TMI NH35A",
+   "component": [
+    "Lever escapement",
+    "Scappamento ad ancora"
+   ],
+   "id": "ESC-N2",
+   "unit": "rad",
+   "expected": 0,
+   "tolerance": 1e-9,
+   "side": "max",
+   "method": [
+    "Movement of the wheel while the lever rests on its banking; two oscillations, 40,000 states",
+    "Moto della ruota mentre l’ancora appoggia al pilastrino; due oscillazioni, 40.000 stati"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "TMI NH35A",
+   "component": [
+    "Lever escapement",
+    "Scappamento ad ancora"
+   ],
+   "id": "ESC-N8",
+   "unit": "°",
+   "expected": 0.25,
+   "tolerance": 0,
+   "side": "max",
+   "method": [
+    "Advance of the wheel between lock and banking (draw); two oscillations, 40,000 states",
+    "Avanzamento della ruota fra arresto e pilastrino (tiraggio); due oscillazioni, 40.000 stati"
+   ],
+   "why": [
+    "It is the same recoil that unlocking takes back",
+    "È lo stesso rinculo che la liberazione riprende"
+   ],
+   "limit": [
+    "Lock and draw angles are estimated",
+    "Gli angoli di riposo e tiraggio sono stimati"
+   ],
+   "measured": 0.05085093140184424,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "TMI NH35A",
+   "component": [
+    "Lever escapement",
+    "Scappamento ad ancora"
+   ],
+   "id": "ESC-N3",
+   "unit": "1",
+   "expected": 0,
+   "tolerance": 0,
+   "method": [
+    "States of impulse in which fork and balance do not turn in opposite directions; two oscillations, 40,000 states",
+    "Stati di impulso in cui ancora e bilanciere non girano in versi opposti; due oscillazioni, 40.000 stati"
+   ],
+   "why": [
+    "A count: one unit of error is a fault",
+    "È un conteggio: un’unità di errore è un difetto"
+   ],
+   "limit": [
+    "Forces are not computed",
+    "Le forze non sono calcolate"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "TMI NH35A",
+   "component": [
+    "Lever escapement",
+    "Scappamento ad ancora"
+   ],
+   "id": "ESC-N4",
+   "unit": "°",
+   "expected": 12,
+   "tolerance": 1e-9,
+   "method": [
+    "Advance of the wheel for each vibration, over one turn of the wheel",
+    "Avanzamento della ruota per alternanza, su un giro di ruota"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "measured": 11.999999999999998,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "TMI NH35A",
+   "component": [
+    "Lever escapement",
+    "Scappamento ad ancora"
+   ],
+   "id": "ESC-N5",
+   "unit": "°",
+   "expected": 0.25,
+   "tolerance": 0,
+   "side": "max",
+   "method": [
+    "Recoil of the wheel at unlocking in one step; two oscillations, 40,000 states",
+    "Rinculo della ruota alla liberazione in un passo; due oscillazioni, 40.000 stati"
+   ],
+   "why": [
+    "Draw makes the wheel turn back by a fraction of a degree; more would be a jump",
+    "Il tiraggio fa arretrare la ruota di una frazione di grado; di più sarebbe un salto"
+   ],
+   "measured": 0.0019622993996992245,
+   "outcome": "PASS"
+  },
+  {
+   "id": "ESC-E6",
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Escape wheel and pallet stones",
+    "Ruota di scappamento e levate"
+   ],
+   "unit": "mm²",
+   "expected": 0,
+   "tolerance": 0.004,
+   "side": "max",
+   "method": [
+    "Largest shared area, 360 states of one oscillation",
+    "Massima area in comune, 360 stati di un’oscillazione"
+   ],
+   "why": [
+    "A film of 0.01 mm along a contact of 0.4 mm",
+    "Un velo di 0,01 mm lungo un contatto di 0,4 mm"
+   ],
+   "measured": 8.363517878251514e-9,
+   "outcome": "PASS"
+  },
+  {
+   "id": "ESC-E7",
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Escapement and regulator",
+    "Scappamento e regolatore"
+   ],
+   "unit": "1",
+   "expected": 1,
+   "tolerance": 0.05,
+   "side": "max",
+   "method": [
+    "Largest difference between vibrations and half teeth of the wheel, screw at -90 and +90°",
+    "Massima differenza fra alternanze e mezzi denti della ruota, vite a -90 e +90°"
+   ],
+   "why": [
+    "Within a vibration the wheel is at most one half tooth ahead or behind; the recoil adds a few hundredths",
+    "Dentro un’alternanza la ruota è al più mezzo dente avanti o indietro; il rinculo aggiunge pochi centesimi"
+   ],
+   "measured": 1.0278556908654082,
+   "outcome": "PASS"
+  },
+  {
+   "id": "TRN-1",
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Every mesh",
+    "Tutti gli ingranamenti"
+   ],
+   "unit": "1",
+   "expected": 0,
+   "tolerance": 1e-9,
+   "side": "max",
+   "method": [
+    "Largest relative error of the ratio, after 20,000 s and 300 rad of the rotor",
+    "Massimo errore relativo del rapporto, dopo 20.000 s e 300 rad del rotore"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "measured": 3.3306690738754696e-16,
+   "outcome": "PASS"
+  },
+  {
+   "id": "TRN-2",
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Every mesh",
+    "Tutti gli ingranamenti"
+   ],
+   "unit": "1",
+   "expected": 0,
+   "tolerance": 0,
+   "method": [
+    "Meshes that turn in the wrong direction",
+    "Ingranamenti che girano nel verso sbagliato"
+   ],
+   "why": [
+    "A count: one unit of error is a fault",
+    "È un conteggio: un’unità di errore è un difetto"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "id": "TRN-E60",
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Seconds hand",
+    "Lancetta dei secondi"
+   ],
+   "unit": "°",
+   "expected": -360,
+   "tolerance": 0.000001,
+   "method": [
+    "Rotation in 60 s, + = anticlockwise from the dial",
+    "Rotazione in 60 s, + = antiorario dal quadrante"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "measured": -360,
+   "outcome": "PASS"
+  },
+  {
+   "id": "TRN-E3600",
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Minute hand",
+    "Lancetta dei minuti"
+   ],
+   "unit": "°",
+   "expected": -360,
+   "tolerance": 0.000001,
+   "method": [
+    "Rotation in 3600 s, + = anticlockwise from the dial",
+    "Rotazione in 3600 s, + = antiorario dal quadrante"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "measured": -360,
+   "outcome": "PASS"
+  },
+  {
+   "id": "TRN-E43200",
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Hour hand",
+    "Lancetta delle ore"
+   ],
+   "unit": "°",
+   "expected": -360,
+   "tolerance": 0.000001,
+   "method": [
+    "Rotation in 43200 s, + = anticlockwise from the dial",
+    "Rotazione in 43200 s, + = antiorario dal quadrante"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "measured": -359.99999999999983,
+   "outcome": "PASS"
+  },
+  {
+   "id": "TRN-EB",
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Seconds hand",
+    "Lancetta dei secondi"
+   ],
+   "unit": "°",
+   "expected": 0.75,
+   "tolerance": 1e-9,
+   "method": [
+    "Mean advance for each vibration",
+    "Avanzamento medio per alternanza"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "measured": 0.75,
+   "outcome": "PASS"
+  },
+  {
+   "id": "TRN-V60",
+   "calibre": "ETA 7750",
+   "component": [
+    "Seconds hand",
+    "Lancetta dei secondi"
+   ],
+   "unit": "°",
+   "expected": -360,
+   "tolerance": 0.000001,
+   "method": [
+    "Rotation in 60 s, + = anticlockwise from the dial",
+    "Rotazione in 60 s, + = antiorario dal quadrante"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "measured": -360,
+   "outcome": "PASS"
+  },
+  {
+   "id": "TRN-V3600",
+   "calibre": "ETA 7750",
+   "component": [
+    "Minute hand",
+    "Lancetta dei minuti"
+   ],
+   "unit": "°",
+   "expected": -360,
+   "tolerance": 0.000001,
+   "method": [
+    "Rotation in 3600 s, + = anticlockwise from the dial",
+    "Rotazione in 3600 s, + = antiorario dal quadrante"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "measured": -360.0000000000004,
+   "outcome": "PASS"
+  },
+  {
+   "id": "TRN-V43200",
+   "calibre": "ETA 7750",
+   "component": [
+    "Hour hand",
+    "Lancetta delle ore"
+   ],
+   "unit": "°",
+   "expected": -360,
+   "tolerance": 0.000001,
+   "method": [
+    "Rotation in 43200 s, + = anticlockwise from the dial",
+    "Rotazione in 43200 s, + = antiorario dal quadrante"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "measured": -359.9999999999999,
+   "outcome": "PASS"
+  },
+  {
+   "id": "TRN-VB",
+   "calibre": "ETA 7750",
+   "component": [
+    "Seconds hand",
+    "Lancetta dei secondi"
+   ],
+   "unit": "°",
+   "expected": 0.75,
+   "tolerance": 1e-9,
+   "method": [
+    "Mean advance for each vibration",
+    "Avanzamento medio per alternanza"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "measured": 0.7499999999999999,
+   "outcome": "PASS"
+  },
+  {
+   "id": "TRN-N60",
+   "calibre": "TMI NH35A",
+   "component": [
+    "Seconds hand",
+    "Lancetta dei secondi"
+   ],
+   "unit": "°",
+   "expected": -360,
+   "tolerance": 0.000001,
+   "method": [
+    "Rotation in 60 s, + = anticlockwise from the dial",
+    "Rotazione in 60 s, + = antiorario dal quadrante"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "measured": -359.99999999999994,
+   "outcome": "PASS"
+  },
+  {
+   "id": "TRN-N3600",
+   "calibre": "TMI NH35A",
+   "component": [
+    "Minute hand",
+    "Lancetta dei minuti"
+   ],
+   "unit": "°",
+   "expected": -360,
+   "tolerance": 0.000001,
+   "method": [
+    "Rotation in 3600 s, + = anticlockwise from the dial",
+    "Rotazione in 3600 s, + = antiorario dal quadrante"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "measured": -360.0000000000004,
+   "outcome": "PASS"
+  },
+  {
+   "id": "TRN-N43200",
+   "calibre": "TMI NH35A",
+   "component": [
+    "Hour hand",
+    "Lancetta delle ore"
+   ],
+   "unit": "°",
+   "expected": -360,
+   "tolerance": 0.000001,
+   "method": [
+    "Rotation in 43200 s, + = anticlockwise from the dial",
+    "Rotazione in 43200 s, + = antiorario dal quadrante"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "measured": -359.9999999999999,
+   "outcome": "PASS"
+  },
+  {
+   "id": "TRN-NB",
+   "calibre": "TMI NH35A",
+   "component": [
+    "Seconds hand",
+    "Lancetta dei secondi"
+   ],
+   "unit": "°",
+   "expected": 1,
+   "tolerance": 1e-9,
+   "method": [
+    "Mean advance for each vibration",
+    "Avanzamento medio per alternanza"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "measured": 0.9999999999999998,
+   "outcome": "PASS"
+  },
+  {
+   "id": "TRN-48",
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Hands",
+    "Lancette"
+   ],
+   "unit": "s",
+   "expected": 0,
+   "tolerance": 0.001,
+   "side": "max",
+   "method": [
+    "Error of the time shown after 48 h in steps of 1 s, wound by the rotor",
+    "Errore dell’ora dopo 48 h a passi di 1 s, con carica del rotore"
+   ],
+   "why": [
+    "Less than one hundredth of a vibration",
+    "Meno di un centesimo di alternanza"
+   ],
+   "measured": 2.9103830456733704e-11,
+   "outcome": "PASS"
+  },
+  {
+   "id": "TRN-49",
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Date",
+    "Data"
+   ],
+   "unit": "1",
+   "expected": 3,
+   "tolerance": 0,
+   "method": [
+    "Dates shown in those 48 h, starting at 10:08 on the 1st: 1, 2, 3",
+    "Date mostrate in quelle 48 h, dalle 10:08 del giorno 1: 1, 2, 3"
+   ],
+   "why": [
+    "A count: one unit of error is a fault",
+    "È un conteggio: un’unità di errore è un difetto"
+   ],
+   "measured": 3,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "id": "ENE-1",
+   "component": [
+    "Crown",
+    "Corona"
+   ],
+   "unit": "turns",
+   "expected": 0.4444444444444444,
+   "tolerance": 1e-9,
+   "method": [
+    "Turns gained by the spring for one clockwise turn of the crown",
+    "Giri guadagnati dalla molla per un giro orario di corona"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "measured": 0.4444444444444442,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "id": "ENE-2",
+   "component": [
+    "Crown",
+    "Corona"
+   ],
+   "unit": "turns",
+   "expected": 0,
+   "tolerance": 0,
+   "method": [
+    "The same, anticlockwise",
+    "Lo stesso, in senso antiorario"
+   ],
+   "why": [
+    "The ratchet teeth slip",
+    "I denti a sega slittano"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "id": "ENE-3",
+   "component": [
+    "Rotor and reversing wheels",
+    "Rotore e invertitrici"
+   ],
+   "unit": "turns",
+   "expected": 0.006248442872091285,
+   "tolerance": 1e-12,
+   "method": [
+    "Turns gained for one turn of the rotor, anticlockwise from the dial",
+    "Giri guadagnati per un giro del rotore, antiorario dal quadrante"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "limit": [
+    "Some tooth counts of the module may be one off",
+    "Alcuni denti del modulo possono sbagliare di uno"
+   ],
+   "measured": 0.006248442872091253,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "id": "ENE-4",
+   "component": [
+    "Rotor and reversing wheels",
+    "Rotore e invertitrici"
+   ],
+   "unit": "turns",
+   "expected": 0.006248442872091285,
+   "tolerance": 1e-12,
+   "method": [
+    "Turns gained for one turn of the rotor, clockwise from the dial",
+    "Giri guadagnati per un giro del rotore, orario dal quadrante"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "limit": [
+    "Some tooth counts of the module may be one off",
+    "Alcuni denti del modulo possono sbagliare di uno"
+   ],
+   "measured": 0.006248442872091253,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "id": "ENE-5",
+   "component": [
+    "Mainspring",
+    "Molla motrice"
+   ],
+   "unit": "turns",
+   "expected": 0,
+   "tolerance": 0,
+   "side": "max",
+   "method": [
+    "Excess over the capacity while winding with 1,500 turns of the rotor from empty",
+    "Eccesso sulla capacità caricando con 1.500 giri di rotore da scarica"
+   ],
+   "why": [
+    "The bridle must slip",
+    "La brida deve slittare"
+   ],
+   "limit": [
+    "Slip has no torque in the model",
+    "Lo slittamento non ha coppia nel modello"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "id": "ENE-6",
+   "component": [
+    "Slipping bridle",
+    "Brida slittante"
+   ],
+   "unit": "turns",
+   "expected": 9.372664308136928,
+   "tolerance": 1e-9,
+   "method": [
+    "Stored turns plus slipped turns, against the turns supplied",
+    "Giri accumulati più giri slittati, rispetto ai giri forniti"
+   ],
+   "why": [
+    "Nothing is created or lost",
+    "Nulla si crea o si perde"
+   ],
+   "measured": 9.372664308136883,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "id": "ENE-7",
+   "component": [
+    "Mainspring",
+    "Molla motrice"
+   ],
+   "unit": "h",
+   "expected": 42,
+   "tolerance": 0.001,
+   "method": [
+    "Running time from full wind to the stop",
+    "Marcia dalla carica completa all’arresto"
+   ],
+   "why": [
+    "The balance stops at its dead point, within one vibration",
+    "Il bilanciere si ferma al punto morto, entro un’alternanza"
+   ],
+   "limit": [
+    "42 h is ETA’s typical value given to the model, not a result of the spring",
+    "42 h è il valore tipico di ETA dato al modello, non un risultato della molla"
+   ],
+   "measured": 42,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "id": "ENE-8",
+   "component": [
+    "Mainspring",
+    "Molla motrice"
+   ],
+   "unit": "1",
+   "expected": 0,
+   "tolerance": 0,
+   "side": "min",
+   "method": [
+    "Lowest reserve in 50 h",
+    "Riserva minima in 50 h"
+   ],
+   "why": [
+    "It cannot be negative",
+    "Non può essere negativa"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "id": "ENE-9",
+   "component": [
+    "Going train",
+    "Ruotismo"
+   ],
+   "unit": "rad",
+   "expected": 0,
+   "tolerance": 0,
+   "method": [
+    "Movement of the seconds hand in 2 s with the spring down",
+    "Moto della lancetta dei secondi in 2 s a molla scarica"
+   ],
+   "why": [
+    "No energy, no motion",
+    "Senza energia, nessun moto"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "id": "ENE-10",
+   "component": [
+    "Going train",
+    "Ruotismo"
+   ],
+   "unit": "s",
+   "expected": 2,
+   "tolerance": 0.000001,
+   "method": [
+    "Running time in 2 s after one turn of the crown",
+    "Marcia in 2 s dopo un giro di corona"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "limit": [
+    "The real balance needs a push to start; the model starts by itself",
+    "Il bilanciere reale può richiedere una spinta; il modello riparte da solo"
+   ],
+   "measured": 1.9999999995343387,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "id": "ENE-11",
+   "component": [
+    "Rotor at rest",
+    "Rotore in quiete"
+   ],
+   "unit": "turns",
+   "expected": 0,
+   "tolerance": 0,
+   "method": [
+    "Reserve gained in 60 s by a rotor hanging still",
+    "Riserva guadagnata in 60 s da un rotore fermo in equilibrio"
+   ],
+   "why": [
+    "A rotor that does not move winds nothing",
+    "Un rotore che non si muove non carica"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "id": "FUN-S0",
+   "component": [
+    "Winding stem",
+    "Albero di carica"
+   ],
+   "unit": "mm",
+   "expected": 0,
+   "tolerance": 0.0001,
+   "method": [
+    "Travel in position 1, ETA drawing Z0286796",
+    "Corsa nella posizione 1, disegno ETA Z0286796"
+   ],
+   "why": [
+    "The eased motion is complete to one part in ten thousand",
+    "Il movimento smorzato è completo a una parte su diecimila"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "id": "FUN-R0",
+   "component": [
+    "Stop lever and balance",
+    "Leva stop e bilanciere"
+   ],
+   "unit": "s",
+   "expected": 3,
+   "tolerance": 0.000001,
+   "method": [
+    "Running time in 3 s with the crown in position 1",
+    "Marcia in 3 s con la corona in posizione 1"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "measured": 2.99999999999999,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "id": "FUN-S1",
+   "component": [
+    "Winding stem",
+    "Albero di carica"
+   ],
+   "unit": "mm",
+   "expected": 0.3,
+   "tolerance": 0.0001,
+   "method": [
+    "Travel in position 2, ETA drawing Z0286796",
+    "Corsa nella posizione 2, disegno ETA Z0286796"
+   ],
+   "why": [
+    "The eased motion is complete to one part in ten thousand",
+    "Il movimento smorzato è completo a una parte su diecimila"
+   ],
+   "measured": 0.2999999954310061,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "id": "FUN-R1",
+   "component": [
+    "Stop lever and balance",
+    "Leva stop e bilanciere"
+   ],
+   "unit": "s",
+   "expected": 3,
+   "tolerance": 0.000001,
+   "method": [
+    "Running time in 3 s with the crown in position 2",
+    "Marcia in 3 s con la corona in posizione 2"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "measured": 2.99999999999999,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "id": "FUN-S2",
+   "component": [
+    "Winding stem",
+    "Albero di carica"
+   ],
+   "unit": "mm",
+   "expected": 0.8,
+   "tolerance": 0.0001,
+   "method": [
+    "Travel in position 3, ETA drawing Z0286796",
+    "Corsa nella posizione 3, disegno ETA Z0286796"
+   ],
+   "why": [
+    "The eased motion is complete to one part in ten thousand",
+    "Il movimento smorzato è completo a una parte su diecimila"
+   ],
+   "measured": 0.7999999878160162,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "id": "FUN-R2",
+   "component": [
+    "Stop lever and balance",
+    "Leva stop e bilanciere"
+   ],
+   "unit": "s",
+   "expected": 0,
+   "tolerance": 0.000001,
+   "method": [
+    "Running time in 3 s with the crown in position 3",
+    "Marcia in 3 s con la corona in posizione 3"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "id": "FUN-1",
+   "component": [
+    "Hands",
+    "Lancette"
+   ],
+   "unit": "s",
+   "expected": 2700,
+   "tolerance": 0.000001,
+   "method": [
+    "Time added by one anticlockwise turn of the crown in position 3",
+    "Tempo aggiunto da un giro antiorario di corona in posizione 3"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "limit": [
+    "Teeth of the sliding pinion are estimated",
+    "I denti del pignone scorrevole sono stimati"
+   ],
+   "measured": 2700,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "id": "FUN-2",
+   "component": [
+    "Going train",
+    "Ruotismo"
+   ],
+   "unit": "rad",
+   "expected": 0,
+   "tolerance": 0,
+   "method": [
+    "Movement of the train while the hands are set",
+    "Moto del ruotismo durante la messa all’ora"
+   ],
+   "why": [
+    "The friction of the cannon pinion slips",
+    "La frizione della calzante slitta"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "id": "FUN-3",
+   "component": [
+    "Balance",
+    "Bilanciere"
+   ],
+   "unit": "s",
+   "expected": 3,
+   "tolerance": 0.000001,
+   "method": [
+    "Running time in 3 s after pushing the crown in",
+    "Marcia in 3 s dopo aver premuto la corona"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "measured": 2.99999999999999,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "id": "FUN-4",
+   "component": [
+    "Date corrector",
+    "Correttore della data"
+   ],
+   "unit": "dates",
+   "expected": 5,
+   "tolerance": 0,
+   "method": [
+    "Dates advanced by 4 clockwise turns: 4 × 12/19 × 2 fingers = 5.05",
+    "Date avanzate da 4 giri orari: 4 × 12/19 × 2 dita = 5,05"
+   ],
+   "why": [
+    "A count: one unit of error is a fault",
+    "È un conteggio: un’unità di errore è un difetto"
+   ],
+   "limit": [
+    "Two fingers are an estimate",
+    "Le due dita sono una stima"
+   ],
+   "measured": 5,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "id": "FUN-5",
+   "component": [
+    "Date corrector",
+    "Correttore della data"
+   ],
+   "unit": "dates",
+   "expected": 5,
+   "tolerance": 0,
+   "method": [
+    "The same after 4 anticlockwise turns",
+    "Lo stesso dopo 4 giri antiorari"
+   ],
+   "why": [
+    "The fingers slip and the ring stays",
+    "Le dita scivolano e il disco resta fermo"
+   ],
+   "measured": 5,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "id": "FUN-6",
+   "component": [
+    "Date",
+    "Data"
+   ],
+   "unit": "1",
+   "expected": 1,
+   "tolerance": 0,
+   "method": [
+    "Date 5 s after midnight of the 31st; it showed 31 five seconds before",
+    "Data 5 s dopo la mezzanotte del 31; cinque secondi prima mostrava 31"
+   ],
+   "why": [
+    "A count: one unit of error is a fault",
+    "È un conteggio: un’unità di errore è un difetto"
+   ],
+   "measured": 1,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 2824-2",
+   "id": "FUN-7",
+   "component": [
+    "Quick correction",
+    "Correzione rapida"
+   ],
+   "unit": "1",
+   "expected": 0,
+   "tolerance": 0,
+   "method": [
+    "Quarters of an hour in which the warning differs from 22:00-02:00",
+    "Quarti d’ora in cui l’avviso differisce da 22:00-02:00"
+   ],
+   "why": [
+    "A count: one unit of error is a fault",
+    "È un conteggio: un’unità di errore è un difetto"
+   ],
+   "limit": [
+    "Interval from an owner’s manual; the simulator warns, it does not block",
+    "Intervallo da un manuale d’uso; il simulatore avvisa, non blocca"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "id": "FPS-E1",
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Hands",
+    "Lancette"
+   ],
+   "unit": "s",
+   "expected": 0,
+   "tolerance": 0.000001,
+   "side": "max",
+   "method": [
+    "90 s with winding, rotor and midnight at 30, 60, 120 and variable frames a second: spread of the results",
+    "90 s con carica, rotore e mezzanotte a 30, 60, 120 e frequenza variabile di fotogrammi: dispersione dei risultati"
+   ],
+   "why": [
+    "Sum of the roundings of 10,800 frames",
+    "Somma degli arrotondamenti di 10.800 fotogrammi"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "id": "FPS-E2",
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Vibrations and date",
+    "Alternanze e data"
+   ],
+   "unit": "1",
+   "expected": 0,
+   "tolerance": 0,
+   "method": [
+    "90 s with winding, rotor and midnight at 30, 60, 120 and variable frames a second: spread of the results",
+    "90 s con carica, rotore e mezzanotte a 30, 60, 120 e frequenza variabile di fotogrammi: dispersione dei risultati"
+   ],
+   "why": [
+    "A count: one unit of error is a fault",
+    "È un conteggio: un’unità di errore è un difetto"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "id": "FPS-E3",
+   "calibre": "ETA 2824-2",
+   "component": [
+    "Mainspring",
+    "Molla motrice"
+   ],
+   "unit": "turns",
+   "expected": 0,
+   "tolerance": 0.002,
+   "side": "max",
+   "method": [
+    "90 s with winding, rotor and midnight at 30, 60, 120 and variable frames a second: spread of the results",
+    "90 s con carica, rotore e mezzanotte a 30, 60, 120 e frequenza variabile di fotogrammi: dispersione dei risultati"
+   ],
+   "why": [
+    "The swinging rotor is integrated in steps of at most 4 ms that depend on the frame: a few parts in a thousand of its turns",
+    "Il rotore oscillante è integrato a passi di al più 4 ms che dipendono dal fotogramma: pochi millesimi dei suoi giri"
+   ],
+   "measured": 0.00006601828325525361,
+   "outcome": "PASS"
+  },
+  {
+   "id": "FPS-V1",
+   "calibre": "ETA 7750",
+   "component": [
+    "Hands",
+    "Lancette"
+   ],
+   "unit": "s",
+   "expected": 0,
+   "tolerance": 0.000001,
+   "side": "max",
+   "method": [
+    "90 s with winding, rotor and midnight at 30, 60, 120 and variable frames a second: spread of the results",
+    "90 s con carica, rotore e mezzanotte a 30, 60, 120 e frequenza variabile di fotogrammi: dispersione dei risultati"
+   ],
+   "why": [
+    "Sum of the roundings of 10,800 frames",
+    "Somma degli arrotondamenti di 10.800 fotogrammi"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "id": "FPS-V2",
+   "calibre": "ETA 7750",
+   "component": [
+    "Vibrations and date",
+    "Alternanze e data"
+   ],
+   "unit": "1",
+   "expected": 0,
+   "tolerance": 0,
+   "method": [
+    "90 s with winding, rotor and midnight at 30, 60, 120 and variable frames a second: spread of the results",
+    "90 s con carica, rotore e mezzanotte a 30, 60, 120 e frequenza variabile di fotogrammi: dispersione dei risultati"
+   ],
+   "why": [
+    "A count: one unit of error is a fault",
+    "È un conteggio: un’unità di errore è un difetto"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "id": "FPS-V3",
+   "calibre": "ETA 7750",
+   "component": [
+    "Mainspring",
+    "Molla motrice"
+   ],
+   "unit": "turns",
+   "expected": 0,
+   "tolerance": 0.002,
+   "side": "max",
+   "method": [
+    "90 s with winding, rotor and midnight at 30, 60, 120 and variable frames a second: spread of the results",
+    "90 s con carica, rotore e mezzanotte a 30, 60, 120 e frequenza variabile di fotogrammi: dispersione dei risultati"
+   ],
+   "why": [
+    "The swinging rotor is integrated in steps of at most 4 ms that depend on the frame: a few parts in a thousand of its turns",
+    "Il rotore oscillante è integrato a passi di al più 4 ms che dipendono dal fotogramma: pochi millesimi dei suoi giri"
+   ],
+   "measured": 0.00005649043202282655,
+   "outcome": "PASS"
+  },
+  {
+   "id": "FPS-N1",
+   "calibre": "TMI NH35A",
+   "component": [
+    "Hands",
+    "Lancette"
+   ],
+   "unit": "s",
+   "expected": 0,
+   "tolerance": 0.000001,
+   "side": "max",
+   "method": [
+    "90 s with winding, rotor and midnight at 30, 60, 120 and variable frames a second: spread of the results",
+    "90 s con carica, rotore e mezzanotte a 30, 60, 120 e frequenza variabile di fotogrammi: dispersione dei risultati"
+   ],
+   "why": [
+    "Sum of the roundings of 10,800 frames",
+    "Somma degli arrotondamenti di 10.800 fotogrammi"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "id": "FPS-N2",
+   "calibre": "TMI NH35A",
+   "component": [
+    "Vibrations and date",
+    "Alternanze e data"
+   ],
+   "unit": "1",
+   "expected": 0,
+   "tolerance": 0,
+   "method": [
+    "90 s with winding, rotor and midnight at 30, 60, 120 and variable frames a second: spread of the results",
+    "90 s con carica, rotore e mezzanotte a 30, 60, 120 e frequenza variabile di fotogrammi: dispersione dei risultati"
+   ],
+   "why": [
+    "A count: one unit of error is a fault",
+    "È un conteggio: un’unità di errore è un difetto"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "id": "FPS-N3",
+   "calibre": "TMI NH35A",
+   "component": [
+    "Mainspring",
+    "Molla motrice"
+   ],
+   "unit": "turns",
+   "expected": 0,
+   "tolerance": 0.002,
+   "side": "max",
+   "method": [
+    "90 s with winding, rotor and midnight at 30, 60, 120 and variable frames a second: spread of the results",
+    "90 s con carica, rotore e mezzanotte a 30, 60, 120 e frequenza variabile di fotogrammi: dispersione dei risultati"
+   ],
+   "why": [
+    "The swinging rotor is integrated in steps of at most 4 ms that depend on the frame: a few parts in a thousand of its turns",
+    "Il rotore oscillante è integrato a passi di al più 4 ms che dipendono dal fotogramma: pochi millesimi dei suoi giri"
+   ],
+   "measured": 0.000053913579202813366,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 7750",
+   "component": [
+    "Chronograph",
+    "Cronografo"
+   ],
+   "id": "CHR-1",
+   "unit": "s",
+   "expected": 30,
+   "tolerance": 0.13,
+   "method": [
+    "Time measured in 30 s of running",
+    "Tempo misurato in 30 s di marcia"
+   ],
+   "why": [
+    "One vibration, 0.125 s",
+    "Un’alternanza, 0,125 s"
+   ],
+   "measured": 29.999999999999496,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 7750",
+   "component": [
+    "Chronograph",
+    "Cronografo"
+   ],
+   "id": "CHR-2",
+   "unit": "1",
+   "expected": 1,
+   "tolerance": 0,
+   "method": [
+    "Reset pushed while running: 1 if the chronograph goes on",
+    "Azzeramento premuto in marcia: 1 se il cronografo prosegue"
+   ],
+   "why": [
+    "A count: one unit of error is a fault",
+    "È un conteggio: un’unità di errore è un difetto"
+   ],
+   "measured": 1,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 7750",
+   "component": [
+    "Chronograph",
+    "Cronografo"
+   ],
+   "id": "CHR-3",
+   "unit": "s",
+   "expected": 0,
+   "tolerance": 0,
+   "method": [
+    "Advance in 5 s after the stop",
+    "Avanzamento in 5 s dopo l’arresto"
+   ],
+   "why": [
+    "The brake holds the wheel",
+    "Il freno tiene la ruota"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "calibre": "ETA 7750",
+   "component": [
+    "Chronograph",
+    "Cronografo"
+   ],
+   "id": "CHR-4",
+   "unit": "s",
+   "expected": 0,
+   "tolerance": 1e-9,
+   "method": [
+    "Time shown after the reset",
+    "Tempo indicato dopo l’azzeramento"
+   ],
+   "why": [
+    "Rounding of double precision numbers",
+    "Arrotondamento dei numeri in doppia precisione"
+   ],
+   "measured": 0,
+   "outcome": "PASS"
+  },
+  {
+   "id": "SAV-1",
+   "calibre": "TMI NH35A",
+   "component": [
+    "Screensaver",
+    "Screensaver"
+   ],
+   "unit": "1",
+   "expected": 7,
+   "tolerance": 0,
+   "method": [
+    "Its seven tests on the shared engine",
+    "I suoi sette test sul motore condiviso"
+   ],
+   "why": [
+    "A count: one unit of error is a fault",
+    "È un conteggio: un’unità di errore è un difetto"
+   ],
+   "limit": [
+    "The screensaver lives in another project: run there, see the page on assumptions and validation",
+    "Lo screensaver vive in un altro progetto: eseguito lì, vedi la pagina su ipotesi e validazione"
+   ],
+   "measured": null,
+   "outcome": "NOT TESTED"
+  }
+ ],
+ "tables": [
+  {
+   "id": "REG",
+   "title": [
+    "Positions of the regulator",
+    "Posizioni del regolatore"
+   ],
+   "head": [
+    [
+     "Eccentric, °",
+     "Eccentrico, °"
+    ],
+    [
+     "Index, °",
+     "Racchetta, °"
+    ],
+    [
+     "Active length, mm",
+     "Lunghezza attiva, mm"
+    ],
+    [
+     "Frequency, Hz",
+     "Frequenza, Hz"
+    ],
+    [
+     "Rate, s/d",
+     "Marcia, s/d"
+    ],
+    [
+     "Rate measured on the hands, s/d",
+     "Marcia misurata sulle lancette, s/d"
+    ]
+   ],
+   "rows": [
+    [
+     -90,
+     "-0.9064",
+     "111.2051",
+     "3.999146",
+     "-18.44",
+     "-18.41"
+    ],
+    [
+     -60,
+     "-0.7788",
+     "111.1984",
+     "3.999267",
+     "-15.84",
+     "-15.78"
+    ],
+    [
+     -30,
+     "-0.4471",
+     "111.1811",
+     "3.999579",
+     "-9.10",
+     "-9.03"
+    ],
+    [
+     -15,
+     "-0.2311",
+     "111.1697",
+     "3.999782",
+     "-4.70",
+     "-4.66"
+    ],
+    [
+     0,
+     "0.0000",
+     "111.1576",
+     "4.000000",
+     "0.00",
+     "-0.00"
+    ],
+    [
+     15,
+     "0.2311",
+     "111.1455",
+     "4.000218",
+     "4.70",
+     "4.72"
+    ],
+    [
+     30,
+     "0.4471",
+     "111.1342",
+     "4.000421",
+     "9.10",
+     "9.09"
+    ],
+    [
+     60,
+     "0.7788",
+     "111.1169",
+     "4.000734",
+     "15.85",
+     "15.84"
+    ],
+    [
+     90,
+     "0.9064",
+     "111.1102",
+     "4.000854",
+     "18.45",
+     "18.47"
+    ]
+   ]
+  },
+  {
+   "id": "TRN",
+   "title": [
+    "Meshes of the 2824-2",
+    "Ingranamenti del 2824-2"
+   ],
+   "head": [
+    [
+     "Driver",
+     "Conduttrice"
+    ],
+    [
+     "Driven",
+     "Condotta"
+    ],
+    [
+     "Teeth",
+     "Denti"
+    ],
+    [
+     "Theoretical ratio",
+     "Rapporto teorico"
+    ],
+    [
+     "Measured ratio",
+     "Rapporto misurato"
+    ],
+    [
+     "Direction",
+     "Verso"
+    ],
+    [
+     "Relative error",
+     "Errore relativo"
+    ]
+   ],
+   "rows": [
+    [
+     "barrel",
+     "intermediatePinion",
+     "101/17",
+     "-5.94117647",
+     "-5.94117647",
+     "opposite",
+     "0.0e+0"
+    ],
+    [
+     "intermediateWheel",
+     "thirdPinion",
+     "77/13",
+     "-5.92307692",
+     "-5.92307692",
+     "opposite",
+     "0.0e+0"
+    ],
+    [
+     "thirdWheel",
+     "secondsPinion",
+     "90/9",
+     "-10.00000000",
+     "-10.00000000",
+     "opposite",
+     "0.0e+0"
+    ],
+    [
+     "secondsWheel",
+     "escapePinion",
+     "108/9",
+     "-12.00000000",
+     "-12.00000000",
+     "opposite",
+     "0.0e+0"
+    ],
+    [
+     "thirdPinion",
+     "cannonDriver",
+     "13/78",
+     "-0.16666667",
+     "-0.16666667",
+     "opposite",
+     "0.0e+0"
+    ],
+    [
+     "cannonPinion",
+     "minuteWheel",
+     "16/36",
+     "-0.44444444",
+     "-0.44444444",
+     "opposite",
+     "1.1e-16"
+    ],
+    [
+     "minutePinion",
+     "hourWheel",
+     "12/64",
+     "-0.18750000",
+     "-0.18750000",
+     "opposite",
+     "2.2e-16"
+    ],
+    [
+     "hourWheel",
+     "interDateWheel",
+     "64/24",
+     "-2.66666667",
+     "-2.66666667",
+     "opposite",
+     "3.3e-16"
+    ],
+    [
+     "interDatePinion",
+     "dateDriver",
+     "12/64",
+     "-0.18750000",
+     "-0.18750000",
+     "opposite",
+     "2.2e-16"
+    ],
+    [
+     "crownPitches",
+     "ratchet",
+     "52/63",
+     "-0.82539683",
+     "-0.82539683",
+     "opposite",
+     "0.0e+0"
+    ],
+    [
+     "windingPinion",
+     "crownWheel",
+     "14/26",
+     "0.53846154",
+     "0.53846154",
+     "contrate",
+     "0.0e+0"
+    ],
+    [
+     "ratchetDriverPinion",
+     "ratchet",
+     "9/63",
+     "-0.14285714",
+     "-0.14285714",
+     "opposite",
+     "0.0e+0"
+    ],
+    [
+     "reductionPinion",
+     "ratchetDriverWheel",
+     "9/61",
+     "-0.14754098",
+     "-0.14754098",
+     "opposite",
+     "0.0e+0"
+    ],
+    [
+     "reverserPinion",
+     "reductionWheel",
+     "11/47",
+     "-0.23404255",
+     "-0.23404255",
+     "opposite",
+     "0.0e+0"
+    ],
+    [
+     "reverserUpper",
+     "auxUpper",
+     "39/39",
+     "-1.00000000",
+     "-1.00000000",
+     "opposite",
+     "0.0e+0"
+    ],
+    [
+     "rotorGear",
+     "reverserLower",
+     "38/30",
+     "-1.26666667",
+     "-1.26666667",
+     "opposite",
+     "0.0e+0"
+    ],
+    [
+     "rotorGear",
+     "auxLower",
+     "38/30",
+     "-1.26666667",
+     "-1.26666667",
+     "opposite",
+     "0.0e+0"
+    ]
+   ]
+  }
+ ]
+}
