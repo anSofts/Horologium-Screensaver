@@ -53,6 +53,29 @@ export class RibbonSpring {
     this.geometry.attributes.normal.needsUpdate = true;
   }
 
+  /** The same strip along any plane curve: writes place (out[0], out[1]) and direction of travel (out[2], radians) of station i. */
+  trace(station: (i: number, out: [number, number, number]) => void): void {
+    const { segments, z0, z1 } = this;
+    const h = this.thickness / 2;
+    const s: [number, number, number] = [0, 0, 0];
+    for (let i = 0; i <= segments; i++) {
+      station(i, s);
+      const [x, y, t] = s;
+      const [nx, ny] = [Math.sin(t), -Math.cos(t)];
+      const k = i * 24;
+      this.put(k, x + h * nx, y + h * ny, z0, nx, ny, 0);
+      this.put(k + 3, x + h * nx, y + h * ny, z1, nx, ny, 0);
+      this.put(k + 6, x - h * nx, y - h * ny, z1, -nx, -ny, 0);
+      this.put(k + 9, x - h * nx, y - h * ny, z0, -nx, -ny, 0);
+      this.put(k + 12, x + h * nx, y + h * ny, z1, 0, 0, 1);
+      this.put(k + 15, x - h * nx, y - h * ny, z1, 0, 0, 1);
+      this.put(k + 18, x - h * nx, y - h * ny, z0, 0, 0, -1);
+      this.put(k + 21, x + h * nx, y + h * ny, z0, 0, 0, -1);
+    }
+    this.geometry.attributes.position.needsUpdate = true;
+    this.geometry.attributes.normal.needsUpdate = true;
+  }
+
   private put(k: number, x: number, y: number, z: number, nx: number, ny: number, nz: number): void {
     this.pos[k] = x;
     this.pos[k + 1] = y;

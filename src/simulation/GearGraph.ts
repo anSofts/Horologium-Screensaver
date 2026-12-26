@@ -107,10 +107,11 @@ export class GearGraph {
       const a = this.gear(m.a);
       const b = this.gear(m.b);
       if (m.type === 'contrate') {
-        // Crown mesh: the module is inherited from the parallel-axis gear on the same arbor.
+        // Crown mesh: the module is inherited from the parallel-axis gear on the same arbor, unless the data state the radius.
         const sib = [...this.gears.values()].find((g) => g.arbor === b.arbor && g.id !== b.id && g.module > 0);
+        const own = this.train.gears.find((g) => g.id === b.id)?.pitchRadius;
         if (b.module === 0) {
-          b.module = sib ? sib.module : 0.14;
+          b.module = own ? (2 * own) / b.teeth : sib ? sib.module : 0.14;
           b.pitchRadius = (b.module * b.teeth) / 2;
         }
         a.pitchRadius = this.train.gears.find((g) => g.id === a.id)?.pitchRadius ?? (b.module * a.teeth) / 2;

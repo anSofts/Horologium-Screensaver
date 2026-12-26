@@ -1,0 +1,175 @@
+import { HAIRSPRING, REGULATOR } from '../data/regulator';
+
+const DEG = Math.PI / 180;
+const DENSE = 24000;
+/** Stations of the active strip; the arcs between them are exact for a constant curvature. */
+export const STATIONS = 840;
+const TOLERANCE = 1e-10;
+const smooth = (u: number): number => u * u * u * (u * (6 * u - 15) + 10);
+
+/** Radius of the strip at rest for a polar angle, both measured along the winding: `a` grows from the stud inwards. */
+function radiusAt(a: number): number {
+  const h = HAIRSPRING;
+  const [end, begin] = [(h.bendTo - REGULATOR.stud) * DEG, (h.bendFrom - REGULATOR.stud) * DEG];
+  if (a <= end) return h.terminalRadius;
+  const spiral = h.outerRadius - ((h.outerRadius - h.innerRadius) * Math.max(0, a - begin)) / (h.turns * 2 * Math.PI);
+  return a >= begin ? spiral : h.terminalRadius + (h.outerRadius - h.terminalRadius) * smooth((a - end) / (begin - end));
+}
+
+/**
+ * Hairspring as a planar elastica: a strip that cannot stretch, only bend, in static equilibrium at every instant.
+ * One end is held by the pins of the index on the terminal arc, the other is fixed to the collet, which turns with the
+ * balance about the common axis. The curvature added to the shape at rest is the moment of the couple and of the
+ * lateral force that the balance pivots return: k(s) - k0(s) = a + b x + c y. The three unknowns follow from the place
+ * and direction of the inner end. Nothing depends on earlier frames: the shape is a function of balance angle and index.
+ *
+ * Approximations: no mass (no surging of the coils), no gravity, rectangular section, and a strip clamped by the pins
+ * where the real one has a few hundredths of play.
+ */
+export class Hairspring {
+  /** Places and directions of the active strip, from the pins to the collet. */
+  readonly x = new Float64Array(STATIONS + 1);
+  readonly y = new Float64Array(STATIONS + 1);
+  readonly tangent = new Float64Array(STATIONS + 1);
+  /** Strip length from the stud to the collet, mm. */
+  readonly length: number;
+  /** Moment on the collet divided by the bending stiffness, 1/mm; it is proportional to the restoring couple. */
+  couple = 0;
+  /** Lateral force on the pivots divided by the bending stiffness, 1/mm2. */
+  force: readonly [number, number] = [0, 0];
+  iterations = 0;
+  private readonly restTangent = new Float64Array(DENSE + 1);
+  private readonly restX = new Float64Array(DENSE + 1);
+  private readonly restY = new Float64Array(DENSE + 1);
+  private readonly k0 = new Float64Array(STATIONS);
+
+  constructor() {
+    // The shape at rest, sampled by angle and then resampled at equal lengths.
+    const h = HAIRSPRING;
+    const total = (h.bendFrom - REGULATOR.stud) * DEG + h.turns * 2 * Math.PI;
+    const n = DENSE * 2;
+    const at = (i: number): [number, number] => {
+      const a = (total * i) / n;
+      const [r, phi] = [radiusAt(a), REGULATOR.stud * DEG - h.winding * a];
+      return [r * Math.cos(phi), r * Math.sin(phi)];
+    };
+    const s = new Float64Array(n + 1);
+    let [px, py] = at(0);
+    for (let i = 1; i <= n; i++) {
+      const [x, y] = at(i);
+      s[i] = s[i - 1] + Math.hypot(x - px, y - py);
+      [px, py] = [x, y];
+    }
+    this.length = s[n];
+    let j = 0;
+    for (let i = 0; i <= DENSE; i++) {
+      const wanted = (this.length * i) / DENSE;
+      while (j < n - 1 && s[j + 1] < wanted) j++;
+      const u = (wanted - s[j]) / (s[j + 1] - s[j]);
+      const [x, y] = at(j + u);
+      this.restX[i] = x;
+      this.restY[i] = y;
+    }
+    let turn = 0;
+    let last = NaN;
+    for (let i = 0; i <= DENSE; i++) {
+      const [a, b] = [Math.max(0, i - 1), Math.min(DENSE, i + 1)];
+      const t = Math.atan2(this.restY[b] - this.restY[a], this.restX[b] - this.restX[a]);
+      if (!Number.isNaN(last)) turn += Math.atan2(Math.sin(t - last), Math.cos(t - last));
+      else turn = t;
+      last = t;
+      this.restTangent[i] = turn;
+    }
+    this.solve(0);
+  }
+
+  /** Length of strip between stud and pins for a rotation of the index, + = away from the stud. */
+  heldLength(index: number): number {
+    return HAIRSPRING.terminalRadius * ((REGULATOR.pins - REGULATOR.stud) * DEG + index);
+  }
+  /** Length that bends, from the pins to the collet. */
+  activeLength(index = 0): number {
+    return this.length - this.heldLength(index);
+  }
+
+  /** Point of the shape at rest at a distance from the stud. */
+  rest(s: number, out: [number, number, number]): void {
+    const u = Math.min(DENSE, Math.max(0, (s / this.length) * DENSE));
+    const i = Math.min(DENSE - 1, Math.floor(u));
+    const f = u - i;
+    out[0] = this.restX[i] + (this.restX[i + 1] - this.restX[i]) * f;
+    out[1] = this.restY[i] + (this.restY[i + 1] - this.restY[i]) * f;
+    out[2] = this.restTangent[i] + (this.restTangent[i + 1] - this.restTangent[i]) * f;
+  }
+
+  /** Shape for a balance angle and a rotation of the index, both in radians. */
+  solve(theta: number, index = 0): void {
+    const held = this.heldLength(index);
+    const active = this.length - held;
+    const ds = active / STATIONS;
+    const p: [number, number, number] = [0, 0, 0];
+    this.rest(held, p);
+    const [x0, y0, t0] = p;
+    let before = t0;
+    for (let i = 0; i < STATIONS; i++) {
+      this.rest(held + (i + 1) * ds, p);
+      this.k0[i] = (p[2] - before) / ds;
+      before = p[2];
+    }
+    // The collet carries the inner end round the axis.
+    const [c, s] = [Math.cos(theta), Math.sin(theta)];
+    const target = [p[0] * c - p[1] * s, p[0] * s + p[1] * c, p[2] + theta];
+
+    let [a, b, d] = [theta / active, 0, 0];
+    const end = [0, 0, 0];
+    const run = (u: number, v: number, w: number, keep: boolean): void => {
+      let [x, y, t] = [x0, y0, t0];
+      for (let i = 0; i < STATIONS; i++) {
+        if (keep) {
+          this.x[i] = x;
+          this.y[i] = y;
+          this.tangent[i] = t;
+        }
+        const half = ((this.k0[i] + u + v * x + w * y) * ds) / 2;
+        // Chord of an arc of constant curvature.
+        const chord = ds * (Math.abs(half) < 1e-6 ? 1 : Math.sin(half) / half);
+        x += chord * Math.cos(t + half);
+        y += chord * Math.sin(t + half);
+        t += 2 * half;
+      }
+      if (keep) {
+        this.x[STATIONS] = x;
+        this.y[STATIONS] = y;
+        this.tangent[STATIONS] = t;
+      }
+      end[0] = x - target[0];
+      end[1] = y - target[1];
+      end[2] = t - target[2];
+    };
+    this.iterations = 0;
+    for (let k = 0; k < 24; k++) {
+      run(a, b, d, false);
+      const e = [...end];
+      if (Math.abs(e[0]) + Math.abs(e[1]) + Math.abs(e[2]) < TOLERANCE) break;
+      this.iterations++;
+      const h = 1e-7;
+      const columns = [[h, 0, 0], [0, h, 0], [0, 0, h]].map(([u, v, w]) => {
+        run(a + u, b + v, d + w, false);
+        return end.map((q, i) => (q - e[i]) / h);
+      });
+      const [m, q, r] = columns;
+      const det = m[0] * (q[1] * r[2] - r[1] * q[2]) - q[0] * (m[1] * r[2] - r[1] * m[2]) + r[0] * (m[1] * q[2] - q[1] * m[2]);
+      const solveFor = (i: number): number => {
+        const g = columns.map((v, j) => (j === i ? e : v));
+        return (g[0][0] * (g[1][1] * g[2][2] - g[2][1] * g[1][2]) - g[1][0] * (g[0][1] * g[2][2] - g[2][1] * g[0][2]) + g[2][0] * (g[0][1] * g[1][2] - g[1][1] * g[0][2])) / det;
+      };
+      const step = [solveFor(0), solveFor(1), solveFor(2)];
+      a -= step[0];
+      b -= step[1];
+      d -= step[2];
+    }
+    run(a, b, d, true);
+    this.couple = a + b * this.x[STATIONS] + d * this.y[STATIONS];
+    this.force = [b, d];
+  }
+}

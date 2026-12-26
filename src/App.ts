@@ -83,7 +83,7 @@ export class App implements AppApi {
     this.lights = new LightingManager(this.gfx.renderer, this.world.scene);
     this.camera = new CameraManager(this.gfx.renderer.domElement);
     this.telemetry = {
-      handTime: 0, date: 1, weekday: null, chronograph: null, running: true, hacked: false, aliased: false, slipping: false, phase: 'lockEntry', frequency: 0, balanceDeg: 0, amplitudeDeg: 0,
+      handTime: 0, date: 1, weekday: null, chronograph: null, regulator: null, running: true, hacked: false, aliased: false, slipping: false, phase: 'lockEntry', frequency: 0, balanceDeg: 0, amplitudeDeg: 0,
       energy: 0, remainingHours: 0, springTurns: 0, springTurnsFull: this.engine.energy.fullTurns, quickSetForbidden: false, crownTurns: 0, fps: 60, drawCalls: 0, triangles: 0, selectedTurnsPerHour: null,
     };
     const { quality, pixelRatioCap, exposure, shadows } = this.store.state;
@@ -393,7 +393,8 @@ export class App implements AppApi {
     t.aliased = s.aliased;
     t.slipping = s.slipping;
     t.phase = s.phase;
-    t.frequency = s.running ? this.engine.escapement.beatsPerSecond / 2 : 0;
+    t.regulator = this.engine.regulator?.readout ?? null;
+    t.frequency = s.running ? t.regulator?.frequency ?? this.engine.escapement.beatsPerSecond / 2 : 0;
     t.balanceDeg = s.balance / DEG;
     t.amplitudeDeg = s.running ? this.engine.amplitude() / DEG : 0;
     t.energy = s.energy;
@@ -440,7 +441,8 @@ export class App implements AppApi {
 
   setLang(lang: Lang): void {
     this.store.set('lang', lang);
-    this.annotations.setLanguage(lang);
+    // Before the movement is built there are no labels; it takes the language of the state when it comes.
+    this.session?.annotations.setLanguage(lang);
     this.dirty = true;
   }
 
@@ -632,6 +634,7 @@ export class App implements AppApi {
   setSystemTime(on: boolean): void {
     this.store.set('systemTime', on);
     if (on) {
+      this.setRegulator(0);
       this.setSpeed(1);
       this.setPlaying(true);
       this.setCrownPosition(0);
@@ -654,6 +657,16 @@ export class App implements AppApi {
   setAmplitude(deg: number): void {
     this.store.set('amplitudeDeg', deg);
     this.engine.escapement.amplitude = deg * DEG;
+    this.dirty = true;
+  }
+
+  setRegulator(turnDeg: number): void {
+    const { regulator } = this.engine;
+    if (!regulator) return;
+    regulator.set(turnDeg);
+    this.store.set('regulatorDeg', regulator.readout.turnDeg);
+    // Hands held on the clock of the device would hide the gain or loss.
+    if (turnDeg !== 0) this.store.set('systemTime', false);
     this.dirty = true;
   }
 
@@ -734,6 +747,18 @@ export class App implements AppApi {
 
   tourGo(index: number): void {
     this.tourCtl.go(index);
+  }
+
+  /** Frees the movement, the listeners and the graphics context. The application cannot be used again. */
+  dispose(): void {
+    // A calibre that is still loading gives up.
+    this.request++;
+    this.selection?.dispose();
+    this.session?.dispose();
+    this.camera.dispose();
+    this.lights.dispose();
+    this.world.dispose();
+    this.gfx.dispose();
   }
 
   get contextLost(): boolean {

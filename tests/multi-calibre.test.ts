@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CALIBRES, calibreEntry, calibreFromSearch, DEFAULT_CALIBRE, urlForCalibre } from '../src/calibres/registry';
+import { CALIBRES, calibreEntry, calibreFromSearch, DEFAULT_CALIBRE } from '../src/calibres/registry';
 import type { ChronoLogicalState, LessonSpec, PusherId } from '../src/calibres/types';
 import { gearTrain } from '../src/data';
 import { t, setCalibreTexts, setLang } from '../src/i18n';
@@ -12,7 +12,7 @@ import { checkDefinition } from './helpers/checkDefinition';
 
 describe('registry', () => {
   it('lists every calibre once, with a card in both languages', () => {
-    expect(CALIBRES.map((c) => c.meta.id)).toEqual(['nh35a', 'eta7750']);
+    expect(CALIBRES.map((c) => c.meta.id)).toEqual(['nh35a', 'eta7750', 'eta2824']);
     for (const { meta } of CALIBRES) {
       expect(meta.maker && meta.name, meta.id).toBeTruthy();
       for (const x of [meta.kind, ...meta.specs.flatMap((s) => [s.label, s.value])]) {
@@ -25,12 +25,6 @@ describe('registry', () => {
     expect(DEFAULT_CALIBRE).toBe('nh35a');
     for (const search of ['', '?debug', '?calibre=', '?calibre=nh36', '?calibre=__proto__']) expect(calibreFromSearch(search), search).toBe('nh35a');
     for (const { meta } of CALIBRES) expect(calibreFromSearch(`?debug&calibre=${meta.id}`)).toBe(meta.id);
-  });
-  it('writes the address without touching the rest of it', () => {
-    const base = 'https://example.org/horologium/?debug=1#part';
-    const other = urlForCalibre(base, 'eta7750');
-    expect(other).toBe('https://example.org/horologium/?debug=1&calibre=eta7750#part');
-    expect(urlForCalibre(other, 'nh35a')).toBe(base);
   });
 });
 
@@ -139,5 +133,36 @@ describe('scripted lessons', () => {
     expect(store.state.leverSpeed).toBe(0.05);
     tour.go(1);
     expect(store.state).toMatchObject({ speed: 1, leverSpeed: 1, systemTime: true });
+  });
+});
+
+describe('directions of the crown', () => {
+  // What the interface tells the user must be what the movement does.
+  it.each(CALIBRES.map((c) => [c.meta.id, c] as const))('are described as they are on %s', async (_, entry) => {
+    const def = await entry.load();
+    setCalibreTexts(def.texts ?? {}, {});
+    const effect = (position: 0 | 1 | 2, clockwise: boolean): number => {
+      const e = def.createEngine();
+      e.setHandTime(10 * 3600);
+      e.energy.energy = 0.3;
+      e.setCrown(position);
+      for (let i = 0; i < 120; i++) e.update(1 / 60);
+      const read = (): number => [e.energy.turns, e.calendar.date, e.state.handTime][position];
+      const before = read();
+      e.turnCrown((clockwise ? -4 : 4) * 2 * Math.PI);
+      for (let i = 0; i < 600; i++) e.update(1 / 60);
+      return read() - before;
+    };
+    const said = (key: string, clockwise: boolean): string => {
+      const parts = t(key).split(/[.,]/).map((x) => x.trim().toLowerCase());
+      return parts.find((x) => x.startsWith(clockwise ? 'clockwise' : 'anticlockwise')) ?? '';
+    };
+    for (const clockwise of [true, false]) {
+      expect(/winds/.test(said('crown.0.note', clockwise)), 'winding').toBe(effect(0, clockwise) > 0.1);
+      const date = def.capabilities.dayDisplay ? 'crown.dayDate.note' : 'crown.1.note';
+      expect(/the date/.test(said(date, clockwise)), 'date').toBe(effect(1, clockwise) > 0);
+      expect(/forward/.test(said('crown.2.note', clockwise)), 'hands').toBe(effect(2, clockwise) > 60);
+    }
+    setCalibreTexts({}, {});
   });
 });

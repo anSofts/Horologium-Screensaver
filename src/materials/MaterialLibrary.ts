@@ -119,6 +119,18 @@ const FINISHES: Record<MaterialName, Finish> = {
   },
   counterBlue: { color: 0x0d1b36, metalness: 0.85, roughness: 0.42, cut: { color: 0x355c96, direction: 1, spacing: 5 } },
   handRed: { color: 0xc8231c, metalness: 0.1, roughness: 0.35, clearcoat: 0.6, cut: { color: 0xd2493f, direction: 1, spacing: 4 } },
+  // Silver sunburst ("argenté soleil"): fine strokes from the centre, so that the light gathers in two fans that turn with the view.
+  dialSilver: {
+    color: 0xd9dad8, metalness: 1, roughness: 0.36, anisotropy: 0.85,
+    grain: { texture: 'brushed', pattern: 'radial', scale: [0.05, 0.85], slope: 0.13, rough: 0.14 },
+    cut: { color: 0xc9cac8, direction: -1, spacing: 6 },
+  },
+  // Steel blued by heat: the colour is an oxide film on polished metal, so it stays in the reflections and nearly goes black away from them.
+  handBlue: {
+    color: 0x1b3985, metalness: 1, roughness: 0.17, anisotropy: 0.25, clearcoat: 0.25,
+    grain: { texture: 'satin', pattern: 'straight', scale: [0.12, 0.6], slope: 0.05, rough: 0.06, angle: 0 },
+    cut: { color: 0x3a66b5, direction: 1, spacing: 4 },
+  },
   print: { color: 0xe6e8ea, metalness: 0, roughness: 0.6, cut: { color: 0xe6e8ea, direction: 1, spacing: 4 } },
 };
 

@@ -4,6 +4,26 @@
 
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e le versioni seguono il [versionamento semantico](https://semver.org/lang/it/).
 
+## [Non pubblicato]
+
+### Aggiunto
+
+- Terzo calibro, l'ETA 2824-2: 104 componenti misurati sui disegni ETA, motore proprio a 28.800 alternanze all'ora, secondi al centro, data semi-istantanea con correzione rapida, fermo macchina, carica nei due versi e manuale.
+- 13 modalità e 17 lezioni guidate per il 2824-2.
+- Regolatore ETACHRON del 2824-2 con regolazione fine funzionante: vite eccentrica, racchetta, lunghezza attiva della spirale, frequenza.
+- Pagina iniziale con i tre calibri, e un indirizzo per ciascuno: `calibres/nh35/`, `calibres/7750/`, `calibres/2824-2/`. I collegamenti come `?calibre=eta7750` continuano a funzionare, e `?lang=it` apre una pagina in italiano.
+- Validazione quantitativa con report (`npm run validate`) e controlli di pagine e indirizzi nel browser (`npm run validate:pages`).
+- Documentazione tecnica del 2824-2 in inglese e italiano.
+
+### Modificato
+
+- Il sito si apre sulla pagina iniziale invece che sull'NH35A.
+- La logica di marcia, ora civile e corona del motore del 7750, e i suoi strumenti di costruzione, sono ora codice condiviso. Geometria e moto di NH35A e 7750 sono invariati.
+
+### Corretto
+
+- Messa all'ora del 7750: il pannello indicava al contrario i due versi della corona. Il movimento era giusto.
+
 ## [2.0.0] - 2026-12-26
 
 Secondo calibro, l'ETA Valjoux 7750, e architettura multi-calibro. Il responsabile del progetto ha approvato la meccanica del 7750 il 26 dicembre 2026.

@@ -133,6 +133,7 @@ export class RendererManager implements IRendererManager {
     canvas.removeEventListener('webglcontextlost', this.onLost);
     canvas.removeEventListener('webglcontextrestored', this.onRestored);
     this.renderer.dispose();
+    this.renderer.forceContextLoss();
     if (canvas.parentNode === this.container) this.container.removeChild(canvas);
   }
 

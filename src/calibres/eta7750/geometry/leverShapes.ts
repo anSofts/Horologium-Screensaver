@@ -1,18 +1,14 @@
-import { polygon, slot, union, type Pt, type Region } from '../../../geometry/PlanGeometry';
+import { polygon, union, type Pt, type Region } from '../../../geometry/PlanGeometry';
 import { LEVERS, type LeverId } from '../data/levers';
 import { HOUR_HAMMER_OUTLINE, HOUR_HAMMER_RESET_ANGLE, hourHammerPivot, DETENT_RESET_ANGLE, rotate } from './hammers';
-import { relative, rounded } from './kit';
+import { grown, relative, rounded } from './kit';
+
+export { grown };
 
 const DEG = Math.PI / 180;
 
 /** Outline of a lever relative to its pivot, corners eased. */
 export const leverPlan = (id: LeverId, r = 0.22): Region => polygon(rounded(relative(LEVERS[id].outline, LEVERS[id].pivot), r));
-
-/** Region grown by r on every side: room for a part that moves inside a plate. */
-export function grown(pts: readonly Pt[], r: number): Region {
-  const edges = pts.map((p, i) => slot(p, pts[(i + 1) % pts.length], r, 4));
-  return union(polygon(pts), edges[0], ...edges.slice(1));
-}
 
 const place = (pts: readonly Pt[], p: Pt, a: number): Pt[] => pts.map((q) => {
   const [x, y] = rotate(q, a);

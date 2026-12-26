@@ -1,4 +1,4 @@
-import type { CalibreDefinition, CalibreId, CalibreMetadata, ChronographReadout, PusherId } from '../calibres/types';
+import type { CalibreDefinition, CalibreId, CalibreMetadata, ChronographReadout, PusherId, RegulatorReadout } from '../calibres/types';
 import type { ComponentDef, Confidence, GearDef, Subsystem } from '../data/types';
 import type { EscapementPhase } from '../simulation/EscapementStateMachine';
 import type { CrownPosition, RotorMode } from '../simulation/MovementState';
@@ -94,6 +94,8 @@ export interface AppState {
   crownPosition: CrownPosition;
   /** Slow-motion factor of the chronograph levers, 1 = real speed. */
   leverSpeed: number;
+  /** Rotation of the eccentric screw of the regulator, degrees; 0 where there is none. */
+  regulatorDeg: number;
   section: SectionSettings;
   tour: TourStatus;
   assembly: AssemblyStatus;
@@ -109,6 +111,8 @@ export interface Telemetry {
   weekday: number | null;
   /** null for a movement without chronograph. */
   chronograph: ChronographReadout | null;
+  /** null for a movement without a working regulator. */
+  regulator: RegulatorReadout | null;
   running: boolean;
   hacked: boolean;
   /** Balance is drawn on a visual clock because the simulation runs too fast to be sampled. */
@@ -209,6 +213,9 @@ export interface AppApi {
   /** Resets the simulation (not the view). */
   resetSimulation(): void;
   setAmplitude(deg: number): void;
+
+  /** Turns the eccentric screw of the regulator; away from the middle the hands leave the clock of the device. */
+  setRegulator(turnDeg: number): void;
 
   setCrownPosition(p: CrownPosition): void;
   /** Positive turns = clockwise seen from outside the crown. Queued and animated. */

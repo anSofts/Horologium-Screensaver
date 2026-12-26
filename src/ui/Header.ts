@@ -5,7 +5,8 @@ import { CalibreSelector } from './CalibreSelector';
 import { iconButton, segmented, textButton } from './controls';
 import { touches, type Keys, type Panel, type UiContext } from './context';
 import { h, revealIn, setAttr, setText } from './dom';
-import { swapIcon } from './icons';
+import { icon, swapIcon } from './icons';
+import { urlForLang, urlForLanding } from '../routes';
 import { SettingsPopover } from './SettingsPopover';
 
 const LANGS: readonly Lang[] = ['en', 'it'];
@@ -33,6 +34,7 @@ export class Header implements Panel {
   private modesContext: UiContext | null = null;
   private modes;
   private shown: CalibreDefinition;
+  private readonly home = h('a', { class: 'btn icon-btn home-link' }, icon('grid'));
   private readonly lang = h('div', { class: 'segmented lang', role: 'group' });
   private readonly status = h('p', { class: 'status', role: 'status' });
   private readonly statusText = h('span');
@@ -53,10 +55,13 @@ export class Header implements Panel {
       this.lang.append(b);
     }
     ctx.label(this.lang, 'action.language');
+    ctx.label(this.home, 'action.home');
+    ctx.bind(() => { this.home.title = t('action.home'); });
     this.modes = this.modeStrip();
     this.status.append(h('i', { class: 'dot', 'aria-hidden': 'true' }), this.statusText);
     this.el = h('header', { class: 'header' },
       h('div', { class: 'titlebar' },
+        this.home,
         this.treeButton,
         h('div', { class: 'brand' }, h('h1', {}, this.calibres.button), ctx.text(h('p'), 'app.subtitle')),
         this.status,
@@ -79,6 +84,8 @@ export class Header implements Panel {
       if (active) revealIn(this.modes.el, active);
     }
     if (touches(keys, 'lang')) {
+      // Relative to the pages of the calibres; the address may still have the other language here.
+      this.home.href = urlForLang(urlForLanding(location.href), state.lang);
       for (const b of this.lang.querySelectorAll('button')) setAttr(b, 'aria-pressed', String(b.lang === state.lang));
     }
     if (touches(keys, 'tour')) setAttr(this.tourButton, 'aria-pressed', String(state.tour.active));

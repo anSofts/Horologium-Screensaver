@@ -10,22 +10,23 @@ An interactive, browser-based 3D mechanical watch simulator built with Three.js,
 
 **[Open the live demo](https://ansofts.it/horologium)**, or clone the repository and run it on your computer.
 
-![Complete movement seen from the dial side](docs/screenshots/dial.webp)
+![Landing page with the three calibres](docs/screenshots/landing.webp)
 
-The application shows two calibres, in English (default) and Italian. Choose one from the title in the header:
+The site opens on a page with the three calibres, in English (default) and Italian. Inside a simulation, the title in the header changes calibre:
 
-| Calibre | Type | Available since |
-| --- | --- | --- |
-| **TMI NH35A** | Automatic with date | Version 1.0.0 |
-| **ETA Valjoux 7750** | Automatic day-date chronograph | Version 2.0.0 |
+| Calibre | Type | Address | Available since |
+| --- | --- | --- | --- |
+| **TMI NH35A** | Automatic with date | `calibres/nh35/` | Version 1.0.0 |
+| **ETA Valjoux 7750** | Automatic day-date chronograph | `calibres/7750/` | Version 2.0.0 |
+| **ETA 2824-2** | Automatic with centre seconds and date | `calibres/2824-2/` | Not released yet |
 
-A link can open a calibre directly: `?calibre=eta7750`. Without the parameter the NH35A opens, as before.
+The landing page and `?lang=it` are part of the version not released yet. Links of version 2.0, such as `?calibre=eta7750`, keep working. `?lang=it` opens any page in Italian.
 
 > Horologium is an independent educational project. It is not affiliated with, endorsed by or sponsored by TMI (Time Module), Seiko, ETA, Valjoux, the Swatch Group or any other manufacturer. Product names belong to their owners and are used only to identify the movements.
 
 ## Contents
 
-[Screenshots](#screenshots) · [Goals](#educational-goals) · [Features](#features) · [NH35A](#nh35a-specifications) · [Valjoux 7750](#eta-valjoux-7750) · [Architecture](#architecture) · [Kinematic engine](#kinematic-engine) · [Getting started](#getting-started) · [Privacy](#privacy) · [Compatibility](#compatibility) · [Sources](#sources) · [Limitations](#limitations) · [Roadmap](#roadmap) · [Contributing](#contributing) · [License](#license)
+[Screenshots](#screenshots) · [Goals](#educational-goals) · [Features](#features) · [NH35A](#nh35a-specifications) · [Valjoux 7750](#eta-valjoux-7750) · [ETA 2824-2](#eta-2824-2) · [Architecture](#architecture) · [Kinematic engine](#kinematic-engine) · [Getting started](#getting-started) · [Privacy](#privacy) · [Compatibility](#compatibility) · [Sources](#sources) · [Limitations](#limitations) · [Roadmap](#roadmap) · [Contributing](#contributing) · [License](#license)
 
 ## Screenshots
 
@@ -110,6 +111,37 @@ Values from ETA's technical communication, revision 19 of 24 November 2026.
 
 ETA publishes no tooth table. The teeth were counted on its drawings, and the train, motion work and counters then close to exact speeds. The documents on [sources, reconstruction and assumptions](docs/calibres/eta-7750/) say what is verified, reconstructed or estimated.
 
+## ETA 2824-2
+
+| Characteristic | Value |
+| --- | --- |
+| Type | Automatic with manual winding, centre seconds, date and stop seconds |
+| Diameter | 25.60 mm, 26.00 mm overall |
+| Height | 4.60 mm |
+| Jewels | 25 |
+| Frequency | 28,800 vibrations per hour (4 Hz) |
+| Power reserve | 42 hours typical, 38 hours minimum |
+| Winding | Rotor in both directions, and crown |
+
+Values from ETA's technical communication, revision 25, and manufacturing information, revision 10.
+
+| Dial | Caseback |
+| --- | --- |
+| ![Silver dial with blue hands](docs/screenshots/eta-2824-2/dial.webp) | ![Caseback with rotor, balance and regulator](docs/screenshots/eta-2824-2/caseback.webp) |
+| **Two reversing wheels** | **Setting wheel and stop lever** |
+| ![Rotor gear, reversing wheels and reduction](docs/screenshots/eta-2824-2/automatic.webp) | ![Keyless works with the crown pulled out](docs/screenshots/eta-2824-2/keyless.webp) |
+
+![ETACHRON regulator with the fine timing panel](docs/screenshots/eta-2824-2/regulator.webp)
+
+- **104 components**, 13 display modes and 17 lessons with sources and declared approximations.
+- **Measured on ETA's vector drawings**: axes, outlines and teeth. The counts of the going train agree with independent microscope photographs.
+- **Winding in both directions** through two reversing wheels that take turns.
+- **Keyless works solved from their contacts**: one setting wheel swings between the date corrector and the minute wheel, and the stop lever reaches the rim of the balance only when the crown is fully out.
+- **Working fine timing.** The eccentric screw moves the index, the index changes the active length of the hairspring, and the frequency and the hands follow. The range belongs to the model.
+- **Seconds hand on the going train**, eight steps a second.
+
+The [technical notes](docs/calibres/eta-2824-2/) list specifications, reconstruction, kinematics and assumptions, with a [validation report](docs/calibres/eta-2824-2/validation-report.md) of 116 measured checks.
+
 ## Architecture
 
 Each calibre is a module with its own data, engine, parts, modes and lessons, loaded on demand. The shared code knows calibres only through the contracts in `src/calibres/types.ts`. The modules of the NH35A stay where they were in version 1.0.0, and `calibres/nh35a` adapts them.
@@ -118,9 +150,13 @@ The simulation does not depend on rendering, and tests enforce this separation.
 
 ```
 src/
-  calibres/     contracts, registry and one folder per calibre
+  landing/      landing page, without Three.js, and its pictures
+  routes.ts     addresses of the pages
+  calibres/     contracts, catalogue, registry and one folder per calibre
     nh35a/      adapter for the modules below
     eta7750/    data, simulation, geometry and movement of the 7750
+    eta2824/    the same for the 2824-2
+    common/     engine base and construction helpers of the ETA calibres
   data/         NH35A data, shared types and kinematic paths
   simulation/   NH35A engine and shared models, with no Three.js dependency
   geometry/     procedural part generators
@@ -131,7 +167,10 @@ src/
   state/        application state and the contract with the interface
   ui/           interface in plain TypeScript and DOM
   i18n/ styles/
-tests/          kinematic, geometric and structural tests
+calibres/       template of the page of a calibre; the build makes one for each
+public/         files copied as they are, such as the 404 page
+tools/          pictures of the landing page and browser checks
+tests/          kinematic, geometric and structural tests; validation/ writes the report
 docs/           technical documentation and screenshots
 ```
 
@@ -139,7 +178,7 @@ docs/           technical documentation and screenshots
 
 ## Kinematic engine
 
-The engines compute motion, **not forces**. This section gives the numbers of the NH35A; those of the 7750 are in its [kinematic analysis](docs/calibres/eta-7750/kinematic-analysis.md).
+The engines compute motion, **not forces**. This section gives the numbers of the NH35A; those of the [7750](docs/calibres/eta-7750/kinematic-analysis.md) and of the [2824-2](docs/calibres/eta-2824-2/kinematic-analysis.md) are in their own documents.
 
 - A gear graph derives every ratio and direction of rotation from tooth counts.
 - The escapement is an eight-phase analytic state machine. The 15-tooth wheel advances 12° per beat, first on the pallet stone and then on the club of the tooth.
@@ -147,10 +186,10 @@ The engines compute motion, **not forces**. This section gives the numbers of th
 - Results do not depend on the frame rate.
 - Above 2× speed the balance and pallet fork are drawn on a slower visual clock, because their real motion would be misleading on screen. The hands stay exact.
 
-| | Both calibres |
+| | All calibres |
 | --- | --- |
 | **Kinematic simulation** | Gear ratios, phases, positions, hand setting, date change, winding and reserve accounting |
-| **Physical simulation** | Not included: forces, torque, friction, impacts, contact dynamics, wear, temperature and rate errors |
+| **Physical simulation** | Not included: forces, torque, friction, impacts, contact dynamics, wear, temperature and rate errors (on the 2824-2 the rate follows only the regulator) |
 
 The [mechanical model](docs/MECHANICAL_MODEL.md) document has the full description.
 
@@ -165,7 +204,7 @@ npm ci
 npm run dev
 ```
 
-Then open http://localhost:5173. After the installation, the application needs no internet connection.
+Then open http://localhost:5173, or http://localhost:5173/calibres/7750/ for one calibre. After the installation, the application needs no internet connection.
 
 | Command | Purpose |
 | --- | --- |
@@ -174,8 +213,11 @@ Then open http://localhost:5173. After the installation, the application needs n
 | `npm test` | Test suite |
 | `npm run build` | Type checking and production build in `dist/` |
 | `npm run preview` | Local server for the production build |
+| `npm run validate` | Quantitative validation, writes the report |
+| `npm run validate:pages` | Build, then landing page and addresses in a local Chrome |
+| `npm run previews` | Draws the pictures of the landing page from the models, in a local Chrome |
 
-The production build in `dist/` is a static site with relative paths, so any static web server can serve it, at the root of a domain or in a subfolder.
+The production build in `dist/` is a static site with relative paths, so any static web server can serve it, at the root of a domain or in a subfolder. Every calibre has a real page, so no rewriting rule is needed. To show the 404 page of the site for unknown addresses, point the server to it, for example `ErrorDocument 404 /horologium/404.html` on Apache.
 
 ## Privacy
 
@@ -199,6 +241,12 @@ For the 7750:
 - [US patent 3,890,779](https://patents.google.com/patent/US3890779A/en), Valjoux SA, 1975 (expired)
 - [Complete list](docs/calibres/eta-7750/sources.md)
 
+For the 2824-2:
+
+- [ETA Technical Communication CT 2824-2, revision 25](https://portal.eta.ch/fr/technicaldocuments/index/pdf/id/1884/)
+- [ETA Manufacturing Information IH 2824-2, revision 10](https://www.awci.com/wp-content/uploads/2024/08/ETA_2824-2_MANUF_2010_FDE.pdf)
+- [Complete list](docs/calibres/eta-2824-2/specifications.md#sources)
+
 The documents are linked, not redistributed. Detailed technical notes:
 
 - [Mechanical model](docs/MECHANICAL_MODEL.md)
@@ -206,11 +254,13 @@ The documents are linked, not redistributed. Detailed technical notes:
 - [Sources](docs/SOURCES.md)
 - [Validation](docs/VALIDATION.md)
 - 7750: [specifications](docs/calibres/eta-7750/specifications.md), [components](docs/calibres/eta-7750/component-inventory.md), [geometry](docs/calibres/eta-7750/geometry-reconstruction.md), [kinematics](docs/calibres/eta-7750/kinematic-analysis.md), [chronograph](docs/calibres/eta-7750/chronograph-state-machine.md), [assumptions](docs/calibres/eta-7750/assumptions.md), [validation](docs/calibres/eta-7750/validation-plan.md)
+- 2824-2: [specifications](docs/calibres/eta-2824-2/specifications.md), [geometry](docs/calibres/eta-2824-2/geometry-reconstruction.md), [kinematics](docs/calibres/eta-2824-2/kinematic-analysis.md), [assumptions and validation](docs/calibres/eta-2824-2/assumptions-and-validation.md)
 
 ## Limitations
 
 - The models are not suitable for manufacturing or repair.
 - 7750: the outlines of plates, bridges and levers are simplified, and some hidden winding pinions are estimated. The chronograph levers follow the 1975 patent and differ in details from the parts made today.
+- 2824-2: a few teeth of the self-winding module could be one off, and the parts hidden in the drawings are assumed.
 - No official tooth counts were found. They are reconstructed from drawings or estimated from kinematic constraints.
 - Most internal heights and thicknesses are estimated.
 - The number of dates advanced per crown turn is estimated.
@@ -222,7 +272,6 @@ The documents are linked, not redistributed. Detailed technical notes:
 The roadmap is indicative, with no dates or commitments.
 
 - Refinement of the 7750: the remaining lever contacts listed in its documentation
-- ETA 2824-2
 - Unitas 6497
 - More educational demonstrations
 - Comparison of different mechanical architectures

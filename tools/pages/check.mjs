@@ -1,0 +1,222 @@
+// npm run validate:pages: checks landing page and addresses of the built site (dist/) in a local Chrome.
+// The site is served from a subfolder by a plain static server, as on a web host. CHROME = another browser, SHOTS = folder for pictures.
+import { spawn } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { extname, join } from 'node:path';
+
+const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const FOLDER = '/site/horologium';
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp' };
+const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+/** Folder: final slash added by a redirect. Missing file: 404 with the page of the site, as `ErrorDocument` does. */
+const server = createServer((req, res) => {
+  const [path, query] = req.url.split('?');
+  const file = path.startsWith(`${FOLDER}/`) && !path.includes('..') ? join('dist', path.slice(FOLDER.length)) : '';
+  if (file && existsSync(file) && statSync(file).isDirectory()) {
+    if (!path.endsWith('/')) return res.writeHead(301, { Location: `${path}/${query ? `?${query}` : ''}` }).end();
+    if (existsSync(join(file, 'index.html'))) return res.writeHead(200, { 'Content-Type': TYPES['.html'] }).end(readFileSync(join(file, 'index.html')));
+  } else if (file && existsSync(file)) return res.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(readFileSync(file));
+  return res.writeHead(404, { 'Content-Type': TYPES['.html'] }).end(readFileSync('dist/404.html'));
+});
+await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+const SITE = `http://127.0.0.1:${server.address().port}${FOLDER}/`;
+
+const profile = mkdtempSync(join(tmpdir(), 'horologium-pages-'));
+const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--window-size=1440,900', 'about:blank'], { stdio: 'ignore' });
+let port = '';
+for (let i = 0; i < 80 && !port; i++) {
+  await pause(125);
+  try { port = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch { /* not started yet */ }
+}
+const tab = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === 'page');
+const socket = new WebSocket(tab.webSocketDebuggerUrl);
+await new Promise((ok) => { socket.onopen = ok; });
+const waiting = new Map();
+const errors = [];
+let expected404 = false;
+let id = 0;
+socket.onmessage = ({ data }) => {
+  const m = JSON.parse(data);
+  if (m.id) return waiting.get(m.id)?.(m);
+  const bad = m.method === 'Runtime.exceptionThrown' || (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') || (m.method === 'Log.entryAdded' && m.params.entry.level === 'error');
+  if (bad && !expected404) errors.push(JSON.stringify(m.params).slice(0, 300));
+};
+const send = (method, params = {}) => new Promise((ok) => { waiting.set(++id, ok); socket.send(JSON.stringify({ id, method, params })); });
+const js = async (expression) => {
+  const { result } = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+  if (result?.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? expression);
+  return result?.result.value;
+};
+const until = async (expression, seconds = 15) => {
+  for (let i = 0; i < seconds * 20; i++) {
+    try { if (await js(expression)) return true; } catch { /* the page is changing */ }
+    await pause(50);
+  }
+  return false;
+};
+for (const domain of ['Runtime', 'Log', 'Page', 'Performance']) await send(`${domain}.enable`);
+// Counts graphics contexts opened and given back, across pages.
+await send('Page.addScriptToEvaluateOnNewDocument', { source: `{
+  const add = (k) => sessionStorage.setItem(k, +(sessionStorage.getItem(k) ?? 0) + 1), get = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+    const gl = get.call(this, type, ...rest);
+    if (gl && type === 'webgl2') { add('opened'); const x = gl.getExtension('WEBGL_lose_context'), lose = x.loseContext; x.loseContext = function () { add('closed'); lose.call(x); }; }
+    return gl;
+  };
+}` });
+const size = (width, height, mobile = false) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
+const go = (path) => send('Page.navigate', { url: SITE + path });
+const LANDING = "document.querySelectorAll('.calibre').length === 3 && [...document.images].every((i) => i.complete && i.naturalWidth > 0)";
+const ready = (calibre) => `window.__horologium?.state.calibre === '${calibre}' && window.__horologium.state.switching === null && !document.getElementById('app').inert`;
+const here = () => js(`location.pathname.slice(${FOLDER.length}) + location.search`);
+const shot = async (name) => {
+  if (!process.env.SHOTS) return;
+  await pause(700);
+  const { result } = await send('Page.captureScreenshot', { format: 'png' });
+  writeFileSync(join(process.env.SHOTS, `${name}.png`), Buffer.from(result.data, 'base64'));
+};
+
+const results = [];
+const check = (code, what, want, got) => {
+  const pass = JSON.stringify(want) === JSON.stringify(got);
+  results.push(pass);
+  console.log(`${pass ? 'PASS' : 'FAIL'}  ${code}  ${what}: ${JSON.stringify(got)}${pass ? '' : `, expected ${JSON.stringify(want)}`}`);
+};
+const CALIBRES = [['nh35', 'nh35a'], ['7750', 'eta7750'], ['2824-2', 'eta2824']];
+
+try {
+  await size(1440, 900);
+  await go('');
+  check('LND-1', 'three calibres with their pictures', true, await until(LANDING));
+  await shot('landing');
+  check('LND-2', 'graphics contexts and canvases on the landing page', [null, 0], await js("[sessionStorage.getItem('opened'), document.querySelectorAll('canvas').length]"));
+  check('LND-3', 'kilobytes of code on the landing page below 40', true, await js("performance.getEntriesByType('resource').filter((r) => r.name.endsWith('.js')).reduce((s, r) => s + r.decodedBodySize, 0) < 40000"));
+  await js("document.querySelector(\"[data-value='movement']\").click()");
+  await shot('landing-movement');
+  for (const [width, height] of [[375, 812], [768, 1024], [1440, 900], [2200, 1200]]) {
+    await size(width, height, width < 768);
+    check(`LND-W${width}`, 'horizontal overflow, px', 0, await js('Math.max(0, document.documentElement.scrollWidth - innerWidth)'));
+    if (width === 375) await shot('landing-375');
+  }
+  await size(1440, 900);
+
+  for (const [slug, calibre] of CALIBRES) {
+    await go(`calibres/${slug}/?debug`);
+    check(`URI-${slug}`, 'direct access', true, await until(ready(calibre)));
+    const initial = "(({ mode, dial, hands, rotorMode, playing, explode, speed, tour }) => ({ mode, dial, hands, rotorMode, playing, explode, speed, tour: tour.active, rotor: __horologium.visibilityOf('rotor') }))(__horologium.state)";
+    const first = await js(initial);
+    check(`STD-${slug}`, 'standard configuration', { mode: 'complete', dial: true, hands: true, rotorMode: 'inertial', playing: true, explode: 0, speed: 1, tour: false, rotor: 'visible' }, first);
+    await js("__horologium.setMode('automatic'); __horologium.setOption('dial', false); __horologium.setSpeed(0.1)");
+    await send('Page.reload');
+    await pause(300);
+    check(`REF-${slug}`, 'the same calibre after a refresh', true, await until(ready(calibre)));
+    check(`INI-${slug}`, 'and the initial configuration again', first, await js(initial));
+    await go(`calibres/${slug}?debug`);
+    await until(ready(calibre));
+    check(`SLA-${slug}`, 'address without the final slash', `/calibres/${slug}/?debug`, await here());
+  }
+
+  await go('');
+  await until(LANDING);
+  await js("document.querySelector('.choice button[lang=it]').click()");
+  // Without ?debug the page has no handle: what it shows is read from the document.
+  await js("document.querySelector('.calibre a').click()");
+  check('LNK-1', 'a card opens its calibre in the language chosen', [true, '/calibres/nh35/?lang=it'], [await until("document.documentElement.lang === 'it' && document.getElementById('app')?.inert === false"), await here()]);
+  await js("document.querySelector('.home-link').click()");
+  check('LNK-2', 'and the link in its header comes back', [true, '/?lang=it'], [await until(LANDING), await here()]);
+
+  await go('');
+  await until(LANDING);
+  await go('calibres/nh35/?debug');
+  await until(ready('nh35a'));
+  // The cards follow the state with the next frame.
+  const pick = async (i) => {
+    await until(`document.querySelectorAll('.calibre-card')[${i}].querySelector('button')`, 2);
+    await js(`document.querySelector('.calibre-btn').click(); document.querySelectorAll('.calibre-card')[${i}].querySelector('button').click()`);
+  };
+  await pick(1);
+  check('SWI-1', 'the selector changes calibre and address', [true, '/calibres/7750/?debug'], [await until(ready('eta7750')), await here()]);
+  await pick(2);
+  check('SWI-2', 'and again', [true, '/calibres/2824-2/?debug'], [await until(ready('eta2824')), await here()]);
+  for (const [code, step, calibre, slug] of [['HIS-1', 'back', 'eta7750', '7750'], ['HIS-2', 'back', 'nh35a', 'nh35'], ['HIS-3', 'forward', 'eta7750', '7750']]) {
+    await js(`history.${step}()`);
+    check(code, step, [true, `/calibres/${slug}/?debug`], [await until(ready(calibre)), await here()]);
+  }
+  await js('history.back(); setTimeout(() => history.forward(), 30); setTimeout(() => history.back(), 60)');
+  await pause(1500);
+  check('HIS-4', 'back, forward, back while loading: calibre and address agree', [true, '/calibres/nh35/?debug'], [await until(ready('nh35a')), await here()]);
+  await js('history.back()');
+  check('HIS-5', 'back to the landing page', [true, '/'], [await until(LANDING), await here()]);
+  await js('history.forward()');
+  check('HIS-6', 'forward from there', true, await until(ready('nh35a')));
+
+  // What stays after going round the calibres.
+  const round = async () => { for (const i of [1, 2, 0]) { await pick(i); await until(ready(CALIBRES[i][1])); } await pause(300); return js('__horologium.diagnostics'); };
+  await round();
+  const before = await round();
+  const after = await round();
+  check('MEM-1', 'geometries, textures and programs after another round of the calibres', before, after);
+  const listeners = async () => {
+    await send('HeapProfiler.collectGarbage');
+    const { result } = await send('Performance.getMetrics');
+    return Object.fromEntries(result.metrics.filter((m) => ['JSEventListeners', 'Documents', 'JSHeapUsedSize'].includes(m.name)).map((m) => [m.name, m.value]));
+  };
+  // A browser keeps the last pages for the back button (six in Chrome): only rounds after that number can be compared.
+  const visits = [];
+  for (let turn = 0; turn < 5; turn++) {
+    for (const [slug, calibre] of CALIBRES) {
+      await go(`calibres/${slug}/?debug`);
+      await until(ready(calibre));
+      await go('');
+      await until(LANDING);
+    }
+    await pause(400);
+    visits.push(await listeners());
+  }
+  console.log('      after each round of visits:', visits.map((v) => `${(v.JSHeapUsedSize / 1e6).toFixed(1)} MB, ${v.JSEventListeners} listeners, ${v.Documents} documents`).join(' | '));
+  const [a, b] = [visits[2], visits[4]];
+  check('MEM-2', 'listeners and documents grow over six more visits', [false, false], [b.JSEventListeners > a.JSEventListeners, b.Documents > a.Documents]);
+  check('MEM-3', 'memory of the page grows by more than 1 MB over six more visits', false, b.JSHeapUsedSize - a.JSHeapUsedSize > 1e6);
+  const [opened, closed] = await js("['opened', 'closed'].map((k) => +sessionStorage.getItem(k))");
+  check('MEM-4', 'graphics contexts opened and not given back', 0, opened - closed);
+  console.log(`      contexts opened: ${opened}`);
+
+  await go('?calibre=eta7750&debug');
+  check('OLD-1', 'link of version 2.0', [true, '/calibres/7750/?debug'], [await until(ready('eta7750')), await here()]);
+  await go('?calibre=zzz&debug');
+  check('OLD-2', 'its unknown calibre opens the NH35A, as before', [true, '/calibres/nh35/?debug'], [await until(ready('nh35a')), await here()]);
+  await go('calibres/');
+  check('BAD-1', 'the folder of the calibres leads to the landing page', [true, '/'], [await until(LANDING), await here()]);
+  expected404 = true;
+  await go('calibres/nh36/');
+  await until("document.querySelector('h1')");
+  check('BAD-2', 'unknown calibre: page and link', ['This page does not exist', SITE], await js("[document.querySelector('h1')?.textContent, document.querySelector('a')?.href]"));
+  await pause(200);
+  expected404 = false;
+
+  for (const [slug, calibre] of CALIBRES) {
+    await size(375, 812, true);
+    await go(`calibres/${slug}/?debug`);
+    await until(ready(calibre));
+    check(`MOB-${slug}`, 'simulator at 375 px: overflow, link to the landing page visible', [0, true], await js("[Math.max(0, document.documentElement.scrollWidth - innerWidth), document.querySelector('.home-link').getBoundingClientRect().width > 0]"));
+    if (slug === '2824-2') await shot('simulator-375');
+    await size(1440, 900);
+    if (slug === '2824-2') await shot('simulator');
+  }
+  check('CON-1', 'errors in the console', [], errors);
+} catch (error) {
+  console.error(error, errors);
+  results.push(false);
+} finally {
+  socket.close();
+  chrome.kill();
+  await new Promise((ok) => { if (chrome.exitCode !== null || chrome.signalCode) ok(); else chrome.once('exit', ok); });
+  server.closeAllConnections();
+  server.close();
+  rmSync(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
+}
+console.log(`${results.filter(Boolean).length} of ${results.length} passed`);
+process.exitCode = results.every(Boolean) ? 0 : 1;

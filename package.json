@@ -33,8 +33,11 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "validate:pages": "vite build && NODE_OPTIONS=--experimental-websocket node tools/pages/check.mjs",
+    "previews": "node tools/previews/render.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "validate": "VALIDATION_REPORT=1 vitest run tests/validation"
   },
   "dependencies": {
     "polygon-clipping": "^0.15.7",

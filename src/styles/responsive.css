@@ -42,10 +42,11 @@
   .brand h1 { min-width: 0; }
   .header { --hit: 44px; }
   .status { position: absolute; top: 100%; inset-inline-start: 0; padding: 8px 12px; border: 0; font-size: 12px; pointer-events: none; }
-  .header-actions { flex: none; gap: 4px; }
+  .header-actions { flex: none; gap: 0; }
+  .home-link { flex: none; width: 40px; margin-inline: -8px -4px; border-color: transparent; background: none; }
   .tour-btn { width: var(--hit); padding: 0; border-color: transparent; background: none; }
   .tour-btn span { display: none; }
-  .lang button { min-width: 44px; min-height: 44px; padding: 0 4px; }
+  .lang button { min-width: 38px; min-height: 44px; padding: 0 4px; }
   .popover { inset-inline: 0; width: auto; max-height: 60dvh; border-inline: 0; }
   .popover.calibres { inset-inline: 0; width: auto; max-height: calc(100dvh - 92px); }
 
