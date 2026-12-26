@@ -18,9 +18,9 @@ Il sito si apre su una pagina con i tre calibri, in inglese (predefinito) e in i
 | --- | --- | --- | --- |
 | **TMI NH35A** | Automatico con data | `calibres/nh35/` | Versione 1.0.0 |
 | **ETA Valjoux 7750** | Cronografo automatico con giorno e data | `calibres/7750/` | Versione 2.0.0 |
-| **ETA 2824-2** | Automatico con secondi al centro e data | `calibres/2824-2/` | Non ancora pubblicato |
+| **ETA 2824-2** | Automatico con secondi al centro e data | `calibres/2824-2/` | Versione 2.1.0 |
 
-La pagina iniziale e `?lang=it` fanno parte della versione non ancora pubblicata. I collegamenti della versione 2.0, come `?calibre=eta7750`, continuano a funzionare. `?lang=it` apre qualsiasi pagina in italiano.
+I collegamenti della versione 2.0, come `?calibre=eta7750`, continuano a funzionare. `?lang=it` apre qualsiasi pagina in italiano.
 
 > Horologium è un progetto didattico indipendente. Non è affiliato, approvato o sponsorizzato da TMI (Time Module), Seiko, ETA, Valjoux, Swatch Group o altri produttori. I nomi dei prodotti appartengono ai rispettivi titolari e servono solo a identificare i movimenti.
 

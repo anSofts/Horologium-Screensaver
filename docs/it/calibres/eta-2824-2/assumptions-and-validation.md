@@ -2,6 +2,8 @@
 
 [English](../../../calibres/eta-2824-2/assumptions-and-validation.md) | **Italiano**
 
+**Il responsabile del progetto ha approvato la meccanica del modello il 26 dicembre 2026**, per la versione 2.1.0.
+
 ## Approssimazioni dichiarate
 
 1. Il motore calcola il moto, non le forze. Coppia, attrito e isocronismo non sono simulati. Della marcia è simulato soltanto l'effetto della regolazione fine. L'ampiezza è 290°, entro i limiti ETA, e cala solo quando la molla è quasi scarica.

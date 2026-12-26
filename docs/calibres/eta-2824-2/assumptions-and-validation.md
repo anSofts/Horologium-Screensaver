@@ -2,6 +2,8 @@
 
 **English** | [Italiano](../../it/calibres/eta-2824-2/assumptions-and-validation.md)
 
+**The project owner approved the mechanics of the model on 26 December 2026**, for release 2.1.0.
+
 ## Declared approximations
 
 1. The engine computes motion, not forces. Torque, friction and isochronism are not simulated. Of the rate, only the effect of the fine timing device is. The amplitude is 290°, inside ETA's limits, and drops only when the spring is nearly down.

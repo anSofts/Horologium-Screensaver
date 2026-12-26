@@ -4,7 +4,9 @@
 
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e le versioni seguono il [versionamento semantico](https://semver.org/lang/it/).
 
-## [Non pubblicato]
+## [2.1.0] - 2026-12-26
+
+Terzo calibro, l'ETA 2824-2, e una pagina iniziale con un indirizzo per ogni calibro. Il responsabile del progetto ha approvato la meccanica del 2824-2 il 26 dicembre 2026.
 
 ### Aggiunto
 
@@ -61,5 +63,6 @@ Prima versione pubblica, con il calibro TMI NH35A.
 - Test cinematici, geometrici e strutturali.
 - Documentazione in inglese e italiano.
 
+[2.1.0]: https://github.com/anSofts/horologium/releases/tag/v2.1.0
 [2.0.0]: https://github.com/anSofts/horologium/releases/tag/v2.0.0
 [1.0.0]: https://github.com/anSofts/horologium/releases/tag/v1.0.0

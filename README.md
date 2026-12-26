@@ -18,9 +18,9 @@ The site opens on a page with the three calibres, in English (default) and Itali
 | --- | --- | --- | --- |
 | **TMI NH35A** | Automatic with date | `calibres/nh35/` | Version 1.0.0 |
 | **ETA Valjoux 7750** | Automatic day-date chronograph | `calibres/7750/` | Version 2.0.0 |
-| **ETA 2824-2** | Automatic with centre seconds and date | `calibres/2824-2/` | Not released yet |
+| **ETA 2824-2** | Automatic with centre seconds and date | `calibres/2824-2/` | Version 2.1.0 |
 
-The landing page and `?lang=it` are part of the version not released yet. Links of version 2.0, such as `?calibre=eta7750`, keep working. `?lang=it` opens any page in Italian.
+Links of version 2.0, such as `?calibre=eta7750`, keep working. `?lang=it` opens any page in Italian.
 
 > Horologium is an independent educational project. It is not affiliated with, endorsed by or sponsored by TMI (Time Module), Seiko, ETA, Valjoux, the Swatch Group or any other manufacturer. Product names belong to their owners and are used only to identify the movements.
 
