@@ -79,4 +79,15 @@ describe('7750: the exploded view is a view and not a different mechanism', () =
       expect(d.clone().addScaledVector(along, -d.dot(along)).length(), p.id).toBeLessThan(1e-6);
     }
   });
+
+  it('can be measured as assembled while the parts are still apart', () => {
+    exploded.set(1);
+    for (let i = 0; i < 200; i++) exploded.update(0.05);
+    const at = (): THREE.Vector3[] => away.movement.all.map((p) => p.root.position.clone());
+    const apart = at();
+    const together = exploded.atHome(at);
+    away.movement.all.forEach((p, i) => expect(together[i].distanceTo(p.home), p.id).toBe(0));
+    expect(apart.some((v, i) => v.distanceTo(together[i]) > 5)).toBe(true);
+    expect(at()).toEqual(apart);
+  });
 });

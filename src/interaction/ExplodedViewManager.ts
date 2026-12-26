@@ -81,6 +81,17 @@ export class ExplodedViewManager {
     return points;
   }
 
+  /** Runs a measurement with every part at its assembled place, wherever the animation has got to. */
+  atHome<T>(measure: () => T): T {
+    const now = this.movement.all.map((p) => p.root.position.clone());
+    for (const p of this.movement.all) p.root.position.copy(p.home);
+    try {
+      return measure();
+    } finally {
+      this.movement.all.forEach((p, i) => p.root.position.copy(now[i]));
+    }
+  }
+
   isDisplaced(id: string): boolean {
     return (this.factor.get(id) ?? 0) > 0.02;
   }

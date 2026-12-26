@@ -89,6 +89,16 @@ I valori provengono dai documenti TMI elencati in [Fonti](#fonti).
 
 Valori della comunicazione tecnica ETA, revisione 19 del 24 novembre 2026.
 
+![Avvio, arresto e azzeramento del cronografo, con le leve rallentate](docs/screenshots/eta-7750/chronograph-sequence.webp)
+
+| Quadrante | Fondello |
+| --- | --- |
+| ![Quadrante con il cronografo in marcia](docs/screenshots/eta-7750/dial.webp) | ![Fondello con il rotore](docs/screenshots/eta-7750/caseback.webp) |
+| **Azzeramento: martelli sulle camme a cuore** | **Pignone oscillante** |
+| ![Doppio martello appoggiato su due cuori](docs/screenshots/eta-7750/reset.webp) | ![Pignone oscillante fra ruota dei secondi e ruota cronografica](docs/screenshots/eta-7750/pinion-engaged.webp) |
+| **Vista esplosa** | **Contaore, lato quadrante** |
+| ![7750 esploso](docs/screenshots/eta-7750/exploded.webp) | ![Contaore, martello e blocco](docs/screenshots/eta-7750/hour-counter.webp) |
+
 - **152 componenti**, 19 modalità e 21 lezioni con fonti e approssimazioni dichiarate.
 - **Un cronografo mosso dalle sue leve.** Un pulsante muove una leva, la leva gira la camma a tre livelli e ogni altro pezzo segue l'angolo della camma: pignone, freno, martelli e blocco delle ore. I pulsanti sullo schermo e quelli del modello danno lo stesso comando.
 - **L'azzeramento in marcia non fa nulla**, per la ragione reale: la leva passa davanti alla camma senza toccarla.

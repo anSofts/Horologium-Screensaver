@@ -475,8 +475,13 @@ export class App implements AppApi {
     this.touch();
     if (mode === 'exploded' || mode === 'assembly') this.frameExploded(THREE_QUARTER);
     else if (mode === 'section') this.faceSection();
-    else if (spec.frame) this.frameParts(spec.frame, spec.direction);
-    else this.showView(viewOfMode(mode, spec.view));
+    // The parts may still be on their way back: the camera is fitted to where they will be.
+    else {
+      this.exploded.atHome(() => {
+        if (spec.frame) this.frameParts(spec.frame, spec.direction);
+        else this.showView(viewOfMode(mode, spec.view));
+      });
+    }
   }
 
   select(id: string | null): void {

@@ -4,7 +4,7 @@
 
 Non è un documento ufficiale ETA o Swatch Group. Questa pagina riporta il piano e il suo stato attuale. I test superati mostrano che il modello concorda con i propri dati e con le fonti. Non mostrano che sia identico a un movimento reale. **La validazione meccanica finale spetta al responsabile del progetto.**
 
-Stato al 26 dicembre 2026: `npm test` ha eseguito **169 test in 17 file, tutti superati**, e `npm run typecheck` non ha dato errori. `npm run build` non è stato eseguito per questa pagina.
+Stato al 26 dicembre 2026: su una copia pulita del branch, `npm test` ha eseguito **187 test in 18 file, tutti superati**, e `npm run build`, che comprende il controllo dei tipi, è riuscito.
 
 | Gruppo | File | Test |
 | --- | --- | --- |

@@ -89,6 +89,16 @@ These values come from the TMI documents listed under [Sources](#sources).
 
 Values from ETA's technical communication, revision 19 of 24 November 2026.
 
+![Start, stop and reset of the chronograph, levers slowed down](docs/screenshots/eta-7750/chronograph-sequence.webp)
+
+| Dial | Caseback |
+| --- | --- |
+| ![Dial with running chronograph](docs/screenshots/eta-7750/dial.webp) | ![Caseback with the rotor](docs/screenshots/eta-7750/caseback.webp) |
+| **Reset: hammers on the heart cams** | **Oscillating pinion** |
+| ![Double hammer resting on two hearts](docs/screenshots/eta-7750/reset.webp) | ![Oscillating pinion between seconds wheel and chronograph wheel](docs/screenshots/eta-7750/pinion-engaged.webp) |
+| **Exploded view** | **Hour counter, dial side** |
+| ![Exploded 7750](docs/screenshots/eta-7750/exploded.webp) | ![Hour counter, hammer and lock](docs/screenshots/eta-7750/hour-counter.webp) |
+
 - **152 components**, 19 display modes and 21 lessons with sources and declared approximations.
 - **A chronograph driven by its levers.** A push moves a lever, the lever turns the three-level cam, and every other part follows from the angle of the cam: pinion, brake, hammers and hour lock. The buttons on screen and the pushers of the model give the same command.
 - **Reset while running does nothing**, for the real reason: the lever passes in front of the cam without touching it.

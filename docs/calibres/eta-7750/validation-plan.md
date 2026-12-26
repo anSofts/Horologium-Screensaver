@@ -4,7 +4,7 @@
 
 Not an official ETA or Swatch Group document. This page gives the plan and its present status. Passing tests show that the model agrees with its own data and with the sources. They do not show that it is identical to a real movement. **The final mechanical validation belongs to the project owner.**
 
-Status on 26 December 2026: `npm test` ran **169 tests in 17 files, all passed**, and `npm run typecheck` gave no errors. `npm run build` was not run for this page.
+Status on 26 December 2026: on a clean copy of the branch, `npm test` ran **187 tests in 18 files, all passed**, and `npm run build`, which includes type checking, succeeded.
 
 | Group | Files | Tests |
 | --- | --- | --- |
