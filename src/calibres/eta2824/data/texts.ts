@@ -41,6 +41,9 @@ export const TEXTS: NonNullable<CalibreDefinition['texts']> = {
   'kin.ratioNote': t(
     'The period refers to the second gear named. ETA publishes no tooth table. The teeth were counted on its drawings and, for the going train, on microscope photographs; the train closes to exact speeds. In the self-winding module a few counts could be one tooth off.',
     'Il periodo si riferisce al secondo ingranaggio nominato. ETA non pubblica una tabella dei denti. I denti sono stati contati sui suoi disegni e, per il treno del tempo, su fotografie al microscopio; il treno dà velocità esatte. Nel modulo automatico alcuni conteggi possono sbagliare di un dente.'),
+  // Here the crown acts the other way than on the NH35A, in both positions.
+  'crown.1.note': t('Clockwise advances the date. Anticlockwise turns freely.', 'In senso orario fa avanzare la data. In senso antiorario gira a vuoto.'),
+  'crown.2.note': t('Anticlockwise moves the hands forward, clockwise moves them back. The movement is stopped.', 'In senso antiorario porta avanti le lancette, in senso orario le porta indietro. Il movimento è fermo.'),
   'crown.forbidden': t(
     'Owner’s manuals for this calibre advise against the quick correction between {from} and {to}, while the date finger is working. Move the hands out of this interval first.',
     'I manuali d’uso di questo calibro sconsigliano la correzione rapida fra le {from} e le {to}, mentre il dito della data lavora. Prima porta le lancette fuori da questo intervallo.'),

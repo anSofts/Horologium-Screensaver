@@ -52,7 +52,6 @@ function calibrePages(): Plugin {
     },
     configurePreviewServer(server) {
       server.middlewares.use(guard(() => null));
-      return () => { server.middlewares.use(((_: Request, res: Response) => missing(res)) as never); };
     },
     generateBundle(_, bundle) {
       const page = bundle[TEMPLATE];
