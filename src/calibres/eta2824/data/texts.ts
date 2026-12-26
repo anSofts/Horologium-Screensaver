@@ -20,6 +20,7 @@ const close = (id: string, en: string, it: string, [x, y]: readonly [number, num
   ({ id, label: t(en, it), target: [x, y, zOf(depth)], direction, radius, z: [-1, 1] });
 export const VIEWS: readonly CalibreView[] = [
   close('balance', 'Balance', 'Bilanciere', AXES.balance, 2.8, 5.6, [-0.2, 0.28, -0.94]),
+  close('regulatorView', 'Regulator', 'Regolatore', [2.2, 6.6], 3.4, 4.3, [-0.18, 0.12, -0.97]),
   close('escapement', 'Escapement', 'Scappamento', [-2, 3.3], 1.6, 3.6, [-0.16, 0.34, -0.93]),
   close('reversers', 'Reversing wheels', 'Ruote d’inversione', [-3.4, -0.6], 3.9, 5.2, [-0.3, -0.12, -0.95]),
   close('keylessView', 'Keyless works', 'Meccanismo di corona', [8.6, 0.4], 0.9, 5.4, [0.18, -0.25, 0.95]),

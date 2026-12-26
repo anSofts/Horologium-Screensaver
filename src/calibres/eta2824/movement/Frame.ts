@@ -2,7 +2,7 @@ import { createJewel } from '../../../geometry/JewelFactory';
 import { components } from '../data/components';
 import { DIAL_SEAT } from '../data/layout';
 import { SCREWS } from '../data/screws';
-import { autoFramework, autoLowerBridge, balanceBridge, barrelBridge, centreTube, dialFastener, dialSupport, jumperPlate, mainPlate, minuteBridge, palletBridge, trainBridge } from '../geometry/plates';
+import { autoFramework, autoLowerBridge, balanceBridge, barrelBridge, centreTube, dialFastener, dialSupport, jumperPlate, mainPlate, minuteBridge, palletBridge, regulatorMarks, trainBridge } from '../geometry/plates';
 import type { Eta2824Context } from './Context';
 
 /** Radius of the hole in the pierced jewels that are not 0.09 mm. */
@@ -20,7 +20,7 @@ export function buildFrame(ctx: Eta2824Context): void {
 export function buildBridges(ctx: Eta2824Context): void {
   ctx.part('barrelBridge').add(barrelBridge());
   ctx.part('trainBridge').add(trainBridge());
-  ctx.part('balanceBridge').add(balanceBridge());
+  ctx.part('balanceBridge').add(balanceBridge()).add(regulatorMarks(), 'darkSteel');
   ctx.part('palletBridge').add(palletBridge());
   ctx.part('minuteBridge').add(minuteBridge());
   ctx.part('jumperPlate').add(jumperPlate());

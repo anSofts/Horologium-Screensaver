@@ -29,7 +29,7 @@ export abstract class WatchEngine {
   readonly clock = new SimulationClock();
   readonly rotor = new RotorModel();
 
-  /** Escapement time: advances only while the balance oscillates. */
+  /** Escapement time, in vibrations of nominal length: advances only while the balance oscillates. */
   time = 0;
   protected startTime = START_TIME;
   protected settingOffset = 0;
@@ -46,6 +46,8 @@ export abstract class WatchEngine {
   protected slipTimer = 0;
   /** True when the previous frame already followed the clock of the device. */
   private following = false;
+  /** Speed of the balance over its nominal speed: the train, the hands and the reserve all follow it. */
+  protected rateFactor = 1;
   private readonly now = sample();
   private readonly visual = sample();
 
@@ -129,7 +131,7 @@ export abstract class WatchEngine {
     const follows = wall !== undefined && this.stepTarget === null && this.clock.running && this.clock.speed === 1 && this.position !== 2 && this.energy.energy > 0;
     let simulated = 0;
     if (this.stepTarget !== null) {
-      simulated = Math.min(this.stepTarget - this.time, real * 0.018);
+      simulated = Math.min(this.stepTarget - this.time, real * 0.018) / this.rateFactor;
     } else if (follows && wall) {
       const lag = wall.seconds - (this.startTime + this.settingOffset + this.time);
       const gap = lag - Math.round(lag / DAY) * DAY;
@@ -161,7 +163,7 @@ export abstract class WatchEngine {
    * civil display has already taken from the clock of the device.
    */
   advance(simulated: number, leverTime = 0, extra = 0): void {
-    const wanted = Math.max(0, simulated) + extra;
+    const wanted = (Math.max(0, simulated) + extra) * this.rateFactor;
     let ran = 0;
     if (wanted > 0 && this.position !== 2) {
       ran = this.energy.consume(wanted);

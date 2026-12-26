@@ -8,6 +8,8 @@ import { DAY, mod, TAU, WatchEngine } from '../../common/WatchEngine';
 import type { CalibreEngine } from '../../types';
 import { AXES, DOCUMENTED, ESCAPEMENT, GEARS, KEYLESS, MESHES, NO_QUICK_SET, type AxisId } from '../data/layout';
 import { LEVER_ANGLES, settingAxis, SLIDES, stopAngle, TRAVELS } from './keyless';
+import { Hairspring } from './Hairspring';
+import { Regulator } from './Regulator';
 import type { Eta2824State } from './state';
 
 const TRAIN = ['barrelDrum', 'intermediate', 'third', 'seconds', 'cannonDriver'] as const;
@@ -24,7 +26,9 @@ export class Eta2824Engine extends WatchEngine implements CalibreEngine {
   readonly escapement = new EscapementStateMachine({ ...ESCAPEMENT, vph: DOCUMENTED.vph, escape: AXES.escape, pallet: AXES.pallet, balance: AXES.balance });
   readonly energy: EnergyModel;
   readonly calendar = new CalendarModel(31);
-  readonly state: Eta2824State = { ...createState(), correctorLever: 0 };
+  readonly state: Eta2824State = { ...createState(), correctorLever: 0, eccentric: 0, index: 0 };
+  readonly hairspring = new Hairspring();
+  readonly regulator = new Regulator(this.hairspring, DOCUMENTED.vph / 7200);
 
   /** Rotor turns for one turn of the ratchet wheel, in either direction. */
   readonly rotorTurnsPerRatchet: number;
@@ -55,6 +59,7 @@ export class Eta2824Engine extends WatchEngine implements CalibreEngine {
 
   reset(): void {
     this.resetCommon();
+    this.regulator.set(0);
     this.correctorAngle = 0;
     this.calendar.reset(0, this.startTime);
     this.engageSetting(0);
@@ -95,19 +100,25 @@ export class Eta2824Engine extends WatchEngine implements CalibreEngine {
     this.write();
   }
 
+  override advance(simulated: number, leverTime = 0, extra = 0): void {
+    this.rateFactor = this.regulator.factor;
+    super.advance(simulated, leverTime, extra);
+  }
+
   moveRotor(delta: number): void {
     // Anticlockwise from the dial the reversing wheel couples, clockwise the auxiliary one, which turns it through their upper rims.
     this.wind((Math.abs(delta) * Math.abs(this.rotorToLower)) / Math.abs(this.ratio.reverser));
   }
 
   turnsPerHour(arbor: string): number | null {
-    const escape = DOCUMENTED.vph / (2 * ESCAPEMENT.teeth);
+    const factor = this.regulator.factor;
+    const escape = (factor * DOCUMENTED.vph) / (2 * ESCAPEMENT.teeth);
     if (['balance', 'fork', 'rotor', 'reverserLower', 'auxLower', 'stem'].includes(arbor)) return null;
     if (arbor === 'escape') return escape;
     if ((TRAIN as readonly string[]).includes(arbor)) return escape * this.ratio[arbor];
-    if (arbor === 'cannon') return -1;
-    if ((MOTION as readonly string[]).includes(arbor)) return -this.ratio[arbor];
-    if (arbor === 'dateRing') return -1 / (24 * 31);
+    if (arbor === 'cannon') return -factor;
+    if ((MOTION as readonly string[]).includes(arbor)) return -factor * this.ratio[arbor];
+    if (arbor === 'dateRing') return -factor / (24 * 31);
     return 0;
   }
 
@@ -167,6 +178,8 @@ export class Eta2824Engine extends WatchEngine implements CalibreEngine {
     s.yoke = s.settingLever;
     s.stopLever = stopAngle(this.pose.slide);
     s.correctorLever = this.pose.lever;
+    s.eccentric = (this.regulator.readout.turnDeg * Math.PI) / 180;
+    s.index = this.regulator.index;
     s.energy = this.energy.energy;
     s.woundFraction = this.energy.woundFraction;
     s.slipping = this.slipTimer > 0;

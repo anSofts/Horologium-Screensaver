@@ -289,6 +289,13 @@ const en: Record<keyof typeof it, string> = {
   'reserve.holding': 'holding',
   'reserve.note': 'Didactic model: the reserve falls at a uniform rate and no torque is computed. By construction the movement stops with a few turns still in the spring.',
 
+  'regulator.title': 'Fine timing',
+  'regulator.screw': 'Eccentric screw',
+  'regulator.index': 'Index',
+  'regulator.length': 'Active length of the hairspring',
+  'regulator.rate': 'Rate',
+  'regulator.reset': 'Middle position',
+  'regulator.note': 'The screw moves the index, the index shortens or lengthens the part of the hairspring that works, and the frequency follows. Away from the middle the hands leave the system time. The range belongs to the model: the maker does not publish it. Beat and play of the pins are separate adjustments, fixed here.',
   'chrono.title': 'Chronograph',
   'chrono.startStop': 'Start / Stop',
   'chrono.reset': 'Reset',

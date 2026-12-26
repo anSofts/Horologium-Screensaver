@@ -2,6 +2,7 @@ import type * as THREE from 'three';
 import { circle, difference, intersection, merge, polygon, rect, sector, slot, union, type Pt, type Region } from '../../../geometry/PlanGeometry';
 import { AXES, BALANCE, DATE_RING, FLANGE_RADIUS, HAND_HEIGHTS, KEYLESS, type LevelId } from '../data/layout';
 import { OUTLINES } from '../data/outlines';
+import { REGULATOR } from '../data/regulator';
 import { SCREWS } from '../data/screws';
 import { LEVER_ANGLES, rotate, settingAxis, settingLeverAngle, STOP_ANGLE, TRAVELS } from '../simulation/keyless';
 import { at, depth, disc, grown, machined, pin, plate, ring, slab } from './kit';
@@ -106,7 +107,7 @@ export function barrelBridge(): THREE.BufferGeometry {
 export function trainBridge(): THREE.BufferGeometry {
   const s = screwCuts(['trainBridgeScrew', 'autoFrameworkScrew2', 'autoLowerBridgeScrew']);
   const plan = difference(shape('trainBridge'), grown(OUTLINES.barrelBridge, 0.05), shape('trainWindow', 0.35));
-  const outer = difference(circle(0, 0, 14, 120), circle(0, 0, 9.72, 140));
+  const outer = difference(circle(0, 0, 14, 120), circle(0, 0, 9.6, 140));
   const jewels = (['intermediate', 'third', 'center', 'escape'] as const).map((id) => at(id, id === 'escape' ? 0.3 : id === 'intermediate' ? 0.6 : 0.42));
   const body = upper(plan, 'trainBridge', { back: [[outer, 3.16], ...s.back, [disc([-6.5, 2.06], 0.62), 3.2], [at('ratchetDriver', 0.76), 3.16]], holes: [...jewels, disc([-6.41, 2.07], 0.75), disc([-7.46, 0.74], 0.4, 20)] });
   const foot = difference(
@@ -121,15 +122,46 @@ export function palletBridge(): THREE.BufferGeometry {
   return upper(difference(shape('palletBridge', 0.25), at('balance', 0.72)), 'palletBridge', { back: s.back, holes: [at('pallet', 0.34), shape('palletBridgeWindow', 0.3)] });
 }
 
+/** Floor of the recess that receives rings and fork of the regulator, and of the engraved marks. */
+const RECESS = 3.33;
+const ENGRAVED = 3.585;
+/** Axis of the eccentric screw of the regulator. */
+export const CORRECTOR_SCREW: Pt = [AXES.balance[0] + REGULATOR.screw[0], AXES.balance[1] + REGULATOR.screw[1]];
+/** Point at a distance along the line from the balance axis to the eccentric screw, and across it. */
+const alongFork = (u: number, v: number): Pt => {
+  const a = Math.atan2(REGULATOR.screw[1], REGULATOR.screw[0]);
+  return [AXES.balance[0] + u * Math.cos(a) - v * Math.sin(a), AXES.balance[1] + u * Math.sin(a) + v * Math.cos(a)];
+};
+const box = (u: number, v: number, hu: number, hv: number): Region => polygon([alongFork(u - hu, v - hv), alongFork(u + hu, v - hv), alongFork(u + hu, v + hv), alongFork(u - hu, v + hv)]);
+/** Scale of seven teeth around the eccentric, with the signs + (gain, towards 12 o'clock) and - (loss). */
+export const REGULATOR_MARKS: readonly Region[] = [
+  ...[-66, -44, -22, 0, 22, 44, 66].map((deg) => {
+    const [c, s] = [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)];
+    const u0 = Math.hypot(...REGULATOR.screw);
+    const p = (r: number, w: number): Pt => alongFork(u0 + r * c - w * s, r * s + w * c);
+    return polygon([p(1.02, -0.05), p(1.36, -0.05), p(1.36, 0.05), p(1.02, 0.05)]);
+  }),
+  union(box(6.3, 0.95, 0.24, 0.055), box(6.3, 0.95, 0.055, 0.24)), box(6.3, -0.95, 0.055, 0.24),
+];
+
+/** Dark ground of the engraved marks. */
+export const regulatorMarks = (): THREE.BufferGeometry => merge(REGULATOR_MARKS.map((r) => slab(r, [3.575, 3.6], 0)));
+
 export function balanceBridge(): THREE.BufferGeometry {
   const s = screwCuts(['balanceBridgeScrew']);
   const plan = difference(shape('balanceBridge', 0.3), grown(OUTLINES.barrelBridge, 0.06));
-  const outer = difference(circle(0, 0, 14, 120), circle(0, 0, 9.72, 140));
+  const outer = difference(circle(0, 0, 14, 120), circle(0, 0, 9.6, 140));
   const foot = difference(plan, at('balance', BALANCE.outerRadius + 0.14, 110), stopSweep(), disc(KEYLESS.stopLever, 0.55), disc([8.13, 6.36], 0.4, 20), disc(FASTENERS[0], 1.75), at('barrel', 6.4, 90));
-  return merge([upper(plan, 'balanceBridge', { back: [[outer, 3.16], ...s.back], holes: [at('balance', 0.94), disc(CORRECTOR_SCREW, 0.2, 20)] }), slab(foot, [2.1, 2.96], 0)]);
+  const recess = union(at('balance', 2.24, 80), plate([alongFork(1, -1.3), alongFork(4.4, -1.16), alongFork(4.4, 1.16), alongFork(1, 1.3)], 0.1), disc(CORRECTOR_SCREW, 1.03, 48));
+  return merge([
+    upper(plan, 'balanceBridge', {
+      back: [[outer, 3.16], [recess, RECESS], [grown(OUTLINES.autoFramework, 0.12), RECESS], ...REGULATOR_MARKS.map((r) => [r, ENGRAVED] as Cut), ...s.back], holes: [at('balance', 0.94), disc(CORRECTOR_SCREW, 0.21, 20)],
+    }),
+    slab(foot, [2.1, 2.96], 0),
+    // Neck around which the rings of stud support and index are clipped.
+    ring(AXES.balance, 0.94, 1.28, [RECESS - 0.01, 3.55], 56),
+  ]);
 }
-/** Eccentric screw of the regulator, on the snailed part of the balance bridge. */
-export const CORRECTOR_SCREW: Pt = [5.2, 6.4];
 
 /** Sheet that keeps the motion works in place; its thin tongue holds the date corrector. */
 export const minuteBridge = (): THREE.BufferGeometry => {

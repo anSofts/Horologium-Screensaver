@@ -66,6 +66,26 @@ export interface ChronographControl {
   press(p: PusherId): void;
 }
 
+/** Fine timing of the rate through the active length of the hairspring. */
+export interface RegulatorReadout {
+  /** Rotation of the eccentric screw from its middle position, degrees; + = faster. */
+  readonly turnDeg: number;
+  /** Rotation of the index about the balance axis, degrees. */
+  readonly indexDeg: number;
+  /** Length of the hairspring that bends, mm. */
+  readonly activeLength: number;
+  /** Oscillations per second. */
+  readonly frequency: number;
+  /** Gain (+) or loss (-) in seconds a day. */
+  readonly ratePerDay: number;
+}
+export interface RegulatorControl {
+  readonly readout: RegulatorReadout;
+  readonly maxTurnDeg: number;
+  /** Turns the eccentric screw to an angle, degrees. */
+  set(turnDeg: number): void;
+}
+
 /** Simulation of a calibre, independent of rendering and of the frame rate. */
 export interface CalibreEngine {
   readonly graph: GearGraph;
@@ -76,6 +96,8 @@ export interface CalibreEngine {
   readonly energy: { energy: number; readonly turns: number; readonly fullTurns: number; readonly remainingHours: number };
   readonly calendar: { readonly date: number };
   readonly chronograph?: ChronographControl;
+  /** Working regulator, for the calibres that have one. */
+  readonly regulator?: RegulatorControl;
   readonly stepping: boolean;
   /** Crown turns still queued, radians. */
   readonly pendingCrown: number;

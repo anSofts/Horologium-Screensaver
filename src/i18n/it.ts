@@ -287,6 +287,13 @@ const it = {
   'reserve.holding': 'in presa',
   'reserve.note': 'Modello didattico: la riserva cala in modo uniforme e nessuna coppia è calcolata. Per costruzione il movimento si ferma con alcuni giri ancora nella molla.',
 
+  'regulator.title': 'Regolazione fine',
+  'regulator.screw': 'Vite eccentrica',
+  'regulator.index': 'Racchetta',
+  'regulator.length': 'Lunghezza attiva della spirale',
+  'regulator.rate': 'Marcia',
+  'regulator.reset': 'Posizione centrale',
+  'regulator.note': 'La vite sposta la racchetta, la racchetta accorcia o allunga la parte di spirale che lavora, e la frequenza la segue. Fuori dal centro le lancette lasciano l’ora di sistema. L’intervallo è del modello: il costruttore non lo pubblica. Punto morto e gioco delle spinette sono regolazioni distinte, qui fisse.',
   'chrono.title': 'Cronografo',
   'chrono.startStop': 'Avvio / Arresto',
   'chrono.reset': 'Azzeramento',

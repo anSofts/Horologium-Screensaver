@@ -1,9 +1,9 @@
 import type * as THREE from 'three';
 import { circle, difference, lathe, merge, polygon, rect, sector, slot, union, type Pt, type Region } from '../../../geometry/PlanGeometry';
 import type { StoneSeat } from '../../../simulation/EscapementGeometry';
-import { AXES, BALANCE, DIAL_SEAT, HAND_HEIGHTS } from '../data/layout';
-import { depth, disc, pin, polar, relative, ring, slab, spindle, turned } from './kit';
-import { CORRECTOR_SCREW } from './plates';
+import { BALANCE, DIAL_SEAT, HAND_HEIGHTS } from '../data/layout';
+import { HAIRSPRING, REGULATOR } from '../data/regulator';
+import { depth, disc, pin, plate, polar, ring, slab, spindle, turned, type Depth } from './kit';
 
 /** Going train, lever escapement, balance and ETACHRON regulator. */
 const O: Pt = [0, 0];
@@ -79,42 +79,78 @@ export const balanceStaff = (): THREE.BufferGeometry =>
 export const collet = (): THREE.BufferGeometry => slab(difference(circle(0, 0, 0.46, 36), circle(0, 0, 0.165, 20), rect(0, -0.05, 1, 0.05)), [2.6, 2.84], 0.02);
 
 // ---- ETACHRON regulator, on the caseback side of the balance bridge ----------------------------
+// Order from the bridge outwards: stud support 24-2, lower index 24-3, upper index 24-4, shock absorber 24-6.
+// Every part is built around the balance axis, at the middle position of the eccentric.
 
-/** Angles about the balance axis, degrees: feet of stud support and index, seen on the drawing of the assembled bridge. */
-export const REGULATOR = { stud: 217, pins: 145, studRadius: 2.58, terminal: 2.5 } as const;
 const openRing = (rIn: number, rOut: number, gap: number, width: number): Region =>
-  difference(circle(0, 0, rOut, 56), circle(0, 0, rIn, 48), sector(0, 0, 0, rOut + 1, ((gap - width) * Math.PI) / 180, ((gap + width) * Math.PI) / 180, 8));
-const arm = (angle: number, r0: number, r1: number, w0: number, w1: number): Region => {
+  difference(circle(0, 0, rOut, 64), circle(0, 0, rIn, 56), sector(0, 0, 0, rOut + 1, ((gap - width) * Math.PI) / 180, ((gap + width) * Math.PI) / 180, 8));
+/** Point at a distance along a direction and across it. */
+const along = (angle: number) => {
   const [x, y] = polar(1, angle);
-  const p = (u: number, v: number): Pt => [u * x - v * y, u * y + v * x];
-  return polygon([p(r0, -w0), p(r1, -w1), p(r1, w1), p(r0, w0)]);
+  return (u: number, v: number): Pt => [u * x - v * y, u * y + v * x];
 };
-/** 24-2: slit ring clipped around the shock absorber; its foot holds the prism-shaped stud. */
-export const studSupport = (): THREE.BufferGeometry => slab(difference(union(openRing(0.97, 1.42, 40, 26), arm(REGULATOR.stud, 1.25, 2.95, 0.36, 0.42)), disc(polar(REGULATOR.studRadius, REGULATOR.stud), 0.17, 18)), [3.35, 3.44], 0.01);
+const block = (angle: number, u: number, hu: number, hv: number): Region => { const p = along(angle); return plate([p(u - hu, -hv), p(u + hu, -hv), p(u + hu, hv), p(u - hu, hv)], 0.1); };
+/** Foot with two rails: the slot between them grips the turning block. */
+const rails = (angle: number, from: number, to: number): Region => {
+  const p = along(angle);
+  return difference(polygon([p(from, -0.42), p(to, -0.33), p(to, 0.33), p(from, 0.42)]), polygon([p(from + 0.62, -0.13), p(to + 0.1, -0.13), p(to + 0.1, 0.13), p(from + 0.62, 0.13)]));
+};
+/** Block with a slotted dot: the tool turns it in its rails. */
+const key = (angle: number, d: Depth): THREE.BufferGeometry[] => {
+  const c = polar(HAIRSPRING.terminalRadius, angle);
+  return [slab(difference(block(angle, HAIRSPRING.terminalRadius, 0.27, 0.34), disc(c, 0.1, 16)), d, 0.02), pin(c, 0.095, [d[0], d[1] - 0.03], 16, 0.01)];
+};
+
+/** 24-2: slit ring clipped on the neck of the bridge; its foot holds the stud. Moving it would centre the beat. */
+export const studSupport = (): THREE.BufferGeometry => slab(union(openRing(1.31, 1.78, 20, 22), rails(REGULATOR.stud, 1.7, 3.36)), [3.35, 3.43], 0.01);
+/** Ribbed stud, glued to the end of the strip. */
 export const stud = (): THREE.BufferGeometry => {
-  const p = polar(REGULATOR.studRadius, REGULATOR.stud);
-  return merge([pin(p, 0.16, [2.58, 3.52], 18), slab(difference(disc(p, 0.27, 6), disc(p, 0.05, 10)), [3.44, 3.53], 0.01)]);
+  const [x, y] = polar(HAIRSPRING.terminalRadius, REGULATOR.stud);
+  const body = turned([[0, 3.44], [0.125, 3.44], [0.125, 3.33], [0.25, 3.32], [0.25, 3.24], [0.2, 3.22], [0.235, 3.18], [0.235, 3.1], [0.185, 3.08], [0.21, 3.04], [0.21, 2.97], [0.165, 2.94], [0.15, 2.56], [0.1, 2.5], [0, 2.5]], 28).translate(x, y, 0);
+  return merge([body, ...key(REGULATOR.stud, [3.43, 3.55])]);
 };
-/** 24-3: lower index. Its turning ETACHRON pin embraces the outer coil. */
+/** 24-3: index with the two pins that hold the terminal arc. Turning their block would change the play; here it is fixed. */
 export function lowerIndex(): THREE.BufferGeometry {
-  const at = (r: number): Pt => polar(r, REGULATOR.pins);
-  return merge([
-    slab(union(openRing(0.97, 1.36, 320, 26), arm(REGULATOR.pins, 1.2, 2.9, 0.32, 0.36)), [3.45, 3.52], 0.01), pin(at(REGULATOR.terminal), 0.24, [3.36, 3.58], 20),
-    pin(at(REGULATOR.terminal + 0.11), 0.05, [2.62, 3.4], 14), pin(at(REGULATOR.terminal - 0.11), 0.05, [2.62, 3.4], 14),
-  ]);
+  const r = HAIRSPRING.terminalRadius;
+  const [x, y] = polar(r, REGULATOR.pins);
+  const offset = REGULATOR.pinGap / 2 + REGULATOR.pinRadius;
+  const pins = [-1, 1].map((s) => {
+    const [px, py] = polar(r + s * offset, REGULATOR.pins);
+    return turned([[0, 2.99], [REGULATOR.pinRadius, 2.99], [REGULATOR.pinRadius, 2.6], [0.03, 2.55], [0, 2.55]], 16).translate(px, py, 0);
+  });
+  const stem = turned([[0, 3.54], [0.125, 3.54], [0.125, 3.43], [0.24, 3.42], [0.24, 3.34], [0.19, 3.31], [0.225, 3.26], [0.225, 3.18], [0.17, 3.12], [0.15, 2.96], [0, 2.96]], 24).translate(x, y, 0);
+  return merge([slab(union(openRing(1.33, 1.82, 0, 34), rails(REGULATOR.pins, 1.74, 3.4)), [3.45, 3.53], 0.01), ...key(REGULATOR.pins, [3.53, 3.65]), stem, ...pins]);
 }
-const LOCAL_SCREW: Pt = relative([CORRECTOR_SCREW], AXES.balance)[0];
-/** 24-4: upper index of the fine regulator: a closed fork that ends around the eccentric screw. */
+
+const FORK = (Math.atan2(REGULATOR.screw[1], REGULATOR.screw[0]) * 180) / Math.PI;
+/** 24-4: upper index of the fine regulator. Its fork embraces the head of the eccentric, whose radius is the half-width of the opening. */
 export function upperIndex(): THREE.BufferGeometry {
-  const [sx, sy] = LOCAL_SCREW;
-  const loop = difference(polygon([[1.05, 0.72], [1.7, 1.02], [sx - 0.5, sy + 0.72], [sx + 0.1, sy + 0.76], [sx + 0.62, sy + 0.4], [sx + 0.7, sy], [sx + 0.62, sy - 0.4], [sx + 0.1, sy - 0.76], [sx - 0.5, sy - 0.72], [1.7, -1.02], [1.05, -0.72]]),
-    polygon([[1.9, 0.62], [sx - 0.5, sy + 0.4], [sx - 0.5, sy - 0.4], [1.9, -0.62]]), disc([sx, sy], 0.42, 28), circle(0, 0, 0.98, 48));
-  return slab(union(openRing(0.97, 1.34, 180, 0.01), loop), [3.53, 3.59], 0.008);
+  const p = along(FORK);
+  const g = REGULATOR.headRadius + REGULATOR.forkPlay;
+  const o = g + 0.27;
+  const side = (s: 1 | -1): Pt[] => [p(1.45, s * 0.6), p(2.05, s * 0.46), p(3.3, s * (o - 0.06)), p(3.7, s * o), p(4.85, s * o), p(5.0, s * (o - 0.06)), p(5.04, s * (g + 0.13)), p(4.98, s * (g + 0.02)), p(4.9, s * g), p(3.95, s * g), p(3.55, s * (g - 0.12))];
+  const fork = polygon([...side(1), p(2.62, 0.1), p(2.5, 0), p(2.62, -0.1), ...side(-1).reverse()]);
+  const slit = polygon([p(-1.2, -0.02), p(-1.8, -0.02), p(-1.8, 0.02), p(-1.2, 0.02)]);
+  return slab(union(difference(circle(0, 0, 1.64, 64), circle(0, 0, 1.31, 56), slit), difference(fork, circle(0, 0, 1.4, 56))), [3.55, 3.625], 0);
 }
-/** 24-5: eccentric screw that moves the index by a very small angle. */
-export const regulatorCorrector = (): THREE.BufferGeometry => {
-  const [x, y] = LOCAL_SCREW;
-  return merge([pin([x, y], 0.17, [3, 3.4], 20), slab(difference(disc([x + 0.04, y], 0.37, 28), rect(x - 0.6, y - 0.055, x + 0.6, y + 0.055)), [3.4, 3.62], 0.02)]);
+/** 24-5: screw turning on its own axis, with the head out of centre: this offset moves the fork. */
+export function regulatorCorrector(): THREE.BufferGeometry {
+  const [x, y] = polar(REGULATOR.eccentricity, FORK);
+  const slot = polygon([[-0.8, -0.055], [0.8, -0.055], [0.8, 0.055], [-0.8, 0.055]]);
+  const turnedSlot = polygon((slot[0][0].slice(0, -1) as Pt[]).map(([u, v]) => along(FORK)(u, v)));
+  return merge([pin(O, 0.2, [3, 3.42], 20), slab(disc([x, y], REGULATOR.headRadius, 56), [3.4, 3.68], 0), slab(difference(disc([x, y], REGULATOR.headRadius - 0.01, 56), turnedSlot), [3.67, 3.76], 0.02)]);
+}
+
+/** Three-armed spring of the shock absorber, as on ETA's photograph. */
+export const shockSpring = (d: Depth): THREE.BufferGeometry => {
+  const edge = (w: number): Pt[] => Array.from({ length: 96 }, (_, i) => {
+    const a = (i * 360) / 96;
+    const lobe = Math.max(0, Math.cos(((a % 120) - 60) * (Math.PI / 180) * 3.2));
+    return polar(0.62 - 0.2 * (Math.abs((a % 120) - 60) < 28 ? lobe * lobe : 0) + w, a + 20);
+  });
+  return slab(difference(polygon(edge(0.04)), polygon(edge(-0.04))), d, 0.008);
 };
+/** Flange of the upper shock absorber: it keeps the rings of the regulator in place. */
+export const shockFlange = (): THREE.BufferGeometry => ring(O, 0.72, 1.57, [3.64, 3.73], 64);
 export const UPPER_SHOCK = { setting: [2.96, 3.68], hole: [3.04, 3.22], cap: [3.28, 3.46], spring: [3.5, 3.56] } as const;
 export const LOWER_SHOCK = { setting: [0.42, 1.4], hole: [1.08, 1.26], cap: [0.84, 1.02], spring: [0.74, 0.8] } as const;

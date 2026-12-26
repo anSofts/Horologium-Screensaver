@@ -25,6 +25,7 @@ export const DEFAULT_PRESENTATION = {
   rotorDirectionDeg: -90,
   crownPosition: 0,
   leverSpeed: 1,
+  regulatorDeg: 0,
 } as const;
 
 /** State of the application for a calibre that has just been opened. */
@@ -52,6 +53,7 @@ export function presentEngine(engine: CalibreEngine, s: Readonly<AppState>): voi
   engine.rotor.gravityDirection = s.rotorDirectionDeg * DEG;
   engine.rotor.settle();
   if (engine.chronograph) engine.chronograph.leverSpeed = s.leverSpeed;
+  engine.regulator?.set(s.regulatorDeg);
   // Writes the new pose without letting any time pass.
   engine.update(0);
 }

@@ -42,7 +42,7 @@ export const DEPTHS = {
   // Plate and train.
   mainPlate: [0.4, 2.1], flange: [0.8, 1.2], barrel: [1.12, 2.5], barrelTeeth: [2, 2.35], intermediateWheel: [0.95, 1.07], intermediatePinion: [1.9, 2.45], thirdPinion: [0.52, 1.24], thirdWheel: [2.56, 2.68],
   secondsPinion: [2.4, 2.84], secondsWheel: [2.85, 2.955], escapeWheel: [1.55, 1.68], escapePinion: [2.7, 2.98], palletFork: [1.52, 1.66], roller: [1.5, 1.62], palletBridge: [1.74, 1.99],
-  balanceWheel: [2.05, 2.48], hairspring: [2.62, 2.82], balanceBridge: [2.95, 3.34], stopLever: [2.18, 2.34],
+  balanceWheel: [2.05, 2.48], hairspring: [2.64, 2.8], balanceBridge: [2.95, 3.62], stopLever: [2.18, 2.34],
   barrelBridge: [2.56, 3.15], trainBridge: [2.99, 3.33], ratchetWheel: [3.2, 3.42], crownWheel: [2.95, 3.4], click: [2.98, 3.2],
   // Self-winding module.
   ratchetDriverPinion: [3.2, 3.49], ratchetDriverWheel: [3.49, 3.59], reductionPinion: [3.46, 3.63], reductionWheel: [3.64, 3.74], reverserPinion: [3.6, 3.77], reverserUpper: [3.78, 3.88], reverserLower: [3.9, 4.02],
@@ -146,4 +146,4 @@ export const ESCAPEMENT = {
   teeth: 20, wheelRadius: 2.425, stoneHalfAngleDeg: 31.5, forkHalfAngleDeg: 5.25, unlockDeg: 1.75, impulseDeg: 8, impulseWheelDeg: 7.5, dropDeg: 1.5,
   liftAngleDeg: DOCUMENTED.liftAngleDeg, defaultAmplitudeDeg: 290, stoneImpulseDeg: 5.5, stoneWheelDeg: 4.7, stoneLength: 0.8, entryDrawDeg: 14, exitDrawDeg: 12,
 } as const;
-export const BALANCE = { outerRadius: 5.22, innerRadius: 4.7, arms: 3, springOuter: 2.3, coils: 13 } as const;
+export const BALANCE = { outerRadius: 5.22, innerRadius: 4.7, arms: 3 } as const;
