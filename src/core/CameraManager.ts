@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { ViewName } from '../state/AppApi';
-import type { ICameraManager } from './contracts';
+import type { Envelope, ICameraManager } from './contracts';
 
 const FOV = 28;
 const TAN = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
@@ -16,7 +16,8 @@ const WORLD_RADIUS = 95;
 /** While turning around the movement the camera stays at least this far from the target. */
 const SAFE_DISTANCE = 44;
 
-interface ViewDef {
+/** Preset: what to look at, from where, and the disc to fit. */
+export interface ViewDef {
   target: readonly [number, number, number];
   /** From the target to the camera. */
   direction: readonly [number, number, number];
@@ -25,18 +26,18 @@ interface ViewDef {
   z: readonly [number, number];
 }
 
-const WHOLE = { radius: 14.9, z: [-3.4, 1.92] } as const;
-const VIEWS: Record<Exclude<ViewName, 'reset'>, ViewDef> = {
-  dial: { target: [0, 0, 0], direction: [0, 0, 1], radius: 14.9, z: [-3.4, 4.3] },
-  caseback: { target: [0, 0, 0], direction: [0, 0, -1], ...WHOLE },
-  side: { target: [0, 0, 0.4], direction: [1, 0, 0], radius: 14.9, z: [-4, 4] },
-  // Signature view: caseback three-quarter from above, balance towards the viewer.
-  iso: { target: [0, 0, -0.6], direction: [-0.5, 0.42, -0.86], ...WHOLE },
-  balance: { target: [-6.823, -0.558, -1.6], direction: [-0.26, 0.3, -0.92], radius: 5.6, z: [-1, 1] },
-  // Midway between the escape wheel and the pallet axis, close enough to read the stones.
-  escapement: { target: [-3.3, -2.35, -0.6], direction: [-0.16, -0.34, -0.93], radius: 3.6, z: [-0.6, 0.4] },
-  magicLever: { target: [2.6, -1.4, -2.4], direction: [0.2, -0.3, -0.93], radius: 6.6, z: [-0.5, 0.5] },
-};
+/** Views of the whole movement, from its envelope. */
+function wholeViews({ radius, dialSeatZ, casebackZ }: Envelope): [string, ViewDef][] {
+  const r = radius + 0.22;
+  const whole = [casebackZ, dialSeatZ] as const;
+  return [
+    ['dial', { target: [0, 0, 0], direction: [0, 0, 1], radius: r, z: [casebackZ, dialSeatZ + 2.38] }],
+    ['caseback', { target: [0, 0, 0], direction: [0, 0, -1], radius: r, z: whole }],
+    ['side', { target: [0, 0, 0.4], direction: [1, 0, 0], radius: r, z: [casebackZ - 0.6, dialSeatZ + 2.08] }],
+    // Signature view: caseback three-quarter from above, balance towards the viewer.
+    ['iso', { target: [0, 0, (casebackZ + dialSeatZ) / 2 + 0.14], direction: [-0.5, 0.42, -0.86], radius: r, z: whole }],
+  ];
+}
 
 interface Pose {
   target: THREE.Vector3;
@@ -58,6 +59,7 @@ export class CameraManager implements ICameraManager {
   private readonly from: Pose = { target: new THREE.Vector3(), spherical: new THREE.Spherical() };
   private readonly goal: Pose = { target: new THREE.Vector3(), spherical: new THREE.Spherical() };
   private bump = 0;
+  private views = new Map(wholeViews({ radius: 14.68, dialSeatZ: 1.92, casebackZ: -3.4 }));
   private readonly reducedMotion = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 
   private readonly offset = new THREE.Vector3();
@@ -116,8 +118,14 @@ export class CameraManager implements ICameraManager {
     this.place(this.offset, d);
   }
 
+  /** Presets of a calibre: the whole movement from its envelope, then its own close-ups. */
+  setPresets(envelope: Envelope, closeUps: readonly (ViewDef & { id: string })[]): void {
+    this.views = new Map([...wholeViews(envelope), ...closeUps.map((v): [string, ViewDef] => [v.id, v])]);
+  }
+
   setView(v: ViewName, animate = true): void {
-    const def = VIEWS[v === 'reset' ? 'iso' : v];
+    const def = this.views.get(v) ?? this.views.get('iso');
+    if (!def) return;
     this.centre.fromArray(def.target);
     this.setBasis(this.direction.fromArray(def.direction));
     let d = 0;

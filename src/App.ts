@@ -1,62 +1,67 @@
 import * as THREE from 'three';
+import { CALIBRES, calibreEntry } from './calibres/registry';
+import type { CalibreDefinition, CalibreEngine, CalibreId, CalibreMode, CalibreMovement, PusherId } from './calibres/types';
+import { CalibreMaterials } from './core/CalibreMaterials';
 import { CameraManager } from './core/CameraManager';
 import { LightingManager } from './core/LightingManager';
 import { RendererManager } from './core/RendererManager';
 import { SceneManager } from './core/SceneManager';
-import { components, dims } from './data';
-import { ENERGY_FLOW, MODE_SPECS } from './data/kinematic-paths';
-import type { Subsystem } from './data/types';
-import { AnnotationManager } from './interaction/AnnotationManager';
+import type { ModeSpec } from './data/kinematic-paths';
+import type { ComponentDef, Subsystem } from './data/types';
+import type { AnnotationManager } from './interaction/AnnotationManager';
 import { AssemblyController } from './interaction/AssemblyController';
-import { ExplodedViewManager } from './interaction/ExplodedViewManager';
+import { CalibreSession } from './interaction/CalibreSession';
+import type { ExplodedViewManager } from './interaction/ExplodedViewManager';
 import { SelectionManager } from './interaction/SelectionManager';
 import { TourController } from './interaction/TourController';
-import { PART_OPTIONS, VisibilityManager, isPartOption, type PartOption } from './interaction/VisibilityManager';
-import { MaterialLibrary } from './materials/MaterialLibrary';
-import { NH35Movement } from './movement/NH35Movement';
-import { CalendarModel } from './simulation/CalendarModel';
-import { KinematicEngine } from './simulation/KinematicEngine';
+import { isPartOption, type PartOption, type VisibilityManager } from './interaction/VisibilityManager';
 import type { CrownPosition, RotorMode } from './simulation/MovementState';
-import { readSystemTime, type Speed } from './simulation/SimulationClock';
-import type { AppApi, AppState, Lang, ModeName, NoticeKey, Quality, SectionSettings, Telemetry, ViewName, VisibilityState } from './state/AppApi';
+import { readSystemCalendar, type Speed } from './simulation/SimulationClock';
+import type { AppApi, AppState, Diagnostics, GearRow, Lang, ModeName, NoticeKey, Quality, SectionSettings, Telemetry, ViewName, VisibilityState } from './state/AppApi';
 import { Store } from './state/Store';
 
 const TAU = Math.PI * 2;
 const DEG = Math.PI / 180;
 const FLOW_STEP = 0.75;
 
-const initialState = (quality: Quality): AppState => ({
-  lang: 'en', mode: 'complete', selected: null, hovered: null, isolated: false, showConnected: false, showPath: false,
+const initialState = (quality: Quality, { meta, modes, lessons, defaultAmplitudeDeg }: CalibreDefinition): AppState => ({
+  lang: 'en', calibre: meta.id, switching: null, mode: modes[0].id, selected: null, hovered: null, isolated: false, showConnected: false, showPath: false,
   explode: 0, explodeSubsystem: null, labels: false, arrows: true, dial: true, hands: true, crown: true, autoBridgeGhost: false, barrelLid: true,
   orthographic: false, quality, pixelRatioCap: 2, exposure: 1, shadows: quality !== 'low', speed: 1, playing: true, systemTime: true,
-  amplitudeDeg: dims.escapement.defaultAmplitudeDeg, rotorMode: 'off', rotorTiltDeg: 60, rotorDirectionDeg: -90, crownPosition: 0,
+  amplitudeDeg: defaultAmplitudeDeg, rotorMode: 'off', rotorTiltDeg: 60, rotorDirectionDeg: -90, crownPosition: 0, leverSpeed: 1,
   section: { axis: 'x', offset: 0, angle: 0, flip: false },
-  tour: { active: false, index: 0, count: 10, lesson: 'overview', auto: false },
+  tour: { active: false, index: 0, count: lessons.length, lesson: lessons[0]?.id ?? '', auto: false },
   assembly: { step: 0, count: 0, stageId: null, playing: 'none' },
 });
+
+/** Choices of the user about the application, kept when the calibre changes. */
+const KEPT: ReadonlySet<keyof AppState> = new Set<keyof AppState>(['lang', 'quality', 'pixelRatioCap', 'exposure', 'shadows']);
+/** Parts that work as buttons in the 3-D view. */
+const PUSHERS: ReadonlyMap<string, PusherId> = new Map([['pusherStart', 'startStop'], ['pusherReset', 'reset']]);
 
 /** Half-width covered by the key-light shadow while the parts are spread out, mm. */
 const EXPLODED_SHADOW_RADIUS = 45;
 /** Viewing direction of the exploded stack. */
 const THREE_QUARTER = new THREE.Vector3(0.78, 0.42, -0.3).normalize();
 
+/** Lets the browser paint between two slices of work. */
+const pause = (): Promise<void> => new Promise((ok) => setTimeout(ok));
+
 /** Application façade: wires simulation, scene and interaction, and implements the contract used by the interface. */
 export class App implements AppApi {
-  readonly components = components;
+  readonly calibres = CALIBRES.map((c) => c.meta);
   readonly telemetry: Telemetry;
   private readonly store: Store;
-  private readonly engine = new KinematicEngine();
-  private readonly library = new MaterialLibrary();
+  private current: CalibreDefinition;
+  private engine: CalibreEngine;
   private readonly gfx: RendererManager;
   private readonly world: SceneManager;
   private readonly lights: LightingManager;
   private readonly camera: CameraManager;
-  private readonly labelHost: HTMLElement;
-  private movement!: NH35Movement;
-  private visibility!: VisibilityManager;
-  private exploded!: ExplodedViewManager;
+  /** The calibre in the scene; null only until the first one is built. */
+  private session: CalibreSession | null = null;
+  private readonly firstLibrary = new CalibreMaterials();
   private selection!: SelectionManager;
-  private annotations!: AnnotationManager;
   private assemblyCtl!: AssemblyController;
   private tourCtl!: TourController;
   private dirty = true;
@@ -67,20 +72,20 @@ export class App implements AppApi {
   private idle = 0;
   private wideShadow = false;
   private readonly warned = new Set<NoticeKey>();
+  /** Number of the last calibre request: an older one that is still loading gives up. */
+  private request = 0;
 
-  constructor(private readonly viewport: HTMLElement) {
+  constructor(private readonly viewport: HTMLElement, definition: CalibreDefinition) {
+    this.current = definition;
+    this.engine = definition.createEngine();
     const coarse = matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency ?? 8) <= 4;
-    this.store = new Store(initialState(coarse ? 'medium' : 'high'));
+    this.store = new Store(initialState(coarse ? 'medium' : 'high', definition));
     this.gfx = new RendererManager(viewport);
-    this.world = new SceneManager(this.library);
+    this.world = new SceneManager(this.firstLibrary, definition.envelope);
     this.lights = new LightingManager(this.gfx.renderer, this.world.scene);
     this.camera = new CameraManager(this.gfx.renderer.domElement);
-    this.labelHost = document.createElement('div');
-    this.labelHost.className = 'label-layer';
-    this.labelHost.setAttribute('aria-hidden', 'true');
-    viewport.append(this.labelHost);
     this.telemetry = {
-      handTime: 0, date: 1, running: true, hacked: false, aliased: false, slipping: false, phase: 'lockEntry', frequency: 3, balanceDeg: 0, amplitudeDeg: 0,
+      handTime: 0, date: 1, weekday: null, chronograph: null, running: true, hacked: false, aliased: false, slipping: false, phase: 'lockEntry', frequency: 0, balanceDeg: 0, amplitudeDeg: 0,
       energy: 0, remainingHours: 0, springTurns: 0, springTurnsFull: this.engine.energy.fullTurns, quickSetForbidden: false, crownTurns: 0, fps: 60, drawCalls: 0, triangles: 0, selectedTurnsPerHour: null,
     };
     const { quality, pixelRatioCap, exposure, shadows } = this.store.state;
@@ -95,41 +100,179 @@ export class App implements AppApi {
     return this.store.state;
   }
 
-  /** Builds the movement in slices so that the page can paint the progress. */
+  get definition(): CalibreDefinition {
+    return this.current;
+  }
+
+  get components(): readonly ComponentDef[] {
+    return this.current.components;
+  }
+
+  get diagnostics(): Diagnostics {
+    const { memory, programs } = this.gfx.renderer.info;
+    return { calibre: this.current.meta.id, geometries: memory.geometries, textures: memory.textures, programs: programs?.length ?? 0 };
+  }
+
+  private get shown(): CalibreSession {
+    if (!this.session) throw new Error('The movement is not built yet');
+    return this.session;
+  }
+  private get movement(): CalibreMovement {
+    return this.shown.movement;
+  }
+  private get visibility(): VisibilityManager {
+    return this.shown.visibility;
+  }
+  private get exploded(): ExplodedViewManager {
+    return this.shown.exploded;
+  }
+  private get annotations(): AnnotationManager {
+    return this.shown.annotations;
+  }
+
+  /** Builds the first movement in slices so that the page can paint the progress. */
   async load(progress: (v: number) => void): Promise<void> {
-    const builder = NH35Movement.build(this.engine, this.library);
-    for (;;) {
-      const r = builder.next();
-      if (r.done) {
-        this.movement = r.value;
-        break;
-      }
-      progress(r.value);
-      await new Promise((ok) => setTimeout(ok));
+    const session = await CalibreSession.create(this.current, this.engine, this.firstLibrary, this.state, async (v) => {
+      progress(v);
+      await pause();
+      return true;
+    });
+    if (session) this.mount(session);
+  }
+
+  async setCalibre(id: CalibreId): Promise<void> {
+    const request = ++this.request;
+    if (id === this.current.meta.id) {
+      this.store.set('switching', null);
+      return;
     }
-    this.world.movement.add(this.movement.group);
-    this.visibility = new VisibilityManager(this.movement, this.state);
-    this.exploded = new ExplodedViewManager(this.movement, this.world.overlay);
-    this.annotations = new AnnotationManager(this.movement, this.world.overlay, this.labelHost);
-    this.annotations.setLanguage(this.state.lang);
-    this.assemblyCtl = new AssemblyController(this.store, this.exploded, () => {
+    const progress = async (v: number): Promise<boolean> => {
+      if (request !== this.request) return false;
+      this.store.set('switching', { calibre: id, progress: v });
+      await pause();
+      return request === this.request;
+    };
+    try {
+      if (!(await progress(0))) return;
+      const definition = await calibreEntry(id).load();
+      if (request !== this.request) return;
+      const session = await CalibreSession.create(definition, definition.createEngine(), new CalibreMaterials(), this.state, progress);
+      if (!session) return;
+      this.replace(session);
+      this.store.set('switching', null);
+    } catch (error) {
+      if (request !== this.request) return;
+      console.error(error);
+      this.store.set('switching', null);
+      this.store.notice('calibreFailed');
+      this.dirty = true;
+    }
+  }
+
+  /** Puts a finished calibre in place of the current one, which comes back if the new one cannot be drawn. */
+  private replace(next: CalibreSession): void {
+    const previous = this.shown;
+    try {
+      this.mount(next);
+      // Drawn before the old one is freed: programs in common are kept instead of being compiled again.
+      this.draw(0);
+    } catch (error) {
+      this.mount(previous);
+      next.dispose();
+      throw error;
+    }
+    previous.dispose();
+  }
+
+  /** Connects a calibre to scene, camera and pointer, and starts it from the initial state. */
+  private mount(session: CalibreSession): void {
+    this.selection?.dispose();
+    if (this.session) {
+      this.world.setSection(false, this.state.section);
+      this.session.detach();
+    }
+    const { definition, engine, movement, exploded } = session;
+    this.session = session;
+    this.current = definition;
+    this.engine = engine;
+    session.attach(this.world.movement, this.world.overlay, this.viewport);
+    this.world.setCalibre(session.library, definition.envelope);
+    this.camera.setPresets(definition.envelope, definition.views ?? []);
+    this.resetState();
+    this.assemblyCtl = new AssemblyController(this.store, exploded, () => {
       if (this.state.mode === 'assembly') this.frameExploded();
       this.dirty = true;
-    });
+    }, definition.assembly);
     this.assemblyCtl.go(0);
-    this.tourCtl = new TourController(this, this.store);
-    this.selection = new SelectionManager(this.gfx.renderer.domElement, this.camera, this.movement, {
+    this.tourCtl = new TourController(this, this.store, definition.lessons, { involve: (parts, frame, direction) => this.involve(parts, frame, direction) });
+    this.selection = new SelectionManager(this.gfx.renderer.domElement, this.camera, movement, {
       hover: (id) => this.hover(id),
       select: (id) => this.select(id),
       rotate: (d) => this.engine.rotor.drag(d),
       canDragRotor: () => this.state.rotorMode === 'manual',
-      isPickable: (id) => this.visibility.isSolid(id) || (id === 'rotor' && this.state.rotorMode === 'manual'),
+      isPickable: (id) => this.visibility.isSolid(id) || (id === 'rotor' && this.state.rotorMode === 'manual') || this.isPusher(id),
       clipPlane: () => (this.state.mode === 'section' ? this.world.plane : null),
-    });
+      isButton: (id) => this.isPusher(id),
+      press: (id) => {
+        const pusher = PUSHERS.get(id);
+        if (pusher) this.press(pusher);
+      },
+    }, definition.envelope.casebackZ);
     this.syncPartOptions();
-    this.visibility.setMode(MODE_SPECS.complete);
+    this.visibility.setMode(this.mode(this.state.mode).spec);
+    this.annotations.setLanguage(this.state.lang);
     this.camera.setView('reset', false);
     this.resize();
+    this.touch();
+  }
+
+  /** Back to the initial state of the current calibre; preferences about the application stay. */
+  private resetState(): void {
+    const fresh = initialState(this.state.quality, this.current);
+    const copy = <K extends keyof AppState>(key: K): void => { this.store.set(key, fresh[key]); };
+    for (const key of Object.keys(fresh) as (keyof AppState)[]) if (!KEPT.has(key) && key !== 'switching') copy(key);
+    const { engine } = this;
+    engine.reset();
+    engine.clock.speed = fresh.speed;
+    engine.escapement.amplitude = fresh.amplitudeDeg * DEG;
+    engine.rotor.tilt = fresh.rotorTiltDeg * DEG;
+    engine.rotor.gravityDirection = fresh.rotorDirectionDeg * DEG;
+    if (engine.chronograph) engine.chronograph.leverSpeed = fresh.leverSpeed;
+    this.camera.setOrthographic(fresh.orthographic);
+    this.exploded.setSubsystem(null);
+    this.exploded.set(0);
+    this.visibility.reset();
+    this.visibility.setFlow([], []);
+    this.visibility.setInvolved([]);
+    this.annotations.setArrows([]);
+    this.flowTime = 0;
+    this.flowIndex = -1;
+    this.idle = 0;
+    this.warned.clear();
+  }
+
+  private mode(id: ModeName): CalibreMode {
+    const { modes } = this.current;
+    return modes.find((m) => m.id === id) ?? modes[0];
+  }
+
+  private isPusher(id: string): boolean {
+    return PUSHERS.has(id) && this.engine.chronograph !== undefined;
+  }
+
+  /** Parts a lesson talks about: tinted, and framed when asked. */
+  private involve(parts: readonly string[], frame: boolean, direction?: ModeSpec['direction']): void {
+    this.visibility.setInvolved(parts);
+    this.touch();
+    if (frame && parts.length) this.frameParts(parts, direction ?? this.mode(this.state.mode).spec.direction);
+  }
+
+  private frameParts(ids: readonly string[], direction?: ModeSpec['direction']): void {
+    const box = new THREE.Box3();
+    for (const id of ids) box.expandByObject(this.movement.part(id).root);
+    box.expandByScalar(1.2);
+    const [x, y, z] = direction ?? [0.12, -0.3, this.mode(this.state.mode).spec.view === 'dial' ? 1 : -1];
+    this.camera.frame(box, new THREE.Vector3(x, y, z).normalize());
   }
 
   /** One frame. */
@@ -137,7 +280,7 @@ export class App implements AppApi {
     this.resize();
     this.telemetry.fps = this.gfx.measure(seconds);
     const dt = Math.min(seconds, 0.1);
-    this.engine.update(dt, this.state.systemTime ? readSystemTime() : undefined);
+    this.engine.update(dt, this.state.systemTime ? readSystemCalendar() : undefined);
     const s = this.engine.state;
     this.tourCtl.update(dt);
     this.assemblyCtl.update(dt);
@@ -159,11 +302,27 @@ export class App implements AppApi {
     const cameraMoving = this.camera.update(seconds);
     const cam = this.camera.camera;
     this.lights.follow(cam, seconds);
-    const animated = s.running || this.engine.stepping || this.engine.pendingCrown !== 0 || this.state.rotorMode !== 'off' || exploding || cameraMoving || this.dirty;
+    const animated = s.running || this.engine.stepping || this.engine.pendingCrown !== 0 || this.state.rotorMode !== 'off' || (this.engine.chronograph?.moving === true && this.state.playing) || exploding || cameraMoving || this.dirty;
     this.monitor();
+    // The loading panel covers the picture: leave the processor to the calibre being built.
+    if (this.state.switching) {
+      this.dirty = true;
+      return;
+    }
     // Nothing moves: keep the last image and spare the GPU. A short tail lets eased poses settle.
     this.idle = animated ? 0 : this.idle + seconds;
     if (this.idle > 1.2) return;
+    this.draw(dt);
+  }
+
+  private draw(dt: number): void {
+    const s = this.engine.state;
+    const cam = this.camera.camera;
+    if (this.lookDirty) {
+      this.lookDirty = false;
+      this.visibility.apply();
+      this.exploded.updateLines();
+    }
     this.dirty = false;
     this.movement.update(s);
     this.annotations.updateArrows(s, dt, cam.position.z);
@@ -188,11 +347,11 @@ export class App implements AppApi {
   private flow(dt: number): void {
     if (this.state.mode !== 'energyFlow') return;
     this.flowTime += dt;
-    const n = ENERGY_FLOW.length;
+    const n = this.current.energyFlow.length;
     const i = Math.floor(this.flowTime / FLOW_STEP) % (n + 2);
     if (i === this.flowIndex) return;
     this.flowIndex = i;
-    this.visibility.setFlow(ENERGY_FLOW[i] ?? [], i > 0 ? ENERGY_FLOW[i - 1] ?? [] : []);
+    this.visibility.setFlow(this.current.energyFlow[i] ?? [], i > 0 ? this.current.energyFlow[i - 1] ?? [] : []);
     this.lookDirty = true;
   }
 
@@ -202,6 +361,8 @@ export class App implements AppApi {
     const s = this.engine.state;
     t.handTime = s.handTime;
     t.date = this.engine.calendar.date;
+    t.weekday = this.current.capabilities.dayDisplay ? this.engine.weekday ?? null : null;
+    t.chronograph = this.engine.chronograph?.readout ?? null;
     t.running = s.running;
     t.hacked = s.hacked;
     t.aliased = s.aliased;
@@ -213,12 +374,14 @@ export class App implements AppApi {
     t.energy = s.energy;
     t.remainingHours = this.engine.energy.remainingHours;
     t.springTurns = this.engine.energy.turns;
-    t.quickSetForbidden = CalendarModel.forbidden(s.handTime);
+    t.springTurnsFull = this.engine.energy.fullTurns;
+    t.quickSetForbidden = this.engine.quickSetForbidden();
     t.crownTurns = -s.angles.stem / TAU;
     this.selectedRate();
     this.noticeOnce('hacked', s.hacked);
     this.noticeOnce('reserveEmpty', s.energy <= 0);
     this.noticeOnce('springFull', s.slipping);
+    this.noticeOnce('resetBlocked', t.chronograph?.inhibited === true);
     this.noticeOnce('quickDateForbidden', this.state.crownPosition === 1 && t.quickSetForbidden);
   }
 
@@ -234,22 +397,7 @@ export class App implements AppApi {
   private selectedRate(): void {
     const id = this.state.selected;
     const arbor = id ? this.movement.part(id).def.arbor : null;
-    if (!arbor || !this.engine.state.running) {
-      this.telemetry.selectedTurnsPerHour = arbor ? 0 : null;
-      return;
-    }
-    const graph = this.engine.graph;
-    let rate: number | null = null;
-    if (['balance', 'fork', 'rotor', 'firstReduction'].includes(arbor)) rate = null;
-    else if (arbor === 'dateRing') rate = -1 / (24 * 31);
-    else {
-      const train = graph.arborRatio('center', arbor);
-      const motion = graph.arborRatio('cannon', arbor);
-      if (train !== null) rate = -train;
-      else if (motion !== null) rate = -motion;
-      else rate = 0;
-    }
-    this.telemetry.selectedTurnsPerHour = rate;
+    this.telemetry.selectedTurnsPerHour = arbor ? (this.engine.state.running ? this.engine.turnsPerHour(arbor) : 0) : null;
   }
 
   // ---- AppApi -----------------------------------------------------------------------------
@@ -261,6 +409,10 @@ export class App implements AppApi {
     this.store.on(event, fn);
   }
 
+  notify(key: NoticeKey): void {
+    this.store.notice(key);
+  }
+
   setLang(lang: Lang): void {
     this.store.set('lang', lang);
     this.annotations.setLanguage(lang);
@@ -268,8 +420,9 @@ export class App implements AppApi {
   }
 
   setMode(mode: ModeName): void {
+    if (!this.current.modes.some((m) => m.id === mode)) return;
     const previous = this.state.mode;
-    const spec = MODE_SPECS[mode];
+    const { spec } = this.mode(mode);
     this.store.set('mode', mode);
     this.store.set('isolated', false);
     this.store.set('showPath', false);
@@ -278,6 +431,7 @@ export class App implements AppApi {
     if (spec.focus && this.state.selected && !spec.focus.includes(this.state.selected)) this.select(null);
     this.visibility.setMode(spec);
     this.visibility.setFlow([], []);
+    this.visibility.setInvolved([]);
     this.flowTime = 0;
     this.flowIndex = -1;
     this.annotations.setArrows(this.state.arrows ? spec.arrows ?? [] : []);
@@ -296,12 +450,8 @@ export class App implements AppApi {
     this.touch();
     if (mode === 'exploded' || mode === 'assembly') this.frameExploded(THREE_QUARTER);
     else if (mode === 'section') this.faceSection();
-    else if (spec.frame) {
-      const box = new THREE.Box3();
-      for (const id of spec.frame) box.expandByObject(this.movement.part(id).root);
-      box.expandByScalar(1.2);
-      this.camera.frame(box, new THREE.Vector3(0.12, -0.3, -1).normalize());
-    } else this.camera.setView(spec.view);
+    else if (spec.frame) this.frameParts(spec.frame, spec.direction);
+    else this.camera.setView(spec.view);
   }
 
   select(id: string | null): void {
@@ -320,7 +470,7 @@ export class App implements AppApi {
 
   visibilityOf(id: string): VisibilityState {
     // The component tree is drawn while the movement is still being built.
-    if (!this.visibility) return 'visible';
+    if (!this.session) return 'visible';
     return this.visibility.of(id);
   }
 
@@ -332,11 +482,12 @@ export class App implements AppApi {
 
   /** The settings show what the eyes of the tree say: an option is off when all its parts are hidden. */
   private syncPartOptions(): void {
-    for (const [key, ids] of Object.entries(PART_OPTIONS) as [PartOption, readonly string[]][]) {
+    for (const [key, ids] of Object.entries(this.current.partOptions) as [PartOption, readonly string[]][]) {
       this.store.set(key, ids.some((id) => this.visibility.of(id) !== 'hidden'));
     }
     // A stem without its crown shows the length that is cut off when the crown is fitted.
-    this.movement.part('stem').node('excess').visible = !this.state.crown;
+    const stem = this.movement.parts.get('stem');
+    if (stem) stem.node('excess').visible = !this.state.crown;
   }
 
   toggleIsolate(): void {
@@ -392,13 +543,13 @@ export class App implements AppApi {
 
   setOption(key: 'labels' | 'arrows' | 'dial' | 'hands' | 'crown' | 'autoBridgeGhost' | 'barrelLid' | 'orthographic' | 'shadows', on: boolean): void {
     if (isPartOption(key)) {
-      this.setVisibility(PART_OPTIONS[key], on ? 'visible' : 'hidden');
+      this.setVisibility(this.current.partOptions[key], on ? 'visible' : 'hidden');
       return;
     }
     this.store.set(key, on);
     if (key === 'orthographic') this.camera.setOrthographic(on);
     if (key === 'shadows') this.applyShadows(on);
-    if (key === 'arrows') this.annotations.setArrows(on ? MODE_SPECS[this.state.mode].arrows ?? [] : []);
+    if (key === 'arrows') this.annotations.setArrows(on ? this.mode(this.state.mode).spec.arrows ?? [] : []);
     this.touch();
   }
 
@@ -487,13 +638,35 @@ export class App implements AppApi {
     // The engine measures rotation about +X, which points out of the crown: clockwise from outside is negative.
     this.engine.turnCrown(-turns * TAU);
     const p = this.state.crownPosition;
-    if ((p === 0 && turns < 0) || (p === 1 && turns > 0)) this.store.notice('crownFree');
+    // With a day display the correction position works in both directions: date one way, day the other.
+    if ((p === 0 && turns < 0) || (p === 1 && turns > 0 && !this.current.capabilities.dayDisplay)) this.store.notice('crownFree');
   }
 
   setHandTime(seconds: number): void {
     this.store.set('systemTime', false);
     this.engine.setHandTime(seconds);
     this.dirty = true;
+  }
+
+  press(p: PusherId): void {
+    if (!this.engine.chronograph) return;
+    this.engine.chronograph.press(p);
+    this.dirty = true;
+  }
+
+  setLeverSpeed(v: number): void {
+    if (!this.engine.chronograph) return;
+    this.store.set('leverSpeed', v);
+    this.engine.chronograph.leverSpeed = v;
+  }
+
+  gearRows(): GearRow[] {
+    const { graph } = this.engine;
+    return graph.meshes.flatMap((m) => {
+      const [driver, driven] = [graph.gear(m.a), graph.gear(m.b)];
+      const speed = Math.abs(this.engine.turnsPerHour(driven.arbor) ?? 0);
+      return speed > 0 ? [{ driver, driven, turnsPerHour: speed }] : [];
+    });
   }
 
   setRotorMode(m: RotorMode): void {
@@ -558,8 +731,8 @@ export class App implements AppApi {
     const { axis, flip } = this.state.section;
     const sign = flip ? -1 : 1;
     const direction = axis === 'x' ? new THREE.Vector3(sign, 0.28, -0.42) : axis === 'y' ? new THREE.Vector3(0.3, sign * 0.8, -0.75) : new THREE.Vector3(0.25, 0.3, sign);
-    const r = dims.overall.casingDiameter / 2;
-    this.camera.frame(new THREE.Box3(new THREE.Vector3(-r, -r, -3.4), new THREE.Vector3(r, r, 2)), direction.normalize());
+    const { radius: r, casebackZ, dialSeatZ } = this.current.envelope;
+    this.camera.frame(new THREE.Box3(new THREE.Vector3(-r, -r, casebackZ), new THREE.Vector3(r, r, dialSeatZ + 0.08)), direction.normalize());
   }
 
   /** Fits the parts where they are heading: the whole exploded stack, or the current assembly stage. */

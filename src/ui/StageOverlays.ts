@@ -1,4 +1,3 @@
-import type { ComponentDef } from '../data/types';
 import { hasKey, t, tx } from '../i18n';
 import type { NoticeKey } from '../state/AppApi';
 import { textButton } from './controls';
@@ -49,7 +48,6 @@ export class HoverTip {
   readonly el = h('div', { class: 'tip', 'aria-hidden': 'true', hidden: true });
   private readonly name = h('span');
   private readonly code = h('span', { class: 'num' });
-  private readonly byId: Map<string, ComponentDef>;
   private inside = false;
   private x = 0;
   private y = 0;
@@ -58,7 +56,6 @@ export class HoverTip {
   private width = 0;
 
   constructor(private readonly ctx: UiContext, stage: HTMLElement, viewport: HTMLElement) {
-    this.byId = new Map(ctx.api.components.map((c) => [c.id, c]));
     this.el.append(this.name, this.code);
     new ResizeObserver(([entry]) => {
       this.stageWidth = entry.contentRect.width;
@@ -81,7 +78,7 @@ export class HoverTip {
 
   refresh(): void {
     const { hovered } = this.ctx.api.state;
-    const part = this.inside && hovered ? this.byId.get(hovered) : undefined;
+    const part = this.inside ? this.ctx.part(hovered) : undefined;
     this.el.hidden = !part;
     if (!part) return;
     setText(this.name, tx(part.name));

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { ICameraManager } from '../core/contracts';
-import type { NH35Movement } from '../movement/NH35Movement';
+import type { CalibreMovement } from '../calibres/types';
 
 export interface SelectionEvents {
   hover(id: string | null): void;
@@ -10,6 +10,9 @@ export interface SelectionEvents {
   canDragRotor(): boolean;
   isPickable(id: string): boolean;
   clipPlane(): THREE.Plane | null;
+  /** Parts that act when they are clicked instead of being selected. */
+  isButton(id: string): boolean;
+  press(id: string): void;
 }
 
 const CLICK_SLOP = 5;
@@ -18,27 +21,42 @@ const CLICK_SLOP = 5;
 export class SelectionManager {
   private readonly raycaster = new THREE.Raycaster();
   private readonly pointer = new THREE.Vector2();
-  private readonly plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 3.1);
+  private readonly plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
   private readonly point = new THREE.Vector3();
   private down: { x: number; y: number } | null = null;
   private dragAngle: number | null = null;
   private hoverPending = false;
   private touch = false;
+  private readonly listeners = new AbortController();
 
-  constructor(private readonly el: HTMLElement, private readonly camera: ICameraManager, private readonly movement: NH35Movement, private readonly events: SelectionEvents) {
-    el.addEventListener('pointermove', this.onMove);
+  constructor(private readonly el: HTMLElement, private readonly camera: ICameraManager, private readonly movement: CalibreMovement, private readonly events: SelectionEvents, casebackZ = -3.4) {
+    // Level of the rotor, just inside the caseback.
+    this.plane.constant = -casebackZ - 0.3;
+    const { signal } = this.listeners;
+    el.addEventListener('pointermove', this.onMove, { signal });
     // Capture phase: a rotor drag must win over the orbit controls.
-    el.addEventListener('pointerdown', this.onDown, { capture: true });
-    window.addEventListener('pointerup', this.onUp);
-    window.addEventListener('pointercancel', this.onCancel);
-    el.addEventListener('pointerleave', () => this.events.hover(null));
+    el.addEventListener('pointerdown', this.onDown, { capture: true, signal });
+    window.addEventListener('pointerup', this.onUp, { signal });
+    window.addEventListener('pointercancel', this.onCancel, { signal });
+    el.addEventListener('pointerleave', () => this.hover(null), { signal });
+  }
+
+  dispose(): void {
+    this.onCancel();
+    this.listeners.abort();
+    this.el.style.cursor = '';
   }
 
   /** Hover is resolved at most once per frame, never while dragging. */
   update(): void {
     if (!this.hoverPending || this.touch) return;
     this.hoverPending = false;
-    if (!this.down) this.events.hover(this.pick());
+    if (!this.down) this.hover(this.pick());
+  }
+
+  private hover(id: string | null): void {
+    this.el.style.cursor = id !== null && this.events.isButton(id) ? 'pointer' : '';
+    this.events.hover(id);
   }
 
   private setPointer(e: PointerEvent): void {
@@ -96,7 +114,9 @@ export class SelectionManager {
     if (!start || Math.hypot(e.clientX - start.x, e.clientY - start.y) > CLICK_SLOP) return;
     if (!(e.target instanceof Node) || !this.el.contains(e.target)) return;
     this.setPointer(e);
-    this.events.select(this.pick());
+    const id = this.pick();
+    if (id !== null && this.events.isButton(id)) this.events.press(id);
+    else this.events.select(id);
   };
 
   private readonly onCancel = (): void => {

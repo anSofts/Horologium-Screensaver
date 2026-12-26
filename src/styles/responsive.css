@@ -38,12 +38,15 @@
   .titlebar { gap: 8px; padding: 0 6px 0 12px; height: 48px; }
   .panel-toggle, .brand p { display: none; }
   .brand h1 { font-size: 13px; letter-spacing: 0.04em; }
+  .brand { min-width: 0; }
+  .brand h1 { min-width: 0; }
   .status { position: absolute; top: 100%; inset-inline-start: 0; padding: 8px 12px; border: 0; font-size: 12px; pointer-events: none; }
-  .header-actions { gap: 4px; }
+  .header-actions { flex: none; gap: 4px; }
   .tour-btn { width: var(--hit); padding: 0; border-color: transparent; background: none; }
   .tour-btn span { display: none; }
   .lang button { min-width: 40px; min-height: 40px; padding: 0 4px; }
   .popover { inset-inline: 0; width: auto; max-height: 60dvh; border-inline: 0; }
+  .popover.calibres { inset-inline: 0; width: auto; max-height: calc(100dvh - 92px); }
 
   .panel { align-self: end; justify-self: stretch; width: auto; height: min(54dvh, 460px); max-height: 100%; border: 0; border-top: 1px solid var(--line-strong); }
 

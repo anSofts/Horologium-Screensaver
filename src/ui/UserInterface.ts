@@ -1,5 +1,6 @@
 import '../styles/index.css';
-import { setLang, t } from '../i18n';
+import { setCalibreTexts, setLang, t } from '../i18n';
+import type { CalibreId } from '../calibres/types';
 import type { AppApi, Lang } from '../state/AppApi';
 import { BottomBar } from './BottomBar';
 import { ComponentTree } from './ComponentTree';
@@ -22,11 +23,14 @@ export class UserInterface {
   private readonly tip: HoverTip;
   private readonly veil: LoadingVeil;
   private lang: Lang;
+  private calibre: CalibreId;
   private elapsed = 0;
 
   constructor(root: HTMLElement, api: AppApi) {
     this.lang = api.state.lang;
     setLang(this.lang);
+    this.calibre = api.state.calibre;
+    this.useCalibreTexts(api);
     this.ctx = new UiContext(api);
     const { ctx } = this;
     this.viewport = ctx.label(h('div', { class: 'viewport' }), 'app.viewport');
@@ -92,12 +96,20 @@ export class UserInterface {
     this.veil.showFatal(messageKey);
   }
 
+  private useCalibreTexts({ definition: { meta, texts, quickSet } }: AppApi): void {
+    setCalibreTexts(texts ?? {}, { maker: meta.maker, name: meta.name, ...quickSet });
+  }
+
   private refresh(keys: Keys): void {
-    const { lang } = this.ctx.api.state;
+    const { api } = this.ctx;
+    const { lang, calibre, switching } = api.state;
     let scope = keys;
-    if (lang !== this.lang) {
+    if (keys?.has('switching')) this.veil.setLoading(switching?.progress ?? 1, switching === null);
+    if (lang !== this.lang || calibre !== this.calibre) {
       this.lang = lang;
       setLang(lang);
+      this.calibre = calibre;
+      this.useCalibreTexts(api);
       this.ctx.relabel();
       scope = null;
     }

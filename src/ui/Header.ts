@@ -1,5 +1,7 @@
-import { t } from '../i18n';
-import { MODES, type AppApi, type Lang } from '../state/AppApi';
+import type { CalibreDefinition } from '../calibres/types';
+import { t, tx } from '../i18n';
+import type { AppApi, Lang } from '../state/AppApi';
+import { CalibreSelector } from './CalibreSelector';
 import { iconButton, segmented, textButton } from './controls';
 import { touches, type Keys, type Panel, type UiContext } from './context';
 import { h, revealIn, setAttr, setText } from './dom';
@@ -26,7 +28,11 @@ export class Header implements Panel {
   readonly detailsButton: HTMLButtonElement;
   readonly tourButton: HTMLButtonElement;
   readonly settings: SettingsPopover;
-  private readonly modes;
+  readonly calibres: CalibreSelector;
+  private readonly resized = new ResizeObserver(() => this.fade());
+  private modesContext: UiContext | null = null;
+  private modes;
+  private shown: CalibreDefinition;
   private readonly lang = h('div', { class: 'segmented lang', role: 'group' });
   private readonly status = h('p', { class: 'status', role: 'status' });
   private readonly statusText = h('span');
@@ -34,6 +40,8 @@ export class Header implements Panel {
   constructor(private readonly ctx: UiContext, onTree: () => void, onDetails: () => void) {
     const { api } = ctx;
     this.settings = new SettingsPopover(ctx);
+    this.calibres = new CalibreSelector(ctx);
+    this.shown = api.definition;
     this.treeButton = iconButton(ctx, 'panelLeft', 'action.toggleTree', onTree, 'panel-toggle');
     this.detailsButton = iconButton(ctx, 'panelRight', 'action.toggleDetails', onDetails, 'panel-toggle');
     this.tourButton = textButton(ctx, 'action.tour', () => (api.state.tour.active ? api.stopTour() : api.startTour(false)), 'tour', 'action.tour');
@@ -45,21 +53,26 @@ export class Header implements Panel {
       this.lang.append(b);
     }
     ctx.label(this.lang, 'action.language');
-    this.modes = segmented(ctx, 'action.modes', MODES.map((m) => ({ value: m, key: `mode.${m}` as const, hint: `mode.${m}.hint` as const })), (m) => api.setMode(m), 'modes');
-    this.modes.el.addEventListener('scroll', () => this.fade(), { passive: true });
-    new ResizeObserver(() => this.fade()).observe(this.modes.el);
+    this.modes = this.modeStrip();
     this.status.append(h('i', { class: 'dot', 'aria-hidden': 'true' }), this.statusText);
     this.el = h('header', { class: 'header' },
       h('div', { class: 'titlebar' },
         this.treeButton,
-        h('div', { class: 'brand' }, ctx.text(h('h1'), 'app.title'), ctx.text(h('p'), 'app.subtitle')),
+        h('div', { class: 'brand' }, h('h1', {}, this.calibres.button), ctx.text(h('p'), 'app.subtitle')),
         this.status,
         h('div', { class: 'header-actions' }, this.tourButton, this.lang, this.settings.button, this.fullscreenButton(), this.detailsButton)),
-      this.modes.el, this.settings.el);
+      this.modes.el, this.calibres.el, this.settings.el);
   }
 
   refresh(keys: Keys): void {
-    const { state } = this.ctx.api;
+    const { state, definition } = this.ctx.api;
+    if (definition !== this.shown) {
+      this.shown = definition;
+      const old = this.modes.el;
+      this.resized.unobserve(old);
+      this.modes = this.modeStrip();
+      old.replaceWith(this.modes.el);
+    }
     if (touches(keys, 'mode')) {
       this.modes.set(state.mode);
       const active = this.modes.el.querySelector<HTMLElement>('[aria-checked="true"]');
@@ -70,6 +83,7 @@ export class Header implements Panel {
     }
     if (touches(keys, 'tour')) setAttr(this.tourButton, 'aria-pressed', String(state.tour.active));
     this.settings.refresh(keys);
+    this.calibres.refresh(keys);
     this.tick();
   }
 
@@ -79,6 +93,17 @@ export class Header implements Panel {
     setText(this.statusText, t(`status.${s}`));
     setAttr(this.status, 'title', t(`status.${s}.hint`));
     this.settings.tick();
+  }
+
+  /** Modes of the calibre on screen. */
+  private modeStrip(): ReturnType<typeof segmented<string>> {
+    this.ctx.drop(this.modesContext);
+    const ctx = (this.modesContext = this.ctx.child());
+    const { definition } = this.ctx.api;
+    const strip = segmented(ctx, 'action.modes', definition.modes.map((m) => ({ value: m.id, key: () => tx(m.label), hint: () => tx(m.hint) })), (m) => this.ctx.api.setMode(m), 'modes');
+    strip.el.addEventListener('scroll', () => this.fade(), { passive: true });
+    this.resized.observe(strip.el);
+    return strip;
   }
 
   /** Marks the sides on which more modes can be reached by scrolling. */

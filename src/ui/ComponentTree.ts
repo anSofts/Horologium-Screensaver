@@ -7,11 +7,11 @@ import { h, revealIn, setAttr, setText } from './dom';
 import { icon, swapIcon } from './icons';
 
 export const SUBSYSTEMS: readonly Subsystem[] = [
-  'frame', 'energy', 'train', 'escapement', 'regulator', 'automatic', 'keyless', 'motion', 'calendar', 'hands',
+  'frame', 'energy', 'train', 'escapement', 'regulator', 'automatic', 'keyless', 'motion', 'calendar', 'chronograph', 'hands',
 ];
 
 interface Row { def: ComponentDef; el: HTMLLIElement; main: HTMLButtonElement; eye: HTMLButtonElement; haystack: string }
-interface Category { id: Subsystem; el: HTMLLIElement; main: HTMLButtonElement; eye: HTMLButtonElement; list: HTMLUListElement; count: HTMLElement; rows: Row[]; open: boolean }
+interface Category { id: Subsystem; el: HTMLLIElement; main: HTMLButtonElement; eye: HTMLButtonElement; list: HTMLUListElement; count: HTMLElement; name: HTMLElement; rows: Row[]; open: boolean }
 
 const NEXT: Record<VisibilityState | 'mixed', VisibilityState> = { visible: 'ghost', ghost: 'hidden', hidden: 'visible', mixed: 'visible' };
 const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\s’']/g, '');
@@ -19,7 +19,9 @@ const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u
 /** Left panel: every part by subsystem, with search, visibility and two-way hover and selection. */
 export class ComponentTree implements Panel {
   readonly el: HTMLElement;
-  private readonly categories: Category[] = [];
+  private readonly list: HTMLUListElement;
+  private components: readonly ComponentDef[] = [];
+  private categories: Category[] = [];
   private readonly rows = new Map<string, Row>();
   private readonly scroller = h('div', { class: 'panel-scroll' });
   private readonly total = h('p', { class: 'tree-total', role: 'status' });
@@ -42,12 +44,9 @@ export class ComponentTree implements Panel {
       this.search.focus();
     }, 'search-clear');
     this.empty = ctx.text(h('p', { class: 'note tree-empty' }), 'tree.empty');
-    const list = ctx.label(h('ul', { class: 'tree', 'aria-describedby': hint }), 'tree.list');
-    for (const id of SUBSYSTEMS) {
-      const defs = ctx.api.components.filter((c) => c.subsystem === id);
-      if (defs.length) list.append(this.buildCategory(id, defs).el);
-    }
-    this.scroller.append(list, this.empty);
+    this.list = ctx.label(h('ul', { class: 'tree', 'aria-describedby': hint }), 'tree.list');
+    this.build();
+    this.scroller.append(this.list, this.empty);
     this.scroller.addEventListener('keydown', (e) => this.onKey(e));
     this.el = ctx.label(h('aside', { class: 'panel panel-left' },
       h('header', { class: 'panel-head' },
@@ -68,7 +67,14 @@ export class ComponentTree implements Panel {
 
   refresh(keys: Keys): void {
     const { state } = this.ctx.api;
+    if (this.ctx.api.components !== this.components) {
+      this.search.value = '';
+      this.build();
+      this.filter();
+      this.scroller.scrollTop = 0;
+    }
     if (keys === null) {
+      for (const c of this.categories) setText(c.name, t(`subsystem.${c.id}`));
       for (const r of this.rows.values()) this.nameRow(r);
       this.count();
       this.refreshVisibility();
@@ -109,15 +115,29 @@ export class ComponentTree implements Panel {
     return b;
   }
 
+  /** Rows of the calibre on screen. */
+  private build(): void {
+    const { components } = this.ctx.api;
+    this.components = components;
+    this.categories = [];
+    this.rows.clear();
+    this.hovered = this.selected = null;
+    this.list.replaceChildren();
+    for (const id of SUBSYSTEMS) {
+      const defs = components.filter((c) => c.subsystem === id);
+      if (defs.length) this.list.append(this.buildCategory(id, defs).el);
+    }
+  }
+
   private buildCategory(id: Subsystem, defs: ComponentDef[]): Category {
     const listId = uid('cat');
     const count = h('span', { class: 'num count' });
-    const main = h('button', { type: 'button', class: 'tree-main', tabindex: -1, 'aria-controls': listId },
-      icon('chevron'), this.ctx.text(h('span', { class: 'name' }), `subsystem.${id}`), count);
+    const name = h('span', { class: 'name' }, t(`subsystem.${id}`));
+    const main = h('button', { type: 'button', class: 'tree-main', tabindex: -1, 'aria-controls': listId }, icon('chevron'), name, count);
     const eye = h('button', { type: 'button', class: 'eye', tabindex: -1 });
     const list = h('ul', { id: listId });
     const el = h('li', { class: 'tree-cat' }, h('div', { class: 'tree-row' }, main, eye), list);
-    const c: Category = { id, el, main, eye, list, count, rows: [], open: false };
+    const c: Category = { id, el, main, eye, list, count, name, rows: [], open: false };
     for (const def of defs) c.rows.push(this.buildRow(def, list));
     main.addEventListener('click', () => this.setOpen(c, !c.open));
     eye.addEventListener('click', () => {

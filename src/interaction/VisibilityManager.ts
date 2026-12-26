@@ -1,9 +1,10 @@
+import type { CalibreMovement } from '../calibres/types';
 import type { Look } from '../core/contracts';
-import { drivePath, type ModeSpec } from '../data/kinematic-paths';
-import type { NH35Movement } from '../movement/NH35Movement';
+import type { ModeSpec } from '../data/kinematic-paths';
 import type { AppState, VisibilityState } from '../state/AppApi';
+import { drivePath } from './drivePath';
 
-/** Options of the settings panel that show or hide parts: the same switch as the eye in the tree. */
+/** Options of the settings panel that show or hide parts: the same switch as the eye in the tree. Part ids of the NH35A. */
 export const PART_OPTIONS = {
   dial: ['dial'],
   hands: ['hourHand', 'minuteHand', 'secondHand'],
@@ -22,9 +23,13 @@ export class VisibilityManager {
   private spec: ModeSpec | null = null;
   private lit: ReadonlySet<string> = new Set();
   private trail: ReadonlySet<string> = new Set();
+  private involved: ReadonlySet<string> = new Set();
   private readonly solid = new Set<string>();
 
-  constructor(private readonly movement: NH35Movement, private readonly state: Readonly<AppState>) {}
+  constructor(
+    private readonly movement: CalibreMovement, private readonly state: Readonly<AppState>,
+    private readonly drives: readonly (readonly [string, string])[] = [],
+  ) {}
 
   of(id: string): VisibilityState {
     return this.user.get(id) ?? 'visible';
@@ -51,6 +56,11 @@ export class VisibilityManager {
     this.trail = new Set(trail);
   }
 
+  /** Parts a lesson talks about: tinted, and shown even outside the subject of the mode. */
+  setInvolved(ids: readonly string[]): void {
+    this.involved = new Set(ids);
+  }
+
   /** Parts that can be picked: visible and not transparent. */
   isSolid(id: string): boolean {
     return this.solid.has(id);
@@ -59,7 +69,7 @@ export class VisibilityManager {
   apply(): void {
     const s = this.state;
     const connected = s.showConnected && s.selected ? new Set(this.movement.part(s.selected).def.connected) : null;
-    const path = s.showPath && s.selected ? new Set(drivePath(s.selected)) : null;
+    const path = s.showPath && s.selected ? new Set(drivePath(s.selected, this.drives)) : null;
     this.solid.clear();
     for (const part of this.movement.all) {
       const id = part.id;
@@ -68,6 +78,7 @@ export class VisibilityManager {
       part.root.visible = visible;
       if (!visible) continue;
       let look: Look = base === 'ghost' ? 'ghost' : 'base';
+      if (this.involved.has(id)) look = 'connected';
       if (this.trail.has(id)) look = 'connected';
       if (this.lit.has(id)) look = 'path';
       if (connected?.has(id)) look = 'connected';
@@ -88,7 +99,7 @@ export class VisibilityManager {
     if (own === 'ghost') return 'ghost';
     if (s.autoBridgeGhost && id === 'autoBridge') return 'ghost';
     const m = this.spec;
-    if (!m) return 'visible';
+    if (!m || this.involved.has(id)) return 'visible';
     if (m.ghost?.includes(id)) return 'ghost';
     if (m.focus && !m.focus.includes(id)) {
       // A part chosen from the tree is always shown, even outside the mode's focus.

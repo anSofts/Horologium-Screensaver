@@ -16,7 +16,7 @@ interface Finish {
   grain?: {
     texture: GrainName;
     /** Direction of the strokes on the flat faces; the walls always carry turning marks. */
-    pattern: 'straight' | 'circular';
+    pattern: 'straight' | 'circular' | 'radial';
     /** Tiles per mm along and across the strokes. */
     scale: readonly [number, number];
     /** Slope of the scratches and amplitude of the roughness variation. */
@@ -99,6 +99,27 @@ const FINISHES: Record<MaterialName, Finish> = {
   dial: { color: 0x0a4f7a, metalness: 0.35, roughness: 0.32, clearcoat: 1, cut: { color: 0x3f83b5, direction: -1, spacing: 6 } },
   lume: { color: 0xd3e2d6, metalness: 0, roughness: 0.6, cut: { color: 0xcfe0d2, direction: 1, spacing: 4 } },
   hand: { color: 0xdcdde0, metalness: 1, roughness: 0.13, cut: { color: 0xb4bcc6, direction: 1, spacing: 4 } },
+  // Bright galvanic coating of bridges and rotor, cooler than nickel.
+  rhodium: {
+    color: 0xc6c9cd, metalness: 1, roughness: 0.3, anisotropy: 0.45,
+    grain: { texture: 'brushed', pattern: 'straight', scale: [0.1, 0.32], slope: 0.2, rough: 0.2, angle: 68 },
+    cut: { color: 0xaeb4bc, direction: -1, spacing: 7 },
+  },
+  // Anodised aluminium wheel of the automatic winding.
+  redAnodised: {
+    color: 0xb03a2a, metalness: 0.85, roughness: 0.34, anisotropy: 0.3,
+    grain: { texture: 'satin', pattern: 'circular', scale: [0.35, 0.45], slope: 0.1, rough: 0.12 },
+    cut: { color: 0xc04a38, direction: 1, spacing: 5 },
+  },
+  // Dark blue lacquer over fine radial strokes.
+  dialBlue: {
+    color: 0x0d2c5c, metalness: 0.75, roughness: 0.36, anisotropy: 0.75, clearcoat: 0.6,
+    grain: { texture: 'satin', pattern: 'radial', scale: [0.05, 0.9], slope: 0.12, rough: 0.12 },
+    cut: { color: 0x3f6fb5, direction: -1, spacing: 6 },
+  },
+  counterBlue: { color: 0x0a1f42, metalness: 0.6, roughness: 0.34, clearcoat: 0.5, cut: { color: 0x355c96, direction: 1, spacing: 5 } },
+  handRed: { color: 0xc8231c, metalness: 0.1, roughness: 0.35, clearcoat: 0.6, cut: { color: 0xd2493f, direction: 1, spacing: 4 } },
+  print: { color: 0xe6e8ea, metalness: 0, roughness: 0.6, cut: { color: 0xe6e8ea, direction: 1, spacing: 4 } },
 };
 
 interface LookStyle {
@@ -167,6 +188,11 @@ vec3 nhT;
       vec2 nhA = nhPos.xy / max( nhR, 1e-4 );
       // abs() mirrors the pattern on the X axis, which avoids the mipmap seam of atan at +-180 deg.
       nhUv = vec2( abs( atan( nhA.y, nhA.x ) ) * 5.0 * nhGrain.x, nhR * nhGrain.y );
+    #elif defined( NH_RADIAL )
+      float nhR = length( nhPos.xy );
+      vec2 nhD = nhPos.xy / max( nhR, 1e-4 );
+      vec2 nhA = vec2( - nhD.y, nhD.x );
+      nhUv = vec2( nhR * nhGrain.x, abs( atan( nhD.y, nhD.x ) ) * 10.0 * nhGrain.y );
     #else
       vec2 nhA = nhAcross;
       nhUv = vec2( ( nhPos.x * nhA.y - nhPos.y * nhA.x ) * nhGrain.x, dot( nhPos.xy, nhA ) * nhGrain.y );
@@ -338,11 +364,11 @@ export class MaterialLibrary implements IMaterialLibrary {
     const map = { value: grainTexture(g.texture) };
     const grain = { value: new THREE.Vector4(g.scale[0], g.scale[1], g.slope, g.rough) };
     const across = { value: new THREE.Vector2(Math.cos(angle), Math.sin(angle)) };
-    const circular = g.pattern === 'circular';
+    const define = g.pattern === 'circular' ? '#define NH_CIRCULAR\n' : g.pattern === 'radial' ? '#define NH_RADIAL\n' : '';
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, { nhGrainMap: map, nhGrain: grain, nhAcross: across });
       s.vertexShader = s.vertexShader.replace('#include <common>', VERTEX_PARS).replace('#include <begin_vertex>', VERTEX_MAIN);
-      s.fragmentShader = `${circular ? '#define NH_CIRCULAR\n' : ''}${s.fragmentShader
+      s.fragmentShader = `${define}${s.fragmentShader
         .replace('#include <common>', FRAGMENT_PARS)
         .replace('#include <normal_fragment_maps>', FRAGMENT_GRAIN)
         .replace('#include <lights_physical_fragment>', FRAGMENT_ANISO)}`;

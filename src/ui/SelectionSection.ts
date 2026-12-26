@@ -1,4 +1,3 @@
-import { sources } from '../data';
 import type { ComponentDef, Confidence } from '../data/types';
 import { t, tx, type I18nKey } from '../i18n';
 import { section, staticRow, textButton } from './controls';
@@ -18,7 +17,6 @@ export function badge(level: Confidence): HTMLElement {
 /** Data sheet of the selected part. Rebuilt only when the selection or the language changes. */
 export class SelectionSection implements Panel {
   readonly el: HTMLElement;
-  private readonly byId: Map<string, ComponentDef>;
   private readonly head = h('div', { class: 'sel-head' });
   private readonly sheet = h('div', { class: 'sel-sheet' });
   private readonly actions = h('div', { class: 'action-grid', role: 'group' });
@@ -28,7 +26,6 @@ export class SelectionSection implements Panel {
 
   constructor(private readonly ctx: UiContext) {
     const { api } = ctx;
-    this.byId = new Map(api.components.map((c) => [c.id, c]));
     ctx.label(this.actions, 'sel.title');
     this.action('isolate', 'isolate', () => api.toggleIsolate());
     this.action('focus', 'focus', () => api.focusSelected());
@@ -62,8 +59,7 @@ export class SelectionSection implements Panel {
   }
 
   private get current(): ComponentDef | null {
-    const id = this.ctx.api.state.selected;
-    return (id && this.byId.get(id)) || null;
+    return this.ctx.part(this.ctx.api.state.selected) ?? null;
   }
 
   private action(id: 'isolate' | 'focus' | 'hide' | 'ghost' | 'showConnected' | 'showPath', name: IconName, run: () => void): void {
@@ -133,7 +129,7 @@ export class SelectionSection implements Panel {
   private connected(c: ComponentDef): HTMLElement | '' {
     const { api } = this.ctx;
     const chips = c.connected.flatMap((id) => {
-      const part = this.byId.get(id);
+      const part = this.ctx.part(id);
       if (!part) return [];
       const b = h('button', { type: 'button', class: 'chip' }, tx(part.name));
       b.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') api.hover(id); });
@@ -159,7 +155,7 @@ export class SelectionSection implements Panel {
 
   private sources(c: ComponentDef): HTMLElement {
     const links = c.sources.flatMap((id) => {
-      const s = sources.find((x) => x.id === id);
+      const s = this.ctx.api.definition.sources.find((x) => x.id === id);
       return s ? [h('li', {}, h('a', { href: s.url, target: '_blank', rel: 'noopener', title: t('refs.newTab') }, s.title))] : [];
     });
     return h('div', {}, h('h5', {}, t('sel.sources')),

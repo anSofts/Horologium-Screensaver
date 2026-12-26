@@ -17,6 +17,13 @@ export interface IMaterialLibrary {
   dispose(): void;
 }
 
+/** Outer size of a movement, mm. */
+export interface Envelope {
+  radius: number;
+  dialSeatZ: number;
+  casebackZ: number;
+}
+
 export interface IRendererManager {
   readonly renderer: THREE.WebGLRenderer;
   setQuality(q: Quality): void;

@@ -144,8 +144,6 @@ export interface CalibreMode {
   spec: ModeSpec;
   /** Teaching text, paragraphs separated by a line break; the hint is shown when it is missing. */
   body?: LocalizedText;
-  /** Controls that open first in the details panel. */
-  lead?: 'crown' | 'rotor' | 'chronograph';
 }
 
 /** Camera preset of one calibre, besides dial, caseback, side and iso, which follow from the envelope. */
