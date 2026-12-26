@@ -4,6 +4,18 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Third calibre, the ETA 2824-2: 104 components measured on ETA's drawings, its own engine at 28,800 vibrations per hour, centre seconds, semi-instantaneous date with quick correction, stop seconds, winding in both directions and by hand.
+- 13 display modes and 16 guided lessons for the 2824-2, and the link `?calibre=eta2824`.
+- Technical documentation of the 2824-2 in English and Italian.
+
+### Changed
+
+- The running, civil-time and crown logic of the 7750 engine, and its construction helpers, are now shared code. The geometry and motion of the NH35A and 7750 are unchanged.
+
 ## [2.0.0] - 2026-12-26
 
 Second calibre, the ETA Valjoux 7750, and multi-calibre architecture. The maintainer approved the mechanics of the 7750 on 26 December 2026.

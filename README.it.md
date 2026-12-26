@@ -12,20 +12,21 @@ Un simulatore 3D interattivo di orologi meccanici, eseguito nel browser e realiz
 
 ![Movimento completo visto dal lato del quadrante](docs/screenshots/dial.webp)
 
-L'applicazione mostra due calibri, in inglese (predefinito) e in italiano. Si scelgono dal titolo in alto:
+L'applicazione mostra tre calibri, in inglese (predefinito) e in italiano. Si scelgono dal titolo in alto:
 
 | Calibro | Tipo | Disponibile da |
 | --- | --- | --- |
 | **TMI NH35A** | Automatico con data | Versione 1.0.0 |
 | **ETA Valjoux 7750** | Cronografo automatico con giorno e data | Versione 2.0.0 |
+| **ETA 2824-2** | Automatico con secondi al centro e data | Non ancora pubblicato |
 
-Un collegamento può aprire direttamente un calibro: `?calibre=eta7750`. Senza parametro si apre l'NH35A, come prima.
+Un collegamento può aprire direttamente un calibro: `?calibre=eta7750` oppure `?calibre=eta2824`. Senza parametro si apre l'NH35A, come prima.
 
 > Horologium è un progetto didattico indipendente. Non è affiliato, approvato o sponsorizzato da TMI (Time Module), Seiko, ETA, Valjoux, Swatch Group o altri produttori. I nomi dei prodotti appartengono ai rispettivi titolari e servono solo a identificare i movimenti.
 
 ## Indice
 
-[Schermate](#schermate) · [Obiettivi](#obiettivi-didattici) · [Funzioni](#funzioni) · [NH35A](#specifiche-dellnh35a) · [Valjoux 7750](#eta-valjoux-7750) · [Architettura](#architettura) · [Motore cinematico](#motore-cinematico) · [Uso in locale](#uso-in-locale) · [Privacy](#privacy) · [Compatibilità](#compatibilità) · [Fonti](#fonti) · [Limiti](#limiti) · [Roadmap](#roadmap) · [Contribuire](#contribuire) · [Licenza](#licenza)
+[Schermate](#schermate) · [Obiettivi](#obiettivi-didattici) · [Funzioni](#funzioni) · [NH35A](#specifiche-dellnh35a) · [Valjoux 7750](#eta-valjoux-7750) · [ETA 2824-2](#eta-2824-2) · [Architettura](#architettura) · [Motore cinematico](#motore-cinematico) · [Uso in locale](#uso-in-locale) · [Privacy](#privacy) · [Compatibilità](#compatibilità) · [Fonti](#fonti) · [Limiti](#limiti) · [Roadmap](#roadmap) · [Contribuire](#contribuire) · [Licenza](#licenza)
 
 ## Schermate
 
@@ -110,6 +111,34 @@ Valori della comunicazione tecnica ETA, revisione 19 del 24 novembre 2026.
 
 ETA non pubblica una tabella dei denti. I denti sono stati contati sui suoi disegni, e treno, minuteria e contatori danno poi velocità esatte. I documenti su [fonti, ricostruzione e ipotesi](docs/it/calibres/eta-7750/) dicono che cosa è verificato, ricostruito o stimato.
 
+## ETA 2824-2
+
+| Caratteristica | Valore |
+| --- | --- |
+| Tipo | Automatico con carica manuale, secondi al centro, data e fermo macchina |
+| Diametro | 25,60 mm, 26,00 mm totali |
+| Spessore | 4,60 mm |
+| Rubini | 25 |
+| Frequenza | 28.800 alternanze all'ora (4 Hz) |
+| Riserva di marcia | 42 ore tipiche, 38 ore minime |
+| Carica | Rotore nei due versi, e corona |
+
+Valori della comunicazione tecnica ETA, revisione 25, e delle informazioni di fabbricazione, revisione 10.
+
+| Quadrante | Fondello |
+| --- | --- |
+| ![Quadrante argento con lancette blu](docs/screenshots/eta-2824-2/dial.webp) | ![Fondello con rotore, bilanciere e regolatore](docs/screenshots/eta-2824-2/caseback.webp) |
+| **Due ruote d'inversione** | **Rinvio e leva stop** |
+| ![Dentatura del rotore, invertitrici e riduzione](docs/screenshots/eta-2824-2/automatic.webp) | ![Meccanismo di corona con la corona estratta](docs/screenshots/eta-2824-2/keyless.webp) |
+
+- **104 componenti**, 13 modalità e 16 lezioni con fonti e approssimazioni dichiarate.
+- **Misurato sui disegni vettoriali ETA**: assi, profili e denti. I conteggi del ruotismo coincidono con fotografie al microscopio indipendenti.
+- **Carica nei due versi** con due ruote d'inversione che si danno il cambio.
+- **Meccanismo di corona risolto dai contatti**: un solo rinvio si sposta fra correttore della data e ruota di minuteria, e la leva stop raggiunge l'orlo del bilanciere solo a corona tutta estratta.
+- **Lancetta dei secondi sul ruotismo**, otto passi al secondo.
+
+Le [note tecniche](docs/it/calibres/eta-2824-2/) riportano specifiche, ricostruzione, cinematica e ipotesi.
+
 ## Architettura
 
 Ogni calibro è un modulo con dati, motore, parti, modalità e lezioni propri, caricato quando serve. Il codice condiviso conosce i calibri solo attraverso i contratti di `src/calibres/types.ts`. I moduli dell'NH35A restano dov'erano nella versione 1.0.0, e `calibres/nh35a` li adatta.
@@ -121,6 +150,8 @@ src/
   calibres/     contratti, registro e una cartella per calibro
     nh35a/      adattatore per i moduli elencati sotto
     eta7750/    dati, simulazione, geometria e movimento del 7750
+    eta2824/    lo stesso per il 2824-2
+    common/     base dei motori e strumenti di costruzione dei calibri ETA
   data/         dati dell'NH35A, tipi condivisi e percorsi cinematici
   simulation/   motore dell'NH35A e modelli condivisi, senza dipendenze da Three.js
   geometry/     generatori procedurali delle parti
@@ -139,7 +170,7 @@ docs/           documentazione tecnica e schermate
 
 ## Motore cinematico
 
-I motori calcolano il moto, **non le forze**. Questa sezione riporta i numeri dell'NH35A; quelli del 7750 sono nella sua [analisi cinematica](docs/it/calibres/eta-7750/kinematic-analysis.md).
+I motori calcolano il moto, **non le forze**. Questa sezione riporta i numeri dell'NH35A; quelli del [7750](docs/it/calibres/eta-7750/kinematic-analysis.md) e del [2824-2](docs/it/calibres/eta-2824-2/kinematic-analysis.md) sono nei rispettivi documenti.
 
 - Un grafo degli ingranaggi ricava rapporti e versi di rotazione dal numero di denti.
 - Lo scappamento è una macchina a stati analitica con otto fasi. La ruota da 15 denti avanza di 12° per alternanza, prima sul rubino e poi sul tallone del dente.
@@ -147,7 +178,7 @@ I motori calcolano il moto, **non le forze**. Questa sezione riporta i numeri de
 - I risultati non dipendono dal numero di fotogrammi.
 - Oltre 2× bilanciere e ancora sono disegnati su un orologio visivo più lento, perché a schermo il loro moto reale ingannerebbe. Le sfere restano esatte.
 
-| | Entrambi i calibri |
+| | Tutti i calibri |
 | --- | --- |
 | **Simulazione cinematica** | Rapporti, fasi, posizioni, messa all'ora, cambio della data, carica e conteggio della riserva |
 | **Simulazione fisica** | Non inclusa: forze, coppie, attriti, urti, dinamica dei contatti, usura, temperatura ed errori di marcia |
@@ -199,6 +230,12 @@ Per il 7750:
 - [Brevetto US 3,890,779](https://patents.google.com/patent/US3890779A/en), Valjoux SA, 1975 (scaduto)
 - [Elenco completo](docs/it/calibres/eta-7750/sources.md)
 
+Per il 2824-2:
+
+- [Comunicazione tecnica ETA CT 2824-2, revisione 25](https://portal.eta.ch/fr/technicaldocuments/index/pdf/id/1884/)
+- [Informazioni di fabbricazione ETA IH 2824-2, revisione 10](https://www.awci.com/wp-content/uploads/2024/08/ETA_2824-2_MANUF_2010_FDE.pdf)
+- [Elenco completo](docs/it/calibres/eta-2824-2/specifications.md#fonti)
+
 I documenti sono collegati, non ridistribuiti. Note tecniche dettagliate:
 
 - [Modello meccanico](docs/it/MECHANICAL_MODEL.md)
@@ -206,11 +243,13 @@ I documenti sono collegati, non ridistribuiti. Note tecniche dettagliate:
 - [Fonti](docs/it/SOURCES.md)
 - [Verifiche](docs/it/VALIDATION.md)
 - 7750: [specifiche](docs/it/calibres/eta-7750/specifications.md), [componenti](docs/it/calibres/eta-7750/component-inventory.md), [geometria](docs/it/calibres/eta-7750/geometry-reconstruction.md), [cinematica](docs/it/calibres/eta-7750/kinematic-analysis.md), [cronografo](docs/it/calibres/eta-7750/chronograph-state-machine.md), [ipotesi](docs/it/calibres/eta-7750/assumptions.md), [validazione](docs/it/calibres/eta-7750/validation-plan.md)
+- 2824-2: [specifiche](docs/it/calibres/eta-2824-2/specifications.md), [geometria](docs/it/calibres/eta-2824-2/geometry-reconstruction.md), [cinematica](docs/it/calibres/eta-2824-2/kinematic-analysis.md), [ipotesi e validazione](docs/it/calibres/eta-2824-2/assumptions-and-validation.md)
 
 ## Limiti
 
 - I modelli non sono adatti alla fabbricazione o alla riparazione.
 - 7750: i profili di platina, ponti e leve sono semplificati, e alcuni pignoni nascosti della carica sono stimati. Le leve del cronografo seguono il brevetto del 1975 e differiscono nei dettagli dai pezzi prodotti oggi.
+- 2824-2: alcuni denti del modulo automatico possono sbagliare di uno, e i pezzi nascosti nei disegni sono ipotizzati.
 - Non sono stati trovati numeri di denti ufficiali. Sono ricostruiti dai disegni o stimati dai vincoli cinematici.
 - Quasi tutte le altezze interne e gli spessori sono stimati.
 - Il numero di date per giro di corona è stimato.
@@ -222,7 +261,6 @@ I documenti sono collegati, non ridistribuiti. Note tecniche dettagliate:
 La roadmap è indicativa, senza date né impegni.
 
 - Rifinitura del 7750: i contatti delle leve ancora elencati nella sua documentazione
-- ETA 2824-2
 - Unitas 6497
 - Altre dimostrazioni didattiche
 - Confronto fra architetture meccaniche diverse
