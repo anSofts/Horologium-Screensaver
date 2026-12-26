@@ -9,7 +9,7 @@ Questa è una build di sviluppo locale. I due programmi hanno preferenze separat
 3. Controlla l'anteprima, quindi apri **Opzioni**, se disponibili. Salva le modifiche, riapri le opzioni e verifica che siano rimaste. La scelta dei monitor dipende anche dalle viste che macOS fornisce al modulo. Il sistema gestisce uscita, blocco e autenticazione.
 4. Per rimuoverlo scegli prima un altro salvaschermo, poi rimuovi Horologium.saver dalla cartella dei moduli personali.
 
-Se il sistema non propone il modulo o il pannello, **Horologium Preview.app** offre un orologio a schermo intero avviato manualmente su un solo schermo. Premi **⌘ ,** per configurarlo. Un clic o un altro tasto chiude l'orologio. L'app non si avvia all'inattività e non blocca il Mac.
+Se il sistema non propone il modulo o il pannello, **Horologium Preview.app** offre un orologio a schermo intero avviato manualmente su un solo schermo. Premi **⌘ ,** per configurarlo. Con il Valjoux 7750, Spazio avvia e ferma il cronografo e Backspace lo azzera. Un clic o un altro tasto chiude l'orologio. L'app non si avvia all'inattività e non blocca il Mac.
 
 ## Build locale
 
@@ -44,6 +44,6 @@ Da collaudare in sessione grafica attiva su Apple Silicon e Intel con modulo ins
 
 ## Aggiornamento AppKit dopo la prova nel sistema
 
-La build Horologium-macOS-AppKit usa un WKWebView trasparente, esegue esplicitamente il rendering anche con pagina nascosta e consegna le istantanee a drawRect. Una sola richiesta resta in volo. Oltre 650 ms senza un'immagine recente il modulo torna al quadrante nativo. Per questa build la presentazione macOS è limitata a 6 Hz e la larghezza dell'istantanea a 800 punti. Le preferenze FPS superiori non hanno effetto sull'host Mac. Il costo delle copie è da misurare.
+La build Horologium-macOS-AppKit usa un WKWebView trasparente, esegue esplicitamente il rendering anche con pagina nascosta e consegna le istantanee a drawRect. Una sola richiesta resta in volo. Oltre 650 ms senza un'immagine recente il modulo torna al quadrante nativo. Per questa build la presentazione macOS è limitata a 6 Hz. L'istantanea è ritagliata sull'area disegnata e conserva la scala Retina. Le preferenze FPS superiori non hanno effetto sull'host Mac. Il costo delle copie è da misurare.
 
 Il test AppKit ha rilevato Three.js anche in stato hidden. In Impostazioni di Sistema il quadrante blu è comparso e la lancetta dei secondi è avanzata. Alle 14:43:48 macOS ha avviato il modulo dopo un minuto e il processo ha ricevuto immagini. Attività JS ancora osservata dopo 38 secondi. Da verificare visivamente il display bloccato e il funzionamento del pannello Opzioni nell'host reale.

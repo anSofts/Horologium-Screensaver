@@ -1,5 +1,7 @@
 # Rapporto di verifica e prestazioni
 
+> Rapporto storico della prima edizione, basata sulla v1.0.0 con il solo NH35A. Per lo stato attuale vedi [PIATTAFORME.md](PIATTAFORME.md).
+
 Prove locali del 26 dicembre 2026 su Mac arm64 con macOS 26.7.3. Nessuna installazione di sistema o modifica delle regole della sessione. Le prove degli host, del motore e del browser misurano livelli diversi.
 
 ## Compatibilità

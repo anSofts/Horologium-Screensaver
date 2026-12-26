@@ -1,8 +1,8 @@
-# Build, runtime e integrazione v2
+# Build e runtime
 
 ## Riprodurre il risultato
 
-Operare nella radice di un clone indipendente sul ramo locale `feature/native-screensaver`. La base è il commit 06a948536f17164ee46cd6bfb02592e988664625 del tag v1.0.0. Node 20.20.2 usato per il collaudo. Conservare package-lock.json. Dopo il primo popolamento della cache npm si può usare `npm ci --offline --no-audit`.
+Operare nella radice di Horologium-Screensaver. Node deve rispettare `engines` in package.json. Conservare package-lock.json.
 
 ```sh
 npm ci --no-audit
@@ -34,7 +34,7 @@ node qa/soak.mjs > ../QA/profile.csv
 
 ## Separazione dei livelli
 
-1. **Core v1**. I moduli in src/simulation, src/movement, src/data, src/geometry e src/materials restano invariati. Il runtime didattico mantiene comandi, simulazione e riserva finita.
+1. **Core condiviso**. I moduli in src/simulation, src/movement, src/data, src/geometry e src/materials restano invariati. Il runtime didattico mantiene comandi, simulazione e riserva finita.
 2. **Runtime screensaver**. In [src/saver](../../src/saver) main.ts coordina layout, tempo civile, stato di visibilità, ricaricamento del modello e indicazione digitale. settings.ts gestisce validazione e pannello separato. registry.ts definisce il contratto. nh35.ts collega i costruttori originali al renderer ortografico. Classic costruisce il gruppo frontale con buildMotionWorks e scarta dal rendering le parti coperte. Il colore e la larghezza della sfera corta sono adattati dopo la costruzione. Il testo datario ad alto contrasto usa la posizione della finestra del calibro. Le modalità opzionali costruiscono anche NH35Movement per la meccanica visibile. L'esplosione agisce sul modello secondario. Il Canvas di fallback non importa la cinematica.
 3. **Host nativi**. Prima degli script di pagina l'host fornisce `window.horo = {config, settings, secondary}` con un oggetto e due booleani. Il pannello restituisce una stringa JSON attraverso il gestore horologium di WebKit o chrome.webview. L'host conserva le impostazioni del singolo utente. Solo la prova diretta senza host usa localStorage e il frammento #settings. Il modulo Mac dispone di un richiamo horoTick per aggiornare Canvas quando WebKit segnala una pagina nascosta. In una pagina ordinaria nascosta il ciclo si sospende.
 
@@ -48,10 +48,6 @@ Il limite FPS riguarda la presentazione. Classic evita un nuovo disegno se ora m
 
 Il distacco della pagina rilascia renderer, geometrie, mappe e materiali. Una perdita WebGL commuta subito a Canvas e una notifica di ripristino permette la ricostruzione. Un errore irreversibile mantiene Canvas. Nessuna pagina può correggere il tempo mentre l'host non le assegna esecuzione. La condizione di un secondo riguarda il funzionamento ordinario e il primo aggiornamento dopo il ritorno.
 
-## Contratto per Horologium v2
+## Calibri
 
-1. Sostituire la lista di import in registry.ts con gli adattatori del registro ufficiale. Conservare identificatori persistenti univoci e almeno un calibro. Mappare eventuali vecchi identificatori. Il primo elemento è il ripiego per una preferenza obsoleta.
-2. Ogni voce dichiara id, calendar, modes (sempre classic) e create(config, canvas, aux). Restituisce draw(Date locale, millisecondi monotoni dall'avvio) e dispose(). Separare dentro l'adattatore i dettagli di geometria e stato. Nessun nome di parte, frequenza o colore specifico deve entrare negli host. Riutilizzare builder e grafo di v2. Non copiare file di calibro.
-3. Per il 7750 usare la sua implementazione v2. Collegare i piccoli secondi alla marcia continua, arrestare e azzerare il cronografo e lasciare la lancetta cronografica centrale a zero. Conservare ora civile e calendario, anche se una complicazione non è disponibile. Aggiungere prove sui rispettivi alberi, senza assumere la frequenza dell'NH35A.
-4. Abilitare modalità aggiuntive solo per le capability dichiarate. L'alternanza è opt-in. Al cambio il runtime rilascia il modello, seleziona Classic se necessario e mostra l'ora anche durante il caricamento. La prova attuale usa un identificatore fittizio per verificare selezione e disponibilità. Il passaggio visivo tra due calibri reali è da verificare.
-5. Ripetere confronto angolare, mese corto, riserva, sospensione e guasto grafico per ogni voce. Ricostruire gli archivi con il nuovo HTML. Confrontare i consumi e le finestre di anteprima sui tre sistemi prima di dichiarare la compatibilità.
+Il registro in [registry.ts](../../src/saver/registry.ts) elenca gli adattatori. Come aggiungerne uno è descritto in [SYNC.md](SYNC.md).

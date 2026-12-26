@@ -154,7 +154,8 @@ int main(int argc, const char **argv) {
             return [NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:mods timestamp:0 windowNumber:window.windowNumber context:nil characters:@" " charactersIgnoringModifiers:@" " isARepeat:NO keyCode:code];
         };
         check([clock handleChronographKey:key(49, 0)], @"space handled");
-        pump(1.5);
+        pump(4);
+        snapshot(web, @"mac-chrono-running.png");
         check([clock handleChronographKey:key(49, 0)], @"space stop handled");
         pump(1.0);
         check([clock handleChronographKey:key(51, 0)], @"backspace reset handled");
@@ -167,6 +168,20 @@ int main(int argc, const char **argv) {
         NSLog(@"time %@ -> %@", first, second);
         check(first.length && second.length && ![first isEqual:second], @"time advances");
         snapshot(web, @"mac-preview.png");
+        // The whole runtime, not only the model, for every calibre.
+        [clock stopAnimation];
+        [window setContentSize:NSMakeSize(900,600)];
+        for (NSString *calibre in @[@"NH35A", @"Valjoux 7750", @"ETA 2824-2"]) {
+            memory.data = [NSJSONSerialization dataWithJSONObject:@{@"calibre":calibre} options:0 error:nil];
+            clock = [[isolated alloc] initWithFrame:NSMakeRect(0,0,900,600) isPreview:YES];
+            window.contentView = clock;
+            [clock startAnimation];
+            web = inspect(clock);
+            pump(1.5);
+            check([js(web, @"document.body.dataset.renderer") isEqual:@"three"], calibre);
+            snapshot(web, [NSString stringWithFormat:@"mac-runtime-%@.png", [calibre componentsSeparatedByString:@" "].lastObject]);
+            if (![calibre isEqual:@"ETA 2824-2"]) [clock stopAnimation];
+        }
         [web.navigationDelegate webViewWebContentProcessDidTerminate:web];
         check(!web.superview && ![clock valueForKey:@"dial"], @"defensive clock on WebKit termination callback");
         [clock stopAnimation];
