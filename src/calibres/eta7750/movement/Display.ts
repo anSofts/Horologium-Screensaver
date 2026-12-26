@@ -1,4 +1,5 @@
 import { chronoSecondHand, COUNTERS, counterHand, counterScale, dial, hourHand, minuteHand, pusher, type HandGeometry } from '../geometry/dialParts';
+import { logoFinish } from '../../../materials/LogoFinish';
 import { counterNumerals, dialPrint } from '../geometry/lettering';
 import type { Eta7750Context } from './Context';
 
@@ -6,7 +7,7 @@ import type { Eta7750Context } from './Context';
 /** Demonstration dial, hands and pushers: they belong to a watch, not to the movement. */
 export function buildDisplay(ctx: Eta7750Context): void {
   const d = dial();
-  const face = ctx.part('dial').add(d.plate).add(d.frames, 'hand').add(d.lume, 'lume').add(d.print, 'print');
+  const face = ctx.part('dial').add(d.plate).add(d.frames, 'hand').add(d.lume, 'lume').add(d.print, 'print').add(d.logo, logoFinish('steel'));
   const scales = { seconds: counterScale(60, 12), minutes: counterScale(30, 6), hours: counterScale(24, 12) };
   for (const [name, [x, y]] of Object.entries(COUNTERS)) {
     // One turned disc shared by the three counters.
