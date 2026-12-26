@@ -125,6 +125,7 @@ const en: Record<keyof typeof it, string> = {
   'material.redAnodised': 'Red anodised metal',
   'material.dialBlue': 'Blue sunburst dial',
   'material.counterBlue': 'Dark blue counter',
+  'material.logoWhite': 'Satin white',
   'material.handRed': 'Red lacquer',
   'material.print': 'White print',
   'material.dialSilver': 'Silver sunburst dial',

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { dims, level } from '../data';
+import { raisedLogo } from './LogoFactory';
 import { circle, difference, extrude, merge, polygon, rect, union, type Pt, type Region } from './PlanGeometry';
 
 /** Sports dial after the reference photograph, scaled to 28.5 mm: +Y is 12 o'clock, +X the date window. */
@@ -10,6 +11,8 @@ export interface DialParts {
   lume: THREE.BufferGeometry;
   /** Printed minute track. */
   track: THREE.BufferGeometry;
+  /** Applied logo between the hub of the hands and the tip of the triangle. */
+  logo: THREE.BufferGeometry;
 }
 
 const TAU = Math.PI * 2;
@@ -93,5 +96,6 @@ export function createDial(): DialParts {
     frames: extrude(difference(all(outer), ...inner), m0, m1, { bevel: 0.04 }),
     lume: extrude(all(inner), m0, m1 - 0.04),
     track: extrude(all(ticks), z1 - 0.005, z1 + 0.012, { crease: 0 }),
+    logo: raisedLogo({ width: 7.6, foot: 3.35, face: z1 }),
   };
 }

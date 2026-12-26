@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+import { LOGO } from '../../../data/logo';
+import { raisedLogo } from '../../../geometry/LogoFactory';
 import { circle, difference, extrude, merge, polygon, rect, union, type Pt, type Region } from '../../../geometry/PlanGeometry';
 import { AXES, DIAL_SEAT, HAND_HEIGHTS } from '../data/layout';
 import { disc, machined, pin, ring, slab, turned } from './kit';
@@ -18,6 +20,14 @@ const TOP = -DIAL.thickness;
 export const COUNTERS = { seconds: AXES.seconds, minutes: AXES.minuteCounter, hours: AXES.hourCounter } as const;
 const centres = Object.values(COUNTERS) as Pt[];
 
+/** Rectangle that the owner of the project drew on the dial for the logo: centre and size, mm. */
+export const LOGO_BOX = { x: 5.419, y: 3.971, width: 5.829, height: 3.746 } as const;
+/** Logo with the same centre, enlarged until its letters stand on the lower side; the wording passes the sides. The round letters reach 2 units under its foot. */
+const logoInBox = (): THREE.BufferGeometry => {
+  const k = LOGO_BOX.height / (LOGO.height + 2);
+  return raisedLogo({ width: k * LOGO.width, x: LOGO_BOX.x, foot: LOGO_BOX.y - (LOGO.height / 2 - 1) * k, face: DIAL_SEAT - TOP });
+};
+
 export interface DialGeometry {
   plate: THREE.BufferGeometry;
   /** Turned floor of one counter, concentric grooves; the same geometry serves the three counters. */
@@ -26,6 +36,8 @@ export interface DialGeometry {
   frames: THREE.BufferGeometry;
   lume: THREE.BufferGeometry;
   print: THREE.BufferGeometry;
+  /** Applied logo with its wording. */
+  logo: THREE.BufferGeometry;
 }
 
 /** Radial bar between two radii at an hour position; local x runs outwards. */
@@ -80,6 +92,7 @@ export function dial(): DialGeometry {
       slab(difference(join(outer), ...inner), [-0.72, TOP + 0.02], 0.05), slab(frame, [-0.56, TOP + 0.02], 0.09),
       ...centres.map((c) => ring(c, R - 0.03, R + 0.13, [-0.5, TOP + 0.02], 80)),
     ]),
+    logo: logoInBox(),
     lume: slab(join(inner), [-0.68, TOP + 0.02], 0),
     print: merge([...ticks.map((r) => slab(r, [TOP - 0.012, TOP + 0.004], 0)), slab(rail, [TOP - 0.012, TOP + 0.004], 0)]),
   };

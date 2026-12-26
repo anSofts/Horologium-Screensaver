@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { LOGO } from '../../src/data/logo';
 import { components } from '../../src/calibres/eta2824/data/components';
 import { AXES, CASEBACK, DEPTHS, DIAL_SEAT, FLANGE_RADIUS, GEARS, HAND_HEIGHTS, HEIGHT, MESHES, type LevelId } from '../../src/calibres/eta2824/data/layout';
 import { SCREWS } from '../../src/calibres/eta2824/data/screws';
+import { dial, HAND_LEVELS } from '../../src/calibres/eta2824/geometry/dialParts';
 import { JUMPER_GAP } from '../../src/calibres/eta2824/geometry/calendarParts';
 import { Eta2824Movement } from '../../src/calibres/eta2824/movement/Eta2824Movement';
 import { Eta2824Engine } from '../../src/calibres/eta2824/simulation/Eta2824Engine';
@@ -189,3 +191,33 @@ describe('assembled 2824-2', () => {
     }
   });
 });
+
+it('keeps the open areas of the applied logo open, and its lower triangle solid', () => {
+  const p = dial().logo.getAttribute('position');
+  let [top, z] = [0, -Infinity];
+  for (let i = 0; i < p.count; i++) z = Math.max(z, p.getZ(i));
+  let backwards = 0;
+  // Upper triangle, first O, slot under the bar, lower triangle: points in the units of the drawing.
+  const covered = [0, 0, 0, 0];
+  const points = [[-90, 480], [-463, 44], [120, 344], [100, 260]].map(([x, y]) => [(x * 7.6) / LOGO.width, 4.1 + (y * 7.6) / LOGO.width]);
+  for (let i = 0; i < p.count; i += 3) {
+    const v = [0, 1, 2].map((k) => [p.getX(i + k), p.getY(i + k), p.getZ(i + k)]);
+    const area = ((v[1][0] - v[0][0]) * (v[2][1] - v[0][1]) - (v[1][1] - v[0][1]) * (v[2][0] - v[0][0])) / 2;
+    const flat = v.every((q) => Math.abs(q[2] - z) < 1e-6);
+    // Seen from the dial no face of the top looks backwards.
+    if (flat) top += area;
+    if (flat && area < -1e-6) backwards++;
+    if (Math.abs(area) < 1e-9) continue;
+    if (!flat) continue;
+    points.forEach(([x, y], n) => {
+      const s = v.map((q, k) => Math.sign((v[(k + 1) % 3][0] - q[0]) * (y - q[1]) - (v[(k + 1) % 3][1] - q[1]) * (x - q[0])));
+      if (s[0] === s[1] && s[1] === s[2]) covered[n]++;
+    });
+  }
+  expect(backwards).toBe(0);
+  expect(covered).toEqual([0, 0, 0, 1]);
+  expect(top).toBeGreaterThan(1);
+  // Under the hour hand, the lowest one.
+  expect(z).toBeLessThan(DIAL_SEAT - HAND_LEVELS.hour);
+});
+

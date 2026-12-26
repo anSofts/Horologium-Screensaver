@@ -7,7 +7,7 @@ export type Subsystem =
 export type MaterialName =
   | 'plate' | 'bridge' | 'steel' | 'polished' | 'satin' | 'brass' | 'nickelBrass' | 'ruby' | 'plastic'
   | 'dateWhite' | 'blued' | 'spring' | 'weight' | 'darkSteel' | 'balanceAlloy' | 'hand' | 'dial' | 'lume'
-  | 'rhodium' | 'redAnodised' | 'dialBlue' | 'counterBlue' | 'handRed' | 'print' | 'dialSilver' | 'handBlue';
+  | 'rhodium' | 'redAnodised' | 'dialBlue' | 'counterBlue' | 'handRed' | 'print' | 'dialSilver' | 'handBlue' | 'logoWhite';
 
 export type LocalizedText = { it: string; en: string };
 

@@ -3,6 +3,7 @@ import { createHand } from '../geometry/ComponentFactory';
 import { createDial } from '../geometry/DialFactory';
 import { tube } from '../geometry/PlanGeometry';
 import { dialText } from '../materials/Decals';
+import { logoFinish } from '../materials/LogoFinish';
 import type { BuildContext } from './BuildContext';
 
 /** Motion works with the demonstration dial and hands. */
@@ -25,8 +26,8 @@ export function buildMotionWorks(ctx: BuildContext): void {
   ctx.addGear(hour, 'hourWheel', { z0, z1, bore: 0.47 });
   hour.add(tube(0.47, p.hourTubeR, z1 - 0.02, p.hourTubeTop, 48)).spin();
 
-  const { plate, frames, lume: markers, track } = createDial();
-  const dial = ctx.part('dial').add(plate).add(frames, 'hand').add(markers, 'lume').add(track, 'dateWhite');
+  const { plate, frames, lume: markers, track, logo } = createDial();
+  const dial = ctx.part('dial').add(plate).add(frames, 'hand').add(markers, 'lume').add(track, 'dateWhite').add(logo, logoFinish('white'));
   const text = dialText('AUTOMATIC', dims.dial.textWidth, dims.dial.textY, level('dial')[1]);
   if (text) dial.addMesh(text.mesh, text.material);
 

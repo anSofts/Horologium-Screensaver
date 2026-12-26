@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { circle, difference, extrude, merge, polygon, rect, union, type Pt, type Region } from '../../../geometry/PlanGeometry';
+import { raisedLogo } from '../../../geometry/LogoFactory';
 import type { Decal } from '../../../materials/Decals';
 import { DATE_RING, DIAL_SEAT, HAND_HEIGHTS } from '../data/layout';
 import { pin, ring, slab } from './kit';
 import { DIAL_FEET } from './plates';
 
-/** Original dial and hands of the model: silver sunburst, applied batons, blue leaf hands. Window and feet follow drawing Z0091446. */
+/** Original dial and hands of the model: silver sunburst, applied batons and logo, blue leaf hands. Window and feet follow drawing Z0091446. */
 const O: Pt = [0, 0];
 const DEG = Math.PI / 180;
 export const DIAL = { radius: 14.1, thickness: HAND_HEIGHTS.dialThickness, track: { inner: 13.0, outer: 13.5 } } as const;
@@ -23,7 +24,10 @@ export interface DialGeometry {
   /** Applied batons and frame of the date window. */
   markers: THREE.BufferGeometry;
   track: THREE.BufferGeometry;
+  /** Applied logo with its wording. */
+  logo: THREE.BufferGeometry;
 }
+
 export function dial(): DialGeometry {
   const w = DATE_RING.window;
   const plate = merge([
@@ -46,6 +50,8 @@ export function dial(): DialGeometry {
   return {
     plate, markers: merge([slab(join(markers), [TOP - 0.24, TOP + 0.02], 0.09), slab(frame, [TOP - 0.12, TOP + 0.02], 0.08)]),
     track: merge(ticks.map((r) => slab(r, [TOP - 0.01, TOP + 0.004], 0))),
+    // Between the hub of the hands and the baton of 12.
+    logo: raisedLogo({ width: 7.6, foot: 4.1, face: DIAL_SEAT - TOP }),
   };
 }
 
@@ -70,7 +76,6 @@ export function dialPrint(): Decal | null {
     g.fillText(text, 0, 0);
     g.restore();
   };
-  write('HOROLOGIUM', 5.4, 0.82, 6.4, 600);
   write('AUTOMATIC', -5.2, 0.55, 3.8, 500);
   write('28 800', -6.1, 0.5, 2.3, 400);
   return decal(el, new THREE.CircleGeometry(R, 64).translate(0, 0, DIAL_SEAT + DIAL.thickness + 0.004));

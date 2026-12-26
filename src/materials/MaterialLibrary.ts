@@ -99,6 +99,8 @@ const FINISHES: Record<MaterialName, Finish> = {
   dial: { color: 0x0a4f7a, metalness: 0.35, roughness: 0.32, clearcoat: 1, cut: { color: 0x3f83b5, direction: -1, spacing: 6 } },
   lume: { color: 0xd3e2d6, metalness: 0, roughness: 0.6, cut: { color: 0xcfe0d2, direction: 1, spacing: 4 } },
   hand: { color: 0xdcdde0, metalness: 1, roughness: 0.13, cut: { color: 0xb4bcc6, direction: 1, spacing: 4 } },
+  // Satin white of the logo of the NH35A: no metal, so that it stays bright from every side and only its chamfers take shade.
+  logoWhite: { color: 0xf5f5f5, metalness: 0, roughness: 0.45, cut: { color: 0xf5f5f5, direction: 1, spacing: 4 } },
   // Bright galvanic coating of bridges and rotor, cooler than nickel.
   rhodium: {
     color: 0xb0b4ba, metalness: 1, roughness: 0.32, anisotropy: 0.45,

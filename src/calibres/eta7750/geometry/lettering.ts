@@ -81,7 +81,6 @@ export function dialPrint(): Decal | null {
     g.fillText(String(i * 5).padStart(2, '0'), 0, 0.03 * k);
     g.restore();
   }
-  fit(s, 'HOROLOGIUM', 5.4, 0.82, 6.55, 3.55);
   fit(s, 'AUTOMATIC', 3.3, 0.5, 6.55, -2.75, 500);
   fit(s, 'CHRONOGRAPH', 3.9, 0.5, 6.55, -3.45, 500);
   return s.finish(new THREE.RingGeometry(1.2, DIAL.radius - 0.05, 160, 1).translate(0, 0, DIAL_SEAT + DIAL.thickness + 0.004));
