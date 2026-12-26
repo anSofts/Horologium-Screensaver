@@ -13,7 +13,7 @@ export function fallback(canvas: HTMLCanvasElement, c: Config, now: Date) {
   }
   const white = '#f3fcf4';
   circle(0, 0, 500, '#75828b');
-  circle(0, 0, 495, c.contrast ? '#000' : '#092736');
+  circle(0, 0, 495, c.contrast ? '#000' : '#275c87');
   for (let i = 0; i < 60; i++) {
     g.save();
     g.rotate((i * Math.PI) / 30);
@@ -29,6 +29,10 @@ export function fallback(canvas: HTMLCanvasElement, c: Config, now: Date) {
     else if (i % 5 === 0 && i !== 15) circle(0, -380, 35, white);
     g.restore();
   }
+  g.fillStyle = white;
+  g.font = '600 27px system-ui';
+  g.textAlign = 'center';
+  g.fillText('A U T O M A T I C', 0, 194);
   const { seconds, date } = readSystemTime(now);
   if (c.date) {
     g.fillStyle = white;
@@ -54,8 +58,8 @@ export function fallback(canvas: HTMLCanvasElement, c: Config, now: Date) {
     g.stroke();
     g.restore();
   }
-  hand(43200, 270, 28, c.contrast ? 'yellow' : '#ffd692');
+  hand(43200, 270, c.contrast ? 28 : 21, c.contrast ? 'yellow' : white);
   hand(3600, 392, 17, white);
-  hand(60, 464, 8, '#ff6548');
-  circle(0, 0, 14, '#ffe2ae');
+  hand(60, 410, 6, c.contrast ? '#ff6548' : '#cdd2d7');
+  circle(0, 0, 14, '#bfc6ce');
 }

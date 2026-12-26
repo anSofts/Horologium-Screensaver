@@ -6,6 +6,7 @@ mkdir -p "$output"
 output=$(cd "$output" && pwd)
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
+node schema.mjs "$stage/options.json"
 base=(-fobjc-arc -O2 -Wall -Wextra -Werror -Wno-unused-parameter -mmacosx-version-min=12.0 -arch arm64 -arch x86_64 -framework ScreenSaver -framework WebKit -framework Cocoa)
 for kind in saver app; do
     name="Horologium"
@@ -22,7 +23,7 @@ for kind in saver app; do
     root="$bundle/Contents"
     mkdir -p "$root/MacOS" "$root/Resources"
     xcrun clang "${base[@]}" "${flags[@]}" Horologium.m -o "$root/MacOS/Horologium"
-    cp ../../dist-saver/index.html ../../LICENSE ../../THIRD_PARTY_NOTICES.md "$root/Resources/"
+    cp "$stage/options.json" ../../dist-saver/index.html ../../LICENSE ../../THIRD_PARTY_NOTICES.md "$root/Resources/"
     cat > "$root/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -48,5 +49,6 @@ PLIST
     codesign --verify --strict --all-architectures "$bundle"
     lipo -archs "$root/MacOS/Horologium"
 done
+if [ -f "$stage/options.json" ]; then unlink "$stage/options.json"; fi
 cp README.md "$stage/"
 ditto -c -k --sequesterRsrc "$stage" "$output/Horologium-macOS.zip"

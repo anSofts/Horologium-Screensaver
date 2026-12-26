@@ -23,7 +23,7 @@ export const defaults = {
 };
 export type Config = typeof defaults;
 type Key = keyof Config;
-const labels: Record<Key, string> = {
+export const labels: Record<Key, string> = {
   calibre: 'Calibro|Calibre',
   size: 'Diametro (%)|Diameter (%)',
   brightness: 'Luminosità (%)|Brightness (%)',
@@ -45,7 +45,7 @@ const labels: Record<Key, string> = {
   shift: 'Sposta e ridimensiona lentamente|Slow drift and scaling',
   dim: 'Attenua dopo 5 minuti|Dim after 5 minutes',
 };
-const choices: Partial<Record<Key, (string | number)[]>> = {
+export const choices: Partial<Record<Key, (string | number)[]>> = {
   get calibre() {
     return registry.map((c) => c.id);
   },
@@ -59,7 +59,7 @@ const choices: Partial<Record<Key, (string | number)[]>> = {
   interval: [20, 45, 90, 180],
   period: [60, 300, 600, 1800],
 };
-const names: Record<string, string> = {
+export const names: Record<string, string> = {
   all: 'Tutti|All',
   primary: 'Solo principale|Primary only',
   auto: 'Automatica|Automatic',

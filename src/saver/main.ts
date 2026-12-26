@@ -33,12 +33,14 @@ function start(c: Config) {
       secondary = ['mechanical', 'cinematic'].includes(c.mode);
     const short = Math.min(innerWidth, innerHeight),
       long = Math.max(innerWidth, innerHeight);
+    const extension = cal.rightExtension ?? 0;
     const size = Math.min(
+      innerWidth / (1.08 + 2 * extension),
       (short * c.size) / 100,
       secondary ? long * 0.7 : Infinity,
       c.digital || c.brand || c.name ? short * 0.8 : Infinity,
     );
-    const gap = secondary ? size * (!wide && c.digital ? 0.14 : 0.05) : 0;
+    const gap = secondary ? size * (wide ? extension + 0.05 : c.digital ? 0.14 : 0.05) : 0;
     const side = Math.min(short * 0.34, Math.max(0, long - size - gap - size * 0.06));
     const offset = side + gap;
     main.style.width = main.style.height = size + 'px';
@@ -91,6 +93,7 @@ function start(c: Config) {
     if (current !== cal) {
       release();
       cal = current;
+      layout();
       failed = false;
       main.animate([{ opacity: 0.65 }, { opacity: Number(main.style.opacity) }], 600);
     }
@@ -145,10 +148,23 @@ function start(c: Config) {
   }
   // ScreenSaverView can be visible while WebKit reports a hidden document.
   Object.assign(window, {
+    horoPress: (button: string) => {
+      if ((button !== 'startStop' && button !== 'reset') || !model?.press) return false;
+      model.press(button);
+      return true;
+    },
     horoTick: () => {
       nativeFrame = ready = true;
       draw(performance.now());
-      return document.body.dataset.renderer;
+      // WKSnapshotConfiguration takes logical view coordinates, including CSS transforms.
+      const bounds = [face, canvas, aux, extra, signature]
+        .filter(el => !el.hidden && (el instanceof HTMLCanvasElement || el.textContent))
+        .map(el => el.getBoundingClientRect());
+      const x = Math.floor(Math.min(...bounds.map(r => r.left))) - 1;
+      const y = Math.floor(Math.min(...bounds.map(r => r.top))) - 1;
+      const w = Math.ceil(Math.max(...bounds.map(r => r.right))) + 1 - x;
+      const h = Math.ceil(Math.max(...bounds.map(r => r.bottom))) + 1 - y;
+      return { renderer: document.body.dataset.renderer, x, y, w, h };
     },
   });
   layout();

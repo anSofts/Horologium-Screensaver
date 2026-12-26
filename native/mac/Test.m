@@ -2,11 +2,16 @@
 #import <WebKit/WebKit.h>
 #import <objc/runtime.h>
 
+@interface ScreenSaverView (HoroKeysTest)
+- (BOOL)handleChronographKey:(NSEvent *)event;
+@end
+
 // Scope preference writes to RAM within the test process.
 @interface MemoryDefaults : NSObject
 @property(nonatomic,strong) NSData *data;
 @end
 @implementation MemoryDefaults
+- (BOOL)synchronize { return YES; }
 - (NSData *)dataForKey:(NSString *)key { return self.data; }
 - (void)setObject:(id)value forKey:(NSString *)key { self.data = value; }
 @end
@@ -73,16 +78,38 @@ int main(int argc, const char **argv) {
         Class isolated = objc_allocateClassPair(view, "HoroTestView", 0);
         check(class_addMethod(isolated, NSSelectorFromString(@"preferences"), imp_implementationWithBlock(^id(id owner){ return memory; }), "@@:"), @"isolate preferences");
         objc_registerClassPair(isolated);
-        NSWindow *window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0,0,960,600) styleMask:NSWindowStyleMaskTitled backing:NSBackingStoreBuffered defer:NO];
+        NSWindow *window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0,0,1800,1169) styleMask:NSWindowStyleMaskBorderless backing:NSBackingStoreBuffered defer:NO];
         [window center];
         window.title = @"Horologium • test";
         ScreenSaverView *clock = [[isolated alloc] initWithFrame:window.contentView.bounds isPreview:NO];
         window.contentView = clock;
-        [window makeKeyAndOrderFront:nil];
+        [window orderBack:nil];
         [clock startAnimation];
         WKWebView *web = inspect(clock);
         pump(2);
         NSLog(@"warmup %@",js(web, @"[document.body.dataset.renderer,document.visibilityState]"));
+        NSImage *frame = [clock valueForKey:@"frameImage"];
+        NSLog(@"backing %@ snapshot %ld x %ld WebGL %@", NSStringFromRect([clock convertRectToBacking:clock.bounds]), (long)frame.representations.firstObject.pixelsWide,(long)frame.representations.firstObject.pixelsHigh,js(web,@"(()=>{let c=document.querySelector('#model'),g=c.getContext('webgl2');return JSON.stringify([c.clientWidth,c.clientHeight,g.drawingBufferWidth,g.drawingBufferHeight,g.getContextAttributes().antialias,g.getParameter(g.SAMPLES)])})()"));
+        [frame.TIFFRepresentation writeToFile:@"presented.tiff" atomically:YES];
+        if (getenv("MEASURE_ONLY")) return 0;
+        NSRect region = [[clock valueForKey:@"frameRect"] rectValue];
+        NSRect pixels = [clock convertRectToBacking:region];
+        check(frame.representations.firstObject.pixelsWide == NSWidth(pixels) &&
+              frame.representations.firstObject.pixelsHigh == NSHeight(pixels), @"1:1 Retina crop");
+        if (getenv("SWEEP")) {
+            js(web, @"window.RealDate=Date;window.Date=class extends RealDate{constructor(...a){super(...(a.length?a:[2026,1,1,10,8,window.sec||0]))}};true");
+            for (int i=0;i<60;i++) @autoreleasepool {
+                js(web,[NSString stringWithFormat:@"window.sec=%d",i]);
+                pump(.40);
+                NSImage *next = [clock valueForKey:@"frameImage"];
+                check(next && next != frame, @"fresh frame");
+                frame = next;
+                NSBitmapImageRep *bitmap = [NSBitmapImageRep imageRepWithData:frame.TIFFRepresentation];
+                NSData *png = [bitmap representationUsingType:NSBitmapImageFileTypePNG properties:@{}];
+                [png writeToFile:[NSString stringWithFormat:@"angle-%02d.png",i] atomically:YES];
+            }
+            js(web, @"window.Date=window.RealDate;true");
+        }
         snapshot(web, @"mac-classic.png");
         NSString *script = [NSString stringWithContentsOfFile:@(argv[2]) encoding:NSUTF8StringEncoding error:nil];
         id image = js(web,script);
@@ -95,12 +122,24 @@ int main(int argc, const char **argv) {
         check(clock.hasConfigureSheet, @"sheet available");
         NSWindow *panel = clock.configureSheet;
         [window beginSheet:panel completionHandler:nil];
-        WKWebView *form = [clock valueForKey:@"form"];
-        pump(1);
-        snapshot(form, @"mac-settings.png");
-        [form evaluateJavaScript:@"document.querySelector('#digital').click();document.querySelector('#save').click();" completionHandler:nil];
+        pump(.4);
+        NSDictionary *fields = [clock valueForKey:@"fields"];
+        check(fields.count == 20, @"native preferences loaded");
+        [fields[@"digital"] performClick:nil];
+        [NSApp sendAction:NSSelectorFromString(@"cancel:") to:clock from:nil];
+        pump(.4);
+        check(!window.attachedSheet && !memory.data, @"cancel with no changes");
+        panel = clock.configureSheet;
+        [window beginSheet:panel completionHandler:nil];
+        pump(.4);
+        fields = [clock valueForKey:@"fields"];
+        check([fields[@"digital"] integerValue] == 0, @"reopen");
+        [fields[@"digital"] performClick:nil];
+        [(NSPopUpButton *)fields[@"calibre"] selectItemWithTitle:@"Valjoux 7750"];
+        [NSApp sendAction:NSSelectorFromString(@"save:") to:clock from:nil];
         pump(1);
         check(memory.data && !window.attachedSheet, @"saved and closed");
+        NSLog(@"persisted digital %@", [[NSString alloc] initWithData:memory.data encoding:NSUTF8StringEncoding]);
         [clock stopAnimation];
         check(!clock.isAnimating && !web.superview && ![clock valueForKey:@"dial"], @"stop and detach");
         web = nil;
@@ -109,7 +148,18 @@ int main(int argc, const char **argv) {
         window.contentView = clock;
         [clock startAnimation];
         web = inspect(clock);
-        check(clock.preview && [js(web, @"window.horo.config.digital === true") isEqual:@YES],@"preview with saved configuration");
+        check(clock.preview && [js(web, @"window.horo.config.digital === true && window.horo.config.calibre === 'Valjoux 7750'") isEqual:@YES],@"preview with saved Valjoux configuration");
+        pump(1);
+        NSEvent *(^key)(unsigned short, NSEventModifierFlags) = ^NSEvent *(unsigned short code, NSEventModifierFlags mods) {
+            return [NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:mods timestamp:0 windowNumber:window.windowNumber context:nil characters:@" " charactersIgnoringModifiers:@" " isARepeat:NO keyCode:code];
+        };
+        check([clock handleChronographKey:key(49, 0)], @"space handled");
+        pump(1.5);
+        check([clock handleChronographKey:key(49, 0)], @"space stop handled");
+        pump(1.0);
+        check([clock handleChronographKey:key(51, 0)], @"backspace reset handled");
+        check(![clock handleChronographKey:key(49, NSEventModifierFlagCommand)], @"modified keys passed to host");
+        check(![clock handleChronographKey:key(53, 0)], @"escape passed to host");
         pump(1);
         NSString *first = js(web, @"document.getElementById('extra').textContent");
         pump(1.3);

@@ -1,5 +1,9 @@
 #import <ScreenSaver/ScreenSaver.h>
 
+@interface ScreenSaverView (HoroKeys)
+- (BOOL)handleChronographKey:(NSEvent *)event;
+@end
+
 @interface HoroWindow : NSWindow
 @end
 @implementation HoroWindow
@@ -22,6 +26,7 @@
     [self.clock startAnimation];
     [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskKeyDown|NSEventMaskLeftMouseDown|NSEventMaskRightMouseDown handler:^NSEvent *(NSEvent *event) {
         if (self.window.attachedSheet) return event;
+        if ([self.clock handleChronographKey:event]) return nil;
         if (event.type == NSEventTypeKeyDown && [event.charactersIgnoringModifiers isEqual:@","]) {
             [self.window beginSheet:self.clock.configureSheet completionHandler:nil];
         } else {

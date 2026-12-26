@@ -103,9 +103,9 @@ describe('screensaver', () => {
     );
     registry.push({ ...registry[0], id: 'fixture', modes: ['classic'] });
     try {
-      expect(select(defaults.calibre, 60, 60).id).toBe('fixture');
+      expect(select(defaults.calibre, 60, registry.length * 60 - 60).id).toBe('fixture');
       expect(clean({ calibre: 'fixture', mode: 'skeleton' }).mode).toBe('classic');
-      expect(select(defaults.calibre, 60, 120)).toBe(registry[0]);
+      expect(select(defaults.calibre, 60, registry.length * 60)).toBe(registry[0]);
     } finally {
       registry.pop();
     }
