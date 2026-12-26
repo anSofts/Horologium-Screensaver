@@ -35,6 +35,8 @@ interface Finish {
   cut: CutStyle;
 }
 
+const HAND_METAL: Finish = { color: 0xdcdde0, metalness: 1, roughness: 0.13, cut: { color: 0xb4bcc6, direction: 1, spacing: 4 } };
+
 const FINISHES: Record<MaterialName, Finish> = {
   // Nickel-plated brass, very fine circular satin.
   plate: {
@@ -98,7 +100,9 @@ const FINISHES: Record<MaterialName, Finish> = {
   // Glossy lacquer over a metallic blue: light enough to stand out from the background.
   dial: { color: 0x0a4f7a, metalness: 0.35, roughness: 0.32, clearcoat: 1, cut: { color: 0x3f83b5, direction: -1, spacing: 6 } },
   lume: { color: 0xd3e2d6, metalness: 0, roughness: 0.6, cut: { color: 0xcfe0d2, direction: 1, spacing: 4 } },
-  hand: { color: 0xdcdde0, metalness: 1, roughness: 0.13, cut: { color: 0xb4bcc6, direction: 1, spacing: 4 } },
+  hand: HAND_METAL,
+  // The same metal in a darker colour, and nothing else: hands and logo of the NH35A.
+  handSteel: { ...HAND_METAL, color: 0xb0b1b3 },
   // Bright galvanic coating of bridges and rotor, cooler than nickel.
   rhodium: {
     color: 0xb0b4ba, metalness: 1, roughness: 0.32, anisotropy: 0.45,
