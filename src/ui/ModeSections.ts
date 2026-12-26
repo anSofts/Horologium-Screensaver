@@ -1,4 +1,3 @@
-import { sources } from '../data';
 import { t, tx } from '../i18n';
 import { section, segmented, slider, toggle } from './controls';
 import { touches, type Keys, type Panel, type UiContext } from './context';
@@ -48,8 +47,10 @@ export class ExplainSection implements Panel {
 
   refresh(keys: Keys): void {
     if (!touches(keys, 'mode')) return;
-    const { mode } = this.ctx.api.state;
-    this.text.replaceChildren(h('h4', {}, t(`mode.${mode}`)), ...t(`mode.${mode}.body`).split('\n').map((p) => h('p', {}, p)));
+    const { state, definition } = this.ctx.api;
+    const mode = definition.modes.find((m) => m.id === state.mode);
+    if (!mode) return;
+    this.text.replaceChildren(h('h4', {}, tx(mode.label)), ...tx(mode.body ?? mode.hint).split('\n').map((p) => h('p', {}, p)));
   }
 }
 
@@ -58,7 +59,7 @@ export class SourcesSection implements Panel {
   readonly el: HTMLElement;
   private readonly list = h('ul', { class: 'refs' });
 
-  constructor(ctx: UiContext) {
+  constructor(private readonly ctx: UiContext) {
     const s = section(ctx, 'refs.title');
     s.body.append(ctx.text(h('p', { class: 'statement' }), 'refs.statement'), this.list);
     this.el = s.el;
@@ -66,7 +67,7 @@ export class SourcesSection implements Panel {
 
   refresh(keys: Keys): void {
     if (keys !== null) return;
-    this.list.replaceChildren(...sources.map((s) => h('li', {},
+    this.list.replaceChildren(...this.ctx.api.definition.sources.map((s) => h('li', {},
       h('a', { href: s.url, target: '_blank', rel: 'noopener', title: t('refs.newTab') }, s.title),
       h('p', { class: 'note' }, `${t(`refs.${s.kind}`)}. ${tx(s.used)}`))));
   }

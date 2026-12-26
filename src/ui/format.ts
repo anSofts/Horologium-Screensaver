@@ -29,3 +29,26 @@ export function period(hours: number): string {
   const minutes = hours * 60;
   return minutes >= 1 - 1e-9 ? `${num(minutes)} ${t('unit.minutes')}` : `${num(minutes * 60)} ${t('unit.seconds')}`;
 }
+
+const days = new Map<string, readonly string[]>();
+
+/** Short name of a day of the week, 0 = Monday. */
+export function weekday(index: number): string {
+  const lang = getLang();
+  let names = days.get(lang);
+  if (!names) {
+    const format = new Intl.DateTimeFormat(lang, { weekday: 'short', timeZone: 'UTC' });
+    // 1 January 2024 was a Monday.
+    names = Array.from({ length: 7 }, (_, i) => format.format(Date.UTC(2024, 0, 1 + i)));
+    days.set(lang, names);
+  }
+  return names[index] ?? '';
+}
+
+/** Elapsed time with tenths, 0:00:00.0. */
+export function stopwatch(seconds: number): string {
+  // A hair below a whole tenth is that tenth.
+  const tenths = Math.max(0, Math.floor(seconds * 10 + 1e-6));
+  const s = Math.floor(tenths / 10);
+  return `${Math.floor(s / 3600)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}.${tenths % 10}`;
+}

@@ -1,14 +1,16 @@
 import type { Subsystem } from '../data/types';
-import { t, type I18nKey } from '../i18n';
+import { t, tx, type I18nKey } from '../i18n';
 import { SPEEDS, type Speed } from '../simulation/SimulationClock';
-import { VIEWS } from '../state/AppApi';
+import type { CalibreDefinition } from '../calibres/types';
 import { SUBSYSTEMS } from './ComponentTree';
 import { iconButton, select, slider, textButton } from './controls';
 import { touches, type Keys, type Panel, type UiContext } from './context';
 import { h, setText } from './dom';
-import { clock, fixed, num } from './format';
+import { clock, fixed, num, weekday } from './format';
 import { swapIcon } from './icons';
 
+/** Views of every calibre; its own close-ups go in between. */
+const WHOLE_VIEWS = ['dial', 'caseback', 'side', 'iso'] as const;
 const PRESETS = ['10:08', '21:00', '23:55'] as const;
 
 function toSeconds(hhmm: string): number | null {
@@ -37,6 +39,10 @@ export class BottomBar implements Panel {
   private readonly explodeButton: HTMLButtonElement;
   private readonly explodeText = h('span');
   private readonly subsystem: HTMLSelectElement;
+  private readonly subsystems: readonly HTMLOptionElement[];
+  private readonly views: HTMLElement;
+  private viewsContext: UiContext | null = null;
+  private shown: CalibreDefinition | null = null;
 
   constructor(private readonly ctx: UiContext, actions: BarActions) {
     const { api } = ctx;
@@ -52,14 +58,15 @@ export class BottomBar implements Panel {
     this.subsystem = select(ctx, 'explode.subsystem',
       [{ value: '', text: () => t('explode.all') }, ...SUBSYSTEMS.map((s) => ({ value: s as string, text: () => t(`subsystem.${s}`) }))],
       (v) => api.setExplodeSubsystem(v === '' ? null : (v as Subsystem)));
+    this.subsystems = [...this.subsystem.options];
     this.explodeButton = h('button', { type: 'button', class: 'btn explode-btn' }, this.explodeText);
     this.explodeButton.addEventListener('click', () => api.animateExplode(api.state.explode > 0.5 ? 0 : 1));
 
-    const views = ctx.label(h('div', { class: 'group views', role: 'group' }, ...VIEWS.map((v) => textButton(ctx, `view.${v}`, () => api.setView(v)))), 'view.group');
+    this.views = ctx.label(h('div', { class: 'group views', role: 'group' }), 'view.group');
     this.sheet = h('div', { class: 'bar-sheet' }, this.timeSetter(),
       h('div', { class: 'group reads' }, this.read('read.frequency', this.frequency), this.read('read.fps', this.fps)),
       h('div', { class: 'bar-break' }),
-      h('div', { class: 'group explode' }, this.explode.el, this.subsystem, this.explodeButton), views);
+      h('div', { class: 'group explode' }, this.explode.el, this.subsystem, this.explodeButton), this.views);
 
     this.treeButton = textButton(ctx, 'action.tree', actions.tree, 'list');
     this.moreButton = textButton(ctx, 'action.more', actions.more, 'settings', 'action.toggleMore');
@@ -69,7 +76,8 @@ export class BottomBar implements Panel {
   }
 
   refresh(keys: Keys): void {
-    const { state } = this.ctx.api;
+    const { state, definition } = this.ctx.api;
+    if (definition !== this.shown) this.adapt(definition);
     if (touches(keys, 'playing')) {
       swapIcon(this.play, state.playing ? 'pause' : 'play');
       const text = t(state.playing ? 'transport.pause' : 'transport.play');
@@ -89,9 +97,22 @@ export class BottomBar implements Panel {
   tick(): void {
     const m = this.ctx.api.telemetry;
     setText(this.time, clock(m.handTime));
-    setText(this.date, t('time.date', { n: m.date }));
+    setText(this.date, m.weekday === null ? t('time.date', { n: m.date }) : t('time.dayDate', { day: weekday(m.weekday), n: m.date }));
     setText(this.frequency, `${fixed(m.frequency, 0)} ${t('unit.hz')}`);
     setText(this.fps, `${num(m.fps, 0)} ${t('unit.fps')}`);
+  }
+
+  /** Views and subsystems of the calibre on screen. */
+  private adapt(definition: CalibreDefinition): void {
+    this.shown = definition;
+    const { api } = this.ctx;
+    this.ctx.drop(this.viewsContext);
+    const ctx = (this.viewsContext = this.ctx.child());
+    this.views.replaceChildren(
+      ...WHOLE_VIEWS.map((v) => textButton(ctx, `view.${v}`, () => api.setView(v))),
+      ...(definition.views ?? []).map((v) => textButton(ctx, () => tx(v.label), () => api.setView(v.id))),
+      textButton(ctx, 'view.reset', () => api.setView('reset')));
+    this.subsystem.replaceChildren(...this.subsystems.filter((o) => o.value === '' || definition.components.some((c) => c.subsystem === o.value)));
   }
 
   private read(key: I18nKey, value: HTMLElement): HTMLElement {

@@ -251,6 +251,18 @@ export class KinematicEngine {
     return this.escapement.amplitude * this.energy.amplitudeFactor();
   }
 
+  /** Mean turns per hour of an arbor while running, from the gear ratios; null when its speed is not constant. */
+  turnsPerHour(arbor: string): number | null {
+    if (['balance', 'fork', 'rotor', 'firstReduction'].includes(arbor)) return null;
+    if (arbor === 'dateRing') return -1 / (24 * 31);
+    const ratio = this.graph.arborRatio('center', arbor) ?? this.graph.arborRatio('cannon', arbor);
+    return ratio === null ? 0 : -ratio;
+  }
+
+  quickSetForbidden(): boolean {
+    return CalendarModel.forbidden(this.state.handTime);
+  }
+
   /** Jumps to the final keyless pose without animation. */
   settle(): void {
     this.easePose(1);

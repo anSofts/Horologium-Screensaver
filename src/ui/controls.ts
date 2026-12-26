@@ -1,5 +1,5 @@
 import { t, type I18nKey } from '../i18n';
-import type { UiContext } from './context';
+import type { TextSource, UiContext } from './context';
 import { h, setAttr, setText } from './dom';
 import { icon, type IconName } from './icons';
 
@@ -12,14 +12,14 @@ export function iconButton(ctx: UiContext, name: IconName, key: I18nKey, onClick
   return ctx.label(b, key, true);
 }
 
-export function textButton(ctx: UiContext, key: I18nKey, onClick: () => void, name?: IconName, hint?: I18nKey): HTMLButtonElement {
+export function textButton(ctx: UiContext, key: TextSource, onClick: () => void, name?: IconName, hint?: I18nKey): HTMLButtonElement {
   const b = h('button', { type: 'button', class: 'btn' }, name ? icon(name) : null, ctx.text(h('span'), key));
   b.addEventListener('click', onClick);
   if (hint) ctx.tooltip(b, hint);
   return b;
 }
 
-export interface Segment<V> { value: V; key: I18nKey; hint?: I18nKey; prefix?: string }
+export interface Segment<V> { value: V; key: TextSource; hint?: TextSource; prefix?: string }
 
 /** Single choice with roving focus: arrows move and select, as in a native radio group. */
 export function segmented<V extends string | number>(

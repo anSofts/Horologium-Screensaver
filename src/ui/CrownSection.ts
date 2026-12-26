@@ -1,4 +1,5 @@
 import { t } from '../i18n';
+import type { CrownPosition } from '../simulation/MovementState';
 import { iconButton, readout, section, segmented, textButton } from './controls';
 import type { Keys, Panel, UiContext } from './context';
 import { h, holdButton, setAttr, setText } from './dom';
@@ -26,16 +27,18 @@ export class CrownSection implements Panel {
   private readonly turns;
   private readonly dial = h('div', { class: 'knob', role: 'spinbutton', tabindex: 0 });
   private readonly turning: SVGGElement;
+  private readonly numbering: HTMLElement;
 
   constructor(private readonly ctx: UiContext) {
     const { api } = ctx;
     this.position = segmented(ctx, 'crown.position',
-      POSITIONS.map((p) => ({ value: p, key: `crown.${p}` as const, hint: `crown.${p}.name` as const, prefix: String(p) })), (p) => api.setCrownPosition(p));
+      POSITIONS.map((p) => ({ value: p, key: () => t(this.key(p)), hint: () => t(`${this.key(p)}.name`), prefix: String(p) })), (p) => api.setCrownPosition(p));
     this.turns = readout(ctx, 'crown.turns');
     this.dial.innerHTML = KNOB;
     this.turning = this.dial.querySelector('.knob-turn') as SVGGElement;
     ctx.label(this.dial, 'crown.dial', true);
     this.warning.append(ctx.text(h('span'), 'crown.forbidden'));
+    this.numbering = ctx.text(h('p', { class: 'note' }), 'crown.numbering');
     const s = section(ctx, 'crown.title');
     s.body.append(this.position.el, this.name, this.note, this.warning,
       h('div', { class: 'knob-row' }, this.hold('ccw', 'crown.holdCcw', -1), this.dial, this.hold('cw', 'crown.holdCw', 1)),
@@ -43,7 +46,7 @@ export class CrownSection implements Panel {
         textButton(ctx, 'crown.tenCcw', () => api.turnCrown(-10)),
         textButton(ctx, 'crown.tenCw', () => api.turnCrown(10))),
       h('dl', { class: 'rows' }, this.turns.el),
-      ctx.text(h('p', { class: 'note' }), 'crown.seenFrom'));
+      ctx.text(h('p', { class: 'note' }), 'crown.seenFrom'), this.numbering);
     this.el = s.el;
     this.setOpen = s.setOpen;
     this.enableDrag();
@@ -52,9 +55,15 @@ export class CrownSection implements Panel {
   refresh(_keys: Keys): void {
     const p = this.ctx.api.state.crownPosition;
     this.position.set(p);
-    setText(this.name, t(`crown.${p}.name`));
-    setText(this.note, t(`crown.${p}.note`));
+    setText(this.name, t(`${this.key(p)}.name`));
+    setText(this.note, t(`${this.key(p)}.note`));
+    this.numbering.hidden = !this.ctx.api.definition.capabilities.dayDisplay;
     this.tick();
+  }
+
+  /** The correction position also moves the day, when there is one. */
+  private key(p: CrownPosition): string {
+    return p === 1 && this.ctx.api.definition.capabilities.dayDisplay ? 'crown.dayDate' : `crown.${p}`;
   }
 
   tick(): void {

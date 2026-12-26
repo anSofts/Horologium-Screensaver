@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import type { NH35Movement } from '../movement/NH35Movement';
+import type { CalibreMovement } from '../calibres/types';
+import { disposeTree } from '../core/CalibreMaterials';
 import type { MovementPart } from '../movement/MovementPart';
 import type { MovementState } from '../simulation/MovementState';
 
@@ -32,7 +33,7 @@ export class AnnotationManager {
   private readonly placed: number[] = [];
   private labelsVisible = false;
 
-  constructor(private readonly movement: NH35Movement, private readonly overlay: THREE.Group, host: HTMLElement) {
+  constructor(private readonly movement: CalibreMovement, private readonly overlay: THREE.Group, host: HTMLElement) {
     for (const part of movement.all) {
       const el = document.createElement('div');
       el.className = 'part-label';
@@ -109,6 +110,18 @@ export class AnnotationManager {
     }
   }
 
+  dispose(): void {
+    for (const l of this.labels) l.el.remove();
+    for (const a of this.arrows.values()) {
+      a.group.removeFromParent();
+      disposeTree(a.group, false);
+    }
+    this.material.dispose();
+    this.labels.length = 0;
+    this.arrows.clear();
+    this.active = [];
+  }
+
   private collides(x: number, y: number, w: number, h: number): boolean {
     const p = this.placed;
     for (let i = 0; i < p.length; i += 4) if (x < p[i] + p[i + 2] + 4 && x + w + 4 > p[i] && y < p[i + 1] + p[i + 3] + 2 && y + h + 2 > p[i + 1]) return true;
@@ -116,9 +129,9 @@ export class AnnotationManager {
   }
 
   private createArrow(id: string): void {
-    const part = this.movement.part(id);
-    const arbor = part.def.arbor;
-    if (!arbor) return;
+    const part = this.movement.parts.get(id);
+    const arbor = part?.def.arbor;
+    if (!part || !arbor) return;
     const size = new THREE.Box3().setFromObject(part.root).getSize(this.v);
     const r = id === 'dateDial' ? DATE_ARROW_RADIUS : Math.max(0.7, Math.min(size.x, size.y) * 0.36);
     const span = Math.PI * 1.15;

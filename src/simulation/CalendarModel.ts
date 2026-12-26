@@ -15,7 +15,8 @@ export function midnightRamp(secondOfDay: number): number {
 
 /** Date ring position. The index advances at every forward midnight; turning back never decrements it. */
 export class CalendarModel {
-  readonly days = gearTrain.dateRingTeeth;
+  constructor(readonly days: number = gearTrain.dateRingTeeth) {}
+
   /** 0-based date index: 0 shows 1, 30 shows 31. */
   index = 0;
   /** Partial advance given by the quick corrector, 0..1. */

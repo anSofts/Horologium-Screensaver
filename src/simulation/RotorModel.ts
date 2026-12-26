@@ -20,6 +20,13 @@ export class RotorModel {
     this.pending += delta;
   }
 
+  /** At rest at the lowest point for the current direction of gravity, without winding anything. */
+  settle(): void {
+    this.angle = this.gravityDirection;
+    this.velocity = 0;
+    this.pending = 0;
+  }
+
   /** Advances by real time and returns the rotation performed. */
   step(dt: number): number {
     const before = this.angle;

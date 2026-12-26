@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { ViewName } from '../state/AppApi';
-import type { ICameraManager } from './contracts';
+import { resolveView } from '../state/presentation';
+import type { CoveredRect, Envelope, ICameraManager } from './contracts';
 
 const FOV = 28;
 const TAN = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
@@ -16,7 +17,8 @@ const WORLD_RADIUS = 95;
 /** While turning around the movement the camera stays at least this far from the target. */
 const SAFE_DISTANCE = 44;
 
-interface ViewDef {
+/** Preset: what to look at, from where, and the disc to fit. */
+export interface ViewDef {
   target: readonly [number, number, number];
   /** From the target to the camera. */
   direction: readonly [number, number, number];
@@ -25,23 +27,48 @@ interface ViewDef {
   z: readonly [number, number];
 }
 
-const WHOLE = { radius: 14.9, z: [-3.4, 1.92] } as const;
-const VIEWS: Record<Exclude<ViewName, 'reset'>, ViewDef> = {
-  dial: { target: [0, 0, 0], direction: [0, 0, 1], radius: 14.9, z: [-3.4, 4.3] },
-  caseback: { target: [0, 0, 0], direction: [0, 0, -1], ...WHOLE },
-  side: { target: [0, 0, 0.4], direction: [1, 0, 0], radius: 14.9, z: [-4, 4] },
-  // Signature view: caseback three-quarter from above, balance towards the viewer.
-  iso: { target: [0, 0, -0.6], direction: [-0.5, 0.42, -0.86], ...WHOLE },
-  balance: { target: [-6.823, -0.558, -1.6], direction: [-0.26, 0.3, -0.92], radius: 5.6, z: [-1, 1] },
-  // Midway between the escape wheel and the pallet axis, close enough to read the stones.
-  escapement: { target: [-3.3, -2.35, -0.6], direction: [-0.16, -0.34, -0.93], radius: 3.6, z: [-0.6, 0.4] },
-  magicLever: { target: [2.6, -1.4, -2.4], direction: [0.2, -0.3, -0.93], radius: 6.6, z: [-0.5, 0.5] },
-};
+/** Views of the whole movement, from its envelope. */
+function wholeViews({ radius, dialSeatZ, casebackZ }: Envelope): [string, ViewDef][] {
+  const r = radius + 0.22;
+  const whole = [casebackZ, dialSeatZ] as const;
+  return [
+    ['dial', { target: [0, 0, 0], direction: [0, 0, 1], radius: r, z: [casebackZ, dialSeatZ + 2.38] }],
+    ['caseback', { target: [0, 0, 0], direction: [0, 0, -1], radius: r, z: whole }],
+    ['side', { target: [0, 0, 0.4], direction: [1, 0, 0], radius: r, z: [casebackZ - 0.6, dialSeatZ + 2.08] }],
+    // Signature view: caseback three-quarter from above, balance towards the viewer.
+    ['iso', { target: [0, 0, (casebackZ + dialSeatZ) / 2 + 0.14], direction: [-0.5, 0.42, -0.86], radius: r, z: whole }],
+  ];
+}
 
 interface Pose {
   target: THREE.Vector3;
   /** Azimuth around Y and polar angle from +Y, as in OrbitControls. */
   spherical: THREE.Spherical;
+}
+
+/** Part of the viewport left free by the panels over it, as fractions: centre and size. */
+interface FreeArea {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+const WHOLE_AREA: FreeArea = { x: 0.5, y: 0.5, w: 1, h: 1 };
+/** However much is covered, the subject is never fitted in less than this. */
+const MIN_AREA = 0.2;
+
+/** Largest roundish area that the covered rectangles leave free: each of them cuts away one side. */
+export function freeArea(covered: readonly CoveredRect[], aspect: number): FreeArea {
+  let [l, t, r, b] = [0, 0, 1, 1];
+  for (const c of covered) {
+    if (c.right <= l || c.left >= r || c.bottom <= t || c.top >= b) continue;
+    const cuts = [[c.right, t, r, b], [l, t, c.left, b], [l, c.bottom, r, b], [l, t, r, c.top]];
+    const size = ([x0, y0, x1, y1]: number[]): number => Math.min((x1 - x0) * aspect, y1 - y0);
+    const best = cuts.reduce((p, q) => (size(q) > size(p) ? q : p));
+    if (best[2] - best[0] < MIN_AREA || best[3] - best[1] < MIN_AREA) continue;
+    [l, t, r, b] = best;
+  }
+  return { x: (l + r) / 2, y: (t + b) / 2, w: r - l, h: b - t };
 }
 
 const easeInOut = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -58,6 +85,13 @@ export class CameraManager implements ICameraManager {
   private readonly from: Pose = { target: new THREE.Vector3(), spherical: new THREE.Spherical() };
   private readonly goal: Pose = { target: new THREE.Vector3(), spherical: new THREE.Spherical() };
   private bump = 0;
+  private area = WHOLE_AREA;
+  /** Shift of the picture that puts the target in the middle of the free area, in half viewports; the projection lags behind it. */
+  private readonly lens = new THREE.Vector2();
+  private readonly lensGoal = new THREE.Vector2();
+  /** Repeats the last framing; null once the user has moved the camera. */
+  private repeat: ((animate: boolean) => void) | null = null;
+  private views = new Map(wholeViews({ radius: 14.68, dialSeatZ: 1.92, casebackZ: -3.4 }));
   private readonly reducedMotion = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 
   private readonly offset = new THREE.Vector3();
@@ -84,7 +118,7 @@ export class CameraManager implements ICameraManager {
     c.addEventListener('start', this.cancel);
     c.addEventListener('change', this.markChanged);
     this.controls = c;
-    this.setView('iso', false);
+    this.setView('reset', false);
   }
 
   get camera(): THREE.PerspectiveCamera | THREE.OrthographicCamera {
@@ -116,37 +150,63 @@ export class CameraManager implements ICameraManager {
     this.place(this.offset, d);
   }
 
-  setView(v: ViewName, animate = true): void {
-    const def = VIEWS[v === 'reset' ? 'iso' : v];
-    this.centre.fromArray(def.target);
-    this.setBasis(this.direction.fromArray(def.direction));
-    let d = 0;
-    // A disc has no corners: sample its rims instead of its bounding box.
-    for (let i = 0; i < 32; i++) {
-      const a = (i / 32) * Math.PI * 2;
-      for (const z of def.z) {
-        this.point.set(def.radius * Math.cos(a), def.radius * Math.sin(a), z);
-        d = Math.max(d, this.distanceFor(this.point));
-      }
-    }
-    this.go(this.centre, this.direction, d, animate);
+  /**
+   * Keeps the subject clear of the panels laid over the viewport. A view chosen by the application is fitted
+   * again; one chosen by the user is only shifted.
+   */
+  setCovered(covered: readonly CoveredRect[]): void {
+    const next = freeArea(covered, this.aspect);
+    const { area } = this;
+    if (Math.abs(next.x - area.x) + Math.abs(next.y - area.y) + Math.abs(next.w - area.w) + Math.abs(next.h - area.h) < 1e-3) return;
+    this.area = next;
+    this.lensGoal.set(next.x * 2 - 1, 1 - next.y * 2);
+    this.repeat?.(true);
   }
 
-  frame(box: THREE.Box3, direction?: THREE.Vector3, animate = true, points?: readonly THREE.Vector3[]): void {
+  /** Presets of a calibre: the whole movement from its envelope, then its own close-ups. */
+  setPresets(envelope: Envelope, closeUps: readonly (ViewDef & { id: string })[]): void {
+    this.views = new Map([...wholeViews(envelope), ...closeUps.map((v): [string, ViewDef] => [v.id, v])]);
+  }
+
+  /** `protruding`: points outside the disc, such as crown and pushers, that must not be cut off on a narrow screen. */
+  setView(v: ViewName, animate = true, protruding: readonly THREE.Vector3[] = []): void {
+    const def = this.views.get(resolveView(v)) ?? this.views.get('iso');
+    if (!def) return;
+    this.centre.fromArray(def.target);
+    this.setBasis(this.direction.fromArray(def.direction));
+    // A disc has no corners: sample its rims instead of its bounding box.
+    const rim: THREE.Vector3[] = [];
+    for (let i = 0; i < 32; i++) {
+      const a = (i / 32) * Math.PI * 2;
+      for (const z of def.z) rim.push(new THREE.Vector3(def.radius * Math.cos(a), def.radius * Math.sin(a), z));
+    }
+    const farthest = (points: readonly THREE.Vector3[]): number => points.reduce((d, p) => Math.max(d, this.distanceFor(p)), 0);
+    let d = farthest(rim);
+    // Where the width is the limit, the outline with everything that sticks out is centred instead of the disc.
+    if (farthest(protruding.map((p) => p.clone().sub(this.centre))) > d) d = this.fitPoints([...rim.map((p) => p.add(this.centre)), ...protruding]);
+    this.go(this.centre, this.direction, d, animate);
+    this.repeat = (again) => this.setView(v, again, protruding);
+  }
+
+  /** `narrow` replaces the box when the free area is taller than wide: there the sides would be cut off. */
+  frame(box: THREE.Box3, direction?: THREE.Vector3, animate = true, points?: readonly THREE.Vector3[], narrow?: readonly THREE.Vector3[]): void {
     if (box.isEmpty()) return;
+    const outline = narrow?.length && this.aspect * this.area.w < this.area.h ? narrow : points;
     if (direction && direction.lengthSq() > 0) this.direction.copy(direction);
     else if (this.moving) this.direction.setFromSpherical(this.goal.spherical);
     else this.direction.copy(this.active.position).sub(this.controls.target);
     this.setBasis(this.direction);
     box.getCenter(this.centre);
     let d = 0;
-    if (points) d = this.fitPoints(points);
+    if (outline) d = this.fitPoints(outline);
     else for (let i = 0; i < 8; i++) {
       this.point.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).sub(this.centre);
       d = Math.max(d, this.distanceFor(this.point));
     }
     // Tiny parts keep some of their surroundings in view.
     this.go(this.centre, this.direction, Math.max(d, 5), animate);
+    const [sameBox, sameDirection] = [box.clone(), this.direction.clone()];
+    this.repeat = (again) => this.frame(sameBox, sameDirection, again, points, narrow);
   }
 
   setSize(width: number, height: number): void {
@@ -159,7 +219,9 @@ export class CameraManager implements ICameraManager {
     this.orthographic.left = -ORTHO_HALF * next;
     this.orthographic.right = ORTHO_HALF * next;
     this.orthographic.updateProjectionMatrix();
-    if (k !== 1) {
+    this.applyLens();
+    if (this.repeat) this.repeat(this.moving);
+    else if (k !== 1) {
       this.from.spherical.radius *= k;
       this.goal.spherical.radius *= k;
       const d = this.clampDistance(this.distance * k);
@@ -169,6 +231,29 @@ export class CameraManager implements ICameraManager {
   }
 
   update(seconds: number): boolean {
+    const shifting = this.shiftLens(seconds);
+    return this.moveCamera(seconds) || shifting;
+  }
+
+  private shiftLens(seconds: number): boolean {
+    const { lens, lensGoal } = this;
+    if (lens.equals(lensGoal)) return false;
+    if (this.reducedMotion?.matches || lens.distanceTo(lensGoal) < 1e-3) lens.copy(lensGoal);
+    else lens.lerp(lensGoal, 1 - Math.exp(-seconds * 6));
+    this.applyLens();
+    return true;
+  }
+
+  private applyLens(): void {
+    // setViewOffset also writes the aspect ratio of the perspective camera: the full size must have the real one.
+    const width = 2 * this.aspect;
+    for (const cam of [this.perspective, this.orthographic]) {
+      if (this.lens.lengthSq() === 0) cam.clearViewOffset();
+      else cam.setViewOffset(width, 2, -this.lens.x * this.aspect, this.lens.y, width, 2);
+    }
+  }
+
+  private moveCamera(seconds: number): boolean {
     if (this.moving) {
       this.time = Math.min(1, this.time + seconds / DURATION);
       const t = easeInOut(this.time);
@@ -209,6 +294,7 @@ export class CameraManager implements ICameraManager {
 
   private readonly cancel = (): void => {
     this.moving = false;
+    this.repeat = null;
   };
 
   private readonly markChanged = (): void => {
@@ -232,7 +318,6 @@ export class CameraManager implements ICameraManager {
     this.up.copy(direction).cross(this.right);
   }
 
-  /** Distance at which a point, relative to the target, falls inside the frame. */
   /** Centres the outline of the points on screen and returns the distance that contains them. */
   private fitPoints(points: readonly THREE.Vector3[]): number {
     const range = (axis: THREE.Vector3): number => {
@@ -251,9 +336,10 @@ export class CameraManager implements ICameraManager {
     return d;
   }
 
+  /** Distance at which a point, relative to the target, falls inside the free area. */
   private distanceFor(p: THREE.Vector3): number {
-    const x = Math.abs(p.dot(this.right)) / (TAN * this.aspect);
-    const y = Math.abs(p.dot(this.up)) / TAN;
+    const x = Math.abs(p.dot(this.right)) / (TAN * this.aspect * this.area.w);
+    const y = Math.abs(p.dot(this.up)) / (TAN * this.area.h);
     return Math.max(x, y) * MARGIN + p.dot(this.direction);
   }
 
@@ -262,6 +348,8 @@ export class CameraManager implements ICameraManager {
     this.settleControls();
     if (!animate || this.reducedMotion?.matches) {
       this.moving = false;
+      this.lens.copy(this.lensGoal);
+      this.applyLens();
       this.controls.target.copy(target);
       this.place(direction, d);
       return;

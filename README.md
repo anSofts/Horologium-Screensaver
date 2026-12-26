@@ -12,13 +12,20 @@ An interactive, browser-based 3D mechanical watch simulator built with Three.js,
 
 ![Complete movement seen from the dial side](docs/screenshots/dial.webp)
 
-Version 1.0.0 supports one calibre, the automatic **TMI NH35A**. The interface shows it under the title "Calibre NH35 — Mechanical Anatomy", in English (default) and Italian.
+The application shows two calibres, in English (default) and Italian. Choose one from the title in the header:
 
-> Horologium is an independent educational project. It is not affiliated with, endorsed by or sponsored by TMI (Time Module), Seiko or any other manufacturer. Product names belong to their owners and are used only to identify the movement.
+| Calibre | Type | Available since |
+| --- | --- | --- |
+| **TMI NH35A** | Automatic with date | Version 1.0.0 |
+| **ETA Valjoux 7750** | Automatic day-date chronograph | Version 2.0.0 |
+
+A link can open a calibre directly: `?calibre=eta7750`. Without the parameter the NH35A opens, as before.
+
+> Horologium is an independent educational project. It is not affiliated with, endorsed by or sponsored by TMI (Time Module), Seiko, ETA, Valjoux, the Swatch Group or any other manufacturer. Product names belong to their owners and are used only to identify the movements.
 
 ## Contents
 
-[Screenshots](#screenshots) · [Goals](#educational-goals) · [Features](#features) · [NH35A](#nh35a-specifications) · [Architecture](#architecture) · [Kinematic engine](#kinematic-engine) · [Getting started](#getting-started) · [Privacy](#privacy) · [Compatibility](#compatibility) · [Sources](#sources) · [Limitations](#limitations) · [Roadmap](#roadmap) · [Contributing](#contributing) · [License](#license)
+[Screenshots](#screenshots) · [Goals](#educational-goals) · [Features](#features) · [NH35A](#nh35a-specifications) · [Valjoux 7750](#eta-valjoux-7750) · [Architecture](#architecture) · [Kinematic engine](#kinematic-engine) · [Getting started](#getting-started) · [Privacy](#privacy) · [Compatibility](#compatibility) · [Sources](#sources) · [Limitations](#limitations) · [Roadmap](#roadmap) · [Contributing](#contributing) · [License](#license)
 
 ## Screenshots
 
@@ -38,6 +45,8 @@ Version 1.0.0 supports one calibre, the automatic **TMI NH35A**. The interface s
 - State which data are documented and which are reconstructed or estimated.
 
 ## Features
+
+The list describes the NH35A; the chronograph is described [below](#eta-valjoux-7750).
 
 - **111 components** with procedural geometry, a searchable tree and a data sheet for each part: function, TMI code when documented, dimensions, sources and confidence level.
 - **Twelve modes**: complete, exploded, going train, escapement, automatic, manual winding, calendar, crown and levers, energy flow, X-ray, section and disassembly.
@@ -65,16 +74,57 @@ Version 1.0.0 supports one calibre, the automatic **TMI NH35A**. The interface s
 
 These values come from the TMI documents listed under [Sources](#sources).
 
+## ETA Valjoux 7750
+
+| Characteristic | Value |
+| --- | --- |
+| Type | Automatic chronograph with manual winding, day, date and stop seconds |
+| Diameter | 30.00 mm |
+| Height | 7.90 mm |
+| Jewels | 25 |
+| Frequency | 28,800 vibrations per hour (4 Hz) |
+| Power reserve | 54 hours typical, 48 hours minimum |
+| Winding | Rotor in one direction, and crown |
+| Chronograph | 60 seconds at the centre, 30 minutes at 12, 12 hours at 6; cam control, oscillating pinion |
+
+Values from ETA's technical communication, revision 19 of 24 November 2026.
+
+![Start, stop and reset of the chronograph, levers slowed down](docs/screenshots/eta-7750/chronograph-sequence.webp)
+
+| Dial | Caseback |
+| --- | --- |
+| ![Dial with running chronograph](docs/screenshots/eta-7750/dial.webp) | ![Caseback with the rotor](docs/screenshots/eta-7750/caseback.webp) |
+| **Reset: hammers on the heart cams** | **Oscillating pinion** |
+| ![Double hammer resting on two hearts](docs/screenshots/eta-7750/reset.webp) | ![Oscillating pinion between seconds wheel and chronograph wheel](docs/screenshots/eta-7750/pinion-engaged.webp) |
+| **Exploded view** | **Hour counter, dial side** |
+| ![Exploded 7750](docs/screenshots/eta-7750/exploded.webp) | ![Hour counter, hammer and lock](docs/screenshots/eta-7750/hour-counter.webp) |
+
+- **152 components**, 19 display modes and 21 lessons with sources and declared approximations.
+- **A chronograph driven by its levers.** A push moves a lever, the lever turns the three-level cam, and every other part follows from the angle of the cam: pinion, brake, hammers and hour lock. The buttons on screen and the pushers of the model give the same command.
+- **Reset while running does nothing**, for the real reason: the lever passes in front of the cam without touching it.
+- **Reset solved on the heart cams.** The rotation comes from the contact between the flat hammer and the outline of the heart, so the direction depends on where the hand was.
+- **Three different counters**: the seconds through the oscillating pinion, the minutes by one step per turn, the hours by friction from the barrel.
+- **Slow motion of the levers** down to 0.02×, while the watch keeps its own speed.
+- **Everything keeps working in the exploded view**, chronograph included.
+- **Time of day and chronograph are separate.** Setting the hands or following the clock of the device never touches the chronograph.
+
+ETA publishes no tooth table. The teeth were counted on its drawings, and the train, motion work and counters then close to exact speeds. The documents on [sources, reconstruction and assumptions](docs/calibres/eta-7750/) say what is verified, reconstructed or estimated.
+
 ## Architecture
+
+Each calibre is a module with its own data, engine, parts, modes and lessons, loaded on demand. The shared code knows calibres only through the contracts in `src/calibres/types.ts`. The modules of the NH35A stay where they were in version 1.0.0, and `calibres/nh35a` adapts them.
 
 The simulation does not depend on rendering, and tests enforce this separation.
 
 ```
 src/
-  data/         editable JSON data, types and kinematic paths
-  simulation/   kinematic engine, with no Three.js dependency
+  calibres/     contracts, registry and one folder per calibre
+    nh35a/      adapter for the modules below
+    eta7750/    data, simulation, geometry and movement of the 7750
+  data/         NH35A data, shared types and kinematic paths
+  simulation/   NH35A engine and shared models, with no Three.js dependency
   geometry/     procedural part generators
-  movement/     assembly of the parts and their poses
+  movement/     NH35A assembly, shared part and build classes
   materials/    PBR materials, procedural textures, section shader
   core/         renderer, scene, lights and camera
   interaction/  selection, visibility, exploded view, labels and tour
@@ -89,7 +139,7 @@ docs/           technical documentation and screenshots
 
 ## Kinematic engine
 
-The engine computes motion, **not forces**.
+The engines compute motion, **not forces**. This section gives the numbers of the NH35A; those of the 7750 are in its [kinematic analysis](docs/calibres/eta-7750/kinematic-analysis.md).
 
 - A gear graph derives every ratio and direction of rotation from tooth counts.
 - The escapement is an eight-phase analytic state machine. The 15-tooth wheel advances 12° per beat, first on the pallet stone and then on the club of the tooth.
@@ -97,7 +147,7 @@ The engine computes motion, **not forces**.
 - Results do not depend on the frame rate.
 - Above 2× speed the balance and pallet fork are drawn on a slower visual clock, because their real motion would be misleading on screen. The hands stay exact.
 
-| | In version 1.0.0 |
+| | Both calibres |
 | --- | --- |
 | **Kinematic simulation** | Gear ratios, phases, positions, hand setting, date change, winding and reserve accounting |
 | **Physical simulation** | Not included: forces, torque, friction, impacts, contact dynamics, wear, temperature and rate errors |
@@ -143,30 +193,37 @@ The maintainer has tested the application on several devices. The recorded check
 - [TMI Specification Sheet, NH35A](https://www.timemodule.com/upload/category/24/spec_sheet/NH35_SS.pdf)
 - [TMI Parts List, NH35A](https://www.timemodule.com/upload/category/24/parts_list/NH35_PL.pdf)
 
+For the 7750:
+
+- [ETA Technical Communication CT 7750, revision 19](https://shopb2b.eta.ch/technicaldocuments/index/pdf/id/2081/)
+- [US patent 3,890,779](https://patents.google.com/patent/US3890779A/en), Valjoux SA, 1975 (expired)
+- [Complete list](docs/calibres/eta-7750/sources.md)
+
 The documents are linked, not redistributed. Detailed technical notes:
 
 - [Mechanical model](docs/MECHANICAL_MODEL.md)
 - [Accuracy and confidence levels](docs/ACCURACY.md)
 - [Sources](docs/SOURCES.md)
 - [Validation](docs/VALIDATION.md)
+- 7750: [specifications](docs/calibres/eta-7750/specifications.md), [components](docs/calibres/eta-7750/component-inventory.md), [geometry](docs/calibres/eta-7750/geometry-reconstruction.md), [kinematics](docs/calibres/eta-7750/kinematic-analysis.md), [chronograph](docs/calibres/eta-7750/chronograph-state-machine.md), [assumptions](docs/calibres/eta-7750/assumptions.md), [validation](docs/calibres/eta-7750/validation-plan.md)
 
 ## Limitations
 
-- The model is not suitable for manufacturing or repair.
+- The models are not suitable for manufacturing or repair.
+- 7750: the outlines of plates, bridges and levers are simplified, and some hidden winding pinions are estimated. The chronograph levers follow the 1975 patent and differ in details from the parts made today.
 - No official tooth counts were found. They are reconstructed from drawings or estimated from kinematic constraints.
 - Most internal heights and thicknesses are estimated.
 - The number of dates advanced per crown turn is estimated.
 - The power reserve falls at a constant rate, and amplitude is not derived from torque.
-- The dial, hands and crown are demonstration parts and do not belong to the TMI movement.
+- The dial, hands, crown and pushers are demonstration parts and do not belong to the movements.
 
 ## Roadmap
 
-The roadmap is indicative, with no dates or commitments. None of these items is available in version 1.0.0.
+The roadmap is indicative, with no dates or commitments.
 
-- Support for several calibres
+- Refinement of the 7750: the remaining lever contacts listed in its documentation
 - ETA 2824-2
 - Unitas 6497
-- ETA Valjoux 7750
 - More educational demonstrations
 - Comparison of different mechanical architectures
 - Gradual improvement of geometric fidelity

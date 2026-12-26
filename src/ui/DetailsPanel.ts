@@ -1,5 +1,5 @@
-import type { ModeName } from '../state/AppApi';
 import { AssemblySection } from './AssemblySection';
+import { ChronographSection } from './ChronographSection';
 import { iconButton } from './controls';
 import { touches, type Keys, type Panel, type UiContext } from './context';
 import { CrownSection } from './CrownSection';
@@ -10,7 +10,7 @@ import { ReserveSection } from './ReserveSection';
 import { RotorSection } from './RotorSection';
 import { SelectionSection } from './SelectionSection';
 
-const CROWN_MODES: readonly ModeName[] = ['manual', 'calendar', 'keyless'];
+const CROWN_MODES: readonly string[] = ['manual', 'calendar', 'keyless'];
 
 /** Right panel: contextual controls first, then the data sheet and the read-outs. */
 export class DetailsPanel implements Panel {
@@ -19,14 +19,19 @@ export class DetailsPanel implements Panel {
   private readonly selection: SelectionSection;
   private readonly crown: CrownSection;
   private readonly rotor: RotorSection;
+  private readonly chronograph: ChronographSection;
   private readonly panels: (Panel & { el: HTMLElement })[];
 
+  private calibre: string;
+
   constructor(private readonly ctx: UiContext, onClose: () => void) {
+    this.calibre = ctx.api.state.calibre;
     this.selection = new SelectionSection(ctx);
     this.crown = new CrownSection(ctx);
     this.rotor = new RotorSection(ctx);
+    this.chronograph = new ChronographSection(ctx);
     this.panels = [
-      new PlaneSection(ctx), new AssemblySection(ctx), this.selection, new ExplainSection(ctx), new KinematicsSection(ctx),
+      new PlaneSection(ctx), new AssemblySection(ctx), this.chronograph, this.selection, new ExplainSection(ctx), new KinematicsSection(ctx),
       this.crown, new ReserveSection(ctx), this.rotor, new SourcesSection(ctx),
     ];
     this.scroller.append(...this.panels.map((p) => p.el));
@@ -37,10 +42,12 @@ export class DetailsPanel implements Panel {
 
   refresh(keys: Keys): void {
     for (const p of this.panels) p.refresh(keys);
-    if (keys === null) return;
-    const { mode, selected } = this.ctx.api.state;
-    if (touches(keys, 'mode')) {
-      const lead = CROWN_MODES.includes(mode) ? this.crown : mode === 'automatic' ? this.rotor : null;
+    const { mode, selected, calibre } = this.ctx.api.state;
+    const changed = calibre !== this.calibre;
+    this.calibre = calibre;
+    if (keys === null && !changed) return;
+    if (changed || touches(keys, 'mode')) {
+      const lead = CROWN_MODES.includes(mode) ? this.crown : mode === 'automatic' ? this.rotor : this.aboutChronograph(mode) ? this.chronograph : null;
       lead?.setOpen(true);
       // The controls the mode is about come first.
       const rest = this.panels.filter((p) => p !== lead).map((p) => p.el);
@@ -49,6 +56,13 @@ export class DetailsPanel implements Panel {
     } else if (touches(keys, 'selected') && selected) {
       this.scroller.scrollTop = Math.max(0, this.selection.el.offsetTop - this.scroller.offsetTop);
     }
+  }
+
+  /** The mode isolates parts of the chronograph. */
+  private aboutChronograph(mode: string): boolean {
+    const { modes, capabilities } = this.ctx.api.definition;
+    const focus = modes.find((m) => m.id === mode)?.spec.focus;
+    return capabilities.chronograph && focus?.some((id) => this.ctx.part(id)?.subsystem === 'chronograph') === true;
   }
 
   refreshVisibility(): void {

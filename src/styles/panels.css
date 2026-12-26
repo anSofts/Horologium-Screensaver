@@ -107,3 +107,9 @@
 .stages .is-done .name { color: var(--dim); text-decoration: line-through; text-decoration-color: var(--line-strong); }
 .stages [aria-current] { background: var(--raised); box-shadow: inset 2px 0 var(--brass); }
 .stages [aria-current] .name { color: var(--brass); }
+.mark.is-verified { background: var(--ok); border-color: var(--ok); }
+
+.chrono-time { font-size: 28px; line-height: 1.3; color: var(--brass); }
+.pushers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 10px; }
+.pushers .btn { min-height: 52px; font-weight: 600; white-space: normal; }
+.pushers .btn[data-blocked='true'] { border-color: var(--warn); color: var(--warn); }
