@@ -1,6 +1,6 @@
 # Horologium
 
-[Horologium Screensaver · experimental native hosts, installation and test evidence (Italian)](SCREENSAVER.md)
+> **This is Horologium Screensaver**, the native screen saver built on [Horologium](https://github.com/anSofts/horologium), the interactive watchmaking simulator. [Download the builds](https://github.com/anSofts/Horologium-Screensaver/releases) (experimental: only macOS on Apple Silicon has been tried) · [installation and test evidence, in Italian](SCREENSAVER.md). The rest of this page describes the simulator it is built on.
 
 **Interactive Watchmaking Laboratory**
 
