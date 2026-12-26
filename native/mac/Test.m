@@ -55,7 +55,7 @@ static void snapshot(WKWebView *web, NSString *name) {
 static WKWebView *inspect(ScreenSaverView *clock) {
     for (int i=0; i<200 && ![[clock valueForKey:@"ready"] boolValue]; ++i) pump(.05);
     WKWebView *web = [clock valueForKey:@"dial"];
-    check(web && web.alphaValue == 1, @"runtime visible");
+    check(web && web.alphaValue == 0 && [clock valueForKey:@"frameImage"] != nil, @"runtime visible");
     NSLog(@"renderer %@ DPR %@ size %@", js(web, @"document.body.dataset.renderer"),js(web,@"devicePixelRatio"), NSStringFromSize(web.bounds.size));
     return web;
 }

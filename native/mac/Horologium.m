@@ -17,6 +17,8 @@
 @property(nonatomic,strong) WKWebView *form;
 @property(nonatomic) BOOL secondary;
 @property(nonatomic) BOOL ready;
+@property(nonatomic,strong) NSImage *frameImage;
+@property(nonatomic) NSTimeInterval sampledAt;
 @property(nonatomic) BOOL checking;
 @end
 
@@ -74,6 +76,7 @@
     [self.dial stopLoading];
     [self.dial removeFromSuperview];
     self.dial = nil;
+    self.frameImage = nil;
     self.ready = self.checking = NO;
     self.needsDisplay = YES;
 }
@@ -99,27 +102,41 @@
 }
 
 - (void)animateOneFrame {
-    if (!self.ready) self.needsDisplay = YES;
+    if (NSDate.timeIntervalSinceReferenceDate - self.sampledAt > .65) {
+        self.ready = NO;
+        self.needsDisplay = YES;
+    }
     if (!self.dial || self.checking || self.dial.loading) return;
     self.checking = YES;
     __weak HorologiumView *owner = self;
     __weak WKWebView *web = self.dial;
-    NSString *script = self.ready ? @"if(document.hidden)window.horoTick?.();true" : @"Boolean(document.body?.dataset.renderer)";
-    [self.dial evaluateJavaScript:script completionHandler:^(id done, NSError *error) {
+    NSTimeInterval now = NSDate.timeIntervalSinceReferenceDate;
+    [self.dial evaluateJavaScript:@"window.horoTick?.()" completionHandler:^(id mode, NSError *error) {
         if (!web || web != owner.dial) return;
-        owner.checking = NO;
-        if (!owner.ready && [done boolValue]) {
+        if (![mode isKindOfClass:NSString.class]) { owner.checking = NO; return; }
+        WKSnapshotConfiguration *options = [WKSnapshotConfiguration new];
+        options.snapshotWidth = @(MIN(800, NSWidth(web.bounds)));
+        [web takeSnapshotWithConfiguration:options completionHandler:^(NSImage *image, NSError *failure) {
+            if (!web || web != owner.dial) return;
+            owner.checking = NO;
+            if (!image || failure || NSDate.timeIntervalSinceReferenceDate-now > .65) return;
+            if (!owner.ready) NSLog(@"Horologium AppKit frame %@ preview=%d",mode,owner.isPreview);
+            owner.frameImage = image;
+            owner.sampledAt = now;
             owner.ready = YES;
-            web.alphaValue = 1;
             owner.needsDisplay = YES;
-        }
+        }];
     }];
 }
 
 - (void)drawRect:(NSRect)rect {
     [NSColor.blackColor setFill];
     NSRectFill(rect);
-    if (self.ready || (self.secondary && [self.config[@"monitors"] isEqual:@"primary"])) return;
+    if (self.secondary && [self.config[@"monitors"] isEqual:@"primary"]) return;
+    if (self.ready && self.frameImage) {
+        [self.frameImage drawInRect:self.bounds];
+        return;
+    }
     // A cold or terminated WebKit process must not leave the screen blank.
     NSDateComponents *now = [NSCalendar.autoupdatingCurrentCalendar components:NSCalendarUnitHour|NSCalendarUnitMinute|NSCalendarUnitSecond fromDate:NSDate.date];
     NSRect bounds = self.bounds;

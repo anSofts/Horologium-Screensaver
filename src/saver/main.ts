@@ -17,6 +17,7 @@ function start(c: Config) {
     aux = document.querySelector<HTMLCanvasElement>('#aux')!,
     extra = document.getElementById('extra')!,
     signature = document.getElementById('signature')!;
+  let nativeFrame = false;
   let model: Model | undefined,
     failed = false,
     ready = false,
@@ -98,7 +99,7 @@ function start(c: Config) {
       fallback(face, c, now);
       document.body.dataset.renderer = 'canvas';
     }
-    if (!ready || failed || document.hidden) return;
+    if (!ready || failed || (document.hidden && !nativeFrame)) return;
     try {
       canvas.hidden = false;
       model ??= cal.create(
@@ -118,7 +119,7 @@ function start(c: Config) {
     }
   }
   function frame(ms: number) {
-    if (document.hidden) return;
+    if (document.hidden || nativeFrame) return;
     if (ms >= next - 0.5) {
       next = ms - next > period ? ms + period : next + period;
       draw(ms);
@@ -145,10 +146,9 @@ function start(c: Config) {
   // ScreenSaverView can be visible while WebKit reports a hidden document.
   Object.assign(window, {
     horoTick: () => {
-      if (document.hidden) {
-        if (model) release();
-        draw(performance.now());
-      }
+      nativeFrame = ready = true;
+      draw(performance.now());
+      return document.body.dataset.renderer;
     },
   });
   layout();
