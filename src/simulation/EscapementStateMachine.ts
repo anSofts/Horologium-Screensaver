@@ -1,5 +1,4 @@
-import { dims, documented } from '../data';
-import { EscapementGeometry } from './EscapementGeometry';
+import { EscapementGeometry, NH35_ESCAPEMENT, type EscapementLayout } from './EscapementGeometry';
 
 export type EscapementPhase =
   | 'lockEntry' | 'unlockEntry' | 'impulseEntry' | 'dropEntry'
@@ -21,18 +20,26 @@ const DEG = Math.PI / 180;
 
 /**
  * Kinematic state machine of the Swiss lever escapement, evaluated analytically at any time.
- * Vibration k is centred on the balance zero-crossing at t = k / 6 s. Even vibrations discharge
+ * Vibration k is centred on the balance zero-crossing at t = k / beatsPerSecond. Even vibrations discharge
  * the exit stone, odd ones the entry stone. No forces, friction or contact dynamics are solved.
  */
 export class EscapementStateMachine {
-  readonly geometry = new EscapementGeometry();
-  readonly beatsPerSecond = documented.vph / 3600;
-  readonly beatAngle = Math.PI / dims.escapement.teeth;
-  amplitude = dims.escapement.defaultAmplitudeDeg * DEG;
+  readonly geometry: EscapementGeometry;
+  readonly beatsPerSecond: number;
+  readonly beatAngle: number;
+  amplitude: number;
   private readonly dropWindow = 0.35 * DEG;
 
   /** Static geometric angle of the escape wheel at rest before beat 0. */
-  readonly restOffset = this.geometry.lineAngle + this.geometry.exit.startAngle;
+  readonly restOffset: number;
+
+  constructor(layout: EscapementLayout = NH35_ESCAPEMENT) {
+    this.geometry = new EscapementGeometry(layout);
+    this.beatsPerSecond = layout.vph / 3600;
+    this.beatAngle = Math.PI / layout.teeth;
+    this.amplitude = layout.defaultAmplitudeDeg * DEG;
+    this.restOffset = this.geometry.lineAngle + this.geometry.exit.startAngle;
+  }
 
   sample(t: number, amplitude = this.amplitude, out?: EscapementSample): EscapementSample {
     const s = out ?? { phase: 'lockEntry', balance: 0, fork: 0, wheel: 0, beat: 0 };

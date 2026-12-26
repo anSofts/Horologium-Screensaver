@@ -2,11 +2,12 @@ export type Confidence = 'VERIFIED' | 'RECONSTRUCTED' | 'ESTIMATED';
 
 export type Subsystem =
   | 'frame' | 'energy' | 'train' | 'escapement' | 'regulator'
-  | 'automatic' | 'keyless' | 'motion' | 'calendar' | 'hands';
+  | 'automatic' | 'keyless' | 'motion' | 'calendar' | 'chronograph' | 'hands';
 
 export type MaterialName =
   | 'plate' | 'bridge' | 'steel' | 'polished' | 'satin' | 'brass' | 'nickelBrass' | 'ruby' | 'plastic'
-  | 'dateWhite' | 'blued' | 'spring' | 'weight' | 'darkSteel' | 'balanceAlloy' | 'hand' | 'dial' | 'lume';
+  | 'dateWhite' | 'blued' | 'spring' | 'weight' | 'darkSteel' | 'balanceAlloy' | 'hand' | 'dial' | 'lume'
+  | 'rhodium' | 'redAnodised' | 'dialBlue' | 'counterBlue' | 'handRed' | 'print';
 
 export type LocalizedText = { it: string; en: string };
 

@@ -12,17 +12,26 @@ export interface GearInfo extends GearDef {
 
 const TAU = Math.PI * 2;
 
+/** Data of one calibre's transmission. */
+export interface TrainData {
+  gears: readonly GearDef[];
+  meshes: MeshDef[];
+  axis(name: string): readonly [number, number];
+}
+const NH35_TRAIN: TrainData = { gears: gearTrain.gears, meshes: gearTrain.meshes, axis: (n) => axis(n as AxisName) };
+
 /**
  * Transmission graph. Ratios are derived only from tooth counts and mesh types:
  * external  w2 = -w1 * N1 / N2, internal  w2 = +w1 * N1 / N2, coaxial parts share one arbor.
  */
 export class GearGraph {
   readonly gears = new Map<string, GearInfo>();
-  readonly meshes: MeshDef[] = gearTrain.meshes;
+  readonly meshes: MeshDef[];
 
-  constructor() {
-    for (const g of gearTrain.gears) {
-      const [x, y] = axis(g.axis as AxisName);
+  constructor(private readonly train: TrainData = NH35_TRAIN) {
+    this.meshes = train.meshes;
+    for (const g of train.gears) {
+      const [x, y] = train.axis(g.axis);
       this.gears.set(g.id, { ...g, x, y, pitchRadius: 0, module: 0, phase: 0 });
     }
     this.solveRadii();
@@ -104,7 +113,7 @@ export class GearGraph {
           b.module = sib ? sib.module : 0.14;
           b.pitchRadius = (b.module * b.teeth) / 2;
         }
-        a.pitchRadius = gearTrain.gears.find((g) => g.id === a.id)?.pitchRadius ?? (b.module * a.teeth) / 2;
+        a.pitchRadius = this.train.gears.find((g) => g.id === a.id)?.pitchRadius ?? (b.module * a.teeth) / 2;
         a.module = (2 * a.pitchRadius) / a.teeth;
         continue;
       }

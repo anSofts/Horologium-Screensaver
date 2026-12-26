@@ -1,4 +1,4 @@
-import { axis, dims } from '../data';
+import { axis, dims, documented } from '../data';
 
 const DEG = Math.PI / 180;
 type V2 = [number, number];
@@ -21,6 +21,32 @@ export interface Stone {
   startAngle: number;
 }
 
+/** Dimensions of one calibre's escapement, mm and degrees. */
+export interface EscapementLayout {
+  escape: readonly [number, number];
+  pallet: readonly [number, number];
+  balance: readonly [number, number];
+  teeth: number;
+  vph: number;
+  wheelRadius: number;
+  /** Half of the angle embraced by the stones, seen from the escape axis: (n + 1/2) tooth pitches in all. */
+  stoneHalfAngleDeg: number;
+  forkHalfAngleDeg: number;
+  unlockDeg: number;
+  impulseDeg: number;
+  impulseWheelDeg: number;
+  liftAngleDeg: number;
+  defaultAmplitudeDeg: number;
+  stoneImpulseDeg: number;
+  stoneWheelDeg: number;
+  stoneLength: number;
+  entryDrawDeg: number;
+  exitDrawDeg: number;
+}
+export const NH35_ESCAPEMENT: EscapementLayout = {
+  ...dims.escapement, stoneHalfAngleDeg: 30, vph: documented.vph, escape: axis('escape'), pallet: axis('pallet'), balance: axis('balance'),
+};
+
 /** Stone outline and its own frame, expressed around the pallet axis. */
 export interface StoneSeat {
   outline: V2[];
@@ -38,15 +64,15 @@ export interface StoneSeat {
  * discharge corner of the stone runs along the sloping club of the tooth, up to its heel.
  */
 export class EscapementGeometry {
-  readonly R = dims.escapement.wheelRadius;
+  readonly R: number;
   readonly d: number;
   readonly forkToBalance: number;
   readonly lineAngle: number;
-  readonly psiMax = dims.escapement.forkHalfAngleDeg * DEG;
-  readonly unlock = dims.escapement.unlockDeg * DEG;
-  readonly impulse = dims.escapement.impulseDeg * DEG;
-  readonly liftHalf = (dims.escapement.liftAngleDeg / 2) * DEG;
-  readonly toothPitch = (Math.PI * 2) / dims.escapement.teeth;
+  readonly psiMax: number;
+  readonly unlock: number;
+  readonly impulse: number;
+  readonly liftHalf: number;
+  readonly toothPitch: number;
   readonly rollerRadius: number;
   /** Heel of the tooth relative to its locking corner: outer radius and trailing angle. */
   readonly heelRadius: number;
@@ -54,21 +80,26 @@ export class EscapementGeometry {
   readonly entry: Stone;
   readonly exit: Stone;
 
-  constructor() {
-    const e = axis('escape');
-    const p = axis('pallet');
-    const b = axis('balance');
+  constructor(readonly layout: EscapementLayout = NH35_ESCAPEMENT) {
+    const x = layout;
+    const { escape: e, pallet: p, balance: b } = x;
+    this.R = x.wheelRadius;
+    this.psiMax = x.forkHalfAngleDeg * DEG;
+    this.unlock = x.unlockDeg * DEG;
+    this.impulse = x.impulseDeg * DEG;
+    this.liftHalf = (x.liftAngleDeg / 2) * DEG;
+    this.toothPitch = (Math.PI * 2) / x.teeth;
     this.d = Math.hypot(p[0] - e[0], p[1] - e[1]);
     this.forkToBalance = Math.hypot(b[0] - p[0], b[1] - p[1]);
     this.lineAngle = Math.atan2(p[1] - e[1], p[0] - e[0]);
     const t = Math.tan(this.psiMax);
     this.rollerRadius = (t * this.forkToBalance) / (Math.sin(this.liftHalf) + t * Math.cos(this.liftHalf));
-    const x = dims.escapement;
+    const half = x.stoneHalfAngleDeg * DEG;
     const adv = x.stoneWheelDeg * DEG;
     const lift = x.stoneImpulseDeg * DEG;
     const open = -this.psiMax + this.unlock;
-    this.entry = this.makeStone(-30 * DEG - adv / 2, adv, open, open + lift, x.entryDrawDeg * DEG);
-    this.exit = this.makeStone(30 * DEG - adv / 2, adv, -open, -open - lift, x.exitDrawDeg * DEG);
+    this.entry = this.makeStone(-half - adv / 2, adv, open, open + lift, x.entryDrawDeg * DEG);
+    this.exit = this.makeStone(half - adv / 2, adv, -open, -open - lift, x.exitDrawDeg * DEG);
     this.heelAngle = x.impulseWheelDeg * DEG - adv;
     // The club rises enough to finish the lift on the stone; the two stones ask for nearly the same height.
     const reach = (s: Stone, psi: number): number => Math.hypot(...rot(s.discharge, psi, [this.d, 0]));
@@ -106,7 +137,7 @@ export class EscapementGeometry {
     const outward: V2 = [-u[1] * side, u[0] * side];
     // Square seat end at the documented length from the tip.
     const end = (p: V2): V2 => {
-      const k = dims.escapement.stoneLength - ((p[0] - tip[0]) * u[0] + (p[1] - tip[1]) * u[1]);
+      const k = this.layout.stoneLength - ((p[0] - tip[0]) * u[0] + (p[1] - tip[1]) * u[1]);
       return [p[0] + u[0] * k, p[1] + u[1] * k];
     };
     return { outline: [l, f, end(f), end(l)], tip, axis: u, outward };

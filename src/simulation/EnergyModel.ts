@@ -2,6 +2,13 @@ import { documented } from '../data';
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 
+/** Barrel data of one calibre. */
+export interface EnergyData {
+  ratchetTurnsToFull: number;
+  powerReserveHours: number;
+  barrelHoursPerTurn: number;
+}
+
 /**
  * Didactic energy store expressed in mainspring turns, so that it stays consistent with the
  * barrel kinematics: TMI gives 8 ratchet turns for a full wind, the train gives one drum turn
@@ -9,13 +16,20 @@ const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
  * the movement stops. This is not a torque model.
  */
 export class EnergyModel {
-  readonly fullTurns = documented.ratchetTurnsToFull;
-  readonly usableTurns = documented.powerReserveHours / documented.barrelHoursPerTurn;
-  readonly stopTurns = this.fullTurns - this.usableTurns;
+  readonly fullTurns: number;
+  readonly usableTurns: number;
+  readonly stopTurns: number;
   /** Turns currently stored: 0 = let down, fullTurns = fully wound. */
-  turns = this.stopTurns + 0.8 * this.usableTurns;
+  turns: number;
   /** Cumulative turns absorbed by the slipping bridle. */
   slipTurns = 0;
+
+  constructor(private readonly data: EnergyData = documented) {
+    this.fullTurns = data.ratchetTurnsToFull;
+    this.usableTurns = data.powerReserveHours / data.barrelHoursPerTurn;
+    this.stopTurns = this.fullTurns - this.usableTurns;
+    this.turns = this.stopTurns + 0.8 * this.usableTurns;
+  }
 
   /** Usable reserve, 0..1. */
   get energy(): number {
@@ -30,7 +44,7 @@ export class EnergyModel {
   }
 
   get remainingHours(): number {
-    return this.energy * documented.powerReserveHours;
+    return this.energy * this.data.powerReserveHours;
   }
 
   /** Adds positive ratchet-wheel turns; returns the part that slipped. */
@@ -44,7 +58,7 @@ export class EnergyModel {
 
   /** Consumes running time; returns the seconds the movement could actually run. */
   consume(seconds: number): number {
-    const perSecond = 1 / (documented.barrelHoursPerTurn * 3600);
+    const perSecond = 1 / (this.data.barrelHoursPerTurn * 3600);
     const available = Math.max(0, this.turns - this.stopTurns) / perSecond;
     if (seconds >= available) {
       if (available > 0) this.turns = this.stopTurns;

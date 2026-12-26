@@ -1,4 +1,4 @@
-import { t } from '../i18n';
+import { hasKey, t, type I18nKey } from '../i18n';
 import type { RotorMode } from '../simulation/MovementState';
 import { iconButton, section, segmented, slider } from './controls';
 import type { Keys, Panel, UiContext } from './context';
@@ -20,6 +20,7 @@ export class RotorSection implements Panel {
   private readonly inertial: HTMLElement;
   private readonly tilt;
   private readonly direction;
+  private readonly oneWay: HTMLElement;
   private turned = 0;
 
   constructor(private readonly ctx: UiContext) {
@@ -32,17 +33,22 @@ export class RotorSection implements Panel {
     this.tilt = slider(ctx, { key: 'rotor.tilt', min: 0, max: 90, step: 1, format: (v) => `${num(v, 0)}°`, onInput: (v) => api.setRotorGravity(v, api.state.rotorDirectionDeg) });
     this.direction = slider(ctx, { key: 'rotor.direction', min: -180, max: 180, step: 1, format: (v) => `${num(v, 0)}°`, onInput: (v) => api.setRotorGravity(api.state.rotorTiltDeg, v) });
     this.inertial = h('div', {}, this.tilt.el, this.direction.el);
+    const fact = (key: I18nKey, value: I18nKey) => h('div', { class: 'row' }, ctx.text(h('dt'), key), ctx.text(h('dd'), value));
+    this.oneWay = h('dl', { class: 'rows' }, fact('rotor.single.winds', 'rotor.single.windsValue'), fact('rotor.single.free', 'rotor.single.freeValue'));
     const s = section(ctx, 'rotor.title');
-    s.body.append(this.mode.el, this.note, this.manual, this.inertial);
+    s.body.append(this.mode.el, this.note, this.oneWay, this.manual, this.inertial);
     this.el = s.el;
     this.setOpen = s.setOpen;
     this.enableDrag();
   }
 
   refresh(_keys: Keys): void {
-    const { state } = this.ctx.api;
+    const { state, definition } = this.ctx.api;
+    const single = definition.capabilities.automaticWinding === 'single';
+    const own = `rotor.single.${state.rotorMode}.note`;
     this.mode.set(state.rotorMode);
-    setText(this.note, t(`rotor.${state.rotorMode}.note`));
+    setText(this.note, t(single && hasKey(own) ? own : `rotor.${state.rotorMode}.note`));
+    this.oneWay.hidden = !single;
     this.manual.hidden = state.rotorMode !== 'manual';
     this.inertial.hidden = state.rotorMode !== 'inertial';
     this.tilt.set(state.rotorTiltDeg);

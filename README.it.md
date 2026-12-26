@@ -14,13 +14,20 @@ Un simulatore 3D interattivo di orologi meccanici, eseguito nel browser e realiz
 
 ![Movimento completo visto dal lato del quadrante](docs/screenshots/dial.webp)
 
-La versione 1.0.0 supporta un calibro, l'automatico **TMI NH35A**. L'interfaccia lo presenta con il titolo "Calibre NH35 — Mechanical Anatomy", in inglese (predefinito) e in italiano.
+L'applicazione mostra due calibri, in inglese (predefinito) e in italiano. Si scelgono dal titolo in alto:
 
-> Horologium è un progetto didattico indipendente. Non è affiliato, approvato o sponsorizzato da TMI (Time Module), Seiko o altri produttori. I nomi dei prodotti appartengono ai rispettivi titolari e servono solo a identificare il movimento.
+| Calibro | Tipo | Disponibile da |
+| --- | --- | --- |
+| **TMI NH35A** | Automatico con data | Versione 1.0.0 |
+| **ETA Valjoux 7750** | Cronografo automatico con giorno e data | Versione 2.0.0 |
+
+Un collegamento può aprire direttamente un calibro: `?calibre=eta7750`. Senza parametro si apre l'NH35A, come prima.
+
+> Horologium è un progetto didattico indipendente. Non è affiliato, approvato o sponsorizzato da TMI (Time Module), Seiko, ETA, Valjoux, Swatch Group o altri produttori. I nomi dei prodotti appartengono ai rispettivi titolari e servono solo a identificare i movimenti.
 
 ## Indice
 
-[Schermate](#schermate) · [Obiettivi](#obiettivi-didattici) · [Funzioni](#funzioni) · [NH35A](#specifiche-dellnh35a) · [Architettura](#architettura) · [Motore cinematico](#motore-cinematico) · [Uso in locale](#uso-in-locale) · [Privacy](#privacy) · [Compatibilità](#compatibilità) · [Fonti](#fonti) · [Limiti](#limiti) · [Roadmap](#roadmap) · [Contribuire](#contribuire) · [Licenza](#licenza)
+[Schermate](#schermate) · [Obiettivi](#obiettivi-didattici) · [Funzioni](#funzioni) · [NH35A](#specifiche-dellnh35a) · [Valjoux 7750](#eta-valjoux-7750) · [Architettura](#architettura) · [Motore cinematico](#motore-cinematico) · [Uso in locale](#uso-in-locale) · [Privacy](#privacy) · [Compatibilità](#compatibilità) · [Fonti](#fonti) · [Limiti](#limiti) · [Roadmap](#roadmap) · [Contribuire](#contribuire) · [Licenza](#licenza)
 
 ## Schermate
 
@@ -40,6 +47,8 @@ La versione 1.0.0 supporta un calibro, l'automatico **TMI NH35A**. L'interfaccia
 - Dichiarare quali dati sono documentati e quali ricostruiti o stimati.
 
 ## Funzioni
+
+L'elenco descrive l'NH35A; il cronografo è descritto [più avanti](#eta-valjoux-7750).
 
 - **111 componenti** con geometria procedurale, elenco con ricerca e una scheda per ogni parte: funzione, codice TMI quando è documentato, dimensioni, fonti e grado di affidabilità.
 - **Dodici modalità**: completo, esploso, treno del tempo, scappamento, automatico, carica manuale, calendario, corona e leve, flusso di energia, raggi X, sezione e smontaggio.
@@ -67,16 +76,57 @@ La versione 1.0.0 supporta un calibro, l'automatico **TMI NH35A**. L'interfaccia
 
 I valori provengono dai documenti TMI elencati in [Fonti](#fonti).
 
+## ETA Valjoux 7750
+
+| Caratteristica | Valore |
+| --- | --- |
+| Tipo | Cronografo automatico con carica manuale, giorno, data e fermo dei secondi |
+| Diametro | 30,00 mm |
+| Altezza | 7,90 mm |
+| Rubini | 25 |
+| Frequenza | 28.800 alternanze all'ora (4 Hz) |
+| Riserva di carica | 54 ore tipiche, 48 ore minime |
+| Carica | Rotore in un solo verso, e corona |
+| Cronografo | 60 secondi al centro, 30 minuti alle 12, 12 ore alle 6; comando a camma, pignone oscillante |
+
+Valori della comunicazione tecnica ETA, revisione 19 del 24 novembre 2026.
+
+![Avvio, arresto e azzeramento del cronografo, con le leve rallentate](docs/screenshots/eta-7750/chronograph-sequence.webp)
+
+| Quadrante | Fondello |
+| --- | --- |
+| ![Quadrante con il cronografo in marcia](docs/screenshots/eta-7750/dial.webp) | ![Fondello con il rotore](docs/screenshots/eta-7750/caseback.webp) |
+| **Azzeramento: martelli sulle camme a cuore** | **Pignone oscillante** |
+| ![Doppio martello appoggiato su due cuori](docs/screenshots/eta-7750/reset.webp) | ![Pignone oscillante fra ruota dei secondi e ruota cronografica](docs/screenshots/eta-7750/pinion-engaged.webp) |
+| **Vista esplosa** | **Contaore, lato quadrante** |
+| ![7750 esploso](docs/screenshots/eta-7750/exploded.webp) | ![Contaore, martello e blocco](docs/screenshots/eta-7750/hour-counter.webp) |
+
+- **152 componenti**, 19 modalità e 21 lezioni con fonti e approssimazioni dichiarate.
+- **Un cronografo mosso dalle sue leve.** Un pulsante muove una leva, la leva gira la camma a tre livelli e ogni altro pezzo segue l'angolo della camma: pignone, freno, martelli e blocco delle ore. I pulsanti sullo schermo e quelli del modello danno lo stesso comando.
+- **L'azzeramento in marcia non fa nulla**, per la ragione reale: la leva passa davanti alla camma senza toccarla.
+- **Azzeramento risolto sulle camme a cuore.** La rotazione nasce dal contatto fra il martello piano e il profilo del cuore: il verso dipende quindi da dov'era la lancetta.
+- **Tre contatori diversi**: i secondi con il pignone oscillante, i minuti con uno scatto a giro, le ore per attrito dal bariletto.
+- **Rallentatore delle leve** fino a 0,02×, mentre l'orologio mantiene la sua velocità.
+- **Tutto continua a funzionare nella vista esplosa**, cronografo compreso.
+- **Ora e cronografo sono separati.** Regolare le lancette o seguire l'orologio del dispositivo non tocca mai il cronografo.
+
+ETA non pubblica una tabella dei denti. I denti sono stati contati sui suoi disegni, e treno, minuteria e contatori danno poi velocità esatte. I documenti su [fonti, ricostruzione e ipotesi](docs/it/calibres/eta-7750/) dicono che cosa è verificato, ricostruito o stimato.
+
 ## Architettura
+
+Ogni calibro è un modulo con dati, motore, parti, modalità e lezioni propri, caricato quando serve. Il codice condiviso conosce i calibri solo attraverso i contratti di `src/calibres/types.ts`. I moduli dell'NH35A restano dov'erano nella versione 1.0.0, e `calibres/nh35a` li adatta.
 
 La simulazione non dipende dal rendering, e i test controllano questa separazione.
 
 ```
 src/
-  data/         dati JSON modificabili, tipi e percorsi cinematici
-  simulation/   motore cinematico, senza dipendenze da Three.js
+  calibres/     contratti, registro e una cartella per calibro
+    nh35a/      adattatore per i moduli elencati sotto
+    eta7750/    dati, simulazione, geometria e movimento del 7750
+  data/         dati dell'NH35A, tipi condivisi e percorsi cinematici
+  simulation/   motore dell'NH35A e modelli condivisi, senza dipendenze da Three.js
   geometry/     generatori procedurali delle parti
-  movement/     montaggio delle parti e loro pose
+  movement/     montaggio dell'NH35A, classi condivise di parti e costruzione
   materials/    materiali PBR, texture procedurali, shader di sezione
   core/         renderer, scena, luci e camera
   interaction/  selezione, visibilità, esploso, etichette e visita guidata
@@ -91,7 +141,7 @@ docs/           documentazione tecnica e schermate
 
 ## Motore cinematico
 
-Il motore calcola il moto, **non le forze**.
+I motori calcolano il moto, **non le forze**. Questa sezione riporta i numeri dell'NH35A; quelli del 7750 sono nella sua [analisi cinematica](docs/it/calibres/eta-7750/kinematic-analysis.md).
 
 - Un grafo degli ingranaggi ricava rapporti e versi di rotazione dal numero di denti.
 - Lo scappamento è una macchina a stati analitica con otto fasi. La ruota da 15 denti avanza di 12° per alternanza, prima sul rubino e poi sul tallone del dente.
@@ -99,7 +149,7 @@ Il motore calcola il moto, **non le forze**.
 - I risultati non dipendono dal numero di fotogrammi.
 - Oltre 2× bilanciere e ancora sono disegnati su un orologio visivo più lento, perché a schermo il loro moto reale ingannerebbe. Le sfere restano esatte.
 
-| | Nella versione 1.0.0 |
+| | Entrambi i calibri |
 | --- | --- |
 | **Simulazione cinematica** | Rapporti, fasi, posizioni, messa all'ora, cambio della data, carica e conteggio della riserva |
 | **Simulazione fisica** | Non inclusa: forze, coppie, attriti, urti, dinamica dei contatti, usura, temperatura ed errori di marcia |
@@ -145,30 +195,37 @@ Il responsabile del progetto ha provato l'applicazione su più dispositivi. Le v
 - [TMI Specification Sheet, NH35A](https://www.timemodule.com/upload/category/24/spec_sheet/NH35_SS.pdf)
 - [TMI Parts List, NH35A](https://www.timemodule.com/upload/category/24/parts_list/NH35_PL.pdf)
 
+Per il 7750:
+
+- [Comunicazione tecnica ETA CT 7750, revisione 19](https://shopb2b.eta.ch/technicaldocuments/index/pdf/id/2081/)
+- [Brevetto US 3,890,779](https://patents.google.com/patent/US3890779A/en), Valjoux SA, 1975 (scaduto)
+- [Elenco completo](docs/it/calibres/eta-7750/sources.md)
+
 I documenti sono collegati, non ridistribuiti. Note tecniche dettagliate:
 
 - [Modello meccanico](docs/it/MECHANICAL_MODEL.md)
 - [Accuratezza e gradi di affidabilità](docs/it/ACCURACY.md)
 - [Fonti](docs/it/SOURCES.md)
 - [Verifiche](docs/it/VALIDATION.md)
+- 7750: [specifiche](docs/it/calibres/eta-7750/specifications.md), [componenti](docs/it/calibres/eta-7750/component-inventory.md), [geometria](docs/it/calibres/eta-7750/geometry-reconstruction.md), [cinematica](docs/it/calibres/eta-7750/kinematic-analysis.md), [cronografo](docs/it/calibres/eta-7750/chronograph-state-machine.md), [ipotesi](docs/it/calibres/eta-7750/assumptions.md), [validazione](docs/it/calibres/eta-7750/validation-plan.md)
 
 ## Limiti
 
-- Il modello non è adatto alla fabbricazione o alla riparazione.
+- I modelli non sono adatti alla fabbricazione o alla riparazione.
+- 7750: i profili di platina, ponti e leve sono semplificati, e alcuni pignoni nascosti della carica sono stimati. Le leve del cronografo seguono il brevetto del 1975 e differiscono nei dettagli dai pezzi prodotti oggi.
 - Non sono stati trovati numeri di denti ufficiali. Sono ricostruiti dai disegni o stimati dai vincoli cinematici.
 - Quasi tutte le altezze interne e gli spessori sono stimati.
 - Il numero di date per giro di corona è stimato.
 - La riserva di carica cala in modo uniforme, e l'ampiezza non deriva dalla coppia.
-- Quadrante, sfere e corona sono dimostrativi e non appartengono al movimento TMI.
+- Quadrante, sfere, corona e pulsanti sono dimostrativi e non appartengono ai movimenti.
 
 ## Roadmap
 
-La roadmap è indicativa, senza date né impegni. Nessuna di queste voci è disponibile nella versione 1.0.0.
+La roadmap è indicativa, senza date né impegni.
 
-- Supporto di più calibri
+- Rifinitura del 7750: i contatti delle leve ancora elencati nella sua documentazione
 - ETA 2824-2
 - Unitas 6497
-- ETA Valjoux 7750
 - Altre dimostrazioni didattiche
 - Confronto fra architetture meccaniche diverse
 - Miglioramento graduale della fedeltà geometrica

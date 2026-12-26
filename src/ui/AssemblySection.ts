@@ -1,4 +1,4 @@
-import { assembly } from '../data';
+import type { AssemblyStage } from '../data/types';
 import { t, tx } from '../i18n';
 import { section, textButton } from './controls';
 import { touches, type Keys, type Panel, type UiContext } from './context';
@@ -11,7 +11,8 @@ export class AssemblySection implements Panel {
   private readonly title = h('h4');
   private readonly note = h('p', { class: 'note' });
   private readonly list = h('ol', { class: 'stages' });
-  private readonly items: HTMLButtonElement[] = [];
+  private items: HTMLButtonElement[] = [];
+  private stages: readonly AssemblyStage[] | null = null;
   private readonly prev: HTMLButtonElement;
   private readonly next: HTMLButtonElement;
   private readonly disassemble: HTMLButtonElement;
@@ -26,12 +27,6 @@ export class AssemblySection implements Panel {
     this.assemble = textButton(ctx, 'assembly.assemble', () => api.assemblyPlay('assemble'), 'playBack');
     this.stop = textButton(ctx, 'assembly.stop', () => api.assemblyPlay('none'), 'stop');
     ctx.label(this.list, 'assembly.list');
-    for (let step = 0; step <= assembly.length; step++) {
-      const b = h('button', { type: 'button' }, h('span', { class: 'num' }, String(step)), h('span', { class: 'name' }));
-      b.addEventListener('click', () => api.assemblyGo(step));
-      this.items.push(b);
-      this.list.append(h('li', {}, b));
-    }
     const s = section(ctx, 'assembly.title');
     s.body.append(h('div', { 'aria-live': 'polite' }, this.counter, this.title, this.note),
       h('div', { class: 'pair' }, this.prev, this.next),
@@ -40,13 +35,15 @@ export class AssemblySection implements Panel {
   }
 
   refresh(keys: Keys): void {
-    const { mode, assembly: a } = this.ctx.api.state;
+    const { state: { mode, assembly: a }, definition } = this.ctx.api;
+    const stages = definition.assembly;
     this.el.hidden = mode !== 'assembly';
+    if (stages !== this.stages) this.build(stages);
     if (keys === null) {
-      this.items.forEach((b, i) => setText(b.lastElementChild as Element, i === 0 ? t('assembly.complete') : tx(assembly[i - 1].title)));
+      this.items.forEach((b, i) => setText(b.lastElementChild as Element, i === 0 ? t('assembly.complete') : tx(stages[i - 1].title)));
     }
     if (!touches(keys, 'assembly', 'mode')) return;
-    const stage = assembly.find((x) => x.id === a.stageId);
+    const stage = stages.find((x) => x.id === a.stageId);
     setText(this.counter, t('assembly.stage', { n: a.step, total: a.count }));
     setText(this.title, stage ? tx(stage.title) : t('assembly.complete'));
     setText(this.note, stage ? tx(stage.note) : t('assembly.completeNote'));
@@ -63,5 +60,15 @@ export class AssemblySection implements Panel {
       b.classList.toggle('is-done', i > 0 && i < a.step);
     });
     if (!this.el.hidden && this.items[a.step]) revealIn(this.list, this.items[a.step]);
+  }
+
+  private build(stages: readonly AssemblyStage[]): void {
+    this.stages = stages;
+    this.items = ['', ...stages].map((_, step) => {
+      const b = h('button', { type: 'button' }, h('span', { class: 'num' }, String(step)), h('span', { class: 'name' }));
+      b.addEventListener('click', () => this.ctx.api.assemblyGo(step));
+      return b;
+    });
+    this.list.replaceChildren(...this.items.map((b) => h('li', {}, b)));
   }
 }

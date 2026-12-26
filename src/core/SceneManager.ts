@@ -2,16 +2,12 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { MaterialLibrary } from '../materials/MaterialLibrary';
 import type { SectionSettings } from '../state/AppApi';
-import type { ISceneManager } from './contracts';
+import type { Envelope, ISceneManager } from './contracts';
 
-const RADIUS = 14.7;
 /** Modelled faces sit on round levels: a cut exactly on one of them would flicker. Millimetres. */
 const OFF_FACE = 0.0037;
-const Z_MIN = -3.5;
-const Z_MAX = 4.4;
 /** The outline stands a little outside the movement. */
-const FRAME_RADIUS = 16;
-const FRAME_Z: readonly [number, number] = [-4.6, 5.4];
+const FRAME_MARGIN = 1.32;
 const WIRE = 0.035;
 
 /**
@@ -25,25 +21,36 @@ export class SceneManager implements ISceneManager {
   readonly movement = new THREE.Group();
   readonly overlay = new THREE.Group();
   /** World-space cutting plane; points with a negative distance are removed. */
-  readonly plane: THREE.Plane;
+  plane: THREE.Plane;
   private readonly outline = new THREE.Group();
   private readonly frame: THREE.Mesh;
   private readonly ring: THREE.Mesh;
   private active = false;
 
-  constructor(private readonly materials: MaterialLibrary) {
+  constructor(private materials: MaterialLibrary, private envelope: Envelope) {
     this.plane = materials.sectionPlane;
     this.movement.name = 'movement';
     this.overlay.name = 'overlay';
     const brass = new THREE.MeshBasicMaterial({ color: 0xd8a848, toneMapped: false });
-    this.frame = new THREE.Mesh(frameGeometry(), brass);
-    this.ring = new THREE.Mesh(new THREE.TorusGeometry(FRAME_RADIUS, WIRE, 6, 160), brass);
+    this.frame = new THREE.Mesh(frameGeometry(envelope), brass);
+    this.ring = new THREE.Mesh(ringGeometry(envelope), brass);
     this.outline.name = 'sectionOutline';
     this.outline.visible = false;
     this.outline.add(this.frame, this.ring);
     this.frame.raycast = this.ring.raycast = () => undefined;
     this.overlay.add(this.outline);
     this.scene.add(this.movement, this.overlay);
+  }
+
+  /** Takes over the materials and the size of another calibre. The section must be off. */
+  setCalibre(materials: MaterialLibrary, envelope: Envelope): void {
+    this.materials = materials;
+    this.plane = materials.sectionPlane;
+    this.envelope = envelope;
+    this.frame.geometry.dispose();
+    this.ring.geometry.dispose();
+    this.frame.geometry = frameGeometry(envelope);
+    this.ring.geometry = ringGeometry(envelope);
   }
 
   /**
@@ -56,14 +63,16 @@ export class SceneManager implements ISceneManager {
     const o = this.outline;
     o.rotation.set(0, 0, 0);
     if (s.axis === 'z') {
-      const z = Z_MIN + ((s.offset + 1) / 2) * (Z_MAX - Z_MIN) + OFF_FACE;
+      const low = this.envelope.casebackZ - 0.1;
+      const high = this.envelope.dialSeatZ + 2.48;
+      const z = low + ((s.offset + 1) / 2) * (high - low) + OFF_FACE;
       n.set(0, -Math.sin(angle), Math.cos(angle));
       o.position.set(0, 0, z);
       o.rotation.x = angle;
     } else {
       const a = angle + (s.axis === 'y' ? Math.PI / 2 : 0);
       n.set(Math.cos(a), Math.sin(a), 0);
-      o.position.copy(n).multiplyScalar(s.offset * RADIUS);
+      o.position.copy(n).multiplyScalar(s.offset * (this.envelope.radius + 0.02));
       o.rotation.z = a;
     }
     this.plane.constant = -n.dot(o.position);
@@ -93,15 +102,18 @@ export class SceneManager implements ISceneManager {
   };
 }
 
+const ringGeometry = (e: Envelope): THREE.BufferGeometry => new THREE.TorusGeometry(e.radius + FRAME_MARGIN, WIRE, 6, 160);
+
 /** Rectangle in the local YZ plane (normal +X). */
-function frameGeometry(): THREE.BufferGeometry {
-  const [z0, z1] = FRAME_Z;
+function frameGeometry(e: Envelope): THREE.BufferGeometry {
+  const r = e.radius + FRAME_MARGIN;
+  const [z0, z1] = [e.casebackZ - 1.2, e.dialSeatZ + 3.48];
   const w = WIRE * 2;
   const bars = [
-    new THREE.BoxGeometry(w, 2 * FRAME_RADIUS + w, w).translate(0, 0, z0),
-    new THREE.BoxGeometry(w, 2 * FRAME_RADIUS + w, w).translate(0, 0, z1),
-    new THREE.BoxGeometry(w, w, z1 - z0).translate(0, FRAME_RADIUS, (z0 + z1) / 2),
-    new THREE.BoxGeometry(w, w, z1 - z0).translate(0, -FRAME_RADIUS, (z0 + z1) / 2),
+    new THREE.BoxGeometry(w, 2 * r + w, w).translate(0, 0, z0),
+    new THREE.BoxGeometry(w, 2 * r + w, w).translate(0, 0, z1),
+    new THREE.BoxGeometry(w, w, z1 - z0).translate(0, r, (z0 + z1) / 2),
+    new THREE.BoxGeometry(w, w, z1 - z0).translate(0, -r, (z0 + z1) / 2),
   ];
   const g = mergeGeometries(bars);
   for (const b of bars) b.dispose();

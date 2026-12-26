@@ -7,10 +7,17 @@ export interface WallTime {
   seconds: number;
   /** Day of the month, 1..31. */
   date: number;
+  /** 0 = Monday … 6 = Sunday, for calibres that show the day. */
+  weekday?: number;
 }
 
 export function readSystemTime(now = new Date()): WallTime {
   return { seconds: now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() + now.getMilliseconds() / 1000, date: now.getDate() };
+}
+
+/** The same reading with the day of the week. */
+export function readSystemCalendar(now = new Date()): WallTime {
+  return { ...readSystemTime(now), weekday: (now.getDay() + 6) % 7 };
 }
 
 /** Simulation clock decoupled from the frame rate: every tick converts real elapsed time to simulated time. */

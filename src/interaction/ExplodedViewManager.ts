@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import { assembly } from '../data';
-import type { Subsystem } from '../data/types';
+import type { CalibreMovement } from '../calibres/types';
+import nh35Stages from '../data/assembly-order.json';
+import type { AssemblyStage, Subsystem } from '../data/types';
+import { disposeTree } from '../core/CalibreMaterials';
 import type { MovementPart } from '../movement/MovementPart';
-import type { NH35Movement } from '../movement/NH35Movement';
 
 const GAP = 0.45;
 const STEM_TRAVEL = 17;
@@ -20,12 +21,15 @@ export class ExplodedViewManager {
   private readonly target = new Map<string, number>();
   private readonly lines: THREE.LineSegments;
   private readonly linePositions: Float32Array;
+  /** Figure number of the main plate, which stays where it is. */
+  private readonly anchor: number;
   private value = 0;
   private goal: number | null = null;
   private subsystem: Subsystem | null = null;
   private removed = 0;
 
-  constructor(private readonly movement: NH35Movement, overlay: THREE.Group) {
+  constructor(private readonly movement: CalibreMovement, overlay: THREE.Group, private readonly stages = nh35Stages as readonly AssemblyStage[]) {
+    this.anchor = movement.parts.get('mainPlate')?.def.order ?? Infinity;
     this.computeOffsets();
     for (const p of movement.all) this.reset(p.id);
     this.linePositions = new Float32Array(movement.all.length * 6);
@@ -75,6 +79,17 @@ export class ExplodedViewManager {
       }
     }
     return points;
+  }
+
+  /** Runs a measurement with every part at its assembled place, wherever the animation has got to. */
+  atHome<T>(measure: () => T): T {
+    const now = this.movement.all.map((p) => p.root.position.clone());
+    for (const p of this.movement.all) p.root.position.copy(p.home);
+    try {
+      return measure();
+    } finally {
+      this.movement.all.forEach((p, i) => p.root.position.copy(now[i]));
+    }
   }
 
   isDisplaced(id: string): boolean {
@@ -127,6 +142,11 @@ export class ExplodedViewManager {
     this.lines.geometry.attributes.position.needsUpdate = true;
   }
 
+  dispose(): void {
+    this.lines.removeFromParent();
+    disposeTree(this.lines, true);
+  }
+
   private reset(id: string): void {
     this.factor.set(id, 0);
     this.target.set(id, 0);
@@ -140,7 +160,7 @@ export class ExplodedViewManager {
   }
 
   private isRemoved({ def }: MovementPart): boolean {
-    return assembly.slice(0, this.removed).some((s) => s.side === def.side && def.order >= s.from && def.order <= s.to);
+    return this.stages.slice(0, this.removed).some((s) => s.side === def.side && def.order >= s.from && def.order <= s.to);
   }
 
   private computeOffsets(): void {
@@ -157,9 +177,9 @@ export class ExplodedViewManager {
           const axis = p.def.explode;
           this.offsets.set(p.id, axis
             ? new THREE.Vector3(...axis).multiplyScalar(p.id === 'crown' ? STEM_TRAVEL + 6 : STEM_TRAVEL)
-            : new THREE.Vector3(0, 0, order === 59 ? 0 : side * distance));
+            : new THREE.Vector3(0, 0, order === this.anchor ? 0 : side * distance));
         }
-        distance += order === 59 ? 1.6 : GAP + Math.min(1.5, height * 0.5);
+        distance += order === this.anchor ? 1.6 : GAP + Math.min(1.5, height * 0.5);
       }
     }
   }

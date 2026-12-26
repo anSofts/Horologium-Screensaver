@@ -1,4 +1,5 @@
-import type { ComponentDef, Confidence, Subsystem } from '../data/types';
+import type { CalibreDefinition, CalibreId, CalibreMetadata, ChronographReadout, PusherId } from '../calibres/types';
+import type { ComponentDef, Confidence, GearDef, Subsystem } from '../data/types';
 import type { EscapementPhase } from '../simulation/EscapementStateMachine';
 import type { CrownPosition, RotorMode } from '../simulation/MovementState';
 import type { Speed } from '../simulation/SimulationClock';
@@ -7,14 +8,9 @@ import type { Speed } from '../simulation/SimulationClock';
 
 export type Lang = 'it' | 'en';
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
-export type ViewName = 'dial' | 'caseback' | 'side' | 'iso' | 'balance' | 'escapement' | 'magicLever' | 'reset';
-export type ModeName =
-  | 'complete' | 'exploded' | 'gearTrain' | 'escapement' | 'automatic' | 'manual' | 'calendar'
-  | 'keyless' | 'energyFlow' | 'xray' | 'section' | 'assembly';
-export const MODES: readonly ModeName[] = [
-  'complete', 'exploded', 'gearTrain', 'escapement', 'automatic', 'manual', 'calendar', 'keyless', 'energyFlow', 'xray', 'section', 'assembly',
-];
-export const VIEWS: readonly ViewName[] = ['dial', 'caseback', 'side', 'iso', 'balance', 'escapement', 'magicLever', 'reset'];
+/** Ids of views, modes and lessons come from the calibre. 'reset' is the initial view. */
+export type ViewName = string;
+export type ModeName = string;
 export const QUALITIES: readonly Quality[] = ['low', 'medium', 'high', 'ultra'];
 
 export type VisibilityState = 'visible' | 'hidden' | 'ghost';
@@ -34,14 +30,11 @@ export interface TourStatus {
   /** 0-based. */
   index: number;
   count: number;
-  /** i18n key of the lesson being shown, e.g. 'energy'. */
-  lesson: LessonId;
+  /** Id of the lesson being shown, e.g. 'energy'. */
+  lesson: string;
   /** True when the tour advances by itself. */
   auto: boolean;
 }
-
-export const LESSONS = ['overview', 'energy', 'barrel', 'ratios', 'escapement', 'balance', 'magicLever', 'setting', 'date', 'interactions'] as const;
-export type LessonId = (typeof LESSONS)[number];
 
 export interface AssemblyStatus {
   /** Number of official stages already removed, 0..count. */
@@ -52,9 +45,20 @@ export interface AssemblyStatus {
   playing: 'none' | 'disassemble' | 'assemble';
 }
 
+/** Rectangle laid over the viewport, as fractions of its size from the top left corner. */
+export interface CoveredRect {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
 /** Low-frequency state: a 'change' event is emitted when any field changes. */
 export interface AppState {
   lang: Lang;
+  calibre: CalibreId;
+  /** Calibre being loaded and its progress 0..1; null when nothing is loading. */
+  switching: { calibre: CalibreId; progress: number } | null;
   mode: ModeName;
   selected: string | null;
   hovered: string | null;
@@ -88,6 +92,8 @@ export interface AppState {
   rotorTiltDeg: number;
   rotorDirectionDeg: number;
   crownPosition: CrownPosition;
+  /** Slow-motion factor of the chronograph levers, 1 = real speed. */
+  leverSpeed: number;
   section: SectionSettings;
   tour: TourStatus;
   assembly: AssemblyStatus;
@@ -99,13 +105,17 @@ export interface Telemetry {
   handTime: number;
   /** 1..31 */
   date: number;
+  /** 0 = Monday … 6 = Sunday; null without a day display. */
+  weekday: number | null;
+  /** null for a movement without chronograph. */
+  chronograph: ChronographReadout | null;
   running: boolean;
   hacked: boolean;
   /** Balance is drawn on a visual clock because the simulation runs too fast to be sampled. */
   aliased: boolean;
   slipping: boolean;
   phase: EscapementPhase;
-  /** Oscillations per simulated second: 3 when running, 0 when stopped. */
+  /** Oscillations per simulated second, 0 when stopped. */
   frequency: number;
   /** Balance angle, degrees. */
   balanceDeg: number;
@@ -117,7 +127,7 @@ export interface Telemetry {
   /** Mainspring turns stored / full. */
   springTurns: number;
   springTurnsFull: number;
-  /** Quick-set interval forbidden by TMI (21:00 - 04:00). */
+  /** The hands are inside the interval in which the maker forbids the quick correction. */
   quickSetForbidden: boolean;
   /** Turns of the crown since reset, positive = clockwise seen from outside. */
   crownTurns: number;
@@ -130,9 +140,29 @@ export interface Telemetry {
 
 export type AppEvent = 'change' | 'visibility' | 'notice';
 /** i18n keys under notice.* */
-export type NoticeKey = 'quickDateForbidden' | 'hacked' | 'reserveEmpty' | 'springFull' | 'crownFree' | 'manualRotor';
+export type NoticeKey = 'quickDateForbidden' | 'hacked' | 'reserveEmpty' | 'springFull' | 'crownFree' | 'manualRotor' | 'resetBlocked' | 'calibreFailed';
+
+/** One mesh of the gear graph; speed of the driven gear in turns per hour, without sign. */
+export interface GearRow {
+  driver: GearDef;
+  driven: GearDef;
+  turnsPerHour: number;
+}
+
+/** Read-only figures of the renderer, for tests and debugging. */
+export interface Diagnostics {
+  calibre: CalibreId;
+  geometries: number;
+  textures: number;
+  programs: number;
+}
 
 export interface AppApi {
+  /** Every calibre that can be shown, with its specification card. */
+  readonly calibres: readonly CalibreMetadata[];
+  /** The calibre on screen. */
+  readonly definition: CalibreDefinition;
+  readonly diagnostics: Diagnostics;
   readonly components: readonly ComponentDef[];
   readonly state: Readonly<AppState>;
   readonly telemetry: Readonly<Telemetry>;
@@ -140,6 +170,11 @@ export interface AppApi {
   on(event: 'visibility', fn: () => void): void;
   on(event: 'notice', fn: (key: NoticeKey) => void): void;
 
+  /**
+   * Loads and shows another calibre. The one on screen keeps working until the new one is ready, and stays
+   * when loading fails. A later request wins over one still loading; asking for the current one cancels it.
+   */
+  setCalibre(id: CalibreId): Promise<void>;
   setLang(lang: Lang): void;
   setMode(mode: ModeName): void;
   select(id: string | null): void;
@@ -181,10 +216,20 @@ export interface AppApi {
   /** Sets the shown time, keeping the date. */
   setHandTime(seconds: number): void;
 
+  /** Presses and releases a chronograph pusher; ignored without a chronograph. */
+  press(p: PusherId): void;
+  /** Slow motion of the chronograph levers only: 1 = real speed. */
+  setLeverSpeed(v: number): void;
+  /** Meshes of the gear graph with a constant speed, in the order of the power flow. */
+  gearRows(): GearRow[];
+
   setRotorMode(m: RotorMode): void;
   /** Rotates the rotor by hand, degrees. */
   dragRotor(deg: number): void;
   setRotorGravity(tiltDeg: number, directionDeg: number): void;
+
+  /** Tells which parts of the viewport are under a panel: the camera keeps its subject clear of them. */
+  setCovered(covered: readonly CoveredRect[]): void;
 
   startTour(auto: boolean): void;
   stopTour(): void;

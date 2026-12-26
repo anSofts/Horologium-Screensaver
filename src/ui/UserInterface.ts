@@ -1,5 +1,6 @@
 import '../styles/index.css';
-import { setLang, t } from '../i18n';
+import { setCalibreTexts, setLang, t } from '../i18n';
+import type { CalibreId } from '../calibres/types';
 import type { AppApi, Lang } from '../state/AppApi';
 import { BottomBar } from './BottomBar';
 import { ComponentTree } from './ComponentTree';
@@ -22,11 +23,14 @@ export class UserInterface {
   private readonly tip: HoverTip;
   private readonly veil: LoadingVeil;
   private lang: Lang;
+  private calibre: CalibreId;
   private elapsed = 0;
 
   constructor(root: HTMLElement, api: AppApi) {
     this.lang = api.state.lang;
     setLang(this.lang);
+    this.calibre = api.state.calibre;
+    this.useCalibreTexts(api);
     this.ctx = new UiContext(api);
     const { ctx } = this;
     this.viewport = ctx.label(h('div', { class: 'viewport' }), 'app.viewport');
@@ -52,6 +56,17 @@ export class UserInterface {
       details: { el: details.el, buttons: [header.detailsButton, bar.detailsButton], open: false },
       sheet: { el: bar.sheet, buttons: [bar.moreButton], open: false },
     });
+
+    // During a lesson the camera keeps the subject clear of the card and of any panel opened over the viewport.
+    const measure = (): void => {
+      const v = this.viewport.getBoundingClientRect();
+      if (v.width === 0 || v.height === 0) return;
+      const over = api.state.tour.active ? [tour.el, tree.el, details.el, bar.sheet] : [];
+      api.setCovered(over.map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0 && r.left < v.right && r.right > v.left && r.top < v.bottom && r.bottom > v.top)
+        .map((r) => ({ left: (r.left - v.left) / v.width, top: (r.top - v.top) / v.height, right: (r.right - v.left) / v.width, bottom: (r.bottom - v.top) / v.height })));
+    };
+    const covering = new ResizeObserver(measure);
+    for (const el of [this.viewport, tour.el, tree.el, details.el, bar.sheet]) covering.observe(el);
 
     ctx.bind(() => {
       document.documentElement.lang = this.lang;
@@ -92,12 +107,20 @@ export class UserInterface {
     this.veil.showFatal(messageKey);
   }
 
+  private useCalibreTexts({ definition: { meta, texts, quickSet } }: AppApi): void {
+    setCalibreTexts(texts ?? {}, { maker: meta.maker, name: meta.name, ...quickSet });
+  }
+
   private refresh(keys: Keys): void {
-    const { lang } = this.ctx.api.state;
+    const { api } = this.ctx;
+    const { lang, calibre, switching } = api.state;
     let scope = keys;
-    if (lang !== this.lang) {
+    if (keys?.has('switching')) this.veil.setLoading(switching?.progress ?? 1, switching === null);
+    if (lang !== this.lang || calibre !== this.calibre) {
       this.lang = lang;
       setLang(lang);
+      this.calibre = calibre;
+      this.useCalibreTexts(api);
       this.ctx.relabel();
       scope = null;
     }
