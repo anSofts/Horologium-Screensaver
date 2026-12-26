@@ -34,7 +34,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "build:saver": "tsc --noEmit && node build-saver.mjs"
   },
   "dependencies": {
     "polygon-clipping": "^0.15.7",

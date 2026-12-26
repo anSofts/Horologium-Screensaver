@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'"
+    />
+    <title>Horologium Screensaver</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #000;
+        color: white;
+        overflow: hidden;
+        font: 16px system-ui;
+        cursor: none;
+        color-scheme: dark;
+      }
+      main {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        text-align: center;
+      }
+      canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #extra {
+        position: absolute;
+        top: 102%;
+        width: 100%;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.04em;
+      }
+      #signature {
+        position: absolute;
+        bottom: 102%;
+        width: 100%;
+        letter-spacing: 0.2em;
+        color: #d4be99;
+      }
+      .settings {
+        cursor: auto;
+        background: #11171e;
+        overflow: auto;
+      }
+      form {
+        max-width: 560px;
+        margin: auto;
+        padding: 16px 24px;
+      }
+      h1 {
+        font: 30px Georgia;
+        color: #f1d6ad;
+        margin: 4px 0 16px;
+      }
+      label,
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 7px 0;
+      }
+      label {
+        border-bottom: 1px solid #29313b;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        padding: 5px 9px;
+        border-radius: 6px;
+        border: 1px solid #505762;
+        background: #232c37;
+        color: white;
+      }
+      input[type='checkbox'] {
+        width: 21px;
+        height: 21px;
+        accent-color: #e6c18c;
+      }
+      input[type='number'] {
+        width: 86px;
+      }
+      summary {
+        cursor: pointer;
+        padding: 15px 0;
+        color: #e6c18c;
+      }
+      footer {
+        position: sticky;
+        bottom: 0;
+        background: #11171e;
+        padding: 12px 0;
+      }
+      button {
+        padding: 9px 18px;
+        cursor: pointer;
+      }
+      #save {
+        background: #eccb96;
+        color: #181d25;
+      }
+      :disabled {
+        opacity: 0.5;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <canvas id="face"></canvas><canvas id="model" hidden></canvas>
+      <div id="signature"></div>
+      <div id="extra"></div>
+    </main>
+    <canvas id="aux" hidden></canvas>
+    <script>
+      /*bundle*/
+    </script>
+  </body>
+</html>

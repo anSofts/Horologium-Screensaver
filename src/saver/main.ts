@@ -1,0 +1,170 @@
+import { clean, settings, type Config } from './settings';
+import { select, type Model } from './registry';
+import { fallback } from './fallback';
+let raw = window.horo?.config;
+if (!window.horo)
+  try {
+    raw = JSON.parse(localStorage.getItem('horologium') || 'null');
+  } catch {}
+const c = clean(raw ?? null);
+if (window.horo?.settings || (!window.horo && location.hash === '#settings')) settings(c);
+else if (!window.horo?.secondary || c.monitors === 'all') start(c);
+
+function start(c: Config) {
+  const main = document.querySelector('main')!,
+    face = document.querySelector<HTMLCanvasElement>('#face')!,
+    canvas = document.querySelector<HTMLCanvasElement>('#model')!,
+    aux = document.querySelector<HTMLCanvasElement>('#aux')!,
+    extra = document.getElementById('extra')!,
+    signature = document.getElementById('signature')!;
+  let model: Model | undefined,
+    failed = false,
+    ready = false,
+    raf = 0,
+    next = 0,
+    lastText = '',
+    lastMotion = -Infinity;
+  const origin = performance.now();
+  let cal = select(c.calibre, 0, 0);
+  const period = 1000 / (c.quality === 'eco' ? 15 : c.fps);
+  function layout() {
+    const wide = innerWidth >= innerHeight,
+      secondary = ['mechanical', 'cinematic'].includes(c.mode);
+    const short = Math.min(innerWidth, innerHeight),
+      long = Math.max(innerWidth, innerHeight);
+    const size = Math.min(
+      (short * c.size) / 100,
+      secondary ? long * 0.7 : Infinity,
+      c.digital || c.brand || c.name ? short * 0.8 : Infinity,
+    );
+    const gap = secondary ? size * (!wide && c.digital ? 0.14 : 0.05) : 0;
+    const side = Math.min(short * 0.34, Math.max(0, long - size - gap - size * 0.06));
+    const offset = side + gap;
+    main.style.width = main.style.height = size + 'px';
+    main.style.left = (innerWidth - (wide && secondary ? offset : 0)) / 2 + 'px';
+    main.style.top = (innerHeight - (!wide && secondary ? offset : 0)) / 2 + 'px';
+    extra.style.fontSize = size * 0.059 + 'px';
+    signature.style.fontSize = size * 0.034 + 'px';
+    aux.style.width = aux.style.height = side + 'px';
+    aux.style.left = (wide ? (long + size - side + gap) / 2 : (short - side) / 2) + 'px';
+    aux.style.top = (wide ? (short - side) / 2 : (long + size - side + gap) / 2) + 'px';
+    lastMotion = -Infinity;
+  }
+  function release() {
+    canvas.hidden = aux.hidden = true;
+    face.hidden = false;
+    document.body.dataset.renderer = 'canvas';
+    try {
+      model?.dispose();
+    } catch {}
+    model = undefined;
+  }
+  function draw(ms: number) {
+    const elapsed = (ms - origin) / 1000,
+      now = new Date();
+    if (ms - lastMotion >= 100) {
+      const scale = c.shift ? 0.994 + 0.006 * Math.cos(elapsed / 107) : 1;
+      const drift = c.shift ? 1.6 : 0;
+      main.style.transform =
+        'translate(' +
+        (-50 + drift * Math.sin(elapsed / 77)) +
+        '%,' +
+        (-50 + drift * Math.sin(elapsed / 59)) +
+        '%) scale(' +
+        scale +
+        ')';
+      main.style.opacity = aux.style.opacity = String(
+        (c.brightness / 100) * (c.dim ? 1 - 0.3 * Math.min(1, Math.max(0, (elapsed - 300) / 30)) : 1),
+      );
+      lastMotion = ms;
+    }
+    if (c.digital) {
+      const h = now.getHours(),
+        t =
+          [c.format === '12' ? h % 12 || 12 : h, now.getMinutes(), now.getSeconds()]
+            .map((x) => String(x).padStart(2, '0'))
+            .join(':') + (c.format === '12' ? (h < 12 ? ' AM' : ' PM') : '');
+      if (lastText !== t) extra.textContent = lastText = t;
+    }
+    const current = select(c.calibre, c.rotation ? c.period : 0, Math.max(0, elapsed));
+    if (current !== cal) {
+      release();
+      cal = current;
+      failed = false;
+      main.animate([{ opacity: 0.65 }, { opacity: Number(main.style.opacity) }], 600);
+    }
+    if (!model) {
+      signature.textContent = [c.brand ? 'HOROLOGIUM' : '', c.name ? cal.id : ''].filter(Boolean).join(' · ');
+      fallback(face, c, now);
+      document.body.dataset.renderer = 'canvas';
+    }
+    if (!ready || failed || document.hidden) return;
+    try {
+      canvas.hidden = false;
+      model ??= cal.create(
+        { ...c, date: c.date && cal.calendar, mode: cal.modes.includes(c.mode) ? c.mode : 'classic' },
+        canvas,
+        aux,
+      );
+      model.draw(new Date(), performance.now() - origin);
+      canvas.hidden = false;
+      face.hidden = true;
+      document.body.dataset.renderer = 'three';
+    } catch (error) {
+      console.warn(error);
+      failed = true;
+      release();
+      fallback(face, c, new Date());
+    }
+  }
+  function frame(ms: number) {
+    if (document.hidden) return;
+    if (ms >= next - 0.5) {
+      next = ms - next > period ? ms + period : next + period;
+      draw(ms);
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  function resume() {
+    cancelAnimationFrame(raf);
+    next = 0;
+    if (!document.hidden) frame(performance.now());
+  }
+  for (const el of [canvas, aux]) {
+    el.addEventListener('webglcontextlost', (ev) => {
+      ev.preventDefault();
+      failed = true;
+      release();
+      fallback(face, c, new Date());
+    });
+    el.addEventListener('webglcontextrestored', () => {
+      failed = false;
+      resume();
+    });
+  }
+  // ScreenSaverView can be visible while WebKit reports a hidden document.
+  Object.assign(window, {
+    horoTick: () => {
+      if (document.hidden) {
+        if (model) release();
+        draw(performance.now());
+      }
+    },
+  });
+  layout();
+  draw(origin);
+  requestAnimationFrame(() => {
+    ready = true;
+    resume();
+  });
+  addEventListener('resize', () => {
+    layout();
+    resume();
+  });
+  document.addEventListener('visibilitychange', resume);
+  addEventListener('pagehide', () => {
+    cancelAnimationFrame(raf);
+    release();
+  });
+  addEventListener('pageshow', resume);
+}
