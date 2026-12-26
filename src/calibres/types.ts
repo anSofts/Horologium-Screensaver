@@ -20,7 +20,17 @@ export interface CalibreCapabilities {
   dayDisplay: boolean;
   /** 'both' = either direction winds, 'single' = one direction winds and the other one turns freely. */
   automaticWinding: 'both' | 'single';
+  /** Rotation of the crown, seen from outside, that corrects the date (or the day) in position 1; the other one turns freely. */
+  quickCorrection: 'clockwise' | 'anticlockwise' | 'both';
   assembly: boolean;
+}
+
+/** True when the crown turns freely: nothing is wound, corrected or set. `turns` + = clockwise from outside. */
+export function crownTurnsFreely({ quickCorrection }: CalibreCapabilities, position: CrownPosition, turns: number): boolean {
+  if (turns === 0 || position === 2) return false;
+  // Position 0: the Breguet teeth of every calibre wind clockwise only.
+  const acts = position === 0 ? 'clockwise' : quickCorrection;
+  return acts !== 'both' && acts !== (turns > 0 ? 'clockwise' : 'anticlockwise');
 }
 
 /** Row of the specification card; `value` is shown as it is. */

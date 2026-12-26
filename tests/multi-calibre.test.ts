@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CALIBRES, calibreEntry, calibreFromSearch, DEFAULT_CALIBRE } from '../src/calibres/registry';
-import type { ChronoLogicalState, LessonSpec, PusherId } from '../src/calibres/types';
+import { crownTurnsFreely, type ChronoLogicalState, type LessonSpec, type PusherId } from '../src/calibres/types';
 import { gearTrain } from '../src/data';
 import { t, setCalibreTexts, setLang } from '../src/i18n';
 import { TourController } from '../src/interaction/TourController';
@@ -34,7 +34,7 @@ describe('NH35A definition', () => {
   });
   it('has date and Magic Lever, no chronograph and no day', async () => {
     const def = await calibreEntry('nh35a').load();
-    expect(def.capabilities).toEqual({ chronograph: false, dayDisplay: false, automaticWinding: 'both', assembly: true });
+    expect(def.capabilities).toEqual({ chronograph: false, dayDisplay: false, automaticWinding: 'both', quickCorrection: 'anticlockwise', assembly: true });
     const e = def.createEngine();
     expect(e.chronograph).toBeUndefined();
     expect(e.weekday).toBeUndefined();
@@ -164,5 +164,25 @@ describe('directions of the crown', () => {
       expect(/forward/.test(said('crown.2.note', clockwise)), 'hands').toBe(effect(2, clockwise) > 60);
     }
     setCalibreTexts({}, {});
+  });
+  it.each(CALIBRES.map((c) => [c.meta.id, c] as const))('give the free-crown notice exactly when nothing is wound or corrected on %s', async (_, entry) => {
+    const def = await entry.load();
+    for (const position of [0, 1] as const) {
+      for (const turns of [1, -1]) {
+        const e = def.createEngine();
+        e.setHandTime(10 * 3600);
+        e.energy.energy = 0.3;
+        e.setCrown(position);
+        for (let i = 0; i < 120; i++) e.update(1 / 60);
+        const before = { turns: e.energy.turns, date: e.calendar.date, weekday: e.weekday };
+        // As App.turnCrown: clockwise from outside is negative for the engine.
+        e.turnCrown(-turns * 2 * Math.PI);
+        for (let i = 0; i < 600; i++) e.update(1 / 60);
+        expect(e.pendingCrown, 'crown turn completed').toBeCloseTo(0, 9);
+        const acted = e.energy.turns - before.turns > 0.01 || e.calendar.date !== before.date || e.weekday !== before.weekday;
+        const where = `position ${position}, ${turns > 0 ? 'clockwise' : 'anticlockwise'}`;
+        expect(crownTurnsFreely(def.capabilities, position, turns), where).toBe(!acted);
+      }
+    }
   });
 });

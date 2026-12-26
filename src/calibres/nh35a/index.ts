@@ -38,7 +38,7 @@ const lessons: readonly LessonSpec[] = [
 /** The TMI NH35A: adapts the modules of src/data, src/simulation and src/movement to the calibre contract. */
 export const nh35a: CalibreDefinition = {
   meta: nh35aMeta,
-  capabilities: { chronograph: false, dayDisplay: false, automaticWinding: 'both', assembly: true },
+  capabilities: { chronograph: false, dayDisplay: false, automaticWinding: 'both', quickCorrection: 'anticlockwise', assembly: true },
   components,
   sources,
   assembly,
