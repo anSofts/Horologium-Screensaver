@@ -1,22 +1,15 @@
 import type { CalibreEngine } from '../../types';
 import { CalendarModel } from '../../../simulation/CalendarModel';
 import { EnergyModel } from '../../../simulation/EnergyModel';
-import { EscapementStateMachine, type EscapementSample } from '../../../simulation/EscapementStateMachine';
+import { EscapementStateMachine } from '../../../simulation/EscapementStateMachine';
 import { GearGraph } from '../../../simulation/GearGraph';
-import { createState, type CrownPosition } from '../../../simulation/MovementState';
-import { RotorModel } from '../../../simulation/RotorModel';
-import { SimulationClock, type WallTime } from '../../../simulation/SimulationClock';
+import { createState } from '../../../simulation/MovementState';
+import type { WallTime } from '../../../simulation/SimulationClock';
+import { DAY, mod, TAU, WatchEngine } from '../../common/WatchEngine';
 import { AXES, DOCUMENTED, ESCAPEMENT, GEARS, MESHES, SWITCHED, type AxisId } from '../data/layout';
 import { Chronograph } from './Chronograph';
 import type { Eta7750State } from './state';
 
-const TAU = Math.PI * 2;
-const DAY = 86400;
-/** 10:08:00 on day 0. */
-const START_TIME = 10 * 3600 + 8 * 60;
-const VISUAL_LIMIT = 2;
-/** Beyond this lag the hands are set again instead of running to catch up, seconds. */
-const MAX_LAG = 2;
 /** Declared estimates: ETA publishes neither the total number of winding turns nor the stem travel. */
 const REST_TURNS = 2;
 const STEM_STROKE = 0.4;
@@ -27,7 +20,6 @@ const CORRECTIONS_PER_TURN = 4;
 const TRAIN = ['barrelDrum', 'great', 'third', 'seconds', 'oscillating', 'hourClutch'] as const;
 const MOTION = ['minuteWheel', 'hour', 'interDate', 'dateWheel', 'dayWheel', 'settingWheel'] as const;
 const WINDING = ['ratchetDriver', 'reduction', 'reverserPinion', 'crownWheel', 'windingPinion'] as const;
-const mod = (v: number, n: number): number => ((v % n) + n) % n;
 
 /**
  * Kinematic engine of the ETA/Valjoux 7750. The going train runs from the escapement; the civil time,
@@ -35,9 +27,8 @@ const mod = (v: number, n: number): number => ((v % n) + n) % n;
  * rotation that the seconds wheel really makes while running: setting the hands, following the clock of
  * the device or correcting the calendar never reach it.
  */
-export class Eta7750Engine implements CalibreEngine {
+export class Eta7750Engine extends WatchEngine implements CalibreEngine {
   readonly graph = new GearGraph({ gears: GEARS, meshes: MESHES, axis: (n) => AXES[n as AxisId] });
-  readonly clock = new SimulationClock();
   readonly escapement = new EscapementStateMachine({
     ...ESCAPEMENT, vph: DOCUMENTED.vph, escape: AXES.escape, pallet: AXES.pallet, balance: AXES.balance,
   });
@@ -45,7 +36,6 @@ export class Eta7750Engine implements CalibreEngine {
     powerReserveHours: DOCUMENTED.powerReserveHours, barrelHoursPerTurn: DOCUMENTED.barrelHoursPerTurn,
     ratchetTurnsToFull: DOCUMENTED.powerReserveHours / DOCUMENTED.barrelHoursPerTurn + REST_TURNS,
   });
-  readonly rotor = new RotorModel();
   readonly calendar = new CalendarModel(31);
   readonly days = new CalendarModel(7);
   readonly chronograph = new Chronograph();
@@ -53,27 +43,8 @@ export class Eta7750Engine implements CalibreEngine {
     ...createState(), chrono: this.chronograph.pose, readout: this.chronograph.readout, dayIndex: 0, dayFraction: 0, rockingBar: 0, corrector: 0,
   };
 
-  /** Escapement time: advances only while the balance oscillates. */
-  time = 0;
-  private startTime = START_TIME;
-  private settingOffset = 0;
-  private alignment = 0;
-  private crownAngle = 0;
-  private crownQueue = 0;
-  private slidingAngle = 0;
-  private settingAngle = 0;
   private correctorAngle = 0;
-  /** Barrel arbor and everything geared to it, radians, + = winding. */
-  private ratchet = 0;
-  private visualTime = 0;
-  private stepTarget: number | null = null;
-  private position: CrownPosition = 0;
-  private slipTimer = 0;
-  /** True when the previous frame already followed the clock of the device. */
-  private following = false;
   private readonly pose = { stem: 0, clutch: 0, lever: 0, stop: 0, bar: 0 };
-  private readonly sample: EscapementSample = { phase: 'lockEntry', balance: 0, fork: 0, wheel: 0, beat: 0 };
-  private readonly visual: EscapementSample = { phase: 'lockEntry', balance: 0, fork: 0, wheel: 0, beat: 0 };
   private readonly ratio: Record<string, number> = {};
   /** Hand seconds per radian of the escape wheel. */
   private readonly handPerWheel: number;
@@ -81,6 +52,7 @@ export class Eta7750Engine implements CalibreEngine {
   private readonly cannonToDriving: number;
 
   constructor() {
+    super();
     const g = this.graph;
     for (const id of TRAIN) this.ratio[id] = g.requireRatio('escape', id);
     for (const id of MOTION) this.ratio[id] = g.requireRatio('cannon', id);
@@ -92,41 +64,13 @@ export class Eta7750Engine implements CalibreEngine {
     this.reset();
   }
 
-  get stepping(): boolean {
-    return this.stepTarget !== null;
-  }
-  get pendingCrown(): number {
-    return this.crownQueue;
-  }
   get weekday(): number {
     return this.days.index;
   }
 
-  amplitude(): number {
-    return this.escapement.amplitude * this.energy.amplitudeFactor();
-  }
-
   reset(): void {
-    this.time = 0;
-    this.startTime = START_TIME;
-    this.settingOffset = 0;
-    this.alignment = 0;
-    this.crownAngle = 0;
-    this.crownQueue = 0;
-    this.slidingAngle = 0;
-    this.settingAngle = 0;
+    this.resetCommon();
     this.correctorAngle = 0;
-    this.ratchet = 0;
-    this.visualTime = 0;
-    this.stepTarget = null;
-    this.following = false;
-    this.position = 0;
-    this.rotor.mode = 'off';
-    this.rotor.angle = -Math.PI / 2;
-    this.rotor.velocity = 0;
-    this.energy.energy = 0.8;
-    this.energy.slipTurns = 0;
-    this.clock.running = true;
     this.calendar.reset(0, this.startTime);
     this.days.reset(0, this.startTime);
     this.chronograph.reset();
@@ -134,109 +78,25 @@ export class Eta7750Engine implements CalibreEngine {
     this.write();
   }
 
-  setCrown(p: CrownPosition): void {
-    if (p === this.position) return;
-    this.following = false;
-    if (this.position === 2) this.alignMinutes();
-    this.position = p;
-    this.crownQueue = 0;
-    this.stepTarget = null;
-  }
-
-  turnCrown(radians: number): void {
-    this.crownQueue += radians;
-  }
-
-  /** Sets the hands directly, keeping date and day. The chronograph is not concerned. */
-  setHandTime(seconds: number, dateIndex = this.calendar.index, dayIndex = this.days.index): void {
-    this.alignment = 0;
-    this.following = false;
-    const whole = Math.round(seconds / 60) * 60;
-    this.settingOffset = whole - this.startTime - Math.floor(this.time / 60) * 60;
-    this.write();
+  /** Sets the hands directly, keeping date and day unless they are given. The chronograph is not concerned. */
+  override setHandTime(seconds: number, dateIndex = this.calendar.index, dayIndex = this.days.index): void {
+    super.setHandTime(seconds);
     this.calendar.reset(dateIndex, this.state.handTime);
     this.days.reset(dayIndex, this.state.handTime);
     this.write();
   }
 
-  stepPhase(): void {
-    if (this.position === 2 || this.energy.energy <= 0) return;
-    this.clock.running = false;
-    this.stepTarget = this.escapement.nextPhaseTime(this.stepTarget ?? this.time, this.amplitude());
+  protected setCalendar(handTime: number, wall?: WallTime): void {
+    this.calendar.reset(wall ? wall.date - 1 : this.calendar.index, handTime);
+    this.days.reset(wall?.weekday ?? this.days.index, handTime);
   }
 
-  /** Sets hands, small seconds, date and day to the civil time. The chronograph keeps its state and its time. */
-  setWallTime(wall: WallTime): void {
-    this.alignment = 0;
-    this.stepTarget = null;
-    this.time += mod(wall.seconds - mod(this.time, 60), 60);
-    this.settingOffset = Math.round((wall.seconds - this.time) / 60) * 60 - this.startTime;
-    this.calendar.reset(wall.date - 1, wall.seconds);
-    this.days.reset(wall.weekday ?? this.days.index, wall.seconds);
-    this.write();
+  /** Levers obey the global pause and slow motion; above normal speed they keep their own pace. */
+  protected override leverTime(real: number): number {
+    return this.clock.running ? real * Math.min(1, this.clock.speed) * this.chronograph.leverSpeed : 0;
   }
-
-  update(realSeconds: number, wall?: WallTime): void {
-    const real = Math.min(Math.max(realSeconds, 0), this.clock.maxFrame);
-    // The global pause also holds the rotor, except while it is turned by hand.
-    if (this.clock.running || this.rotor.mode === 'manual') this.moveRotor(this.rotor.step(real));
-    if (this.crownQueue !== 0) {
-      const max = 9 * real;
-      const d = Math.max(-max, Math.min(max, this.crownQueue));
-      this.crownQueue = Math.abs(this.crownQueue - d) < 1e-9 ? 0 : this.crownQueue - d;
-      this.applyCrown(d);
-    }
-    // Levers obey the global pause and slow motion; above normal speed they keep their own pace.
-    const levers = this.clock.running ? real * Math.min(1, this.clock.speed) * this.chronograph.leverSpeed : 0;
-    const follows = wall !== undefined && this.stepTarget === null && this.clock.running && this.clock.speed === 1 && this.position !== 2 && this.energy.energy > 0;
-    let simulated = 0;
-    if (this.stepTarget !== null) {
-      simulated = Math.min(this.stepTarget - this.time, real * 0.018);
-    } else if (follows && wall) {
-      const lag = wall.seconds - (this.startTime + this.settingOffset + this.time);
-      const gap = lag - Math.round(lag / DAY) * DAY;
-      if (this.following && gap > MAX_LAG) {
-        // The page was suspended: a real watch, and its chronograph, would have kept running meanwhile.
-        this.advance(gap, levers);
-        if (this.calendar.date !== wall.date) this.setWallTime(wall);
-        simulated = NaN;
-      } else if (Math.abs(this.alignment) > 0 || gap < -0.05 || gap > MAX_LAG) {
-        this.setWallTime(wall);
-        // The hands were set, but the movement kept running during this frame.
-        this.advance(0, levers, real);
-        simulated = NaN;
-      } else simulated = gap;
-    } else {
-      simulated = this.clock.tick(real);
-    }
-    if (!Number.isNaN(simulated)) this.advance(simulated, levers);
-    this.following = follows;
-    if (this.stepTarget !== null && this.stepTarget - this.time < 1e-9) this.stepTarget = null;
-    if (this.clock.running) this.visualTime += real;
-    this.ease(1 - Math.exp(-real * 9));
-    this.slipTimer = Math.max(0, this.slipTimer - real);
-    this.write();
-  }
-
-  /**
-   * Runs the train by simulated seconds while the levers move by `leverTime`. `chronoOnly` is running
-   * time that the civil display has already taken from the clock of the device.
-   */
-  advance(simulated: number, leverTime = 0, chronoOnly = 0): void {
-    const wanted = Math.max(0, simulated) + chronoOnly;
-    let ran = 0;
-    if (wanted > 0 && this.position !== 2) {
-      ran = this.energy.consume(wanted);
-      if (chronoOnly === 0) this.time += ran;
-      if (this.energy.energy <= 0) {
-        // The balance comes to rest at its dead point.
-        const bps = this.escapement.beatsPerSecond;
-        this.time = Math.round(this.time * bps) / bps;
-        this.stepTarget = null;
-      }
-    }
-    this.chronograph.advance(leverTime, ran);
-    this.write();
+  protected override ranFor(seconds: number, leverTime: number): void {
+    this.chronograph.advance(leverTime, seconds);
   }
 
   /** Applies a crown rotation immediately; negative = clockwise seen from outside. */
@@ -268,12 +128,6 @@ export class Eta7750Engine implements CalibreEngine {
     if (delta > 0) this.wind((delta * this.rotorToReverser) / this.ratio.reverserPinion);
   }
 
-  turnRotor(delta: number): void {
-    this.rotor.angle += delta;
-    this.moveRotor(delta);
-    this.write();
-  }
-
   turnsPerHour(arbor: string): number | null {
     const s = this.state;
     if (['balance', 'fork', 'rotor', 'reverserGear', 'stem'].includes(arbor)) return null;
@@ -298,43 +152,16 @@ export class Eta7750Engine implements CalibreEngine {
     return h >= DOCUMENTED.noQuickSetFrom || h < DOCUMENTED.noQuickSetTo;
   }
 
-  private wind(arbor: number): void {
-    if (arbor <= 0) return;
-    this.ratchet += arbor;
-    if (this.energy.wind(arbor / TAU) > 0) this.slipTimer = 0.6;
-  }
-
-  /** Pushing the crown in: the minute hand settles on the minute the small seconds hand is showing. */
-  private alignMinutes(): void {
-    const gap = mod(this.time, 60) - mod(this.state.handTime, 60);
-    this.alignment = gap - Math.round(gap / 60) * 60;
-  }
-
-  private ease(k: number): void {
-    const step = Math.abs(this.alignment) < 1e-3 ? this.alignment : this.alignment * k;
-    this.alignment -= step;
-    this.settingOffset += step;
+  protected easeLevers(k: number): void {
     const p = this.position;
     const target = { stem: p * STEM_STROKE, clutch: p === 0 ? 0 : p === 1 ? -0.45 : -0.6, lever: p / 2, stop: p === 2 ? 1 : 0, bar: p === 0 ? 0 : p === 1 ? -1 : 1 };
     for (const key of ['stem', 'clutch', 'lever', 'stop', 'bar'] as const) this.pose[key] += (target[key] - this.pose[key]) * k;
   }
 
-  private write(): void {
+  protected write(): void {
     const s = this.state;
     const a = s.angles;
-    const now = this.escapement.sample(this.time, this.amplitude(), this.sample);
-    const W = now.wheel;
-    s.running = this.energy.energy > 0 && this.position !== 2 && (this.clock.running || this.stepTarget !== null);
-    s.hacked = this.position === 2;
-    s.aliased = s.running && this.clock.speed > VISUAL_LIMIT;
-    const shown = s.aliased ? this.escapement.sample(this.visualTime, this.amplitude(), this.visual) : now;
-    s.phase = now.phase;
-    s.beat = now.beat;
-    s.balance = shown.balance;
-    s.fork = shown.fork;
-    a.balance = s.balance;
-    a.fork = s.fork;
-
+    const W = this.writeEscapement();
     s.handTime = this.startTime + W * this.handPerWheel + this.settingOffset;
     this.calendar.follow(s.handTime);
     this.days.follow(s.handTime);
