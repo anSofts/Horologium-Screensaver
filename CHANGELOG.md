@@ -4,7 +4,9 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.0.0] - 2026-12-26
+
+Second calibre, the ETA Valjoux 7750, and multi-calibre architecture. The maintainer approved the mechanics of the 7750 on 26 December 2026.
 
 ### Added
 
@@ -39,4 +41,5 @@ First public release, with the TMI NH35A calibre.
 - Kinematic, geometric and structural tests.
 - Documentation in English and Italian.
 
+[2.0.0]: https://github.com/anSofts/horologium/releases/tag/v2.0.0
 [1.0.0]: https://github.com/anSofts/horologium/releases/tag/v1.0.0

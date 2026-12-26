@@ -14,10 +14,10 @@ Un simulatore 3D interattivo di orologi meccanici, eseguito nel browser e realiz
 
 L'applicazione mostra due calibri, in inglese (predefinito) e in italiano. Si scelgono dal titolo in alto:
 
-| Calibro | Tipo | Stato |
+| Calibro | Tipo | Disponibile da |
 | --- | --- | --- |
-| **TMI NH35A** | Automatico con data | Pubblicato nella versione 1.0.0 |
-| **ETA Valjoux 7750** | Cronografo automatico con giorno e data | Nel branch `feature/eta-valjoux-7750`, in attesa della validazione meccanica del responsabile. Non è nella versione 1.0.0 |
+| **TMI NH35A** | Automatico con data | Versione 1.0.0 |
+| **ETA Valjoux 7750** | Cronografo automatico con giorno e data | Versione 2.0.0 |
 
 Un collegamento può aprire direttamente un calibro: `?calibre=eta7750`. Senza parametro si apre l'NH35A, come prima.
 
@@ -221,7 +221,7 @@ I documenti sono collegati, non ridistribuiti. Note tecniche dettagliate:
 
 La roadmap è indicativa, senza date né impegni.
 
-- Validazione meccanica e pubblicazione dell'ETA Valjoux 7750
+- Rifinitura del 7750: i contatti delle leve ancora elencati nella sua documentazione
 - ETA 2824-2
 - Unitas 6497
 - Altre dimostrazioni didattiche

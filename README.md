@@ -14,10 +14,10 @@ An interactive, browser-based 3D mechanical watch simulator built with Three.js,
 
 The application shows two calibres, in English (default) and Italian. Choose one from the title in the header:
 
-| Calibre | Type | Status |
+| Calibre | Type | Available since |
 | --- | --- | --- |
-| **TMI NH35A** | Automatic with date | Released in version 1.0.0 |
-| **ETA Valjoux 7750** | Automatic day-date chronograph | On the branch `feature/eta-valjoux-7750`, awaiting the maintainer's mechanical validation. Not in version 1.0.0 |
+| **TMI NH35A** | Automatic with date | Version 1.0.0 |
+| **ETA Valjoux 7750** | Automatic day-date chronograph | Version 2.0.0 |
 
 A link can open a calibre directly: `?calibre=eta7750`. Without the parameter the NH35A opens, as before.
 
@@ -221,7 +221,7 @@ The documents are linked, not redistributed. Detailed technical notes:
 
 The roadmap is indicative, with no dates or commitments.
 
-- Mechanical validation and release of the ETA Valjoux 7750
+- Refinement of the 7750: the remaining lever contacts listed in its documentation
 - ETA 2824-2
 - Unitas 6497
 - More educational demonstrations

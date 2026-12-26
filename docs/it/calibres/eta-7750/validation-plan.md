@@ -4,6 +4,8 @@
 
 Non è un documento ufficiale ETA o Swatch Group. Questa pagina riporta il piano e il suo stato attuale. I test superati mostrano che il modello concorda con i propri dati e con le fonti. Non mostrano che sia identico a un movimento reale. **La validazione meccanica finale spetta al responsabile del progetto.**
 
+**Il responsabile del progetto ha approvato la meccanica del modello il 26 dicembre 2026**, per la versione 2.0.0. L'approvazione è stata data nel complesso; la lista qui sotto resta disponibile per verifiche successive.
+
 Stato al 26 dicembre 2026: su una copia pulita del branch, `npm test` ha eseguito **187 test in 18 file, tutti superati**, e `npm run build`, che comprende il controllo dei tipi, è riuscito.
 
 | Gruppo | File | Test |
