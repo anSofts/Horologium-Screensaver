@@ -178,7 +178,8 @@ export class Eta7750Engine implements CalibreEngine {
 
   update(realSeconds: number, wall?: WallTime): void {
     const real = Math.min(Math.max(realSeconds, 0), this.clock.maxFrame);
-    this.moveRotor(this.rotor.step(real));
+    // The global pause also holds the rotor, except while it is turned by hand.
+    if (this.clock.running || this.rotor.mode === 'manual') this.moveRotor(this.rotor.step(real));
     if (this.crownQueue !== 0) {
       const max = 9 * real;
       const d = Math.max(-max, Math.min(max, this.crownQueue));

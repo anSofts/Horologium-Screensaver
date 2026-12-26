@@ -7,7 +7,7 @@ Not an official ETA or Swatch Group document. The list follows the spare parts l
 - **No.**: historic part number, 7750 column of S5 p.2-5. The link between position and number was checked against S3 p.3-5, which prints both.
 - **Qty**: S1 prints a quantity only for position 1-1 and for the screws. For the other parts, one is implied.
 - **Page**: exploded view in S1.
-- **Model id**: planned name of the part in the 3-D model. The names were aligned with `data/modes.ts` on 26 December 2026 where that file uses them; the others are proposals. The final names are those in `src/calibres/eta7750/data/components.ts`.
+- **Model id**: name of the part in `src/calibres/eta7750/data/components.ts`, which registers 152 parts.
 - English and French names follow S1, with small corrections. Italian names in the Italian version follow S3.
 
 ## Parts
@@ -15,7 +15,7 @@ Not an official ETA or Swatch Group document. The list follows the spare parts l
 | Pos. | English | Italian | French | No. | Qty | Subsystem | Page | Model id |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Main plate, assembled | Platina, montata | Platine, montée | 100 | 1 | frame | 6 | `mainPlate` |
-| 1-1 | Dial fastener | Fermaquadrante | Fixateur de cadran | 144 | 2 | frame | 6 | `dialFastener` |
+| 1-1 | Dial fastener | Fermaquadrante | Fixateur de cadran | 144 | 2 | frame | 6 | `dialFastener1`, `dialFastener2` |
 | 1-2 | Lower jewelled shock absorber (Incabloc) | Ammortizzatore inferiore con pietra (Incabloc) | Amortisseur empierré de balancier, dessous | 3025 | 1 | balance | 6 | `lowerShock` |
 | 2 | Winding pinion | Pignone di carica | Pignon de remontoir | 410 | 1 | keyless works | 6 | `windingPinion` |
 | 3 | Sliding pinion | Pignone scorrevole | Pignon coulant | 407 | 1 | keyless works | 6 | `slidingPinion` |
@@ -69,7 +69,7 @@ Not an official ETA or Swatch Group document. The list follows the spare parts l
 | 42 | Hammer, assembled | Martello, montato | Marteau, monté | 8220 | 1 | chronograph | 20 | `hammer`, `swingHammer` |
 | 43 | Reversing wheel | Ruota d'inversione | Roue d'inversion | 1535 (c) | 1 | automatic winding | 20 | `reverserWheel` |
 | 44 | Automatic device bridge, jewelled | Ponte del dispositivo automatico, con pietre | Pont du dispositif automatique, empierré | 1142 | 1 | frame | 20 | `autoBridge` |
-| 44-1 | Screw-foot, assembled | Piede con vite, montato | Pied-vis, monté | - (d) | 1 | frame | 20 | `autoBridgeFoot` |
+| 44-1 | Screw-foot, assembled | Piede con vite, montato | Pied-vis, monté | - (d) | 1 | frame | 20 | (not modelled) |
 | 45 | Hammer spring | Molla del martello | Ressort de marteau | 8350 | 1 | chronograph | 22 | `hammerSpring` |
 | 46 | Minute counter jumper | Scatto del contatore dei minuti | Sautoir du compteur de minutes | 8270 | 1 | minute counter | 22 | `minuteJumper` |
 | 47 | Clutch spring | Molla dell'innesto | Ressort d'embrayage | 8320 | 1 | chronograph | 22 | `clutchSpring` |
@@ -98,7 +98,7 @@ Not an official ETA or Swatch Group document. The list follows the spare parts l
 | 67 | Double corrector | Correttore doppio | Correcteur double | 2569 | 1 | calendar | 32 | `doubleCorrector` |
 | 68 | Date indicator maintaining plate | Placca di guardia dell'indicatore della data | Plaque de maintien de l'indicateur de quantième | 2535 | 1 | calendar | 32 | `dateMaintainingPlate` |
 | 69 | Day indicator, assembled | Indicatore dei giorni, montato | Indicateur du jour, monté | 2561/1 | 1 | calendar | 32 | `dayDisc` |
-| 70 | Indicator distance piece | Spessore dell'indicatore | Entretoise de l'indicateur | 2753 | 1 | calendar | 4 (list only) | `dayDiscSpacer` |
+| 70 | Indicator distance piece | Spessore dell'indicatore | Entretoise de l'indicateur | 2753 | 1 | calendar | 4 (list only) | (not modelled) |
 
 Notes on the numbers:
 
@@ -106,30 +106,30 @@ Notes on the numbers:
 - (b) In S5 the regulator is one item in two pieces, 303/5. S3 prints 307 and 300.
 - (c) S3 prints 8140 for the assembled operating lever and 1488 for the reversing wheel.
 - (d) No number in the 7750 column of S5. S3 prints 1496 for 44-1 and 1143 for 48-1.
-- (e) Uncertain. S3 prints 2556 at position 54 and 2560 at position 55, with the same name. In S5, 2556 drives the date and 2560 drives the day. S1 names position 55 as the date wheel, which would be 2556. The model ids follow the names in S1.
+- (e) Uncertain. S3 prints 2556 at position 54 and 2560 at position 55, with the same name. In S5, 2556 drives the date and 2560 drives the day. S1 names position 55 as the date wheel, which would be 2556. The model follows the names in S1 and the functions in S5: date wheel 55 = 2556, day wheel 54 = 2560.
 - (f) S3 repeats 8670 at positions 57 and 58, because ETA sells the two levers as one set. S5 lists the hour hammer separately as 8680.
 
 ## Screws
 
-| Pos. | Fixes | Qty | No. | Page |
-| --- | --- | --- | --- | --- |
-| 900 | Oscillating weight (48) | 1 | 51143 | 24 |
-| 901 | Chronograph cam (29) | 1 | 58171 | 16 |
-| 901 | Operating lever (36) | 1 | 58139 | 18 |
-| 902 | Yoke spring (7) | 1 | 5440 | 8 |
-| 902 | Crown wheel core (22) | 2 | 5423 | 12 |
-| 902 | Ratchet wheel (23) | 1 | 5415 | 12 |
-| 902 | Calendar platform (61) | 3 | 52551 | 28 |
-| 903 | Barrel bridge (18) | 3 | 5106 | 10 |
-| 903 | Pallet bridge (25) | 2 | 5125 | 14 |
-| 903 | Lock (33) | 1 | 58200 | 16 |
-| 903 | Chronograph bridge (34) | 2 | 58500 | 18 |
-| 903 | Automatic device bridge (44) | 3 | 51142 | 20 |
-| 903 | Minute counter jumper (46) | 1 | 58270 | 22 |
-| 904 | Balance bridge (27) | 1 | 5121 | 14 |
-| 905 | Date jumper plate (66) | 2 (g) | 52595 | 30 |
-| 905 | Date indicator plate (68) | 1 (g) | 52535 | 32 |
-| 906 | Setting lever jumper (11) | 2 | 5445 | 8 |
+| Pos. | Fixes | Qty | No. | Page | Model id |
+| --- | --- | --- | --- | --- | --- |
+| 900 | Oscillating weight (48) | 1 | 51143 | 24 | `rotorScrew` |
+| 901 | Chronograph cam (29) | 1 | 58171 | 16 | `camScrew` |
+| 901 | Operating lever (36) | 1 | 58139 | 18 | `operatingLeverScrew` |
+| 902 | Yoke spring (7) | 1 | 5440 | 8 | `yokeSpringScrew` |
+| 902 | Crown wheel core (22) | 2 | 5423 | 12 | `crownWheelCoreScrew1, 2` |
+| 902 | Ratchet wheel (23) | 1 | 5415 | 12 | `ratchetScrew` |
+| 902 | Calendar platform (61) | 3 | 52551 | 28 | `calendarPlateScrew1, 2, 3` |
+| 903 | Barrel bridge (18) | 3 | 5106 | 10 | `barrelBridgeScrew1, 2, 3` |
+| 903 | Pallet bridge (25) | 2 | 5125 | 14 | `palletBridgeScrew1, 2` |
+| 903 | Lock (33) | 1 | 58200 | 16 | `brakeScrew` |
+| 903 | Chronograph bridge (34) | 2 | 58500 | 18 | `chronoBridgeScrew1, 2` |
+| 903 | Automatic device bridge (44) | 3 | 51142 | 20 | `autoBridgeScrew1, 2, 3` |
+| 903 | Minute counter jumper (46) | 1 | 58270 | 22 | `minuteJumperScrew` |
+| 904 | Balance bridge (27) | 1 | 5121 | 14 | `balanceBridgeScrew` |
+| 905 | Date jumper plate (66) | 2 (g) | 52595 | 30 | `jumperPlateScrew1, 2` |
+| 905 | Date indicator plate (68) | 1 (g) | 52535 | 32 | `dateMaintainingPlateScrew` |
+| 906 | Setting lever jumper (11) | 2 | 5445 | 8 | `settingLeverJumperScrew1, 2` |
 
 Total: 28 screws. (g) The list in S1 p.4 prints one screw for plate 66 and two for plate 68. The exploded views on p.30 and p.32 show the opposite, and so does S5 p.5. The model follows the exploded views.
 
@@ -137,12 +137,12 @@ Total: 28 screws. (g) The list in S1 p.4 prints one screw for plate 66 and two f
 
 These parts exist inside the assemblies above. S1 does not list them separately.
 
-| Part | No. (S5) | Inside | Planned model id |
+| Part | No. (S5) | Inside | Model id |
 | --- | --- | --- | --- |
 | barrel drum and cover | 182 | 12 | `barrelDrum`, `barrelLid` |
 | barrel arbor | 195 | 12 | `barrelArbor` |
 | mainspring with sliding attachment | 771 | 12 | `mainspring` |
-| pallet staff | 714 | 24 | `palletStaff` |
+| pallet staff | 714 | 24 | (in palletFork) |
 | balance staff | 728 | 26 | `balanceStaff` |
 | double roller | 730 | 26 | `rollerTable` |
 | reset lever (lower pusher), 31 in S6 | - | 18 | `resetLever` |
@@ -150,4 +150,19 @@ These parts exist inside the assemblies above. S1 does not list them separately.
 | double self-aligning hammer, 8 in S6 | - | 42 | `swingHammer` |
 | centre tube | 161 | 1 | `centreTube` |
 
-The reset lever has no position in S1. The drawings of the barrel bridge (S1 p.11, S2 p.6) show it mounted on that bridge. The two casing clamps (166) and their screws (5166) of S5 are not in the list of S1 and are not modelled.
+The reset lever has no position in S1 and no number in S5, so its code in the model is empty. The drawings of the barrel bridge (S1 p.11, S2 p.6) show it mounted on that bridge.
+
+Other registered parts without a position: `palletStoneEntry`, `palletStoneExit`, `impulseJewel`, `hairspring`, `stud` (inside 24 and 26), and 17 jewel parts named `jewel...`. Together with the jewels inside other parts they make the 25 jewels of ETA; their distribution is reconstructed.
+
+Ten parts are for demonstration and do not belong to the supplied movement: `dial`, six hands (`hourHand`, `minuteHand`, `smallSecondHand`, `chronoSecondHand`, `minuteCounterHand`, `hourCounterHand`), `crown`, `pusherStart` and `pusherReset`.
+
+## Declared exclusions
+
+| Pos. | Part | Reason |
+| --- | --- | --- |
+| 27, 48 | assembled balance bridge, assembled oscillating weight | not separate parts; their components are modelled |
+| 44-1 | screw-foot of the automatic device bridge | not modelled; it does not affect the working of the mechanism |
+| 70 | indicator distance piece | not modelled; S1 lists it without showing where it goes |
+| 166, 5166 (S5) | casing clamps and their screws | not in the list of S1 |
+
+Every other position of S1 p.3-5 has at least one part. This was checked by comparing the positions written in `components.ts` with the list.

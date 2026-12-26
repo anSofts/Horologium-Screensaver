@@ -24,7 +24,10 @@ Non è un documento ufficiale ETA o Swatch Group. Questa pagina elenca ciò che 
 | Livelli interni non elencati nella pagina della geometria | vedi `layout.ts` | ordine da S6 fig. 4; spessori scelti per lasciare gioco |
 | Sfere dei contatori, 0,7 mm sopra l'appoggio del quadrante | 0,7 mm | stampato in Z0048782, ma da un piano senza nome |
 | Contorni delle leve | da S6 | i contorni attuali non sono quotati. Si usano le forme del 1973-1975 |
-| Disco del contatore delle ore | vedi il punto aperto nella [pagina della geometria](geometry-reconstruction.md) | il pezzo attuale ha il bordo dentato |
+| Dito del contatore dei minuti | forma | S1 p.41 lo mostra solo in schema |
+| Bordi di lavoro di camma inferiore e invertitore | inviluppo calcolato | contorni del brevetto completati perché i contatti si chiudano |
+| Leva stop, bascula del rinvio, scatti del calendario | perni | non visibili o non misurabili |
+| Viti, cuscinetto | lunghezze; 7 sfere | non dichiarati |
 | Bilanciere | Ø 9,6 mm, 3 razze | proporzione a vista; nessun valore ETA |
 | Spirale, molla motrice | numero di spire e forma | solo illustrazione |
 | Cuori | raggi fra 0,5 e 2,2 mm, crescita lineare | S6 fig. 1 e fig. 5; profilo reale ignoto |
@@ -36,21 +39,25 @@ Non è un documento ufficiale ETA o Swatch Group. Questa pagina elenca ciò che 
 | --- | --- | --- |
 | Corsa del pulsante | 0,11 s pressione, 0,05 s tenuta, 0,13 s rilascio | durata plausibile di una pressione rapida |
 | Caduta del martello | 0,028 s | plausibile; nessuna fonte |
+| Caduta del freno | 0,04 s | abbastanza lunga da non toccare la ruota quando l'AVVIO attraversa la posizione centrale; nessuna fonte |
 | Passo della camma | 13,5° | misurato su S6 fig. 1-3 |
 | Ordine dei movimenti in una pressione | freno sollevato prima dell'innesto, freno a contatto dopo il disinnesto | serve a evitare conflitti; S6 dà le posizioni finali, non i tempi |
-| Inizio del passo dei minuti | 58,2 s; lo scatto lo completa poco prima di 60 s | S1 p.41 descrive dito e salto, non l'angolo |
+| Passo dei minuti | contatto 58,08 s, scatto da 59,90 s, fine 59,97 s | risolto dal dito e dalla ruota disegnati; la stima è la forma del dito |
+| Corsa del martello delle ore | inizia al 44 % della corsa del pulsante, poi una tabella | la prima parte segue il contatto con la sua leva; la fine è semplificata |
 | Angoli dello scappamento | sblocco 1,75°, impulso 8°, caduta 1,5° e altri | valori usuali di un'ancora svizzera; è documentata solo l'alzata di 49° |
 | Ampiezza | 285° | plausibile per un movimento carico |
 | Corsa dell'albero per scatto | 0,4 mm | non dichiarata |
 | Correzioni per giro di corona, posizione 2 | 4 | non dichiarate |
 | Verso in posizione 2 | orario data, antiorario giorno | solo S8 |
-| Cambio di giorno e data | lento, completato a mezzanotte nel modello | S1 parla di cambio lento ed esclude le 20:00-02:00; nessuna ora esatta |
+| Cambio di giorno e data | dalle 22:30 a mezzanotte, con un salto finale | S1 parla di cambio lento ed esclude le 20:00-02:00; nessuna ora esatta |
 | Giri di bariletto tenuti di riserva | 2 | scelta tecnica del modello di energia |
 
 ## Semplificazioni
 
 - Non si calcolano forze, attriti, coppie o ampiezza. Il cronografo non riduce l'ampiezza né la riserva di carica.
 - All'avvio il pignone oscillante ingrana sempre senza urti.
+- Quasi tutte le molle sono rigide. La molla delle ore non si flette, e restano piccole sovrapposizioni fra le leve non risolte per contatto. I valori sono nella [pagina della macchina a stati](chronograph-state-machine.md).
+- Il correttore doppio non raggiunge la stella dei giorni. Il giorno è corretto dal programma, non dal pezzo disegnato.
 - Gli eccentrici sono disegnati nella posizione nominale e non si possono regolare.
 - I rubini sono 25 nelle caratteristiche. S1 non ne elenca le posizioni, quindi la loro distribuzione è ricostruita.
 
@@ -90,8 +97,8 @@ Forte: più di un disegno ETA. Parziale: disegno ETA senza quote, o solo brevett
 | Calendario | Via libera con ricostruzione dichiarata | correttore e ora del cambio stimati |
 | Comando del cronografo | Via libera con ricostruzione dichiarata | forme dal brevetto, tempi stimati |
 | Contatore dei minuti | Via libera con ricostruzione dichiarata | angolo del dito stimato |
-| Contatore delle ore | Via libera con ricostruzione dichiarata | ordine di cuore e disco da correggere o dichiarare; bordo dentato da dichiarare se non è disegnato |
-| Interno della ruota d'inversione | **Stop** | mostrare solo la funzione: un verso carica, l'altro è libero |
+| Contatore delle ore | Via libera con ricostruzione dichiarata | condizione soddisfatta: disco, cuore e ruota a frizione sono nell'ordine delle fonti e il bordo è dentato. Martello e molla delle ore restano semplificati |
+| Interno della ruota d'inversione | **Stop** come ricostruzione | il modello mostra una corona a cricco semplificata con due cricchetti. Spiega solo la funzione: un verso carica, l'altro è libero |
 | Forze, coppie, ampiezza, marcia | **Stop** | non simulate e da non suggerire |
 | Lubrificazione e regolazione come procedura | **Stop** | fuori dallo scopo didattico; rinviare a ETA |
 

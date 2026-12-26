@@ -76,7 +76,7 @@ Hour counter   0.2 x 20/48                      = 1/12 turn/h     one in 12 h
 
 The great wheel does **not** turn once an hour. It turns in 50 minutes and sits off centre. The driving pinion, held by friction on its arbor, and the minute wheel bring the speed to one turn per hour on the cannon pinion.
 
-Minute counter: once per turn, a finger on the chronograph arbor moves the driving wheel by one tooth. The counter moves by 1/30 of a turn.
+Minute counter: once per turn, a finger on the chronograph arbor moves the driving wheel by one tooth. The counter moves by 1/30 of a turn. In the model the step is solved on the drawn outlines: the finger pushes from 58.08 s and the jumper finishes at 59.97 s. The motion of cam, levers and hearts is described in [chronograph-state-machine.md](chronograph-state-machine.md).
 
 Automatic winding: 36/28 x 11/54 x 10/65 x 7/50 = 0.00564. One ratchet turn needs about 177 rotor turns. Five of these eight numbers are estimates.
 
@@ -114,6 +114,6 @@ Two independent checks:
 
 - The teeth of the hidden pinions of the automatic winding, and the action of the one-way device inside the reversing wheel.
 - The angles of lock, drop and impulse of the escapement. Only the 49° lift angle is documented.
-- The exact moment of the day and date change inside the 20:00-02:00 window.
+- The exact moment of the day and date change. The model moves both discs from 22:30 to midnight; ETA only gives the 20:00-02:00 window.
 - The slip torque of the friction parts, the torque of the mainspring and the change of amplitude.
-- The number of dates per crown turn in position 2.
+- The number of dates per crown turn in position 2. The model uses 4.

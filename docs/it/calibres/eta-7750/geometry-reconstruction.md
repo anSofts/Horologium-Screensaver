@@ -111,9 +111,9 @@ La sezione non dichiara una scala. L'asse della ruota del cronografo, lungo 9,13
 | Ruota delle ore, disco dentato | 1,39-1,59 | 1,40-1,60 |
 | Calzante, denti | 1,64-2,09 | 1,65-2,10 |
 | Tubo centrale, estremità inferiore | 3,29 | 3,30 |
-| Ponte sotto la platina, vicino al centro | 3,69-4,72 | 3,70-4,73 |
+| Ponte vicino al centro | 3,69-4,72 | blocco del ponte 3,30-5,13, con incavi |
 | Ruota del cronografo | 5,60-5,80 | 5,60-5,81 |
-| Cuore del cronografo | 5,86-6,33 | 5,84-6,30 |
+| Cuore del cronografo | 5,86-6,33 | 5,84-6,28 |
 | Estremità inferiore dell'asse del cronografo | 6,74 | 6,74 |
 
 Due valori derivano dai numeri stampati: la ruota delle ore termina a 3,00 - 1,40 = 1,60 mm, il calzante a 4,05 - 1,95 = 2,10 mm.
@@ -132,17 +132,60 @@ La fig. 4 dà l'ordine dei pezzi, non lo spessore esatto. Dal quadrante al fonde
 
 Il disegno del pezzo in S1 p.28 dettaglio A mostra lo stesso ordine per il contatore delle ore: disco dentato verso il quadrante, cuore al centro, ruota a frizione verso il movimento.
 
-**Punto aperto.** Al momento della stesura, `layout.ts` mette il cuore (profondità 1,02-1,30) più vicino al quadrante del disco (1,32-1,42). È il contrario di entrambe le fonti. È stato segnalato e va corretto o dichiarato.
+### Livelli principali nel modello
 
-Tutti gli altri livelli sono stime che rispettano questo ordine e lasciano gioco fra le parti mobili.
+Profondità sotto l'appoggio del quadrante, da `layout.ts`. Tranne i pezzi della prima tabella, sono stime che rispettano l'ordine qui sopra.
+
+| Pezzo | Profondità, mm |
+| --- | --- |
+| Disco dei giorni / anello della data | 0,02-0,17 / 0,34-0,50 |
+| Tavola del calendario | 0-1,30 |
+| Ruote di giorno e data, dita | 1,05-1,25; 0,52-0,78 |
+| Contatore ore: disco, cuore, ruota a frizione | 1,03-1,13; 1,16-1,42; 1,60-1,95 |
+| Blocco ore / martello delle ore e suo comando | 1,02-1,14 / 1,17-1,40 |
+| Platina | 1,30-3,30 |
+| Grande mediana / suo pignone | 2,15-2,30 / 3,72-4,30 |
+| Mediana / suo pignone | 2,85-3,00 / 2,10-2,44 |
+| Ruota dei secondi / suo pignone | 2,50-2,62 / 2,70-3,10 |
+| Ruota di scappamento / suo pignone | 2,22-2,34 / 2,42-2,80 |
+| Ancora | 2,20-2,40 |
+| Bariletto | 2,42-4,50 |
+| Bilanciere / spirale | 3,20-3,75 / 3,95-4,20 |
+| Ponte del bariletto | 3,30-5,13 |
+| Rocchetto / ruota a corona | 4,85-5,10 / 4,70-5,20 |
+| Conduttrice / contatore dei minuti | 5,00-5,35 / 5,06-5,30 |
+| Leva di comando / invertitore | 5,24-5,50 / 5,52-5,80 |
+| Camma: inferiore, media, superiore | 5,42-5,82; 5,84-6,24; 6,26-6,50 |
+| Freno / leva d'innesto | 5,50-5,76 / 5,90-6,12 |
+| Molla del martello | 5,88-6,04 |
+| Doppio martello / martello | 5,90-6,24 / 6,28-6,48 |
+| Ponte del cronografo / ponte automatico | 5,15-5,85 / 6,78-7,02 |
+| Massa oscillante | 6,10-7,90 |
+
+Nel contatore delle ore il disco sta verso il quadrante, il cuore al centro e la ruota a frizione verso il movimento, come in entrambe le fonti. Il disco è disegnato con un bordo a denti fini. Le due leve seguono: il blocco lavora al livello del disco, il martello a quello del cuore.
 
 ## Leve
 
 Le leve del cronografo sono state digitalizzate a mano dalle fig. 1 e 5 del brevetto e poi spostate sugli assi misurati nei disegni ETA. I contorni sono quelli del 1973-1975. Le leve attuali di S1 p.17-23 hanno la stessa funzione e forme simili, ma non identiche. Per esempio, S1 p.39 mostra una molla d'innesto ripiegata, mentre il brevetto disegna una lama diritta.
 
+Il livello inferiore della camma e l'invertitore partono dai contorni del brevetto. Le due sedi, il naso e la fessura del disimpegno sono stati poi completati con l'inviluppo dei pezzi che vi lavorano, in modo che i contatti si chiudano sulle superfici disegnate. Questi due contorni sono quindi in parte calcolati.
+
+## Differenze note rispetto ai disegni ETA
+
+| Pezzo | Nel modello | Nelle fonti |
+| --- | --- | --- |
+| Grande mediana e pignone della mediana | la grande mediana gira fra platina e bariletto, quindi il pignone della mediana sta sul lato quadrante della sua ruota | S1 p.10-11 mostra il pignone sull'altro lato della ruota. Denti e velocità non cambiano |
+| Molla del martello | a 5,88-6,04 mm, sotto il martello | S1 p.22 la monta dopo il martello |
+| Ruota di scappamento | cinque razze | S1 p.11 ne disegna quattro |
+| Disco dei giorni | 7 nomi in inglese, stella a 7 punte | S1 p.32 e S2 p.7 disegnano 14 nomi |
+| Correttore doppio | disegnato, ma non raggiunge la stella dei giorni | il pezzo reale agisce su data e giorno |
+| Molla dell'innesto | forma da S1 p.39, posizione stimata | il brevetto disegna una lama diritta |
+
 ## Limiti
 
 - Nessuna forma è verificata. La posizione è nota entro circa 0,05 mm rispetto al disegno ed entro circa 0,1 mm in assoluto.
-- Profili dei denti, raccordi, smussi, teste delle viti e sedi dei rubini non sono misurati.
-- Spessori interni, forma delle molle a riposo e corse delle leve sono stimati.
+- I perni della leva stop, della bascula del rinvio e dei due scatti del calendario sono stimati.
+- Lunghezza delle viti, 7 sfere del cuscinetto e 12 spire della spirale sono stimate.
+- Profili dei denti, raccordi, smussi e sedi dei rubini non sono misurati.
+- Spessori interni e forma delle molle a riposo sono stimati. Quasi tutte le molle non si flettono, vedi [ipotesi](assumptions.md).
 - Le tre posizioni della camma distano 13,5° nel modello. Il valore è stato misurato sulle figure del brevetto.

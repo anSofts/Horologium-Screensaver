@@ -2,7 +2,7 @@
 
 **English** | [Italiano](../../it/calibres/eta-7750/chronograph-state-machine.md)
 
-Not an official ETA or Swatch Group document. The sequence follows the description and fig. 1-6 of US patent 3,890,779 (S6). Numbers in brackets are those of the patent. ETA's current functions (S1 p.34, p.41) agree with it. Pusher times, lever strokes and overlap of the movements are ESTIMATED: no source gives them.
+Not an official ETA or Swatch Group document. The sequence follows the description and fig. 1-6 of US patent 3,890,779 (S6). Numbers in brackets are those of the patent. ETA's current functions (S1 p.34, p.41) agree with it. Pusher times are ESTIMATED: no source gives them. The lever strokes are computed on the outlines of the patent (RECONSTRUCTED).
 
 ## The memory is the cam
 
@@ -90,11 +90,35 @@ The patent describes the push from reset in detail. For a restart from stopped, 
 
 The cam is turned away from the arm 31a. The arm passes in front of it without contact. On the dial side, the detent has moved the pivot of the hour hammer, and the nose of the reset lever passes in front of it. Time measurement continues. This is a mechanical inhibition: there is no blocked button, and the 7750 is not a flyback chronograph.
 
+## Contacts in the model
+
+The parts of the solved pairs move because one surface pushes another. The model computes this on the drawn outlines, without forces, friction or inertia.
+
+| Contact | How it is solved | Result |
+| --- | --- | --- |
+| Upper pusher, START | lever, reverser, cam and frame form a four-bar linkage, with the tip of the beak in a pocket of the cam | the lever turns 6.4°. Beak a moves the cam to +13.5°. It meets the cam at 9 % of the travel from reset and at 45 % from stopped |
+| Upper pusher, STOP | same linkage, beak b | the cam is back at 0° after 62 % of the full lever stroke, about 4.0°. There its nose meets beak a, as the patent says |
+| Lower pusher, from stopped | arm of the reset lever against the cam | the lever turns 20.9°; the arm meets the cam at 14.2° |
+| Lower pusher, while running | same arm | it passes the cam with 0.24 mm of clearance |
+| Hammers on the hearts | line of the turning hammer face against the heart; the double hammer can roll by 0.12 rad | each heart turns until both lobes touch the face |
+| Finger of the minute counter | outlines of finger and driving wheel | contact at 58.08 s; the jumper takes over at 59.90 s and finishes at 59.97 s |
+| Detent | angles read from the patent figures, slot of the cam shaped on them | +38° in reset, -32° in running |
+
+The brake is lifted by the cam and falls by its spring in 0.04 s (ESTIMATED). When START passes through the middle position, the brake therefore does not reach the wheel.
+
+On the drawn meshes, the penetration of these solved pairs is below 0.01 mm. This was measured again for this document in all five kinds of push.
+
+Declared simplifications:
+
+- **Hour hammer.** It starts when its lever reaches it, at 44 % of the travel. After that its stroke follows a table, and a gap of up to about 0.13 mm remains between the two at the end.
+- **Hour spring.** It does not bend, so the hammer passes through its arm during the reset stroke.
+- **Other pairs.** They follow the angle of the cam and are not solved. The largest penetrations measured are 0.10 mm for the cam jumper, 0.06 mm for the clutch lever and 0.04 mm for the hammer against the cam. The reset lever enters the hour reset lever by about 0.4 mm, and the clutch lever its spring by about 0.2 mm.
+
 ## Counters
 
 **Seconds.** The oscillating pinion takes the motion from the seconds wheel. At the start the teeth can meet tip to tip and the hand can jump slightly. The model does not simulate this effect.
 
-**Minutes.** The counter is semi-instantaneous. For most of the turn it stands still, held by its jumper. Near the end of the minute, the finger of the chronograph arbor pushes the driving wheel. When the tooth passes the peak of the jumper, the jumper completes the step. S1 p.41 requires a clear jump. The start of the push, at about 58 s in the model, is ESTIMATED. The counter returns to its starting point after 30 minutes and does not stop there.
+**Minutes.** The counter is semi-instantaneous. For most of the turn it stands still, held by its jumper. Near the end of the minute, the finger of the chronograph arbor pushes the driving wheel. When the tooth passes the peak of the jumper, the jumper completes the step. S1 p.41 requires a clear jump. The start of the push, 58.08 s in the model, is solved from the drawn finger. The shape of that finger is ESTIMATED. The counter returns to its starting point after 30 minutes and does not stop there.
 
 **Hours.** The counter is driven by the barrel, not by the chronograph wheel. A friction spring connects the toothed wheel with the arbor. When the lock holds the arbor, the wheel keeps turning and slips. It moves continuously: one turn in 12 h.
 

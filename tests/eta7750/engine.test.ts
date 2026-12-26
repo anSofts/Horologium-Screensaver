@@ -95,6 +95,7 @@ describe('ETA 7750 base movement', () => {
 
   it('freezes everything on pause, levers included, and goes on from there', () => {
     const e = new Eta7750Engine();
+    e.rotor.mode = 'demo';
     e.chronograph.press('startStop');
     run(e, 0.1);
     e.clock.running = false;

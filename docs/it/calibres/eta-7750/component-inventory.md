@@ -7,7 +7,7 @@ Non è un documento ufficiale ETA o Swatch Group. L'elenco segue la lista dei ri
 - **N.**: numero storico del pezzo, colonna 7750 di S5 p.2-5. L'abbinamento fra posizione e numero è stato controllato su S3 p.3-5, che riporta entrambi.
 - **Q.tà**: S1 indica la quantità solo per la posizione 1-1 e per le viti. Per gli altri pezzi se ne sottintende uno.
 - **Pagina**: vista esplosa in S1.
-- **Id modello**: nome previsto del pezzo nel modello 3D. I nomi sono stati allineati a `data/modes.ts` il 26 dicembre 2026 dove quel file li usa; gli altri sono proposte. I nomi definitivi sono quelli in `src/calibres/eta7750/data/components.ts`.
+- **Id modello**: nome del pezzo in `src/calibres/eta7750/data/components.ts`, che registra 152 pezzi.
 - I nomi inglesi e francesi seguono S1, con piccole correzioni. I nomi italiani seguono S3, con piccole correzioni.
 
 ## Pezzi
@@ -15,7 +15,7 @@ Non è un documento ufficiale ETA o Swatch Group. L'elenco segue la lista dei ri
 | Pos. | Italiano | Inglese | Francese | N. | Q.tà | Sottosistema | Pagina | Id modello |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Platina, montata | Main plate, assembled | Platine, montée | 100 | 1 | telaio | 6 | `mainPlate` |
-| 1-1 | Fermaquadrante | Dial fastener | Fixateur de cadran | 144 | 2 | telaio | 6 | `dialFastener` |
+| 1-1 | Fermaquadrante | Dial fastener | Fixateur de cadran | 144 | 2 | telaio | 6 | `dialFastener1`, `dialFastener2` |
 | 1-2 | Ammortizzatore inferiore con pietra (Incabloc) | Lower jewelled shock absorber (Incabloc) | Amortisseur empierré de balancier, dessous | 3025 | 1 | bilanciere | 6 | `lowerShock` |
 | 2 | Pignone di carica | Winding pinion | Pignon de remontoir | 410 | 1 | messa all'ora | 6 | `windingPinion` |
 | 3 | Pignone scorrevole | Sliding pinion | Pignon coulant | 407 | 1 | messa all'ora | 6 | `slidingPinion` |
@@ -69,7 +69,7 @@ Non è un documento ufficiale ETA o Swatch Group. L'elenco segue la lista dei ri
 | 42 | Martello, montato | Hammer, assembled | Marteau, monté | 8220 | 1 | cronografo | 20 | `hammer`, `swingHammer` |
 | 43 | Ruota d'inversione | Reversing wheel | Roue d'inversion | 1535 (c) | 1 | carica automatica | 20 | `reverserWheel` |
 | 44 | Ponte del dispositivo automatico, con pietre | Automatic device bridge, jewelled | Pont du dispositif automatique, empierré | 1142 | 1 | telaio | 20 | `autoBridge` |
-| 44-1 | Piede con vite, montato | Screw-foot, assembled | Pied-vis, monté | - (d) | 1 | telaio | 20 | `autoBridgeFoot` |
+| 44-1 | Piede con vite, montato | Screw-foot, assembled | Pied-vis, monté | - (d) | 1 | telaio | 20 | (non modellato) |
 | 45 | Molla del martello | Hammer spring | Ressort de marteau | 8350 | 1 | cronografo | 22 | `hammerSpring` |
 | 46 | Scatto del contatore dei minuti | Minute counter jumper | Sautoir du compteur de minutes | 8270 | 1 | contatore minuti | 22 | `minuteJumper` |
 | 47 | Molla dell'innesto | Clutch spring | Ressort d'embrayage | 8320 | 1 | cronografo | 22 | `clutchSpring` |
@@ -98,7 +98,7 @@ Non è un documento ufficiale ETA o Swatch Group. L'elenco segue la lista dei ri
 | 67 | Correttore doppio | Double corrector | Correcteur double | 2569 | 1 | calendario | 32 | `doubleCorrector` |
 | 68 | Placca di guardia dell'indicatore della data | Date indicator maintaining plate | Plaque de maintien de l'indicateur de quantième | 2535 | 1 | calendario | 32 | `dateMaintainingPlate` |
 | 69 | Indicatore dei giorni, montato | Day indicator, assembled | Indicateur du jour, monté | 2561/1 | 1 | calendario | 32 | `dayDisc` |
-| 70 | Spessore dell'indicatore | Indicator distance piece | Entretoise de l'indicateur | 2753 | 1 | calendario | 4 (solo elenco) | `dayDiscSpacer` |
+| 70 | Spessore dell'indicatore | Indicator distance piece | Entretoise de l'indicateur | 2753 | 1 | calendario | 4 (solo elenco) | (non modellato) |
 
 Note sui numeri:
 
@@ -106,30 +106,30 @@ Note sui numeri:
 - (b) In S5 la racchetta è una sola voce in due pezzi, 303/5. S3 riporta 307 e 300.
 - (c) S3 riporta 8140 per il comando montato e 1488 per la ruota d'inversione.
 - (d) Nessun numero nella colonna 7750 di S5. S3 riporta 1496 per 44-1 e 1143 per 48-1.
-- (e) Incerto. S3 riporta 2556 alla posizione 54 e 2560 alla 55, con lo stesso nome. In S5, 2556 aziona la data e 2560 il giorno. S1 chiama la posizione 55 ruota della data, che sarebbe 2556. Gli id del modello seguono i nomi di S1.
+- (e) Incerto. S3 riporta 2556 alla posizione 54 e 2560 alla 55, con lo stesso nome. In S5, 2556 aziona la data e 2560 il giorno. S1 chiama la posizione 55 ruota della data, che sarebbe 2556. Il modello segue i nomi di S1 e le funzioni di S5: ruota della data 55 = 2556, ruota dei giorni 54 = 2560.
 - (f) S3 ripete 8670 alle posizioni 57 e 58, perché ETA vende le due leve come serie unica. S5 elenca il martello delle ore a parte, come 8680.
 
 ## Viti
 
-| Pos. | Fissa | Q.tà | N. | Pagina |
-| --- | --- | --- | --- | --- |
-| 900 | Massa oscillante (48) | 1 | 51143 | 24 |
-| 901 | Camma del cronografo (29) | 1 | 58171 | 16 |
-| 901 | Comando (36) | 1 | 58139 | 18 |
-| 902 | Molla della bascula (7) | 1 | 5440 | 8 |
-| 902 | Nocciolo della ruota a corona (22) | 2 | 5423 | 12 |
-| 902 | Rocchetto (23) | 1 | 5415 | 12 |
-| 902 | Tavola del calendario (61) | 3 | 52551 | 28 |
-| 903 | Ponte del bariletto (18) | 3 | 5106 | 10 |
-| 903 | Ponte dell'ancora (25) | 2 | 5125 | 14 |
-| 903 | Leva di blocco (33) | 1 | 58200 | 16 |
-| 903 | Ponte del cronografo (34) | 2 | 58500 | 18 |
-| 903 | Ponte del dispositivo automatico (44) | 3 | 51142 | 20 |
-| 903 | Scatto del contatore dei minuti (46) | 1 | 58270 | 22 |
-| 904 | Ponte del bilanciere (27) | 1 | 5121 | 14 |
-| 905 | Placca dello scatto della data (66) | 2 (g) | 52595 | 30 |
-| 905 | Placca dell'indicatore della data (68) | 1 (g) | 52535 | 32 |
-| 906 | Scatto del tiretto (11) | 2 | 5445 | 8 |
+| Pos. | Fissa | Q.tà | N. | Pagina | Id modello |
+| --- | --- | --- | --- | --- | --- |
+| 900 | Massa oscillante (48) | 1 | 51143 | 24 | `rotorScrew` |
+| 901 | Camma del cronografo (29) | 1 | 58171 | 16 | `camScrew` |
+| 901 | Comando (36) | 1 | 58139 | 18 | `operatingLeverScrew` |
+| 902 | Molla della bascula (7) | 1 | 5440 | 8 | `yokeSpringScrew` |
+| 902 | Nocciolo della ruota a corona (22) | 2 | 5423 | 12 | `crownWheelCoreScrew1, 2` |
+| 902 | Rocchetto (23) | 1 | 5415 | 12 | `ratchetScrew` |
+| 902 | Tavola del calendario (61) | 3 | 52551 | 28 | `calendarPlateScrew1, 2, 3` |
+| 903 | Ponte del bariletto (18) | 3 | 5106 | 10 | `barrelBridgeScrew1, 2, 3` |
+| 903 | Ponte dell'ancora (25) | 2 | 5125 | 14 | `palletBridgeScrew1, 2` |
+| 903 | Leva di blocco (33) | 1 | 58200 | 16 | `brakeScrew` |
+| 903 | Ponte del cronografo (34) | 2 | 58500 | 18 | `chronoBridgeScrew1, 2` |
+| 903 | Ponte del dispositivo automatico (44) | 3 | 51142 | 20 | `autoBridgeScrew1, 2, 3` |
+| 903 | Scatto del contatore dei minuti (46) | 1 | 58270 | 22 | `minuteJumperScrew` |
+| 904 | Ponte del bilanciere (27) | 1 | 5121 | 14 | `balanceBridgeScrew` |
+| 905 | Placca dello scatto della data (66) | 2 (g) | 52595 | 30 | `jumperPlateScrew1, 2` |
+| 905 | Placca dell'indicatore della data (68) | 1 (g) | 52535 | 32 | `dateMaintainingPlateScrew` |
+| 906 | Scatto del tiretto (11) | 2 | 5445 | 8 | `settingLeverJumperScrew1, 2` |
 
 Totale: 28 viti. (g) L'elenco di S1 p.4 indica una vite per la placca 66 e due per la 68. Gli esplosi di p.30 e p.32 mostrano il contrario, e così S5 p.5. Il modello segue gli esplosi.
 
@@ -137,12 +137,12 @@ Totale: 28 viti. (g) L'elenco di S1 p.4 indica una vite per la placca 66 e due p
 
 Questi pezzi si trovano dentro gli assiemi elencati sopra. S1 non li elenca a parte.
 
-| Pezzo | N. (S5) | Dentro | Id modello previsto |
+| Pezzo | N. (S5) | Dentro | Id modello |
 | --- | --- | --- | --- |
 | tamburo e coperchio del bariletto | 182 | 12 | `barrelDrum`, `barrelLid` |
 | albero del bariletto | 195 | 12 | `barrelArbor` |
 | molla motrice con briglia scorrevole | 771 | 12 | `mainspring` |
-| asse dell'ancora | 714 | 24 | `palletStaff` |
+| asse dell'ancora | 714 | 24 | (in palletFork) |
 | asse del bilanciere | 728 | 26 | `balanceStaff` |
 | doppio disco | 730 | 26 | `rollerTable` |
 | leva di azzeramento (pulsante inferiore), 31 in S6 | - | 18 | `resetLever` |
@@ -150,4 +150,19 @@ Questi pezzi si trovano dentro gli assiemi elencati sopra. S1 non li elenca a pa
 | doppio martello autoallineante, 8 in S6 | - | 42 | `swingHammer` |
 | tubo centrale | 161 | 1 | `centreTube` |
 
-La leva di azzeramento non ha una posizione in S1. I disegni del ponte del bariletto (S1 p.11, S2 p.6) la mostrano montata su quel ponte. Le due bride d'incassatura (166) e le loro viti (5166) di S5 non sono nell'elenco di S1 e non sono modellate.
+La leva di azzeramento non ha una posizione in S1 né un numero in S5, quindi nel modello il suo codice è vuoto. I disegni del ponte del bariletto (S1 p.11, S2 p.6) la mostrano montata su quel ponte.
+
+Altri pezzi registrati senza posizione: `palletStoneEntry`, `palletStoneExit`, `impulseJewel`, `hairspring`, `stud` (dentro 24 e 26) e 17 pezzi con rubini chiamati `jewel...`. Con i rubini compresi in altri pezzi formano i 25 rubini di ETA; la loro distribuzione è ricostruita.
+
+Dieci pezzi sono dimostrativi e non fanno parte del movimento fornito: `dial`, sei sfere (`hourHand`, `minuteHand`, `smallSecondHand`, `chronoSecondHand`, `minuteCounterHand`, `hourCounterHand`), `crown`, `pusherStart` e `pusherReset`.
+
+## Esclusioni dichiarate
+
+| Pos. | Pezzo | Motivo |
+| --- | --- | --- |
+| 27, 48 | ponte del bilanciere montato, massa oscillante montata | non sono pezzi separati; i loro componenti sono modellati |
+| 44-1 | piede con vite del ponte della carica automatica | non modellato; non influisce sul funzionamento |
+| 70 | spessore dell'indicatore | non modellato; S1 lo elenca senza mostrare dove va |
+| 166, 5166 (S5) | bride d'incassatura e loro viti | assenti dall'elenco di S1 |
+
+Ogni altra posizione di S1 p.3-5 ha almeno un pezzo. Il controllo è stato fatto confrontando le posizioni scritte in `components.ts` con l'elenco.

@@ -76,7 +76,7 @@ Contatore ore        0,2 x 20/48           = 1/12 giro/h     uno in 12 h
 
 La grande mediana **non** fa un giro all'ora. Gira in 50 minuti ed è fuori centro. Il pignone conduttore, trattenuto per frizione sul suo asse, e la ruota della minuteria portano il calzante a un giro all'ora.
 
-Contatore dei minuti: una volta per giro, un dito sull'asse del cronografo sposta di un dente la ruota conduttrice. Il contatore avanza di 1/30 di giro.
+Contatore dei minuti: una volta per giro, un dito sull'asse del cronografo sposta di un dente la ruota conduttrice. Il contatore avanza di 1/30 di giro. Nel modello il passo è risolto sui contorni disegnati: il dito spinge da 58,08 s e lo scatto finisce a 59,97 s. Il moto di camma, leve e cuori è descritto in [chronograph-state-machine.md](chronograph-state-machine.md).
 
 Carica automatica: 36/28 x 11/54 x 10/65 x 7/50 = 0,00564. Un giro del rocchetto richiede circa 177 giri del rotore. Cinque di questi otto numeri sono stimati.
 
@@ -114,6 +114,6 @@ Due controlli indipendenti:
 
 - I denti dei pignoni nascosti della carica automatica e il funzionamento del dispositivo a senso unico dentro la ruota d'inversione.
 - Gli angoli di riposo, caduta e impulso dello scappamento. È documentata solo l'alzata di 49°.
-- Il momento esatto del cambio di giorno e data nell'intervallo 20:00-02:00.
+- Il momento esatto del cambio di giorno e data. Il modello muove i due dischi dalle 22:30 a mezzanotte; ETA indica solo l'intervallo 20:00-02:00.
 - La coppia di slittamento delle frizioni, la coppia della molla e la variazione di ampiezza.
-- Il numero di date per giro di corona in posizione 2.
+- Il numero di date per giro di corona in posizione 2. Il modello ne usa 4.

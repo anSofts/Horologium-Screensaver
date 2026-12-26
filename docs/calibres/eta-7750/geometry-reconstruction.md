@@ -111,9 +111,9 @@ The section has no declared scale. The arbor of the chronograph wheel, 9.13 mm l
 | Hour wheel, toothed disc | 1.39-1.59 | 1.40-1.60 |
 | Cannon pinion, teeth | 1.64-2.09 | 1.65-2.10 |
 | Centre tube, lower end | 3.29 | 3.30 |
-| Bridge under the main plate, near the centre | 3.69-4.72 | 3.70-4.73 |
+| Bridge near the centre | 3.69-4.72 | bridge block 3.30-5.13, with recesses |
 | Chronograph wheel | 5.60-5.80 | 5.60-5.81 |
-| Chronograph heart | 5.86-6.33 | 5.84-6.30 |
+| Chronograph heart | 5.86-6.33 | 5.84-6.28 |
 | Lower end of the chronograph arbor | 6.74 | 6.74 |
 
 Two of these follow from the printed numbers: the hour wheel ends at 3.00 - 1.40 = 1.60 mm, and the cannon pinion at 4.05 - 1.95 = 2.10 mm.
@@ -132,17 +132,60 @@ Fig. 4 gives the order of the parts, not their exact thickness. From the dial to
 
 The part drawing in S1 p.28 detail A shows the same order for the hour counter: toothed disc towards the dial, heart in the middle, friction wheel towards the movement.
 
-**Open point.** At the time of writing, `layout.ts` places the heart (depth 1.02-1.30) nearer the dial than the disc (1.32-1.42). This is the opposite of both sources. It has been reported and must be corrected or declared.
+### Main levels in the model
 
-All the other levels are estimates that respect this order and leave clearance between the moving parts.
+Depth below the dial seat, from `layout.ts`. Except for the parts in the first table, these are estimates that respect the order above.
+
+| Part | Depth, mm |
+| --- | --- |
+| Day disc / date ring | 0.02-0.17 / 0.34-0.50 |
+| Calendar platform | 0-1.30 |
+| Day and date wheels, fingers | 1.05-1.25, 0.52-0.78 |
+| Hour counter: disc, heart, friction wheel | 1.03-1.13, 1.16-1.42, 1.60-1.95 |
+| Hour lock / hour hammer and its lever | 1.02-1.14 / 1.17-1.40 |
+| Main plate | 1.30-3.30 |
+| Great wheel / great pinion | 2.15-2.30 / 3.72-4.30 |
+| Third wheel / third pinion | 2.85-3.00 / 2.10-2.44 |
+| Seconds wheel / seconds pinion | 2.50-2.62 / 2.70-3.10 |
+| Escape wheel / escape pinion | 2.22-2.34 / 2.42-2.80 |
+| Pallet fork | 2.20-2.40 |
+| Barrel | 2.42-4.50 |
+| Balance wheel / balance spring | 3.20-3.75 / 3.95-4.20 |
+| Barrel bridge | 3.30-5.13 |
+| Ratchet / crown wheel | 4.85-5.10 / 4.70-5.20 |
+| Minute driving wheel / minute counter | 5.00-5.35 / 5.06-5.30 |
+| Operating lever / reverser | 5.24-5.50 / 5.52-5.80 |
+| Cam: lower, middle, upper | 5.42-5.82, 5.84-6.24, 6.26-6.50 |
+| Brake / clutch lever | 5.50-5.76 / 5.90-6.12 |
+| Hammer spring | 5.88-6.04 |
+| Double hammer / hammer | 5.90-6.24 / 6.28-6.48 |
+| Chronograph bridge / automatic bridge | 5.15-5.85 / 6.78-7.02 |
+| Oscillating weight | 6.10-7.90 |
+
+In the hour counter the disc lies towards the dial, the heart in the middle and the friction wheel towards the movement, as in both sources. The disc is drawn with a finely toothed rim. The two hour levers follow: the lock works at the level of the disc, the hammer at the level of the heart.
 
 ## Levers
 
 The chronograph levers were digitised by hand from fig. 1 and fig. 5 of the patent and then moved to the axes measured on ETA's drawings. The outlines are those of 1973-1975. The current levers of S1 p.17-23 have the same function and similar shapes, but are not identical. For example, S1 p.39 shows a coiled clutch spring, while the patent draws a straight blade.
 
+The lower cam level and the reverser start from the patent outlines. The two pockets, the nose and the detent slot were then completed with the envelope of the parts that work in them, so that the contacts close on the drawn surfaces. These two outlines are therefore partly computed.
+
+## Known deviations from ETA's drawings
+
+| Part | In the model | In the sources |
+| --- | --- | --- |
+| Great wheel and third pinion | the great wheel runs between main plate and barrel, so the third pinion is on the dial side of its wheel | S1 p.10-11 shows the third pinion on the other side of the wheel. Teeth and speeds are not affected |
+| Hammer spring | at 5.88-6.04 mm, below the hammer | S1 p.22 assembles it after the hammer |
+| Escape wheel | five arms | S1 p.11 draws four |
+| Day disc | 7 names in English, star with 7 points | S1 p.32 and S2 p.7 draw 14 names |
+| Double corrector | drawn, but it does not reach the day star | the real part works on both date and day |
+| Clutch spring | shape from S1 p.39, position estimated | the patent draws a straight blade |
+
 ## Limits
 
 - No shape is verified. Position is known to about 0.05 mm relative to the drawing, and to about 0.1 mm in absolute terms.
-- Tooth profiles, fillets, chamfers, screw heads and jewel seats are not measured.
-- Internal thicknesses, spring shapes at rest and lever strokes are estimated.
+- Pivots of the stop lever, of the rocking bar and of the two calendar jumpers are estimated.
+- Screw lengths, the 7 balls of the bearing and the 12 coils of the balance spring are estimated.
+- Tooth profiles, fillets, chamfers and jewel seats are not measured.
+- Internal thicknesses and spring shapes at rest are estimated. Most springs do not bend, see [assumptions](assumptions.md).
 - The three positions of the cam are 13.5° apart in the model. The value was measured on the patent figures.
