@@ -192,13 +192,14 @@ describe('assembled 2824-2', () => {
   });
 });
 
-it('keeps the open areas of the applied logo open', () => {
+it('keeps the open areas of the applied logo open, and its lower triangle solid', () => {
   const p = dial().logo.getAttribute('position');
   let [top, z] = [0, -Infinity];
   for (let i = 0; i < p.count; i++) z = Math.max(z, p.getZ(i));
-  let [backwards, inside] = [0, 0];
-  // Points in the middle of the two triangles of the drawing and of the first O, in its units.
-  const open = [[-90, 480], [100, 260], [-463, 44]].map(([x, y]) => [(x * 7.6) / DIAL_LOGO.width, 4.1 + (y * 7.6) / DIAL_LOGO.width]);
+  let backwards = 0;
+  // Upper triangle, first O, slot under the bar, lower triangle: points in the units of the drawing.
+  const covered = [0, 0, 0, 0];
+  const points = [[-90, 480], [-463, 44], [120, 344], [100, 260]].map(([x, y]) => [(x * 7.6) / DIAL_LOGO.width, 4.1 + (y * 7.6) / DIAL_LOGO.width]);
   for (let i = 0; i < p.count; i += 3) {
     const v = [0, 1, 2].map((k) => [p.getX(i + k), p.getY(i + k), p.getZ(i + k)]);
     const area = ((v[1][0] - v[0][0]) * (v[2][1] - v[0][1]) - (v[1][1] - v[0][1]) * (v[2][0] - v[0][0])) / 2;
@@ -207,13 +208,14 @@ it('keeps the open areas of the applied logo open', () => {
     if (flat) top += area;
     if (flat && area < -1e-6) backwards++;
     if (Math.abs(area) < 1e-9) continue;
-    for (const [x, y] of open) {
+    if (!flat) continue;
+    points.forEach(([x, y], n) => {
       const s = v.map((q, k) => Math.sign((v[(k + 1) % 3][0] - q[0]) * (y - q[1]) - (v[(k + 1) % 3][1] - q[1]) * (x - q[0])));
-      if (s[0] === s[1] && s[1] === s[2]) inside++;
-    }
+      if (s[0] === s[1] && s[1] === s[2]) covered[n]++;
+    });
   }
   expect(backwards).toBe(0);
-  expect(inside).toBe(0);
+  expect(covered).toEqual([0, 0, 0, 1]);
   expect(top).toBeGreaterThan(1);
   // Under the hour hand, the lowest one.
   expect(z).toBeLessThan(DIAL_SEAT - HAND_LEVELS.hour);
