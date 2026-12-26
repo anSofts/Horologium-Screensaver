@@ -61,7 +61,7 @@ export function buildCalendar(ctx: Eta2824Context): void {
 /** Demonstration dial and hands: they belong to a watch, not to the movement. */
 export function buildDisplay(ctx: Eta2824Context): void {
   const d = dial();
-  const face = ctx.part('dial').add(d.plate).add(d.markers, 'hand').add(d.track, 'darkSteel');
+  const face = ctx.part('dial').add(d.plate).add(d.markers, 'hand').add(d.track, 'darkSteel').add(d.logo, 'handBlue');
   const print = dialPrint();
   if (print) face.addMesh(print.mesh, print.material);
   ctx.part('hourHand').add(hourHand()).spin();
