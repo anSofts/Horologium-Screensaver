@@ -90,7 +90,14 @@ export const nh35: Calibre = {
     standard(track).emissive.set(0x879291);
     const basic = (color: number) => new T.MeshBasicMaterial({ color });
     const [hour, minute, seconds] = hands;
-    for (const mesh of hour.meshes) mesh.scale.x = 1.65;
+    // Widen the blade for coincident hands while preserving the circular hub.
+    for (const mesh of hour.meshes) {
+      const positions = mesh.geometry.getAttribute('position');
+      for (let i = 0; i < positions.count; ++i) {
+        const gain = Math.min(1, Math.max(0, (positions.getY(i) - 0.8) / 0.55));
+        positions.setX(i, positions.getX(i) * (1 + 0.65 * gain));
+      }
+    }
     hour.meshes[0].material = basic(0x101822);
     minute.meshes[0].material = basic(0x101822);
     if (hour.meshes[1]) hour.meshes[1].material = basic(c.contrast ? 0xffff00 : 0xffd692);
