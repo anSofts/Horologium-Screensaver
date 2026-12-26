@@ -4,6 +4,22 @@
 
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e le versioni seguono il [versionamento semantico](https://semver.org/lang/it/).
 
+## [Non pubblicato]
+
+### Aggiunto
+
+- Secondo calibro, il cronografo automatico ETA Valjoux 7750: 152 componenti, motore cinematico proprio a 28.800 alternanze all'ora, giorno e data, carica automatica in un solo verso.
+- Cronografo con avvio, arresto, ripresa e azzeramento attraverso camma a tre livelli, pignone oscillante, freno, martelli e camme a cuore; l'azzeramento in marcia è inibito meccanicamente.
+- Contatori dei 30 minuti e delle 12 ore con trasmissioni proprie, quadrante cronografico, sei lancette e pulsanti 3D funzionanti.
+- 19 modalità e 21 lezioni guidate per il 7750, con rallentatore delle leve.
+- Selettore dei calibri con le specifiche, e collegamenti come `?calibre=eta7750`.
+- Documentazione tecnica del 7750 in inglese e italiano, con fonti, gradi di affidabilità e ipotesi.
+
+### Modificato
+
+- Architettura multi-calibro: ogni calibro realizza contratti comuni ed è caricato quando serve. Dati, geometria e moto dell'NH35A sono invariati.
+- Durante la visita guidata l'ora di sistema torna quando si lascia una lezione che aveva cambiato la velocità, non solo alla fine.
+
 ## [1.0.0] - 2026-12-25
 
 Prima versione pubblica, con il calibro TMI NH35A.
