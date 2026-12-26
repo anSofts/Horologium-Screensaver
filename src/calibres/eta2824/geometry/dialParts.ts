@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { circle, difference, extrude, merge, polygon, rect, union, type Pt, type Region } from '../../../geometry/PlanGeometry';
 import type { Decal } from '../../../materials/Decals';
 import { DATE_RING, DIAL_SEAT, HAND_HEIGHTS } from '../data/layout';
@@ -116,14 +117,29 @@ export function rotorPrint(depth: number): Decal | null {
 export const HAND_LEVELS = { hour: -0.72, minute: -1.13, seconds: -1.55 } as const;
 const extruded = (r: Region, d: number, thickness: number, bevel: number): THREE.BufferGeometry => extrude(r, DIAL_SEAT - d, DIAL_SEAT - d + thickness, { bevel });
 
-/** Leaf hand pointing to 12, with a hub pressed on its pipe. */
+/** Leaf hand pointing to 12, with a hub pressed on its pipe. Two facets meet in a ridge: one always answers to the light. */
 function leaf(length: number, half: number, bore: number, d: number): THREE.BufferGeometry {
   const hub = bore + 0.34;
-  const w = (t: number): number => 0.09 + half * Math.pow(Math.sin(Math.PI * Math.min(1, 0.06 + 0.94 * t)), 0.8) * (1 - 0.35 * t);
-  const ts = Array.from({ length: 15 }, (_, i) => i / 14);
-  const side = (s: number): Pt[] => ts.map((t) => [s * (t === 1 ? 0.02 : w(t)), hub * 0.8 + t * (length - hub * 0.8)] as Pt);
-  const plan = difference(union(polygon([...side(1), ...side(-1).reverse()]), circle(0, 0, hub, 48)), circle(0, 0, bore, 40));
-  return extruded(plan, d, 0.13, 0.04);
+  const [low, edge, ridge] = [DIAL_SEAT - d, DIAL_SEAT - d + 0.05, DIAL_SEAT - d + 0.15];
+  const w = (t: number): number => (t === 1 ? 0.015 : 0.09 + half * Math.pow(Math.sin(Math.PI * Math.min(1, 0.06 + 0.94 * t)), 0.8) * (1 - 0.35 * t));
+  const stations = Array.from({ length: 25 }, (_, i) => ({ y: hub * 0.8 + (i / 24) * (length - hub * 0.8), w: w(i / 24) }));
+  const v: number[] = [];
+  const quad = (a: number[], b: number[], c: number[], e: number[]): void => { v.push(...a, ...b, ...c, ...a, ...c, ...e); };
+  // Section from the lower left corner round: anticlockwise seen from the hub towards the tip.
+  const section = (s: { y: number; w: number }): number[][] => [[-s.w, s.y, low], [-s.w, s.y, edge], [0, s.y, ridge], [s.w, s.y, edge], [s.w, s.y, low]];
+  for (let i = 0; i + 1 < stations.length; i++) {
+    const [p, q] = [section(stations[i]), section(stations[i + 1])];
+    for (let k = 0; k < 5; k++) quad(p[k], p[(k + 1) % 5], q[(k + 1) % 5], q[k]);
+  }
+  for (const [s, flip] of [[stations[0], true], [stations[stations.length - 1], false]] as const) {
+    const c = section(s);
+    for (let k = 1; k < 4; k++) v.push(...c[0], ...(flip ? c[k + 1] : c[k]), ...(flip ? c[k] : c[k + 1]));
+  }
+  const blade = new THREE.BufferGeometry();
+  blade.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+  blade.setAttribute('uv', new THREE.Float32BufferAttribute(new Array((v.length / 3) * 2).fill(0), 2));
+  blade.computeVertexNormals();
+  return merge([toCreasedNormals(blade, 0.12), extruded(difference(circle(0, 0, hub, 48), circle(0, 0, bore, 40)), d, 0.16, 0.05)]);
 }
 export const hourHand = (): THREE.BufferGeometry => leaf(8, 0.62, HAND_HEIGHTS.hourFit / 2, HAND_LEVELS.hour);
 export const minuteHand = (): THREE.BufferGeometry => leaf(12.4, 0.5, HAND_HEIGHTS.minuteFit / 2, HAND_LEVELS.minute);
