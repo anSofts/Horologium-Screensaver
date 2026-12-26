@@ -7,7 +7,6 @@
 @property(nonatomic,strong) NSWindow *panel;
 @property(nonatomic,strong) NSMutableDictionary<NSString *,NSControl *> *fields;
 @property(nonatomic,strong) NSDictionary *schema;
-@property(nonatomic) BOOL panelItalian;
 @property(nonatomic) BOOL secondary;
 @property(nonatomic) BOOL ready;
 @property(nonatomic,strong) NSImage *frameImage;
@@ -217,22 +216,14 @@
     os_log(OS_LOG_DEFAULT, "Horologium settings configureSheet entered build=%{public}@ main=%{public}d visible=%{public}d attached=%{public}d bundle=%{public}@", module.infoDictionary[@"CFBundleVersion"], NSThread.isMainThread, self.panel.visible, self.panel.sheetParent != nil, module.bundleURL.path);
     @try {
     if (self.panel && self.panel.sheetParent) return self.panel;
-    NSString *language = self.config[@"language"] ?: @"auto";
-    BOOL it = [language isEqual:@"it"] || ([language isEqual:@"auto"] && [NSLocale.preferredLanguages.firstObject hasPrefix:@"it"]);
-    // The legacy host sometimes fails to present the sheet. Hand it the same window for the whole
-    // life of this view, so that nothing it still refers to is destroyed between two openings.
-    if (self.panel && self.panelItalian == it) {
-        [self populate:self.config];
-        os_log(OS_LOG_DEFAULT, "Horologium settings window reused=%{public}p", self.panel);
-        return self.panel;
-    }
     NSURL *url = [[NSBundle bundleForClass:HorologiumView.class] URLForResource:@"options" withExtension:@"json"];
     NSData *data = url ? [NSData dataWithContentsOfURL:url] : nil;
     if (!data) { os_log_error(OS_LOG_DEFAULT, "Horologium settings options.json missing"); return nil; }
     self.schema = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
     self.fields = [NSMutableDictionary dictionary];
     NSDictionary *config = self.config;
-    self.panelItalian = it;
+    NSString *language = config[@"language"] ?: @"auto";
+    BOOL it = [language isEqual:@"it"] || ([language isEqual:@"auto"] && [NSLocale.preferredLanguages.firstObject hasPrefix:@"it"]);
     NSString *(^tr)(NSString *) = ^NSString *(NSString *pair) {
         NSArray *items = [pair componentsSeparatedByString:@"|"];
         return it ? items.firstObject : items.lastObject;
@@ -294,11 +285,22 @@
     save.keyEquivalent = @"\r";
     for (NSButton *b in @[reset,cancel,save]) [self.panel.contentView addSubview:b];
     os_log(OS_LOG_DEFAULT, "Horologium settings window returned=%{public}p main=%{public}d", self.panel, NSThread.isMainThread);
+    [self recordPresentation:self.panel];
     return self.panel;
     } @catch (NSException *exception) {
         os_log_error(OS_LOG_DEFAULT, "Horologium settings exception %{public}@ reason %{public}@", exception.name, exception.reason);
         return nil;
     }
+}
+
+// Records whether the sheet really reached the screen: one that System Settings never presented
+// stays attached and fully occluded. tools/screensaver/options-log.sh reads these lines.
+- (void)recordPresentation:(NSWindow *)panel {
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 3*NSEC_PER_SEC/2), dispatch_get_main_queue(), ^{
+        if (panel != self.panel) return;
+        os_log(OS_LOG_DEFAULT, "Horologium settings presented=%{public}d",
+               (panel.occlusionState & NSWindowOcclusionStateVisible) != 0);
+    });
 }
 
 - (void)reset:(id)sender { [self populate:@{}]; }
@@ -309,6 +311,8 @@
     if (panel.sheetParent) [panel.sheetParent endSheet:panel returnCode:result];
     else if (NSApp.modalWindow == panel) [NSApp stopModalWithCode:result];
     [panel orderOut:nil];
+    self.panel = nil;
+    self.fields = nil;
 }
 
 - (void)save:(id)sender {
