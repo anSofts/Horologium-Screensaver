@@ -4,7 +4,7 @@
 
 Written by `npm run validate`; do not edit it by hand. The checks are in `tests/validation/` and also run with `npm test`.
 
-Every check compares a number with an expected value. Tolerances and their reasons are part of the check and were set before measuring. The results prove that geometry and kinematics agree with the model described in the documentation; they are not a physical test of a real movement.
+Every check compares a number with an expected value. Tolerances and their reasons are part of the check. They were set before measuring, except in four checks that were wrong themselves and were reformulated after the first run: GEO-01 read radians as turns, SPR-04 assumed that only the collet moves, REG-03 multiplied the step of the hands by 24, and ESC-2 took the draw of the lever for a movement during the lock, now measured apart by ESC-8. The model did not change for them. The results prove that geometry and kinematics agree with the model described in the documentation; they are not a physical test of a real movement.
 
 **PASS 116 · FAIL 0 · NOT TESTED 1**
 

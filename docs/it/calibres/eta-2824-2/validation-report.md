@@ -4,7 +4,7 @@
 
 Scritto da `npm run validate`; non va modificato a mano. I controlli sono in `tests/validation/` ed entrano anche in `npm test`.
 
-Ogni controllo confronta un numero con un valore atteso. Tolleranze e motivi fanno parte del controllo e sono fissati prima della misura. I risultati provano che geometria e cinematica concordano con il modello descritto nella documentazione; non sono una prova fisica su un movimento reale.
+Ogni controllo confronta un numero con un valore atteso. Tolleranze e motivi fanno parte del controllo. Sono stati fissati prima della misura, salvo in quattro controlli sbagliati in sé e riformulati dopo la prima esecuzione: GEO-01 leggeva radianti come giri, SPR-04 supponeva che si muovesse solo la virola, REG-03 moltiplicava per 24 il passo delle lancette, ed ESC-2 scambiava il tiraggio dell’ancora per un moto durante l’arresto, ora misurato a parte da ESC-8. Il modello non è cambiato per questi. I risultati provano che geometria e cinematica concordano con il modello descritto nella documentazione; non sono una prova fisica su un movimento reale.
 
 **PASS 116 · FAIL 0 · NOT TESTED 1**
 

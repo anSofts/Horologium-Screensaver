@@ -10,17 +10,17 @@ An interactive, browser-based 3D mechanical watch simulator built with Three.js,
 
 **[Open the live demo](https://ansofts.it/horologium)**, or clone the repository and run it on your computer.
 
-![Complete movement seen from the dial side](docs/screenshots/dial.webp)
+![Landing page with the three calibres](docs/screenshots/landing.webp)
 
-The application shows three calibres, in English (default) and Italian. Choose one from the title in the header:
+The site opens on a page with the three calibres, in English (default) and Italian. Inside a simulation, the title in the header changes calibre:
 
-| Calibre | Type | Available since |
-| --- | --- | --- |
-| **TMI NH35A** | Automatic with date | Version 1.0.0 |
-| **ETA Valjoux 7750** | Automatic day-date chronograph | Version 2.0.0 |
-| **ETA 2824-2** | Automatic with centre seconds and date | Not released yet |
+| Calibre | Type | Address | Available since |
+| --- | --- | --- | --- |
+| **TMI NH35A** | Automatic with date | `calibres/nh35/` | Version 1.0.0 |
+| **ETA Valjoux 7750** | Automatic day-date chronograph | `calibres/7750/` | Version 2.0.0 |
+| **ETA 2824-2** | Automatic with centre seconds and date | `calibres/2824-2/` | Not released yet |
 
-A link can open a calibre directly: `?calibre=eta7750` or `?calibre=eta2824`. Without the parameter the NH35A opens, as before.
+The landing page and `?lang=it` are part of the version not released yet. Links of version 2.0, such as `?calibre=eta7750`, keep working. `?lang=it` opens any page in Italian.
 
 > Horologium is an independent educational project. It is not affiliated with, endorsed by or sponsored by TMI (Time Module), Seiko, ETA, Valjoux, the Swatch Group or any other manufacturer. Product names belong to their owners and are used only to identify the movements.
 
@@ -131,13 +131,16 @@ Values from ETA's technical communication, revision 25, and manufacturing inform
 | **Two reversing wheels** | **Setting wheel and stop lever** |
 | ![Rotor gear, reversing wheels and reduction](docs/screenshots/eta-2824-2/automatic.webp) | ![Keyless works with the crown pulled out](docs/screenshots/eta-2824-2/keyless.webp) |
 
-- **104 components**, 13 display modes and 16 lessons with sources and declared approximations.
+![ETACHRON regulator with the fine timing panel](docs/screenshots/eta-2824-2/regulator.webp)
+
+- **104 components**, 13 display modes and 17 lessons with sources and declared approximations.
 - **Measured on ETA's vector drawings**: axes, outlines and teeth. The counts of the going train agree with independent microscope photographs.
 - **Winding in both directions** through two reversing wheels that take turns.
 - **Keyless works solved from their contacts**: one setting wheel swings between the date corrector and the minute wheel, and the stop lever reaches the rim of the balance only when the crown is fully out.
+- **Working fine timing.** The eccentric screw moves the index, the index changes the active length of the hairspring, and the frequency and the hands follow. The range belongs to the model.
 - **Seconds hand on the going train**, eight steps a second.
 
-The [technical notes](docs/calibres/eta-2824-2/) list specifications, reconstruction, kinematics and assumptions.
+The [technical notes](docs/calibres/eta-2824-2/) list specifications, reconstruction, kinematics and assumptions, with a [validation report](docs/calibres/eta-2824-2/validation-report.md) of 116 measured checks.
 
 ## Architecture
 
@@ -147,7 +150,9 @@ The simulation does not depend on rendering, and tests enforce this separation.
 
 ```
 src/
-  calibres/     contracts, registry and one folder per calibre
+  landing/      landing page, without Three.js, and its pictures
+  routes.ts     addresses of the pages
+  calibres/     contracts, catalogue, registry and one folder per calibre
     nh35a/      adapter for the modules below
     eta7750/    data, simulation, geometry and movement of the 7750
     eta2824/    the same for the 2824-2
@@ -162,7 +167,10 @@ src/
   state/        application state and the contract with the interface
   ui/           interface in plain TypeScript and DOM
   i18n/ styles/
-tests/          kinematic, geometric and structural tests
+calibres/       template of the page of a calibre; the build makes one for each
+public/         files copied as they are, such as the 404 page
+tools/          pictures of the landing page and browser checks
+tests/          kinematic, geometric and structural tests; validation/ writes the report
 docs/           technical documentation and screenshots
 ```
 
@@ -181,7 +189,7 @@ The engines compute motion, **not forces**. This section gives the numbers of th
 | | All calibres |
 | --- | --- |
 | **Kinematic simulation** | Gear ratios, phases, positions, hand setting, date change, winding and reserve accounting |
-| **Physical simulation** | Not included: forces, torque, friction, impacts, contact dynamics, wear, temperature and rate errors |
+| **Physical simulation** | Not included: forces, torque, friction, impacts, contact dynamics, wear, temperature and rate errors (on the 2824-2 the rate follows only the regulator) |
 
 The [mechanical model](docs/MECHANICAL_MODEL.md) document has the full description.
 
@@ -196,7 +204,7 @@ npm ci
 npm run dev
 ```
 
-Then open http://localhost:5173. After the installation, the application needs no internet connection.
+Then open http://localhost:5173, or http://localhost:5173/calibres/7750/ for one calibre. After the installation, the application needs no internet connection.
 
 | Command | Purpose |
 | --- | --- |
@@ -205,8 +213,11 @@ Then open http://localhost:5173. After the installation, the application needs n
 | `npm test` | Test suite |
 | `npm run build` | Type checking and production build in `dist/` |
 | `npm run preview` | Local server for the production build |
+| `npm run validate` | Quantitative validation, writes the report |
+| `npm run validate:pages` | Build, then landing page and addresses in a local Chrome |
+| `npm run previews` | Draws the pictures of the landing page from the models, in a local Chrome |
 
-The production build in `dist/` is a static site with relative paths, so any static web server can serve it, at the root of a domain or in a subfolder.
+The production build in `dist/` is a static site with relative paths, so any static web server can serve it, at the root of a domain or in a subfolder. Every calibre has a real page, so no rewriting rule is needed. To show the 404 page of the site for unknown addresses, point the server to it, for example `ErrorDocument 404 /horologium/404.html` on Apache.
 
 ## Privacy
 

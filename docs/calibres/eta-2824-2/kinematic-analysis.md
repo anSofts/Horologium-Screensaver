@@ -65,6 +65,22 @@ The setting wheel turns on a post of the corrector lever. Its axis is computed f
 
 The direction of the date correction follows from the side on which the crown teeth meet the setting wheel, and agrees with S6.
 
+## Hairspring and fine timing
+
+The hairspring is held at the stud, passes between the two pins of the index and ends on the collet. Between pins and collet it is solved at every frame as a flat elastic line of constant length: the curvature changes by a linear function of the position, and the three unknowns follow from the place and direction of the inner end. The strip therefore stays between the pins by construction of the equilibrium, not by a correction, and its shape depends only on the angle of the balance and on the index.
+
+The eccentric screw turns in the fork of the index. The index moves the pins along the arc, which is concentric with the balance, so the strip slides through them and only the active length changes. The frequency follows the square root of the stiffness, which is proportional to 1 / length, and the engine runs the escapement at that frequency: `rate = 86,400 × (f / 4 − 1)`.
+
+| Screw, ° | Index, ° | Active length, mm | Frequency, Hz | Rate, s/day |
+| --- | --- | --- | --- | --- |
+| -90 | -0.906 | 111.205 | 3.999146 | -18.4 |
+| -30 | -0.447 | 111.181 | 3.999579 | -9.1 |
+| 0 | 0 | 111.158 | 4.000000 | 0 |
+| +30 | +0.447 | 111.134 | 4.000421 | +9.1 |
+| +90 | +0.906 | 111.110 | 4.000854 | +18.5 |
+
+The range is a result of an estimated eccentricity, not a value stated by ETA. Beat and play of the pins are separate adjustments and are fixed.
+
 ## Escapement
 
 Swiss lever with 20 club teeth. The axis distances read on the drawing (2.85 and 2.83 mm) and a wheel radius of 2.42 mm give stones that span 3.5 teeth. Lock, impulse and draw angles are ESTIMATED; the analytic state machine is the one used for the other calibres.

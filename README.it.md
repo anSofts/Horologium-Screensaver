@@ -10,17 +10,17 @@ Un simulatore 3D interattivo di orologi meccanici, eseguito nel browser e realiz
 
 **[Apri la demo online](https://ansofts.it/horologium)**, oppure clona il repository ed esegui l'applicazione sul tuo computer.
 
-![Movimento completo visto dal lato del quadrante](docs/screenshots/dial.webp)
+![Pagina iniziale con i tre calibri](docs/screenshots/landing.webp)
 
-L'applicazione mostra tre calibri, in inglese (predefinito) e in italiano. Si scelgono dal titolo in alto:
+Il sito si apre su una pagina con i tre calibri, in inglese (predefinito) e in italiano. Dentro una simulazione, il titolo in alto cambia calibro:
 
-| Calibro | Tipo | Disponibile da |
-| --- | --- | --- |
-| **TMI NH35A** | Automatico con data | Versione 1.0.0 |
-| **ETA Valjoux 7750** | Cronografo automatico con giorno e data | Versione 2.0.0 |
-| **ETA 2824-2** | Automatico con secondi al centro e data | Non ancora pubblicato |
+| Calibro | Tipo | Indirizzo | Disponibile da |
+| --- | --- | --- | --- |
+| **TMI NH35A** | Automatico con data | `calibres/nh35/` | Versione 1.0.0 |
+| **ETA Valjoux 7750** | Cronografo automatico con giorno e data | `calibres/7750/` | Versione 2.0.0 |
+| **ETA 2824-2** | Automatico con secondi al centro e data | `calibres/2824-2/` | Non ancora pubblicato |
 
-Un collegamento può aprire direttamente un calibro: `?calibre=eta7750` oppure `?calibre=eta2824`. Senza parametro si apre l'NH35A, come prima.
+La pagina iniziale e `?lang=it` fanno parte della versione non ancora pubblicata. I collegamenti della versione 2.0, come `?calibre=eta7750`, continuano a funzionare. `?lang=it` apre qualsiasi pagina in italiano.
 
 > Horologium è un progetto didattico indipendente. Non è affiliato, approvato o sponsorizzato da TMI (Time Module), Seiko, ETA, Valjoux, Swatch Group o altri produttori. I nomi dei prodotti appartengono ai rispettivi titolari e servono solo a identificare i movimenti.
 
@@ -131,13 +131,16 @@ Valori della comunicazione tecnica ETA, revisione 25, e delle informazioni di fa
 | **Due ruote d'inversione** | **Rinvio e leva stop** |
 | ![Dentatura del rotore, invertitrici e riduzione](docs/screenshots/eta-2824-2/automatic.webp) | ![Meccanismo di corona con la corona estratta](docs/screenshots/eta-2824-2/keyless.webp) |
 
-- **104 componenti**, 13 modalità e 16 lezioni con fonti e approssimazioni dichiarate.
+![Regolatore ETACHRON con il pannello della regolazione fine](docs/screenshots/eta-2824-2/regulator.webp)
+
+- **104 componenti**, 13 modalità e 17 lezioni con fonti e approssimazioni dichiarate.
 - **Misurato sui disegni vettoriali ETA**: assi, profili e denti. I conteggi del ruotismo coincidono con fotografie al microscopio indipendenti.
 - **Carica nei due versi** con due ruote d'inversione che si danno il cambio.
 - **Meccanismo di corona risolto dai contatti**: un solo rinvio si sposta fra correttore della data e ruota di minuteria, e la leva stop raggiunge l'orlo del bilanciere solo a corona tutta estratta.
+- **Regolazione fine funzionante.** La vite eccentrica muove la racchetta, la racchetta cambia la lunghezza attiva della spirale, e frequenza e lancette seguono. L'intervallo appartiene al modello.
 - **Lancetta dei secondi sul ruotismo**, otto passi al secondo.
 
-Le [note tecniche](docs/it/calibres/eta-2824-2/) riportano specifiche, ricostruzione, cinematica e ipotesi.
+Le [note tecniche](docs/it/calibres/eta-2824-2/) riportano specifiche, ricostruzione, cinematica e ipotesi, con un [report di validazione](docs/it/calibres/eta-2824-2/validation-report.md) di 116 controlli misurati.
 
 ## Architettura
 
@@ -147,7 +150,9 @@ La simulazione non dipende dal rendering, e i test controllano questa separazion
 
 ```
 src/
-  calibres/     contratti, registro e una cartella per calibro
+  landing/      pagina iniziale, senza Three.js, e le sue immagini
+  routes.ts     indirizzi delle pagine
+  calibres/     contratti, catalogo, registro e una cartella per calibro
     nh35a/      adattatore per i moduli elencati sotto
     eta7750/    dati, simulazione, geometria e movimento del 7750
     eta2824/    lo stesso per il 2824-2
@@ -162,7 +167,10 @@ src/
   state/        stato dell'applicazione e contratto con l'interfaccia
   ui/           interfaccia in TypeScript e DOM
   i18n/ styles/
-tests/          test cinematici, geometrici e strutturali
+calibres/       modello della pagina di un calibro; la build ne crea una per ciascuno
+public/         file copiati come sono, per esempio la pagina 404
+tools/          immagini della pagina iniziale e controlli nel browser
+tests/          test cinematici, geometrici e strutturali; validation/ scrive il report
 docs/           documentazione tecnica e schermate
 ```
 
@@ -181,7 +189,7 @@ I motori calcolano il moto, **non le forze**. Questa sezione riporta i numeri de
 | | Tutti i calibri |
 | --- | --- |
 | **Simulazione cinematica** | Rapporti, fasi, posizioni, messa all'ora, cambio della data, carica e conteggio della riserva |
-| **Simulazione fisica** | Non inclusa: forze, coppie, attriti, urti, dinamica dei contatti, usura, temperatura ed errori di marcia |
+| **Simulazione fisica** | Non inclusa: forze, coppie, attriti, urti, dinamica dei contatti, usura, temperatura ed errori di marcia (nel 2824-2 la marcia segue soltanto il regolatore) |
 
 La descrizione completa è nel [modello meccanico](docs/it/MECHANICAL_MODEL.md).
 
@@ -196,7 +204,7 @@ npm ci
 npm run dev
 ```
 
-Poi apri http://localhost:5173. Dopo l'installazione l'applicazione non ha bisogno di internet.
+Poi apri http://localhost:5173, oppure http://localhost:5173/calibres/7750/ per un solo calibro. Dopo l'installazione l'applicazione non ha bisogno di internet.
 
 | Comando | Scopo |
 | --- | --- |
@@ -205,8 +213,11 @@ Poi apri http://localhost:5173. Dopo l'installazione l'applicazione non ha bisog
 | `npm test` | Test |
 | `npm run build` | Controllo dei tipi e build di produzione in `dist/` |
 | `npm run preview` | Server locale per la build di produzione |
+| `npm run validate` | Validazione quantitativa, scrive il report |
+| `npm run validate:pages` | Build, poi pagina iniziale e indirizzi in un Chrome locale |
+| `npm run previews` | Disegna dai modelli le immagini della pagina iniziale, in un Chrome locale |
 
-La build in `dist/` è un sito statico con percorsi relativi: può servirla qualsiasi server web statico, nella radice di un dominio o in una sottocartella.
+La build in `dist/` è un sito statico con percorsi relativi: può servirla qualsiasi server web statico, nella radice di un dominio o in una sottocartella. Ogni calibro ha una pagina reale: non servono regole di riscrittura. Per mostrare la pagina 404 del sito agli indirizzi sconosciuti, indicala al server, per esempio con `ErrorDocument 404 /horologium/404.html` su Apache.
 
 ## Privacy
 

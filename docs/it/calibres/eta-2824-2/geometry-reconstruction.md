@@ -53,7 +53,9 @@ Le due letture dei sei assi principali, dai due lati, differiscono di meno di 0,
 | Platina | aperture, fori e tacche delle viste in pianta; le sedi interne seguono dai pezzi che ricevono |
 | Massa oscillante, disco della data, albero, altezze delle lancette | quote di S2 |
 | Bilanciere | Ø esterno 10,44 mm misurato su S1; tre bracci da S1 e S3 |
-| Ancora, disco d'impulso, spirale, ammortizzatori | costruzione generale, dimensionata sugli assi |
+| Regolatore: portapitone, pitone, racchetta con le spinette, forcella, vite eccentrica, scala e segni | angoli e posizioni da S1 p. 14 e 16 e dalla fotografia ETA; una fotografia fornita dal responsabile del progetto conferma la disposizione; altezze stimate |
+| Spirale | antioraria verso l'esterno vista dal fondello, pitone a 147° e spinette a 210° attorno all'asse del bilanciere (S1 p. 14); fra i due un arco di raggio 3,0 mm concentrico al bilanciere; 12 spire stimate |
+| Ancora, disco d'impulso, ammortizzatori | costruzione generale, dimensionata sugli assi |
 | Viti | posizioni e quantità da S1, misure di teste e filetti stimate |
 | Cricchetti dentro le invertitrici | nascosti, ipotizzati |
 | Quadrante, lancette, corona | pezzi dimostrativi originali; finestra e piedini seguono S2 p.8 |

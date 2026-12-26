@@ -53,7 +53,9 @@ Both readings of the six main axes, from the two sides, differ by less than 0.08
 | Main plate | openings, holes and edge slots of the plan views; the inner pockets follow from the parts they receive |
 | Oscillating weight, date ring, stem, hands heights | S2 dimensions |
 | Balance | outer Ø 10.44 mm measured on S1; three arms from S1 and S3 |
-| Pallet fork, roller, hairspring, shock absorbers | general construction, sized to the axes |
+| Regulator: stud support, stud, index with its pins, fork, eccentric screw, scale and signs | angles and places from S1 p. 14 and 16 and from ETA's photograph; a photograph supplied by the maintainer confirms the arrangement; heights estimated |
+| Hairspring | anticlockwise outwards seen from the caseback, stud at 147° and pins at 210° about the balance axis (S1 p. 14); arc of 3.0 mm radius concentric with the balance between the two; 12 coils estimated |
+| Pallet fork, roller, shock absorbers | general construction, sized to the axes |
 | Screws | places and quantities from S1, head and thread sizes estimated |
 | Clicks inside the reversing wheels | hidden, assumed |
 | Dial, hands, crown | original demonstration parts; window and dial feet follow S2 p.8 |

@@ -65,6 +65,22 @@ Il rinvio gira su un perno della leva del correttore. Il suo asse è calcolato d
 
 Il verso della correzione della data segue dal lato su cui i denti a corona incontrano il rinvio, e concorda con S6.
 
+## Spirale e regolazione fine
+
+La spirale è trattenuta dal pitone, passa fra le due spinette della racchetta e finisce sulla virola. Fra spinette e virola è risolta a ogni fotogramma come linea elastica piana di lunghezza costante: la curvatura varia secondo una funzione lineare della posizione, e le tre incognite seguono da luogo e direzione dell'estremità interna. La lamina resta quindi fra le spinette per equilibrio, non per una correzione, e la sua forma dipende soltanto dall'angolo del bilanciere e dalla racchetta.
+
+La vite eccentrica gira nella forcella della racchetta. La racchetta muove le spinette lungo l'arco, concentrico al bilanciere: la lamina vi scorre e cambia solo la lunghezza attiva. La frequenza segue la radice della rigidezza, proporzionale a 1 / lunghezza, e il motore fa marciare lo scappamento a quella frequenza: `marcia = 86.400 × (f / 4 − 1)`.
+
+| Vite, ° | Racchetta, ° | Lunghezza attiva, mm | Frequenza, Hz | Marcia, s/giorno |
+| --- | --- | --- | --- | --- |
+| -90 | -0,906 | 111,205 | 3,999146 | -18,4 |
+| -30 | -0,447 | 111,181 | 3,999579 | -9,1 |
+| 0 | 0 | 111,158 | 4,000000 | 0 |
+| +30 | +0,447 | 111,134 | 4,000421 | +9,1 |
+| +90 | +0,906 | 111,110 | 4,000854 | +18,5 |
+
+L'intervallo risulta da un'eccentricità stimata, non è un valore indicato da ETA. Punto morto e gioco delle spinette sono regolazioni distinte e sono fissi.
+
 ## Scappamento
 
 Ancora svizzera con 20 denti. Gli interassi letti sul disegno (2,85 e 2,83 mm) e un raggio di 2,42 mm danno levate che abbracciano 3,5 denti. Gli angoli di riposo, impulso e tiraggio sono STIMATI; la macchina a stati analitica è la stessa degli altri calibri.

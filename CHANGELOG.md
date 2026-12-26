@@ -9,12 +9,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 
 - Third calibre, the ETA 2824-2: 104 components measured on ETA's drawings, its own engine at 28,800 vibrations per hour, centre seconds, semi-instantaneous date with quick correction, stop seconds, winding in both directions and by hand.
-- 13 display modes and 16 guided lessons for the 2824-2, and the link `?calibre=eta2824`.
+- 13 display modes and 17 guided lessons for the 2824-2.
+- ETACHRON regulator of the 2824-2 with working fine timing: eccentric screw, index, active length of the hairspring, frequency.
+- Landing page with the three calibres, and an address for each one: `calibres/nh35/`, `calibres/7750/`, `calibres/2824-2/`. Links such as `?calibre=eta7750` keep working, and `?lang=it` opens a page in Italian.
+- Quantitative validation with a report (`npm run validate`) and browser checks of pages and addresses (`npm run validate:pages`).
 - Technical documentation of the 2824-2 in English and Italian.
 
 ### Changed
 
+- The site opens on the landing page instead of the NH35A.
 - The running, civil-time and crown logic of the 7750 engine, and its construction helpers, are now shared code. The geometry and motion of the NH35A and 7750 are unchanged.
+
+### Fixed
+
+- Setting the hands of the 7750: the panel had the two directions of the crown the wrong way round. The movement was right.
 
 ## [2.0.0] - 2026-12-26
 
