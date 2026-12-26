@@ -132,8 +132,9 @@ int main(int argc, const char **argv) {
         panel = clock.configureSheet;
         [window beginSheet:panel completionHandler:nil];
         pump(.4);
+        check(clock.configureSheet == panel, @"same window on reopening");
         fields = [clock valueForKey:@"fields"];
-        check([fields[@"digital"] integerValue] == 0, @"reopen");
+        check([fields[@"digital"] integerValue] == 0, @"reopen discards cancelled changes");
         [fields[@"digital"] performClick:nil];
         [(NSPopUpButton *)fields[@"calibre"] selectItemWithTitle:@"Valjoux 7750"];
         [NSApp sendAction:NSSelectorFromString(@"save:") to:clock from:nil];

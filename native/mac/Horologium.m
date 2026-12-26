@@ -7,6 +7,7 @@
 @property(nonatomic,strong) NSWindow *panel;
 @property(nonatomic,strong) NSMutableDictionary<NSString *,NSControl *> *fields;
 @property(nonatomic,strong) NSDictionary *schema;
+@property(nonatomic) BOOL panelItalian;
 @property(nonatomic) BOOL secondary;
 @property(nonatomic) BOOL ready;
 @property(nonatomic,strong) NSImage *frameImage;
@@ -212,17 +213,26 @@
 }
 
 - (NSWindow *)configureSheet {
-    os_log(OS_LOG_DEFAULT, "Horologium settings configureSheet entered main=%{public}d bundle=%{public}@", NSThread.isMainThread, [NSBundle bundleForClass:HorologiumView.class].bundleURL.path);
+    NSBundle *module = [NSBundle bundleForClass:HorologiumView.class];
+    os_log(OS_LOG_DEFAULT, "Horologium settings configureSheet entered build=%{public}@ main=%{public}d visible=%{public}d attached=%{public}d bundle=%{public}@", module.infoDictionary[@"CFBundleVersion"], NSThread.isMainThread, self.panel.visible, self.panel.sheetParent != nil, module.bundleURL.path);
     @try {
     if (self.panel && self.panel.sheetParent) return self.panel;
+    NSString *language = self.config[@"language"] ?: @"auto";
+    BOOL it = [language isEqual:@"it"] || ([language isEqual:@"auto"] && [NSLocale.preferredLanguages.firstObject hasPrefix:@"it"]);
+    // The legacy host sometimes fails to present the sheet. Hand it the same window for the whole
+    // life of this view, so that nothing it still refers to is destroyed between two openings.
+    if (self.panel && self.panelItalian == it) {
+        [self populate:self.config];
+        os_log(OS_LOG_DEFAULT, "Horologium settings window reused=%{public}p", self.panel);
+        return self.panel;
+    }
     NSURL *url = [[NSBundle bundleForClass:HorologiumView.class] URLForResource:@"options" withExtension:@"json"];
     NSData *data = url ? [NSData dataWithContentsOfURL:url] : nil;
     if (!data) { os_log_error(OS_LOG_DEFAULT, "Horologium settings options.json missing"); return nil; }
     self.schema = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
     self.fields = [NSMutableDictionary dictionary];
     NSDictionary *config = self.config;
-    NSString *language = config[@"language"] ?: @"auto";
-    BOOL it = [language isEqual:@"it"] || ([language isEqual:@"auto"] && [NSLocale.preferredLanguages.firstObject hasPrefix:@"it"]);
+    self.panelItalian = it;
     NSString *(^tr)(NSString *) = ^NSString *(NSString *pair) {
         NSArray *items = [pair componentsSeparatedByString:@"|"];
         return it ? items.firstObject : items.lastObject;
@@ -295,11 +305,10 @@
 - (void)cancel:(id)sender { [self dismiss:NSModalResponseCancel]; }
 - (void)dismiss:(NSModalResponse)result {
     NSWindow *panel = self.panel;
+    os_log(OS_LOG_DEFAULT, "Horologium settings dismiss result=%{public}ld attached=%{public}d", (long)result, panel.sheetParent != nil);
     if (panel.sheetParent) [panel.sheetParent endSheet:panel returnCode:result];
     else if (NSApp.modalWindow == panel) [NSApp stopModalWithCode:result];
     [panel orderOut:nil];
-    self.panel = nil;
-    self.fields = nil;
 }
 
 - (void)save:(id)sender {
