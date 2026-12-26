@@ -17,22 +17,13 @@ import { TourController } from './interaction/TourController';
 import { isPartOption, type PartOption, type VisibilityManager } from './interaction/VisibilityManager';
 import type { CrownPosition, RotorMode } from './simulation/MovementState';
 import { readSystemCalendar, type Speed } from './simulation/SimulationClock';
-import type { AppApi, AppState, Diagnostics, GearRow, Lang, ModeName, NoticeKey, Quality, SectionSettings, Telemetry, ViewName, VisibilityState } from './state/AppApi';
+import type { AppApi, AppState, CoveredRect, Diagnostics, GearRow, Lang, ModeName, NoticeKey, Quality, SectionSettings, Telemetry, ViewName, VisibilityState } from './state/AppApi';
+import { DEFAULT_PRESENTATION, initialState, presentEngine, rotorAfterMode, viewOfMode } from './state/presentation';
 import { Store } from './state/Store';
 
 const TAU = Math.PI * 2;
 const DEG = Math.PI / 180;
 const FLOW_STEP = 0.75;
-
-const initialState = (quality: Quality, { meta, modes, lessons, defaultAmplitudeDeg }: CalibreDefinition): AppState => ({
-  lang: 'en', calibre: meta.id, switching: null, mode: modes[0].id, selected: null, hovered: null, isolated: false, showConnected: false, showPath: false,
-  explode: 0, explodeSubsystem: null, labels: false, arrows: true, dial: true, hands: true, crown: true, autoBridgeGhost: false, barrelLid: true,
-  orthographic: false, quality, pixelRatioCap: 2, exposure: 1, shadows: quality !== 'low', speed: 1, playing: true, systemTime: true,
-  amplitudeDeg: defaultAmplitudeDeg, rotorMode: 'off', rotorTiltDeg: 60, rotorDirectionDeg: -90, crownPosition: 0, leverSpeed: 1,
-  section: { axis: 'x', offset: 0, angle: 0, flip: false },
-  tour: { active: false, index: 0, count: lessons.length, lesson: lessons[0]?.id ?? '', auto: false },
-  assembly: { step: 0, count: 0, stageId: null, playing: 'none' },
-});
 
 /** Choices of the user about the application, kept when the calibre changes. */
 const KEPT: ReadonlySet<keyof AppState> = new Set<keyof AppState>(['lang', 'quality', 'pixelRatioCap', 'exposure', 'shadows']);
@@ -43,6 +34,13 @@ const PUSHERS: ReadonlyMap<string, PusherId> = new Map([['pusherStart', 'startSt
 const EXPLODED_SHADOW_RADIUS = 45;
 /** Viewing direction of the exploded stack. */
 const THREE_QUARTER = new THREE.Vector3(0.78, 0.42, -0.3).normalize();
+
+/** Rotation in one frame below which the rotor counts as still, radians. */
+const ROTOR_STILL = 1e-6;
+/** Space kept around the parts of a lesson, mm. */
+const LESSON_MARGIN = 0.6;
+const corners = ({ min, max }: THREE.Box3): THREE.Vector3[] =>
+  Array.from({ length: 8 }, (_, i) => new THREE.Vector3(i & 1 ? max.x : min.x, i & 2 ? max.y : min.y, i & 4 ? max.z : min.z));
 
 /** Lets the browser paint between two slices of work. */
 const pause = (): Promise<void> => new Promise((ok) => setTimeout(ok));
@@ -94,6 +92,7 @@ export class App implements AppApi {
     this.gfx.setExposure(exposure);
     this.lights.setQuality(quality);
     this.applyShadows(shadows);
+    this.readClock();
   }
 
   get state(): Readonly<AppState> {
@@ -174,6 +173,7 @@ export class App implements AppApi {
     const previous = this.shown;
     try {
       this.mount(next);
+      this.readClock();
       // Drawn before the old one is freed: programs in common are kept instead of being compiled again.
       this.draw(0);
     } catch (error) {
@@ -221,7 +221,7 @@ export class App implements AppApi {
     this.syncPartOptions();
     this.visibility.setMode(this.mode(this.state.mode).spec);
     this.annotations.setLanguage(this.state.lang);
-    this.camera.setView('reset', false);
+    this.showView('reset', false);
     this.resize();
     this.touch();
   }
@@ -231,13 +231,7 @@ export class App implements AppApi {
     const fresh = initialState(this.state.quality, this.current);
     const copy = <K extends keyof AppState>(key: K): void => { this.store.set(key, fresh[key]); };
     for (const key of Object.keys(fresh) as (keyof AppState)[]) if (!KEPT.has(key) && key !== 'switching') copy(key);
-    const { engine } = this;
-    engine.reset();
-    engine.clock.speed = fresh.speed;
-    engine.escapement.amplitude = fresh.amplitudeDeg * DEG;
-    engine.rotor.tilt = fresh.rotorTiltDeg * DEG;
-    engine.rotor.gravityDirection = fresh.rotorDirectionDeg * DEG;
-    if (engine.chronograph) engine.chronograph.leverSpeed = fresh.leverSpeed;
+    presentEngine(this.engine, this.state);
     this.camera.setOrthographic(fresh.orthographic);
     this.exploded.setSubsystem(null);
     this.exploded.set(0);
@@ -264,15 +258,37 @@ export class App implements AppApi {
   private involve(parts: readonly string[], frame: boolean, direction?: ModeSpec['direction']): void {
     this.visibility.setInvolved(parts);
     this.touch();
-    if (frame && parts.length) this.frameParts(parts, direction ?? this.mode(this.state.mode).spec.direction);
+    if (!frame || !parts.length) return;
+    const points = this.outlines(parts, LESSON_MARGIN);
+    this.camera.frame(new THREE.Box3().setFromPoints(points), this.towards(direction ?? this.mode(this.state.mode).spec.direction), true, points);
   }
 
   private frameParts(ids: readonly string[], direction?: ModeSpec['direction']): void {
     const box = new THREE.Box3();
     for (const id of ids) box.expandByObject(this.movement.part(id).root);
     box.expandByScalar(1.2);
+    // A tall screen has room for the whole subject of the mode, and would cut off what lies beside the frame.
+    const { focus } = this.mode(this.state.mode).spec;
+    this.camera.frame(box, this.towards(direction), true, undefined, focus ? this.outlines([...ids, ...focus], LESSON_MARGIN) : undefined);
+  }
+
+  /** Camera preset; views of the whole movement also keep crown and pushers in sight. */
+  private showView(v: ViewName, animate = true): void {
+    this.visibility.apply();
+    const closeUp = this.current.views?.some((x) => x.id === v) === true;
+    const outside = ['crown', ...PUSHERS.keys()].filter((id) => this.movement.parts.get(id)?.root.visible);
+    this.camera.setView(v, animate, closeUp ? [] : this.outlines(outside, 0));
+  }
+
+  /** Corners of the boxes around some parts. */
+  private outlines(ids: readonly string[], margin: number): THREE.Vector3[] {
+    return [...new Set(ids)].flatMap((id) => corners(new THREE.Box3().setFromObject(this.movement.part(id).root).expandByScalar(margin)));
+  }
+
+  /** Direction of view, by default slightly from below on the side that the mode shows. */
+  private towards(direction?: ModeSpec['direction']): THREE.Vector3 {
     const [x, y, z] = direction ?? [0.12, -0.3, this.mode(this.state.mode).spec.view === 'dial' ? 1 : -1];
-    this.camera.frame(box, new THREE.Vector3(x, y, z).normalize());
+    return new THREE.Vector3(x, y, z).normalize();
   }
 
   /** One frame. */
@@ -280,7 +296,10 @@ export class App implements AppApi {
     this.resize();
     this.telemetry.fps = this.gfx.measure(seconds);
     const dt = Math.min(seconds, 0.1);
+    const rotorBefore = this.engine.rotor.angle;
     this.engine.update(dt, this.state.systemTime ? readSystemCalendar() : undefined);
+    // Whatever its mode, a rotor that hangs still needs no drawing; the engine keeps looking after it.
+    const rotorTurning = Math.abs(this.engine.rotor.angle - rotorBefore) > ROTOR_STILL;
     const s = this.engine.state;
     this.tourCtl.update(dt);
     this.assemblyCtl.update(dt);
@@ -302,7 +321,7 @@ export class App implements AppApi {
     const cameraMoving = this.camera.update(seconds);
     const cam = this.camera.camera;
     this.lights.follow(cam, seconds);
-    const animated = s.running || this.engine.stepping || this.engine.pendingCrown !== 0 || this.state.rotorMode !== 'off' || (this.engine.chronograph?.moving === true && this.state.playing) || exploding || cameraMoving || this.dirty;
+    const animated = s.running || this.engine.stepping || this.engine.pendingCrown !== 0 || rotorTurning || (this.engine.chronograph?.moving === true && this.state.playing) || exploding || cameraMoving || this.dirty;
     this.monitor();
     // The loading panel covers the picture: leave the processor to the calibre being built.
     if (this.state.switching) {
@@ -353,6 +372,12 @@ export class App implements AppApi {
     this.flowIndex = i;
     this.visibility.setFlow(this.current.energyFlow[i] ?? [], i > 0 ? this.current.energyFlow[i - 1] ?? [] : []);
     this.lookDirty = true;
+  }
+
+  /** True read-outs before the first frame, or the interface would show an empty spring and midnight. */
+  private readClock(): void {
+    this.engine.update(0, readSystemCalendar());
+    this.monitor();
   }
 
   /** Refreshes the read-outs and raises notices once per event. */
@@ -436,12 +461,12 @@ export class App implements AppApi {
     this.flowIndex = -1;
     this.annotations.setArrows(this.state.arrows ? spec.arrows ?? [] : []);
     if (previous === 'escapement' && mode !== 'escapement') this.setSpeed(1);
-    if (previous === 'automatic' && mode !== 'automatic') this.setRotorMode('off');
     if (previous === 'assembly' && mode !== 'assembly') this.assemblyCtl.go(0);
     if (mode === 'exploded') this.exploded.animateTo(1);
     else if (this.exploded.explode > 0 || previous === 'exploded') this.exploded.animateTo(0);
     if (mode === 'escapement') this.setSpeed(0.1);
-    if (mode === 'automatic') this.setRotorMode('demo');
+    const rotor = rotorAfterMode(previous, mode, this.state.rotorMode);
+    if (rotor !== this.state.rotorMode) this.setRotorMode(rotor);
     if (mode === 'manual') {
       this.setCrownPosition(0);
       this.turnCrown(4);
@@ -451,7 +476,7 @@ export class App implements AppApi {
     if (mode === 'exploded' || mode === 'assembly') this.frameExploded(THREE_QUARTER);
     else if (mode === 'section') this.faceSection();
     else if (spec.frame) this.frameParts(spec.frame, spec.direction);
-    else this.camera.setView(spec.view);
+    else this.showView(viewOfMode(mode, spec.view));
   }
 
   select(id: string | null): void {
@@ -574,7 +599,7 @@ export class App implements AppApi {
 
   setView(v: ViewName): void {
     if (v === 'reset' && (this.state.mode === 'exploded' || this.state.mode === 'assembly' || this.exploded.explode > 0.5)) this.frameExploded(THREE_QUARTER);
-    else this.camera.setView(v);
+    else this.showView(v);
     this.dirty = true;
   }
 
@@ -615,9 +640,9 @@ export class App implements AppApi {
   }
 
   resetSimulation(): void {
-    this.engine.reset();
     this.setSystemTime(true);
-    this.store.set('rotorMode', this.engine.rotor.mode);
+    this.store.set('rotorMode', DEFAULT_PRESENTATION.rotorMode);
+    presentEngine(this.engine, this.state);
     this.dirty = true;
   }
 
@@ -686,6 +711,12 @@ export class App implements AppApi {
     this.store.set('rotorDirectionDeg', directionDeg);
     this.engine.rotor.tilt = tiltDeg * DEG;
     this.engine.rotor.gravityDirection = directionDeg * DEG;
+  }
+
+  setCovered(covered: readonly CoveredRect[]): void {
+    this.resize();
+    this.camera.setCovered(covered);
+    this.dirty = true;
   }
 
   startTour(auto: boolean): void {

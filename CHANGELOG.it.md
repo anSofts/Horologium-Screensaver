@@ -17,6 +17,8 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e l
 
 ### Modificato
 
+- Ogni calibro si apre completamente assemblato, visto di fronte dal quadrante, con il rotore in modalità inerziale e fermo. Sostituisce la vista obliqua dal fondello dell'NH35A.
+- Le schede delle lezioni sono più brevi e la camera tiene il soggetto fuori dal loro ingombro.
 - Architettura multi-calibro: ogni calibro realizza contratti comuni ed è caricato quando serve. Dati, geometria e moto dell'NH35A sono invariati.
 - Durante la visita guidata l'ora di sistema torna quando si lascia una lezione che aveva cambiato la velocità, non solo alla fine.
 

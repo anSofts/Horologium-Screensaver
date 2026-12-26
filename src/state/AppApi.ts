@@ -45,6 +45,14 @@ export interface AssemblyStatus {
   playing: 'none' | 'disassemble' | 'assemble';
 }
 
+/** Rectangle laid over the viewport, as fractions of its size from the top left corner. */
+export interface CoveredRect {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
 /** Low-frequency state: a 'change' event is emitted when any field changes. */
 export interface AppState {
   lang: Lang;
@@ -219,6 +227,9 @@ export interface AppApi {
   /** Rotates the rotor by hand, degrees. */
   dragRotor(deg: number): void;
   setRotorGravity(tiltDeg: number, directionDeg: number): void;
+
+  /** Tells which parts of the viewport are under a panel: the camera keeps its subject clear of them. */
+  setCovered(covered: readonly CoveredRect[]): void;
 
   startTour(auto: boolean): void;
   stopTour(): void;

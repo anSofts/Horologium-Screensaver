@@ -48,7 +48,9 @@ input[type='range']::-moz-range-thumb { width: 10px; height: 18px; border: 0; bo
 
 /* Calibre selector: the title of the page is the button */
 .calibre-btn { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-height: var(--hit); font-weight: inherit; letter-spacing: inherit; }
-.calibre-name { overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; }
+/* One line high: when both words do not fit, the second one wraps, and the reversed order shows that line. */
+.calibre-name { display: flex; flex-wrap: wrap-reverse; column-gap: 0.45em; min-width: 0; height: 1.45em; line-height: 1.45; overflow: hidden; text-transform: uppercase; }
+.calibre-btn .icon { flex: none; }
 .calibre-btn .icon { width: 14px; height: 14px; color: var(--dim); transform: rotate(90deg); }
 .calibre-btn[aria-expanded='true'] .icon { color: var(--brass); transform: rotate(-90deg); }
 @media (hover: hover) { .calibre-btn:hover .icon { color: var(--text); } }

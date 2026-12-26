@@ -57,6 +57,17 @@ export class UserInterface {
       sheet: { el: bar.sheet, buttons: [bar.moreButton], open: false },
     });
 
+    // During a lesson the camera keeps the subject clear of the card and of any panel opened over the viewport.
+    const measure = (): void => {
+      const v = this.viewport.getBoundingClientRect();
+      if (v.width === 0 || v.height === 0) return;
+      const over = api.state.tour.active ? [tour.el, tree.el, details.el, bar.sheet] : [];
+      api.setCovered(over.map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0 && r.left < v.right && r.right > v.left && r.top < v.bottom && r.bottom > v.top)
+        .map((r) => ({ left: (r.left - v.left) / v.width, top: (r.top - v.top) / v.height, right: (r.right - v.left) / v.width, bottom: (r.bottom - v.top) / v.height })));
+    };
+    const covering = new ResizeObserver(measure);
+    for (const el of [this.viewport, tour.el, tree.el, details.el, bar.sheet]) covering.observe(el);
+
     ctx.bind(() => {
       document.documentElement.lang = this.lang;
       document.title = t('app.documentTitle');

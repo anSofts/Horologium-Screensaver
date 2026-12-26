@@ -1,5 +1,6 @@
 import type { LessonSpec } from '../calibres/types';
 import type { AppApi, TourStatus } from '../state/AppApi';
+import { DEFAULT_PRESENTATION } from '../state/presentation';
 import type { Store } from '../state/Store';
 
 /** Shortest time on a lesson when the tour advances by itself, seconds. */
@@ -115,7 +116,7 @@ export class TourController {
     this.api.setPlaying(true);
     this.api.setSpeed(1);
     this.api.setLeverSpeed(1);
-    this.api.setRotorMode('off');
+    this.api.setRotorMode(DEFAULT_PRESENTATION.rotorMode);
     this.api.setOption('barrelLid', true);
     // A fast or re-set lesson unlinks the hands from the clock of the device.
     if (this.systemTime && !this.store.state.systemTime) this.api.setSystemTime(true);

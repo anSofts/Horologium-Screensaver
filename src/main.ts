@@ -74,11 +74,10 @@ async function start(root: HTMLElement): Promise<void> {
     const url = urlForCalibre(location.href, app.state.calibre);
     if (url !== location.href) history.replaceState(history.state, '', url);
   };
+  // An unknown or superfluous value does not stay in the address.
+  syncAddress();
   app.on('change', (keys) => { if (keys.has('calibre')) syncAddress(); });
-  if (first.failed) {
-    syncAddress();
-    app.notify('calibreFailed');
-  }
+  if (first.failed) app.notify('calibreFailed');
   root.inert = false;
   let last = performance.now();
   let lostFor = 0;

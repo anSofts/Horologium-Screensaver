@@ -16,7 +16,7 @@ export const LESSONS: readonly LessonSpec[] = [
   lesson('anatomy', 'complete', ['Anatomy of an automatic chronograph', 'Anatomia di un cronografo automatico'], [
     'Two machines share one mainspring. The base movement shows the time and never stops; the chronograph is a second mechanism, mounted on the bridge side, that borrows its motion only when you ask for it. The 7750 is wound by a rotor and measures 30 mm by 7.90 mm.',
     'Due macchine condividono una sola molla. Il movimento base segna l’ora e non si ferma mai; il cronografo è un secondo meccanismo, montato sul lato ponti, che ne prende il moto solo quando glielo chiedi. Il 7750 è caricato da un rotore e misura 30 mm per 7,90 mm.'],
-  { sources: ['ct19'] }),
+  { view: 'iso', sources: ['ct19'] }),
   lesson('energy', 'energyFlow', ['Storing and passing on energy', 'Accumulare e trasmettere l’energia'], [
     'The rotor or the crown turns the barrel arbor and tightens the mainspring. The spring pushes the barrel, which makes one turn in 5 hours, and the train multiplies that speed up to the balance. A full spring lasts about 54 hours.',
     'Il rotore o la corona girano l’albero del bariletto e tendono la molla. La molla spinge il bariletto, che fa un giro in 5 ore, e il treno moltiplica quella velocità fino al bilanciere. A molla carica la marcia dura circa 54 ore.'],

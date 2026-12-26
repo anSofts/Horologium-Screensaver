@@ -3,6 +3,7 @@ import { t, tx } from '../i18n';
 import { iconButton, textButton, toggle } from './controls';
 import { touches, type Keys, type Panel, type UiContext } from './context';
 import { h, setText } from './dom';
+import { icon } from './icons';
 
 /** Guided tour card laid over the viewport. */
 export class TourCard implements Panel {
@@ -10,7 +11,10 @@ export class TourCard implements Panel {
   private readonly step = h('p', { class: 'num tour-step' });
   private readonly title = h('h2', { tabindex: -1 });
   private readonly body = h('p', { class: 'tour-body' });
-  private readonly extra = h('div', { class: 'tour-extra' });
+  private readonly summary = h('summary');
+  private readonly more = h('div');
+  private readonly extra = h('details', { class: 'tour-extra' }, this.summary, this.more);
+  private lesson: string | null = null;
   private readonly prev: HTMLButtonElement;
   private readonly next: HTMLButtonElement;
   private readonly nextText: HTMLElement;
@@ -33,7 +37,7 @@ export class TourCard implements Panel {
     });
     this.el = ctx.label(h('section', { class: 'tour', hidden: true },
       h('header', {}, this.step, iconButton(ctx, 'close', 'tour.close', () => this.close())),
-      h('div', { class: 'tour-text', 'aria-live': 'polite' }, this.title, this.body, this.extra),
+      h('div', { class: 'tour-text', 'aria-live': 'polite' }, this.title, this.body), this.extra,
       h('footer', {}, this.auto.el, this.prev, this.next)), 'action.tour');
     this.el.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
@@ -60,9 +64,14 @@ export class TourCard implements Panel {
     if (opening) this.title.focus({ preventScroll: true });
   }
 
-  /** Parts involved, declared simplifications and sources, for the lessons that have them. */
+  /** One line with the parts involved; it opens on the parts to select, the simplifications and the sources. */
   private renderExtra(l: LessonSpec): void {
     const { api } = this.ctx;
+    if (l.id !== this.lesson) this.extra.open = false;
+    this.lesson = l.id;
+    const names = (l.parts ?? []).flatMap((id) => this.ctx.part(id) ?? []).map((p) => tx(p.name));
+    this.extra.hidden = names.length === 0 && !l.approximations && l.sources.length === 0;
+    this.summary.replaceChildren(icon('chevron'), h('span', {}, names.length ? `${t('tour.parts')}: ${names.join(', ')}` : t('tour.sources')));
     const chips = (l.parts ?? []).flatMap((id) => {
       const part = this.ctx.part(id);
       if (!part) return [];
@@ -74,8 +83,8 @@ export class TourCard implements Panel {
       const s = api.definition.sources.find((x) => x.id === id);
       return s ? [h('li', {}, h('a', { href: s.url, target: '_blank', rel: 'noopener', title: t('refs.newTab') }, s.title))] : [];
     });
-    this.extra.replaceChildren(
-      ...(chips.length ? [h('h3', {}, t('tour.parts')), h('div', { class: 'chips' }, ...chips)] : []),
+    this.more.replaceChildren(
+      ...(chips.length ? [h('div', { class: 'chips' }, ...chips)] : []),
       ...(l.approximations ? [h('h3', {}, t('tour.approximations')), h('p', { class: 'note' }, tx(l.approximations))] : []),
       ...(links.length ? [h('h3', {}, t('tour.sources')), h('ul', { class: 'links' }, ...links)] : []));
   }

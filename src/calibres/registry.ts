@@ -26,6 +26,7 @@ export function calibreFromSearch(search: string): CalibreId {
 /** The same address for another calibre; the default one needs no parameter. Everything else is kept. */
 export function urlForCalibre(href: string, id: CalibreId): string {
   const url = new URL(href);
+  if (id === DEFAULT_CALIBRE && !url.searchParams.has(PARAMETER)) return href;
   if (id === DEFAULT_CALIBRE) url.searchParams.delete(PARAMETER);
   else url.searchParams.set(PARAMETER, id);
   return url.href;

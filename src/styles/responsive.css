@@ -40,11 +40,12 @@
   .brand h1 { font-size: 13px; letter-spacing: 0.04em; }
   .brand { min-width: 0; }
   .brand h1 { min-width: 0; }
+  .header { --hit: 44px; }
   .status { position: absolute; top: 100%; inset-inline-start: 0; padding: 8px 12px; border: 0; font-size: 12px; pointer-events: none; }
   .header-actions { flex: none; gap: 4px; }
   .tour-btn { width: var(--hit); padding: 0; border-color: transparent; background: none; }
   .tour-btn span { display: none; }
-  .lang button { min-width: 40px; min-height: 40px; padding: 0 4px; }
+  .lang button { min-width: 44px; min-height: 44px; padding: 0 4px; }
   .popover { inset-inline: 0; width: auto; max-height: 60dvh; border-inline: 0; }
   .popover.calibres { inset-inline: 0; width: auto; max-height: calc(100dvh - 92px); }
 
@@ -52,6 +53,7 @@
 
   .bar { padding: 0 8px env(safe-area-inset-bottom); }
   .transport { flex: none; }
+  .transport .select { width: 104px; }
   .clock { margin-inline-start: auto; gap: 0; }
   .clock .date { display: none; }
   .phone-tabs { order: 9; flex: 0 0 calc(100% + 16px); display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 -8px; border-top: 1px solid var(--line); }
@@ -74,10 +76,20 @@
   input[type='search'], input[type='time'], .select { font-size: 16px; }
   .toasts { margin-top: 40px; }
   .views .btn:first-child { margin: 0; }
-  .tour footer { display: grid; grid-template-columns: 1fr 1fr; }
-  .tour footer .check { grid-column: 1 / -1; }
-  .tour { inset-inline: 0; bottom: 0; width: auto; max-height: 56%; border-width: 1px 0 0; padding-bottom: 10px; }
+  .tour footer { display: grid; grid-template-columns: 1.3fr 1fr 1fr; }
+  .tour footer .check { font-size: 12px; line-height: 1.2; }
+  .tour { inset-inline: 0; bottom: 0; width: auto; max-height: min(48%, 320px); border-width: 1px 0 0; padding-bottom: 10px; }
+  .tour:has(.tour-extra[open]) { max-height: 60%; }
+}
+@media (max-width: 399px) {
+  .calibre-prefix { display: none; }
+  .brand h1 { font-size: 14px; }
 }
 @media (max-width: 359px) {
-  .transport .select { width: 72px; }
+  .titlebar { gap: 4px; padding: 0 4px 0 8px; }
+  .header-actions { gap: 0; }
+  .bar .transport { gap: 4px; }
+  .transport .select { width: 90px; padding: 0 2px; }
+  .clock .time { font-size: 14px; }
+  .bar .clock { margin-inline-start: 4px; }
 }

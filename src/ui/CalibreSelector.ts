@@ -17,14 +17,19 @@ const mark = (level: Confidence): HTMLElement => {
 export class CalibreSelector implements Panel {
   readonly button: HTMLButtonElement;
   readonly el: HTMLElement;
-  private readonly title = h('span', { class: 'calibre-name' });
+  /** The last word tells the calibres apart: it stays when there is no room for the rest. */
+  private readonly prefix = h('span', { class: 'calibre-prefix' });
+  private readonly short = h('span');
+  private readonly title = h('span', { class: 'calibre-name' }, this.prefix, this.short);
   private readonly cards = h('div', { class: 'calibre-cards' });
   private readonly legend = h('p', { class: 'note calibre-legend' });
 
   constructor(private readonly ctx: UiContext) {
     this.button = h('button', { type: 'button', class: 'calibre-btn', 'aria-haspopup': 'dialog' }, this.title, icon('chevron'));
     ctx.bind(() => {
-      setText(this.title, t('app.title'));
+      const words = t('app.title').split(' ');
+      setText(this.short, words.pop() ?? '');
+      setText(this.prefix, words.join(' '));
       this.button.title = t('calibre.choose');
       this.button.setAttribute('aria-label', `${t('app.title')}. ${t('calibre.choose')}`);
     });

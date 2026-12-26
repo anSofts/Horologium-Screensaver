@@ -17,6 +17,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- Every calibre opens fully assembled, seen from the front of the dial, with the rotor in inertial mode and at rest. This replaces the oblique caseback view of the NH35A.
+- Lesson cards are shorter, and the camera keeps the subject clear of them.
 - Multi-calibre architecture: each calibre implements common contracts and is loaded on demand. The data, geometry and motion of the NH35A are unchanged.
 - During the guided tour the system time comes back when a lesson that changed the speed is left, not only at the end.
 
