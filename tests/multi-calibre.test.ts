@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CALIBRES, calibreEntry, calibreFromSearch, DEFAULT_CALIBRE } from '../src/calibres/registry';
 import { crownTurnsFreely, type ChronoLogicalState, type LessonSpec, type PusherId } from '../src/calibres/types';
-import { gearTrain } from '../src/data';
+import { gearTrain } from '../src/calibres/nh35a/data';
 import { t, setCalibreTexts, setLang } from '../src/i18n';
 import { TourController } from '../src/interaction/TourController';
 import { readSystemCalendar, readSystemTime } from '../src/simulation/SimulationClock';

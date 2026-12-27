@@ -1,7 +1,6 @@
 import * as THREE from 'three';
-import { alongX } from '../../../geometry/KeylessFactory';
 import { createCrownTeeth, createSpurGear, toothOutline } from '../../../geometry/GearFactory';
-import { circle, difference, extrude, intersection, lathe, merge, polygon, rect, sector, slot, union, type Pt, type Region } from '../../../geometry/PlanGeometry';
+import { alongX, circle, difference, extrude, intersection, lathe, merge, polygon, rect, sector, slot, union, type Pt, type Region } from '../../../geometry/PlanGeometry';
 import { AXES, level } from '../data/layout';
 import { arc, band, disc, pin, plate, polar, relative, ring, slab, spindle, turned } from './kit';
 import { PLACES } from './places';

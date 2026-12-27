@@ -17,7 +17,7 @@ Development tools are installed by npm and are not redistributed here. According
 
 ## Reference material
 
-- **TMI documents.** They are linked, not included. Dimensions, part codes and the coordinates of some outlines in `src/data/` were derived from them for educational reconstruction. The original documents and drawings belong to their owner, and the MIT License grants no rights over them.
+- **TMI documents.** They are linked, not included. Dimensions, part codes and the coordinates of some outlines in `src/calibres/nh35a/data/` were derived from them for educational reconstruction. The original documents and drawings belong to their owner, and the MIT License grants no rights over them.
 - **Dial.** Its proportions follow a reference photograph that is not included.
 - **Trademarks.** NH35, TMI, Seiko, ETA, Unitas and Valjoux belong to their owners. Horologium is independent and not affiliated with them.
 - **Fonts.** The interface uses fonts already installed on the device. None is distributed.

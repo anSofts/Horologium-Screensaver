@@ -144,23 +144,23 @@ The [technical notes](docs/calibres/eta-2824-2/) list specifications, reconstruc
 
 ## Architecture
 
-Each calibre is a module with its own data, engine, parts, modes and lessons, loaded on demand. The shared code knows calibres only through the contracts in `src/calibres/types.ts`. The modules of the NH35A stay where they were in version 1.0.0, and `calibres/nh35a` adapts them.
+Each calibre is a module with its own data, engine, parts, modes and lessons, loaded on demand. The shared code knows calibres only through the contracts in `src/calibres/types.ts`.
 
-The simulation does not depend on rendering, and tests enforce this separation.
+The simulation does not depend on rendering, and shared code imports nothing from a single calibre: tests enforce both. A few files in `data/`, `geometry/`, `movement/` and `simulation/` only pass on modules of the NH35A, for programs that import the earlier addresses.
 
 ```
 src/
   landing/      landing page, without Three.js, and its pictures
   routes.ts     addresses of the pages
   calibres/     contracts, catalogue, registry and one folder per calibre
-    nh35a/      adapter for the modules below
-    eta7750/    data, simulation, geometry and movement of the 7750
+    nh35a/      data, simulation, geometry and movement of the NH35A
+    eta7750/    the same for the 7750
     eta2824/    the same for the 2824-2
-    common/     engine base and construction helpers of the ETA calibres
-  data/         NH35A data, shared types and kinematic paths
-  simulation/   NH35A engine and shared models, with no Three.js dependency
-  geometry/     procedural part generators
-  movement/     NH35A assembly, shared part and build classes
+    common/     engine base and construction helpers
+  data/         shared types and logo
+  simulation/   models shared by the engines, with no Three.js dependency
+  geometry/     shared generators of gears, jewels, springs and plates
+  movement/     shared class of a part
   materials/    PBR materials, procedural textures, section shader
   core/         renderer, scene, lights and camera
   interaction/  selection, visibility, exploded view, labels and tour

@@ -1,6 +1,6 @@
-import type { BuildContext } from './BuildContext';
+import type { BuildContext } from '../../common/BuildContext';
 import { SCREWS, autoBridge, balanceBridge, barrelBridge, centerBridge, createMainPlate, createSpacer, lowerPlate, palletBridge } from '../geometry/BridgeFactory';
-import { createCapJewel, createJewel, createShockSpring } from '../geometry/JewelFactory';
+import { createCapJewel, createJewel, createShockSpring } from '../../../geometry/JewelFactory';
 
 /** Radius and hole of every pierced jewel pressed in the frame. */
 const JEWELS: Record<string, [number, number]> = {

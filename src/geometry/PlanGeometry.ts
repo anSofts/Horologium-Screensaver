@@ -150,3 +150,6 @@ export function tube(rIn: number, rOut: number, z0: number, z1: number, segments
   const c = Math.min(chamfer, (rOut - rIn) * 0.3, (z1 - z0) * 0.3);
   return lathe([[rIn, z0], [rOut - c, z0], [rOut, z0 + c], [rOut, z1 - c], [rOut - c, z1], [rIn, z1], [rIn, z0]], segments);
 }
+
+/** Turns geometry built along +Z into geometry along +X. */
+export const alongX = (g: THREE.BufferGeometry): THREE.BufferGeometry => g.rotateY(Math.PI / 2);

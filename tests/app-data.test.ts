@@ -3,11 +3,25 @@ import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import en from '../src/i18n/en';
 import itTexts from '../src/i18n/it';
-import { MODE_SPECS } from '../src/data/kinematic-paths';
+import { assembly, dims } from '../src/calibres/nh35a/data';
+import { MODE_SPECS } from '../src/calibres/nh35a/data/kinematic-paths';
 import { ExplodedViewManager } from '../src/interaction/ExplodedViewManager';
-import { NH35Movement } from '../src/movement/NH35Movement';
-import { KinematicEngine } from '../src/simulation/KinematicEngine';
+import { NH35Movement } from '../src/calibres/nh35a/movement/NH35Movement';
+import { KinematicEngine } from '../src/calibres/nh35a/simulation/KinematicEngine';
+import * as old from '../src/data';
+import * as oldBridges from '../src/geometry/BridgeFactory';
+import * as oldKeyless from '../src/geometry/KeylessFactory';
+import { BuildContext as OldContext } from '../src/movement/BuildContext';
+import * as oldMotion from '../src/movement/MotionWorks';
+import * as oldMovement from '../src/movement/NH35Movement';
+import * as oldEngine from '../src/simulation/KinematicEngine';
+import { createSpacer } from '../src/calibres/nh35a/geometry/BridgeFactory';
+import { createStem } from '../src/calibres/nh35a/geometry/KeylessFactory';
+import { buildMotionWorks } from '../src/calibres/nh35a/movement/MotionWorks';
 import { stubLibrary } from './helpers/stubLibrary';
+
+/** Files that only pass on the modules of the NH35A from their old addresses. */
+const COMPATIBILITY = ['data/index.ts', 'geometry/BridgeFactory.ts', 'geometry/KeylessFactory.ts', 'movement/BuildContext.ts', 'movement/MotionWorks.ts', 'movement/NH35Movement.ts', 'simulation/KinematicEngine.ts'];
 
 /** Source text by path relative to src. */
 const sources = new Map(
@@ -30,7 +44,7 @@ describe('exploded view', () => {
   const settle = (): void => { for (let i = 0; i < 900 && !(i > 0 && exploded.settled); i++) exploded.update(1 / 60); };
   beforeAll(() => {
     movement = NH35Movement.create(new KinematicEngine(), stubLibrary());
-    exploded = new ExplodedViewManager(movement, new THREE.Group());
+    exploded = new ExplodedViewManager(movement, new THREE.Group(), assembly);
   });
 
   it('moves the parts out and brings every one exactly home', () => {
@@ -99,7 +113,41 @@ describe('architecture', () => {
     expect(sources.size).toBeGreaterThan(50);
     for (const [file, code] of sources) {
       if (!file.startsWith('simulation/')) continue;
+      // The screensaver's address of the NH35A engine only passes on the module of the calibre.
+      if (COMPATIBILITY.includes(file)) continue;
       expect(code, file).not.toMatch(/from '(three|\.\.\/(core|movement|ui|interaction|materials|geometry)\/)/);
     }
+    for (const [file, code] of sources) {
+      if (!/^calibres\/(\w+\/simulation\/|common\/WatchEngine)/.test(file)) continue;
+      expect(code, file).not.toMatch(/from '(three|(\.\.\/)+(core|movement|ui|interaction|materials)\/)/);
+      // The engines of the ETA calibres use the plane geometry of their levers.
+      if (file.startsWith('calibres/nh35a/')) expect(code, file).not.toMatch(/from '(\.\.\/)+geometry\//);
+    }
+  });
+
+  it('keeps the shared code free of the code and data of single calibres', () => {
+    const CHOOSERS = ['calibres/registry.ts', 'calibres/catalogue.ts'];
+    for (const [file, code] of sources) {
+      if (CHOOSERS.includes(file) || COMPATIBILITY.includes(file)) continue;
+      const own = /^calibres\/(\w+)\//.exec(file)?.[1];
+      for (const [, target] of code.matchAll(/(?:from |import\()'(\.[^']+)'/g)) {
+        const path = resolveImport(file, target) ?? '';
+        expect(COMPATIBILITY, `${file} imports the old address ${target}`).not.toContain(path);
+        const other = /^calibres\/(nh35a|eta\d+)\//.exec(path)?.[1];
+        expect(other === undefined || other === own, `${file} imports ${target}`).toBe(true);
+      }
+    }
+  });
+
+  it('keeps the addresses that the screensaver imports', () => {
+    expect(old.dims).toBe(dims);
+    expect(oldBridges.createSpacer).toBe(createSpacer);
+    expect(oldKeyless.createStem).toBe(createStem);
+    expect(oldMotion.buildMotionWorks).toBe(buildMotionWorks);
+    expect(oldMovement.NH35Movement).toBe(NH35Movement);
+    expect(oldEngine.KinematicEngine).toBe(KinematicEngine);
+    const ctx = new OldContext(new KinematicEngine().graph, stubLibrary());
+    buildMotionWorks(ctx);
+    expect(ctx.part('dial').meshes.length).toBeGreaterThan(0);
   });
 });

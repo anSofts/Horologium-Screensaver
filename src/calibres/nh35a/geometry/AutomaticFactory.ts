@@ -1,6 +1,6 @@
 import type * as THREE from 'three';
 import { dims, level } from '../data';
-import { circle, difference, extrude, intersection, lathe, merge, polygon, rect, rod, sector, slot, tube, union, type Pt, type Region } from './PlanGeometry';
+import { circle, difference, extrude, intersection, lathe, merge, polygon, rect, rod, sector, slot, tube, union, type Pt, type Region } from '../../../geometry/PlanGeometry';
 
 /** Rotor built with its mass centred on angle 0 (local +x). */
 export function createRotor(): { disc: THREE.BufferGeometry; weight: THREE.BufferGeometry } {

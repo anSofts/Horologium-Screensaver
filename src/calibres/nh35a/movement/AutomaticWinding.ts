@@ -2,11 +2,11 @@ import * as THREE from 'three';
 import { level } from '../data';
 import { SCREWS } from '../geometry/BridgeFactory';
 import { BEARING, createBallBearing, createMagicLever, createReductionHolder, createRotor } from '../geometry/AutomaticFactory';
-import { createRatchetWheel } from '../geometry/GearFactory';
-import { circle, difference, extrude } from '../geometry/PlanGeometry';
-import { engraveRotor } from '../materials/Decals';
+import { createRatchetWheel } from '../../../geometry/GearFactory';
+import { circle, difference, extrude } from '../../../geometry/PlanGeometry';
+import { engraveRotor } from '../../../materials/Decals';
 import type { MagicLeverModel } from '../simulation/MagicLeverModel';
-import type { BuildContext } from './BuildContext';
+import type { BuildContext } from '../../common/BuildContext';
 import { arbor } from './GearTrain';
 
 const ECCENTRIC_RADIUS = 0.62;

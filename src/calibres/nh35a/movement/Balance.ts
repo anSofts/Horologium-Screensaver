@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { dims, level } from '../data';
 import { createBalanceStaff, createBalanceWheel, createCollet, createImpulseJewel, createRollerTable } from '../geometry/ComponentFactory';
-import { createCapJewel, createJewel, createSetting, createShockSpring } from '../geometry/JewelFactory';
-import { circle, difference, extrude, merge, polygon, rod, union, type Pt, type Region } from '../geometry/PlanGeometry';
-import { createHairspring } from '../geometry/SpringFactory';
-import type { EscapementStateMachine } from '../simulation/EscapementStateMachine';
-import type { BuildContext } from './BuildContext';
+import { createCapJewel, createJewel, createSetting, createShockSpring } from '../../../geometry/JewelFactory';
+import { circle, difference, extrude, merge, polygon, rod, union, type Pt, type Region } from '../../../geometry/PlanGeometry';
+import { createHairspring } from '../../../geometry/SpringFactory';
+import type { EscapementStateMachine } from '../../../simulation/EscapementStateMachine';
+import type { BuildContext } from '../../common/BuildContext';
 
 const DEG = Math.PI / 180;
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { dims } from '../src/data';
-import { impulseJewelPlan, palletForkPlan } from '../src/geometry/ComponentFactory';
+import { dims, ESCAPEMENT } from '../src/calibres/nh35a/data';
+import { impulseJewelPlan, palletForkPlan } from '../src/calibres/nh35a/geometry/ComponentFactory';
 import { escapeWheelPlan } from '../src/geometry/GearFactory';
 import { intersection, polygon, type Region } from '../src/geometry/PlanGeometry';
 import { EscapementStateMachine } from '../src/simulation/EscapementStateMachine';
@@ -16,7 +16,7 @@ const place = (r: Region, a: number, dx: number): Region =>
   r.map((poly) => poly.map((ring) => ring.map(([x, y]) => [x * Math.cos(a) - y * Math.sin(a) + dx, x * Math.sin(a) + y * Math.cos(a)] as [number, number])));
 
 describe('lever and pallet stones', () => {
-  const sm = new EscapementStateMachine();
+  const sm = new EscapementStateMachine(ESCAPEMENT);
   const g = sm.geometry;
   const seats = [g.seat(g.entry), g.seat(g.exit)];
   // Everything in the frame of the fork, pallet axis at the origin, x towards the balance.

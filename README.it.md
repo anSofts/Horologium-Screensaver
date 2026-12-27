@@ -144,23 +144,23 @@ Le [note tecniche](docs/it/calibres/eta-2824-2/) riportano specifiche, ricostruz
 
 ## Architettura
 
-Ogni calibro è un modulo con dati, motore, parti, modalità e lezioni propri, caricato quando serve. Il codice condiviso conosce i calibri solo attraverso i contratti di `src/calibres/types.ts`. I moduli dell'NH35A restano dov'erano nella versione 1.0.0, e `calibres/nh35a` li adatta.
+Ogni calibro è un modulo con dati, motore, parti, modalità e lezioni propri, caricato quando serve. Il codice condiviso conosce i calibri solo attraverso i contratti di `src/calibres/types.ts`.
 
-La simulazione non dipende dal rendering, e i test controllano questa separazione.
+La simulazione non dipende dal rendering e il codice condiviso non importa nulla da un singolo calibro: i test controllano entrambe le cose. Alcuni file in `data/`, `geometry/`, `movement/` e `simulation/` rimandano soltanto ai moduli dell'NH35A, per i programmi che usano gli indirizzi precedenti.
 
 ```
 src/
   landing/      pagina iniziale, senza Three.js, e le sue immagini
   routes.ts     indirizzi delle pagine
   calibres/     contratti, catalogo, registro e una cartella per calibro
-    nh35a/      adattatore per i moduli elencati sotto
-    eta7750/    dati, simulazione, geometria e movimento del 7750
+    nh35a/      dati, simulazione, geometria e movimento dell'NH35A
+    eta7750/    lo stesso per il 7750
     eta2824/    lo stesso per il 2824-2
-    common/     base dei motori e strumenti di costruzione dei calibri ETA
-  data/         dati dell'NH35A, tipi condivisi e percorsi cinematici
-  simulation/   motore dell'NH35A e modelli condivisi, senza dipendenze da Three.js
-  geometry/     generatori procedurali delle parti
-  movement/     montaggio dell'NH35A, classi condivise di parti e costruzione
+    common/     base dei motori e strumenti di costruzione
+  data/         tipi condivisi e logo
+  simulation/   modelli condivisi dai motori, senza dipendenze da Three.js
+  geometry/     generatori condivisi di ingranaggi, rubini, molle e piastre
+  movement/     classe condivisa di una parte
   materials/    materiali PBR, texture procedurali, shader di sezione
   core/         renderer, scena, luci e camera
   interaction/  selezione, visibilità, esploso, etichette e visita guidata

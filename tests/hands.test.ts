@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { KinematicEngine } from '../src/simulation/KinematicEngine';
+import { KinematicEngine } from '../src/calibres/nh35a/simulation/KinematicEngine';
 
 const TAU = Math.PI * 2;
 /** Distance between two dial positions, in turns. */

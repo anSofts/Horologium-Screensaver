@@ -1,7 +1,6 @@
 import type * as THREE from 'three';
 import type { IMaterialLibrary } from '../core/contracts';
-import type { ModeSpec } from '../data/kinematic-paths';
-import type { AssemblyStage, ComponentDef, Confidence, LocalizedText, SourceDef } from '../data/types';
+import type { AssemblyStage, ComponentDef, Confidence, LocalizedText, ModeSpec, SourceDef } from '../data/types';
 import type { MovementPart } from '../movement/MovementPart';
 import type { EscapementStateMachine } from '../simulation/EscapementStateMachine';
 import type { GearGraph } from '../simulation/GearGraph';

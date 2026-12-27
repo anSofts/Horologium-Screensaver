@@ -1,4 +1,4 @@
-import { EscapementGeometry, NH35_ESCAPEMENT, type EscapementLayout } from './EscapementGeometry';
+import { EscapementGeometry, type EscapementLayout } from './EscapementGeometry';
 
 export type EscapementPhase =
   | 'lockEntry' | 'unlockEntry' | 'impulseEntry' | 'dropEntry'
@@ -33,7 +33,7 @@ export class EscapementStateMachine {
   /** Static geometric angle of the escape wheel at rest before beat 0. */
   readonly restOffset: number;
 
-  constructor(layout: EscapementLayout = NH35_ESCAPEMENT) {
+  constructor(layout: EscapementLayout) {
     this.geometry = new EscapementGeometry(layout);
     this.beatsPerSecond = layout.vph / 3600;
     this.beatAngle = Math.PI / layout.teeth;

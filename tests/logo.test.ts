@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { expect, it } from 'vitest';
 import { DIAL_SEAT } from '../src/calibres/eta7750/data/layout';
 import { COUNTERS, dial, DIAL, HAND_LEVELS, LOGO_BOX } from '../src/calibres/eta7750/geometry/dialParts';
-import { components as data, dims } from '../src/data';
-import { createDial } from '../src/geometry/DialFactory';
+import { components as data, dims } from '../src/calibres/nh35a/data';
+import { createDial } from '../src/calibres/nh35a/geometry/DialFactory';
 import { raisedLogo } from '../src/geometry/LogoFactory';
 import { LOGO_FINISHES, logoFinish, type LogoFinish } from '../src/materials/LogoFinish';
 

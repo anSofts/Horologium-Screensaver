@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import { axis, dims, level } from '../data';
 import { createBarrelArbor, createBarrelDrum, createBarrelLid } from '../geometry/ComponentFactory';
 import { createClick } from '../geometry/KeylessFactory';
-import { createMainspring } from '../geometry/SpringFactory';
-import { circle, difference, extrude, rect, rod } from '../geometry/PlanGeometry';
-import type { BuildContext } from './BuildContext';
+import { createMainspring } from '../../../geometry/SpringFactory';
+import { circle, difference, extrude, rect, rod } from '../../../geometry/PlanGeometry';
+import type { BuildContext } from '../../common/BuildContext';
 
 /** Energy storage: barrel, mainspring, ratchet wheel and click. */
 export function buildBarrel(ctx: BuildContext): void {
