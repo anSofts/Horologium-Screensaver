@@ -23,7 +23,7 @@ The engine compared times of the day, not moments: 14 hours used no reserve, 26 
 - A change to summer time or to another time zone moves the hands without using the reserve.
 - A chronograph left running times the whole suspension, as long as the reserve lasts.
 
-A program that does not give the moment, such as the screensaver, gets the earlier behaviour.
+A program that sets the hands by itself with `setWallTime`, such as the screensaver, uses no reserve for the time before. One that does not give the moment gets the earlier comparison of the times of the day.
 
 ## Open, on every calibre
 

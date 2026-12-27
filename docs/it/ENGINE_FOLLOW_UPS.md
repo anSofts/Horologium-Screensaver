@@ -23,7 +23,7 @@ Il motore confrontava le ore del giorno, non gli istanti: 14 ore non consumavano
 - Il passaggio all'ora legale o a un altro fuso sposta le lancette senza consumare la riserva.
 - Un cronografo lasciato in marcia misura tutta la sospensione, finché dura la riserva.
 
-Un programma che non fornisce l'istante, come lo screensaver, ha il comportamento precedente.
+Un programma che mette le lancette all'ora da sé con `setWallTime`, come lo screensaver, non consuma riserva per il tempo precedente. Uno che non fornisce l'istante ha il confronto precedente tra le ore del giorno.
 
 ## Aperti, su tutti i calibri
 
