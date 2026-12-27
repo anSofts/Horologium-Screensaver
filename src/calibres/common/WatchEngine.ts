@@ -80,7 +80,16 @@ export abstract class WatchEngine {
   }
   /** The crown turned while it is geared to the hand of the second time zone. */
   protected zoneByCrown(d: number): void {
-    this.secondZone?.jumper.turn(-d / TAU);
+    const dragged = this.secondZone?.jumper.turn(-d / TAU) ?? 0;
+    this.dragCrown(dragged);
+    // What the spring has turned is no longer to be turned by hand.
+    const left = this.crownQueue + dragged * TAU;
+    this.crownQueue = Math.sign(left) === Math.sign(this.crownQueue) && Math.abs(left) > 1e-9 ? left : 0;
+  }
+  /** The spring of the hour jumper moves the crown by itself; + = clockwise from outside. */
+  private dragCrown(turns: number): void {
+    this.crownAngle -= turns * TAU;
+    this.slidingAngle -= turns * TAU;
   }
   /** Applies a rotor rotation, + = anticlockwise from the dial. */
   moveRotor(_delta: number): void {
@@ -135,7 +144,8 @@ export abstract class WatchEngine {
     this.crownQueue = 0;
     this.stepTarget = null;
     // A corrector that is taken away while it lifts the jumper lets it fall back.
-    this.secondZone?.jumper.release();
+    if (this.role === 'zone') this.dragCrown(this.secondZone?.jumper.release() ?? 0);
+    else this.secondZone?.jumper.release();
   }
 
   turnCrown(radians: number): void {
@@ -253,7 +263,7 @@ export abstract class WatchEngine {
     this.stopTimer = Math.max(0, this.stopTimer - real);
     // Once the crown is let go, the spring of the jumper brings the star back into its notch.
     this.crownIdle = this.crownQueue === 0 ? this.crownIdle + real : 0;
-    if (this.role === 'zone' && this.crownIdle > LET_GO) this.secondZone?.jumper.release(1 - Math.exp(-real * 9));
+    if (this.role === 'zone' && this.crownIdle > LET_GO) this.dragCrown(this.secondZone?.jumper.release(1 - Math.exp(-real * 9)) ?? 0);
     this.write();
   }
 
