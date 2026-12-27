@@ -9,6 +9,7 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e l
 ### Modificato
 
 - I tre calibri condividono la stessa base del motore, e l'NH35A ha una cartella propria come gli altri. Geometria e moto non cambiano; gli indirizzi di importazione precedenti, usati da altri programmi, continuano a funzionare.
+- NH35A: la pausa ferma anche il rotore, e il tempo passato con la pagina sospesa si toglie dalla riserva di carica, come sugli altri calibri.
 
 ### Corretto
 
