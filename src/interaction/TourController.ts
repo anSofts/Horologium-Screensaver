@@ -12,6 +12,8 @@ export interface TourStage {
   involve(parts: readonly string[], frame: boolean, direction?: readonly [number, number, number]): void;
   /** Winds or lets down the spring to a share of the usable reserve. */
   setReserve(share: number): void;
+  /** Puts the hour hand a number of hours ahead of home time. */
+  setZone(hours: number): void;
 }
 
 /**
@@ -76,6 +78,7 @@ export class TourController {
     api.setMode(l.mode);
     api.select(l.select ?? null);
     if (l.reserve !== undefined) this.stage.setReserve(l.reserve);
+    if (l.zone !== undefined) this.stage.setZone(l.zone);
     if (l.crown !== undefined) api.setCrownPosition(l.crown);
     if (l.openBarrel) api.setOption('barrelLid', false);
     if (l.turnCrown) api.turnCrown(l.turnCrown);

@@ -1,7 +1,7 @@
 import type { CrownPosition } from '../../simulation/MovementState';
 
-/** What the crown does in one of its positions: winds the spring, corrects the calendar, sets the hands. */
-export type CrownRole = 'wind' | 'correct' | 'set';
+/** What the crown does in one of its positions: winds the spring, corrects the calendar, moves one hand to another time zone, sets the hands. */
+export type CrownRole = 'wind' | 'correct' | 'zone' | 'set';
 
 /**
  * How a calibre answers its owner. The shared engine, the application and the interface read these rules instead of
@@ -16,6 +16,8 @@ export interface CalibreBehaviour {
   readonly mainspring: 'slipping' | 'hooked';
   /** Hours, across midnight, in which the quick correction is advised against; null where there is nothing to correct. */
   readonly noCorrection: { readonly from: number; readonly to: number } | null;
+  /** Whether the date goes back when the hour hand crosses midnight backwards. */
+  readonly calendarGoesBack?: boolean;
 }
 
 export const crownRole = (b: CalibreBehaviour, p: CrownPosition): CrownRole | undefined => b.crown[p];

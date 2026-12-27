@@ -84,6 +84,7 @@ export class CrownSection implements Panel {
     const { behaviour, capabilities } = this.ctx.api.definition;
     const role = crownRole(behaviour, p);
     if (role === 'wind') return 'crown.0';
+    if (role === 'zone') return 'crown.zone';
     if (role === 'correct') return capabilities.dayDisplay ? 'crown.dayDate' : 'crown.1';
     return behaviour.stopsBalance ? 'crown.2' : 'crown.running';
   }

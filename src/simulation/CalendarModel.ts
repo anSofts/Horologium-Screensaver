@@ -13,7 +13,8 @@ export function midnightRamp(secondOfDay: number): number {
 
 /** Date ring position. The index advances at every forward midnight; turning back never decrements it. */
 export class CalendarModel {
-  constructor(readonly days: number) {}
+  /** `reversible`: turning back past midnight takes the ring back with it, instead of leaving it to a finger that yields. */
+  constructor(readonly days: number, readonly reversible = false) {}
 
   /** 0-based date index: 0 shows 1, 30 shows 31. */
   index = 0;
@@ -33,6 +34,12 @@ export class CalendarModel {
   /** Call after the hands moved; returns the number of dates advanced. */
   follow(handTime: number): number {
     const day = Math.floor(handTime / DAY);
+    if (this.reversible) {
+      const n = day - this.highWater;
+      this.highWater = day;
+      this.advance(n);
+      return n;
+    }
     // Once the hands went back before midnight, crossing it again pushes the ring again, as in the real movement.
     if (day < this.highWater) {
       this.highWater = day;
