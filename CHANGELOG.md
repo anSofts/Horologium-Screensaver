@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 
 - The three calibres share one engine base, and the NH35A has its own folder like the others. Geometry and motion are unchanged; the earlier import addresses used by other programs keep working.
+- NH35A: a pause also stops the rotor, and time spent with the page suspended is taken from the power reserve, as on the other calibres.
 
 ### Fixed
 

@@ -35,7 +35,7 @@ La simulazione è separata dai fotogrammi: 30, 60 e 144 fps danno lo stesso stat
 
 A velocità 1× il movimento segue l'orologio del dispositivo. I minuti interi agiscono sul pignone calzante, i secondi sul treno, così la sfera dei secondi resta legata allo scappamento e avanza a sei scatti al secondo. Lo scarto rispetto all'ora reale è inferiore a 0,2 s.
 
-Pausa e rallentatore sospendono la sincronia, che riprende tornando a 1×. Dopo una sospensione della pagina le sfere vengono riposizionate senza consumare la riserva. Nei mesi di meno di 31 giorni il disco passa a mezzanotte dal 30 al 31, come nel movimento reale; la data corretta torna alla sincronizzazione successiva.
+Pausa e rallentatore sospendono la sincronia, che riprende tornando a 1×. La pausa ferma anche il rotore, tranne quando lo si gira a mano. Dopo una sospensione della pagina l'orologio recupera come se avesse continuato a marciare, e il tempo trascorso si toglie dalla riserva ([limite oltre 12 ore](ENGINE_FOLLOW_UPS.md#aperti-su-tutti-i-calibri)). Nei mesi di meno di 31 giorni il disco passa a mezzanotte dal 30 al 31, come nel movimento reale; la data corretta torna alla sincronizzazione successiva.
 
 ## Energia
 

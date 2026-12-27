@@ -39,14 +39,14 @@ describe('system time', () => {
     }
     expect(t).toBeGreaterThan(DAY + 10);
   });
-  it('catches up after a suspended page without using the reserve', () => {
+  it('catches up after a suspended page, using the reserve for the time that has passed', () => {
     const e = new KinematicEngine();
     e.update(0.016, { seconds: 1000, date: 3 });
-    const energy = e.energy.energy;
+    const hours = e.energy.remainingHours;
     const later = { seconds: 30000.5, date: 4 };
     e.update(0.25, later);
     shows(e, later);
-    expect(e.energy.energy).toBeCloseTo(energy, 9);
+    expect(hours - e.energy.remainingHours).toBeCloseTo((later.seconds - 1000) / 3600, 4);
   });
   it('waits while paused, slowed down or hacked', () => {
     const e = new KinematicEngine();

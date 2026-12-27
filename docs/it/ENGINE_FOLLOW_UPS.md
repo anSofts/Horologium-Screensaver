@@ -2,23 +2,26 @@
 
 [English](../ENGINE_FOLLOW_UPS.md) | **Italiano**
 
-I tre calibri condividono la stessa base del motore, `src/calibres/common/WatchEngine.ts`. In due casi l'NH35A si comporta ancora in modo diverso dai calibri ETA. Il refactoring ha mantenuto apposta entrambe le differenze, per non cambiare alcuna funzione. Sono aperte: ciascuna richiede una decisione e una modifica a sé.
+I tre calibri condividono la stessa base del motore, `src/calibres/common/WatchEngine.ts`.
 
-| | NH35A | 7750 e 2824-2 | Dichiarato da |
-|---|---|---|---|
-| **1. Rotore in pausa** | Continua a girare e carica la molla | Si ferma, tranne quando lo si gira a mano | `pauseHoldsRotor` |
-| **2. Riserva mentre le lancette si allineano all'ora di sistema** | Non si consuma | Si consuma per il tempo trascorso | `runsWhileSet` |
+## Chiuse: due differenze dell'NH35A
 
-## 1. Rotore in pausa
+Il refactoring aveva mantenuto apposta due casi in cui l'NH35A non si comportava come i calibri ETA. Dal 27 dicembre 2026 segue le stesse regole, e la base non ha più opzioni per distinguerli.
 
-Misura con una pausa di 10 secondi, rotore in modalità dimostrativa e mezza riserva: il rotore dell'NH35A percorre 33 rad e aggiunge 11 minuti di riserva. Sui calibri ETA entrambi i valori sono zero.
+| | Prima, solo NH35A | Ora, tutti i calibri |
+|---|---|---|
+| **Rotore in pausa** | Continuava a girare e caricava la molla: 33 rad e 11 minuti di riserva in 10 secondi | Si ferma, tranne quando lo si gira a mano |
+| **Riserva mentre le lancette si allineano all'ora di sistema** | Non si consumava | Si consuma per il tempo trascorso: 2 ore dopo una pagina sospesa per 2 ore |
 
-## 2. Riserva durante l'allineamento delle lancette
+`tests/shared-behaviour.test.ts` controlla entrambe su ogni calibro. Il riferimento salvato dell'NH35A è cambiato in quattro scenari: pausa con rotore, ora civile, ora civile interrotta, pagina sospesa. In altri due sono cambiati solo i residui del primo (vedi sotto). I riferimenti dei calibri ETA non sono cambiati.
 
-Misura con la pagina sospesa per 2 ore mentre segue l'ora di sistema: le lancette concordano sui tre calibri, ma la riserva resta uguale sull'NH35A e cala di 2 ore sui calibri ETA, come in un orologio che ha continuato a funzionare. Il [modello meccanico](MECHANICAL_MODEL.md#ora-di-sistema) descrive il comportamento dell'NH35A.
+## Aperti, su tutti i calibri
 
-## Quando se ne modifica una
+**Pagina sospesa per più di 12 ore.** Il motore confronta le ore del giorno, non le date. Le lancette sono giuste, la riserva no: 14 ore non consumano nulla, 26 ore contano come 2. Dopo un multiplo quasi esatto di 24 ore anche la data resta indietro, fino al successivo allineamento delle lancette. Per correggerlo serve la data completa dall'orologio del dispositivo.
 
-- Cambiare il valore in `src/calibres/nh35a/simulation/KinematicEngine.ts`; se poi tutti i calibri concordano, togliere l'opzione dalla base.
-- Il test in `tests/regression` deve fallire solo per l'NH35A. Dopo aver controllato la differenza, aggiornare il riferimento con `npm run fingerprint:update` e indicarlo nel commit.
+**Residui dopo un azzeramento.** `reset()` non azzera il punto a cui è arrivata la dimostrazione del rotore né, sull'NH35A, l'alzata della ruota scorrevole, che torna da sola in meno di un secondo. Ora, riserva e ingranaggi non ne risentono.
+
+## Quando se ne modifica uno
+
+- Il test in `tests/regression` deve fallire solo dove previsto. Dopo aver controllato la differenza, aggiornare il riferimento con `npm run fingerprint:update`, conservare le righe dei calibri che non devono cambiare e indicarlo nel commit.
 - Controllare lo screensaver, che usa lo stesso motore, i testi dell'interfaccia e il modello meccanico.
