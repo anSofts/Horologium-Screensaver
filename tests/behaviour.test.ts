@@ -69,7 +69,13 @@ describe('a movement wound by hand, without date and without stop seconds', () =
   it('has no position beyond the last one', () => {
     expect([0, 1, 2].map((p) => crownRole(HAND_WOUND, p as 0 | 1 | 2))).toEqual(['wind', 'set', undefined]);
     expect(correctionInterval(HAND_WOUND)).toBeUndefined();
-    expect(new Plain(HAND_WOUND).quickSetForbidden()).toBe(false);
+    const e = new Plain(HAND_WOUND);
+    expect(e.quickSetForbidden()).toBe(false);
+    e.setCrown(1);
+    e.setCrown(2);
+    e.turnCrown(-TAU / 4);
+    run(e, 1);
+    expect(e.state.handTime - e.time - 36480).toBeCloseTo(900, 6);
   });
   it('keeps running while the hands are set, and the minute hand stays where it is left', () => {
     const e = new Plain(HAND_WOUND);

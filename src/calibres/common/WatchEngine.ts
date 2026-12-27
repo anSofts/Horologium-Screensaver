@@ -117,7 +117,7 @@ export abstract class WatchEngine {
   }
 
   setCrown(p: CrownPosition): void {
-    if (p === this.position) return;
+    if (p === this.position || crownRole(this.behaviour, p) === undefined) return;
     this.following = false;
     // Where nothing stops the seconds hand, the minute hand stays where it was left.
     if (this.hacked) this.alignMinutes();
