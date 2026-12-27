@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { components } from '../../src/calibres/eta6497/data/components';
-import { AXES, CASEBACK, CASING_RADIUS, DEPTHS, DIAL_SEAT, FLANGE_RADIUS, GEARS, HAND_HEIGHTS, HEIGHT, KEYLESS, MESHES, type LevelId } from '../../src/calibres/eta6497/data/layout';
+import { AXES, CASEBACK, CASING_RADIUS, DEPTHS, DIAL_SEAT, DOCUMENTED, ESCAPEMENT, FLANGE_RADIUS, GEARS, HAND_HEIGHTS, HEIGHT, KEYLESS, MESHES, type LevelId } from '../../src/calibres/eta6497/data/layout';
 import { SCREWS } from '../../src/calibres/eta6497/data/screws';
 import { Eta6497Movement } from '../../src/calibres/eta6497/movement/Eta6497Movement';
 import { Eta6497Engine } from '../../src/calibres/eta6497/simulation/Eta6497Engine';
-import { overlap, rasterize, sweep, touches, unite, type Dexel } from '../helpers/dexel';
+import { CELL, cellCentre, overlap, rasterize, sweep, touches, unite, type Dexel } from '../helpers/dexel';
 import { stubLibrary } from '../helpers/stubLibrary';
 
 const pair = (a: string, b: string): string => [a, b].sort().join('|');
@@ -154,6 +154,26 @@ describe('assembled 6497-1', () => {
     expect(touches(solids[1].get('slidingPinion') as Dexel, [solids[1].get('settingWheel') as Dexel], 0.16)).toBe(true);
     expect(KEYLESS.slidingTeeth).toBeGreaterThan(0);
   });
+
+  it('builds an escape wheel of 15 teeth, the count that train, frequency and pallets require', () => {
+    const { R } = engine.escapement.geometry;
+    const [x, y] = AXES.escape;
+    // Teeth crossed on a circle just inside their tips.
+    const angles = new Set<number>();
+    for (const k of (rasterizeRest('escapeWheel')).columns.keys()) {
+      const [px, py] = cellCentre(k);
+      if (Math.abs(Math.hypot(px - x, py - y) - 0.95 * R) < CELL) angles.add(Math.floor(((Math.atan2(py - y, px - x) / (2 * Math.PI) + 1) % 1) * 180));
+    }
+    expect(Array.from({ length: 180 }, (_, i) => i).filter((i) => angles.has(i) && !angles.has((i + 179) % 180)).length).toBe(15);
+    const teeth = (id: string): number => GEARS.find((g) => g.id === id)?.teeth ?? NaN;
+    const turns = (teeth('centreWheel') * teeth('thirdWheel') * teeth('secondsWheel')) / (teeth('thirdPinion') * teeth('secondsPinion') * teeth('escapePinion'));
+    expect(turns).toBe(600);
+    expect(turns * 2 * ESCAPEMENT.teeth).toBe(DOCUMENTED.vph);
+    // Two and a half pitches between the stones.
+    expect((2 * ESCAPEMENT.stoneHalfAngleDeg) / (360 / ESCAPEMENT.teeth)).toBe(2.5);
+  });
+  /** A part as it stands, not swept. */
+  const rasterizeRest = (id: string): Dexel => rasterize(movement.part(id));
 
   it('has crown, centre and small seconds on one line, as a Lépine calibre', () => {
     for (const id of ['centre', 'seconds', 'crownWheel', 'settingWheel'] as const) expect(AXES[id][1], id).toBeCloseTo(0, 1);

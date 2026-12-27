@@ -106,7 +106,7 @@ describe('scripted lessons', () => {
         return () => undefined;
       },
     });
-    return { store, log, tour: new TourController(api, store, lessons, { involve: () => undefined }) };
+    return { store, log, tour: new TourController(api, store, lessons, { involve: () => undefined, setReserve: () => undefined }) };
   }
   const text = { en: 'x', it: 'x' };
   const lesson: LessonSpec = { id: 'a', title: text, text, mode: 'complete', sources: [], leverSpeed: 0.05, pushes: [{ at: 1, pusher: 'startStop' }, { at: 3, pusher: 'startStop' }, { at: 4, pusher: 'reset' }], loop: 5 };

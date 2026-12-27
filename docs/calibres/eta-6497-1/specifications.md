@@ -41,7 +41,7 @@ The documents read give no year of birth and no company history. None is stated 
 | Outer end of the mainspring | hooked to the barrel | RECONSTRUCTED | S2 gives no slipping moment and only winding by hand; ETA does not describe the attachment |
 | Winding by hand | at least 21 turns of the stem | VERIFIED | S2 p.5 |
 | Full wind from empty | about 35 turns of the crown, with one turn of the barrel left in the spring when the movement stops | ESTIMATED | model; with the counted teeth 21 turns give about 36 h and 46 h need about 27 |
-| Escape wheel | 15 teeth | RECONSTRUCTED | from the train and 18,000 vibrations; the drawing on S1 p.13 shows 18 teeth, which would give 21,600 |
+| Escape wheel | 15 teeth | RECONSTRUCTED | from the train and 18,000 vibrations, confirmed by an independent visual count; the 18 teeth of the part drawing on S1 p.13 are [explained here](geometry-reconstruction.md#escape-wheel-15-teeth-against-the-drawing) |
 | Balance and hairspring | gilded brass; Nivarox 2 | VERIFIED | S2 p.3 |
 | Regulator | ETACHRON, with pointer; no fine timing screw in the parts list | VERIFIED | S1 p.3 and p.20, S2 p.2 |
 | Shock absorbers | Incabloc | VERIFIED | S1 p.3. S2 p.3 names Novodiac and Incabloc for its two grades |

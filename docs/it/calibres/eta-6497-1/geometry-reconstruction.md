@@ -51,7 +51,15 @@ Il ruotismo chiude esattamente: 80/10 × 60/8 = 60 giri della ruota dei secondi 
 
 ### Ruota di scappamento: 15 denti, contro il disegno
 
-CT p. 13 disegna una ruota di scappamento di **18** denti, e i denti visibili nelle finestre sulle leve dell’ancora (CT p. 1) concordano. Con questo ruotismo 18 denti danno 21.600 alternanze all’ora, la frequenza del 6497-2, non le 18.000 stampate sullo stesso documento. Le leve dello stesso disegno abbracciano 60,3° attorno all’asse di scappamento: due passi e mezzo di una ruota di 15 denti (60°), ma tre passi interi di una ruota di 18, con cui uno scappamento ad ancora non può funzionare. Il modello usa quindi 15 denti. Classe: RECONSTRUCTED. La spiegazione probabile, non confermata da ETA, è che il disegno contenga la ruota del calibro gemello.
+La ruota ha **15 denti**. Tre elementi concordano:
+
+- **Ruotismo e frequenza.** 80/10 × 60/8 × 70/7 = 600 giri della ruota di scappamento all’ora. ETA stampa 18.000 alternanze, due per ogni dente: 18.000 / (2 × 600) = 15.
+- **Leve dell’ancora.** Nella vista in pianta di CT p. 1 le leve abbracciano 60,3° attorno all’asse di scappamento: due passi e mezzo di una ruota di 15 denti (60°). Con 18 denti sarebbero tre passi interi, e uno scappamento ad ancora non può funzionare con un numero intero.
+- **Conteggio visivo indipendente.** Il 27 dicembre 2026 il proprietario del progetto ha contato i denti a occhio, separatamente da questa analisi, e ne ha trovati 15. La registrazione non dice quale esemplare o immagine sia stato contato.
+
+**Da dove viene il 18.** Non è una svista di conteggio. Il disegno del singolo pezzo in CT p. 13 (posizione 12) mostra davvero 18 denti: si contano uno per uno sulla pagina, e l’analisi del suo contorno vettoriale dà 18 punte, in media a 20° l’una dall’altra. I denti visibili accanto alle leve in CT p. 1 hanno la stessa spaziatura. Quel numero è stato letto solo sul disegno e mai usato nel modello: con questo ruotismo 18 denti darebbero 21.600 alternanze, contro le 18.000 dello stesso documento. Per questo pezzo il disegno è quindi un’illustrazione e non una prova. ETA non spiega la differenza. 21.600 è la frequenza del 6497-2, ma l’unico conteggio pubblicato trovato per quel calibro dà anch’esso 15 denti, con un altro rapporto del ruotismo (120/10): che il disegno venga dal calibro gemello resta un’ipotesi.
+
+Classe: RECONSTRUCTED, confermata dal conteggio visivo.
 
 ### Riserva di marcia e giri della corona
 
@@ -105,7 +113,7 @@ A riposo il perno del tiretto sta nella prima tacca del suo scatto, a 3,50 mm da
 
 ## Disaccordi fra le fonti
 
-- Ruota di scappamento: 18 denti disegnati, 15 necessari (vedi sopra).
+- Ruota di scappamento: il disegno del pezzo in CT p. 13 mostra 18 denti; ruotismo, frequenza, leve e un conteggio visivo indipendente ne danno 15 (vedi sopra).
 - Giri della corona: 21 come minimo, 27 necessari per 46 h (vedi sopra).
 - La pagina horology-student indica 120 / 10 e 15 denti per la ruota dei secondi e lo scappamento del 6497-2. CT disegna 70 / 7. Entrambi chiudono per la propria frequenza; solo CT descrive il 6497-1.
 - Le ruote di CT2 sono illustrazioni: bariletto, ruota di centro, mediana e dei secondi sono tutte disegnate con 84 denti. Non sono servite per il conteggio.

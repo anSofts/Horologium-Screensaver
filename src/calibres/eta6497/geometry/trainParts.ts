@@ -42,7 +42,7 @@ export const escapeArbor = (): THREE.BufferGeometry => spindle(0.34, 3.92, 0.2, 
 
 /**
  * Escape wheel with the four slender arms of CT p. 13. The shared outline gives the club teeth; its own windows are
- * filled first. ETA draws 18 teeth: see ESCAPEMENT for why the count is 15.
+ * filled first. The count is 15, not the 18 of that drawing: see ESCAPEMENT.
  */
 export function escapeWheel(R: number, heel: { radius: number; angle: number }, detail: number): Region {
   const filled = union(escapeWheelPlan(ESCAPEMENT.teeth, R, heel, detail), circle(0, 0, R * 0.68, 60));

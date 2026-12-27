@@ -10,23 +10,24 @@ An interactive, browser-based 3D mechanical watch simulator built with Three.js,
 
 **[Open the live demo](https://ansofts.it/horologium)**, or clone the repository and run it on your computer.
 
-![Landing page with the three calibres](docs/screenshots/landing.webp)
+![Landing page with the four calibres](docs/screenshots/landing.webp)
 
-The site opens on a page with the three calibres, in English (default) and Italian. Inside a simulation, the title in the header changes calibre:
+The site opens on a page with the four calibres, in English (default) and Italian. Inside a simulation, the title in the header changes calibre:
 
 | Calibre | Type | Address | Available since |
 | --- | --- | --- | --- |
 | **TMI NH35A** | Automatic with date | `calibres/nh35/` | Version 1.0.0 |
 | **ETA Valjoux 7750** | Automatic day-date chronograph | `calibres/7750/` | Version 2.0.0 |
 | **ETA 2824-2** | Automatic with centre seconds and date | `calibres/2824-2/` | Version 2.1.0 |
+| **ETA/Unitas 6497-1** | Hand-wound with small seconds | `calibres/6497-1/` | In development |
 
 Links of version 2.0, such as `?calibre=eta7750`, keep working. `?lang=it` opens any page in Italian.
 
-> Horologium is an independent educational project. It is not affiliated with, endorsed by or sponsored by TMI (Time Module), Seiko, ETA, Valjoux, the Swatch Group or any other manufacturer. Product names belong to their owners and are used only to identify the movements.
+> Horologium is an independent educational project. It is not affiliated with, endorsed by or sponsored by TMI (Time Module), Seiko, ETA, Unitas, Valjoux, the Swatch Group or any other manufacturer. Product names belong to their owners and are used only to identify the movements.
 
 ## Contents
 
-[Screenshots](#screenshots) · [Goals](#educational-goals) · [Features](#features) · [NH35A](#nh35a-specifications) · [Valjoux 7750](#eta-valjoux-7750) · [ETA 2824-2](#eta-2824-2) · [Architecture](#architecture) · [Kinematic engine](#kinematic-engine) · [Getting started](#getting-started) · [Privacy](#privacy) · [Compatibility](#compatibility) · [Sources](#sources) · [Limitations](#limitations) · [Roadmap](#roadmap) · [Contributing](#contributing) · [License](#license)
+[Screenshots](#screenshots) · [Goals](#educational-goals) · [Features](#features) · [NH35A](#nh35a-specifications) · [Valjoux 7750](#eta-valjoux-7750) · [ETA 2824-2](#eta-2824-2) · [ETA/Unitas 6497-1](#etaunitas-6497-1) · [Architecture](#architecture) · [Kinematic engine](#kinematic-engine) · [Getting started](#getting-started) · [Privacy](#privacy) · [Compatibility](#compatibility) · [Sources](#sources) · [Limitations](#limitations) · [Roadmap](#roadmap) · [Contributing](#contributing) · [License](#license)
 
 ## Screenshots
 
@@ -145,9 +146,37 @@ Values from ETA's technical communication, revision 25, and manufacturing inform
 
 The [technical notes](docs/calibres/eta-2824-2/) list specifications, reconstruction, kinematics and assumptions, with a [validation report](docs/calibres/eta-2824-2/validation-report.md) of 116 measured checks.
 
+## ETA/Unitas 6497-1
+
+| Characteristic | Value |
+| --- | --- |
+| Type | Hand-wound, small seconds at 9 o'clock with the crown at 3, no stop seconds |
+| Diameter | 36.60 mm, 37.20 mm overall |
+| Height | 4.50 mm |
+| Jewels | 17 |
+| Frequency | 18,000 vibrations per hour (2.5 Hz) |
+| Power reserve | 52 hours typical, 46 hours minimum |
+| Winding | Crown only |
+
+Values from ETA's technical communication, revision 13, and manufacturing information, revision 04. The variant is the **6497-1**; the 6497-2 beats at 21,600 and is not reproduced.
+
+| Dial | Caseback |
+| --- | --- |
+| ![White dial with small seconds at 9](docs/screenshots/eta-6497-1/dial.webp) | ![Caseback with balance, ratchet wheel and crown wheel](docs/screenshots/eta-6497-1/caseback.webp) |
+| **Escapement** | **Setting the hands** |
+| ![Escape wheel of 15 teeth and pallet fork](docs/screenshots/eta-6497-1/escapement.webp) | ![Keyless works with the crown pulled out](docs/screenshots/eta-6497-1/keyless.webp) |
+
+- **74 components**, 13 display modes and 14 lessons with sources and declared approximations.
+- **Measured on ETA's vector drawings**: axes, bridges, levers and most teeth. Disassembly follows ETA's order in reverse.
+- **The crown stops at full wind**, because the spring is hooked and has no slipping bridle.
+- **The movement keeps running while the hands are set**, as ETA states: there is no stop lever.
+- **The pointer regulates the rate** by turning the index directly.
+
+The [technical notes](docs/calibres/eta-6497-1/) list specifications, reconstruction and kinematics.
+
 ## Architecture
 
-Each calibre is a module with its own data, engine, parts, modes and lessons, loaded on demand. The shared code knows calibres only through the contracts in `src/calibres/types.ts`.
+Each calibre is a module with its own data, engine, parts, modes and lessons, loaded on demand. It also [declares its behaviours](docs/CALIBRE_BEHAVIOURS.md): what each crown position does, whether the balance stops, how the spring ends. The shared code knows calibres only through the contracts in `src/calibres/types.ts`.
 
 The simulation does not depend on rendering, and shared code imports nothing from a single calibre: tests enforce both. A few files in `data/`, `geometry/`, `movement/` and `simulation/` only pass on modules of the NH35A, for programs that import the earlier addresses.
 
@@ -159,6 +188,7 @@ src/
     nh35a/      data, simulation, geometry and movement of the NH35A
     eta7750/    the same for the 7750
     eta2824/    the same for the 2824-2
+    eta6497/    the same for the 6497-1
     common/     engine base and construction helpers
   data/         shared types and logo
   simulation/   models shared by the engines, with no Three.js dependency
@@ -181,7 +211,7 @@ docs/           technical documentation and screenshots
 
 ## Kinematic engine
 
-The engines compute motion, **not forces**. This section gives the numbers of the NH35A; those of the [7750](docs/calibres/eta-7750/kinematic-analysis.md) and of the [2824-2](docs/calibres/eta-2824-2/kinematic-analysis.md) are in their own documents.
+The engines compute motion, **not forces**. This section gives the numbers of the NH35A; those of the [7750](docs/calibres/eta-7750/kinematic-analysis.md), of the [2824-2](docs/calibres/eta-2824-2/kinematic-analysis.md) and of the [6497-1](docs/calibres/eta-6497-1/kinematic-analysis.md) are in their own documents.
 
 - A gear graph derives every ratio and direction of rotation from tooth counts.
 - The escapement is an eight-phase analytic state machine. The 15-tooth wheel advances 12° per beat, first on the pallet stone and then on the club of the tooth.
@@ -192,7 +222,7 @@ The engines compute motion, **not forces**. This section gives the numbers of th
 | | All calibres |
 | --- | --- |
 | **Kinematic simulation** | Gear ratios, phases, positions, hand setting, date change, winding and reserve accounting |
-| **Physical simulation** | Not included: forces, torque, friction, impacts, contact dynamics, wear, temperature and rate errors (on the 7750 and the 2824-2 the rate follows only the regulator) |
+| **Physical simulation** | Not included: forces, torque, friction, impacts, contact dynamics, wear, temperature and rate errors (on the three ETA calibres the rate follows only the regulator) |
 
 The [mechanical model](docs/MECHANICAL_MODEL.md) document has the full description.
 
@@ -250,21 +280,30 @@ For the 2824-2:
 - [ETA Manufacturing Information IH 2824-2, revision 10](https://www.awci.com/wp-content/uploads/2024/08/ETA_2824-2_MANUF_2010_FDE.pdf)
 - [Complete list](docs/calibres/eta-2824-2/specifications.md#sources)
 
+For the 6497-1:
+
+- [ETA Technical Communication CT 6497-1, revision 13](https://portal.eta.ch/fr/technicaldocuments/index/pdf/id/1631/)
+- [ETA Manufacturing Information IH 6497-1, revision 04](https://atelierhorlogerie.com/wp-content/uploads/2013/04/eta6497manufacture.pdf)
+- [Complete list](docs/calibres/eta-6497-1/specifications.md#sources)
+
 The documents are linked, not redistributed. Detailed technical notes:
 
 - [Mechanical model](docs/MECHANICAL_MODEL.md)
+- [What a calibre declares](docs/CALIBRE_BEHAVIOURS.md)
 - [Engine follow-ups](docs/ENGINE_FOLLOW_UPS.md)
 - [Accuracy and confidence levels](docs/ACCURACY.md)
 - [Sources](docs/SOURCES.md)
 - [Validation](docs/VALIDATION.md)
 - 7750: [specifications](docs/calibres/eta-7750/specifications.md), [components](docs/calibres/eta-7750/component-inventory.md), [geometry](docs/calibres/eta-7750/geometry-reconstruction.md), [kinematics](docs/calibres/eta-7750/kinematic-analysis.md), [chronograph](docs/calibres/eta-7750/chronograph-state-machine.md), [assumptions](docs/calibres/eta-7750/assumptions.md), [validation](docs/calibres/eta-7750/validation-plan.md)
 - 2824-2: [specifications](docs/calibres/eta-2824-2/specifications.md), [geometry](docs/calibres/eta-2824-2/geometry-reconstruction.md), [kinematics](docs/calibres/eta-2824-2/kinematic-analysis.md), [assumptions and validation](docs/calibres/eta-2824-2/assumptions-and-validation.md)
+- 6497-1: [specifications](docs/calibres/eta-6497-1/specifications.md), [geometry](docs/calibres/eta-6497-1/geometry-reconstruction.md), [kinematics](docs/calibres/eta-6497-1/kinematic-analysis.md)
 
 ## Limitations
 
 - The models are not suitable for manufacturing or repair.
 - 7750: the outlines of plates, bridges and levers are simplified, and some hidden winding pinions are estimated. The chronograph levers follow the 1975 patent and differ in details from the parts made today.
 - 2824-2: a few teeth of the self-winding module could be one off, and the parts hidden in the drawings are assumed.
+- 6497-1: several internal heights, the hooked end of the mainspring and the 35 crown turns of a full wind are reconstructed or estimated.
 - No official tooth counts were found. They are reconstructed from drawings or estimated from kinematic constraints.
 - Most internal heights and thicknesses are estimated.
 - The number of dates advanced per crown turn is estimated.
@@ -276,7 +315,6 @@ The documents are linked, not redistributed. Detailed technical notes:
 The roadmap is indicative, with no dates or commitments.
 
 - Refinement of the 7750: the remaining lever contacts listed in its documentation
-- Unitas 6497
 - More educational demonstrations
 - Comparison of different mechanical architectures
 - Gradual improvement of geometric fidelity

@@ -6,7 +6,7 @@ import { SUBSYSTEMS } from './ComponentTree';
 import { iconButton, select, slider, textButton } from './controls';
 import { touches, type Keys, type Panel, type UiContext } from './context';
 import { h, setText } from './dom';
-import { clock, fixed, num, weekday } from './format';
+import { clock, num, weekday } from './format';
 import { swapIcon } from './icons';
 
 /** Views of every calibre; its own close-ups go in between. */
@@ -99,7 +99,7 @@ export class BottomBar implements Panel {
     setText(this.time, clock(m.handTime));
     this.date.hidden = m.date === null;
     if (m.date !== null) setText(this.date, m.weekday === null ? t('time.date', { n: m.date }) : t('time.dayDate', { day: weekday(m.weekday), n: m.date }));
-    setText(this.frequency, `${fixed(m.frequency, 0)} ${t('unit.hz')}`);
+    setText(this.frequency, `${num(m.frequency, 1)} ${t('unit.hz')}`);
     setText(this.fps, `${num(m.fps, 0)} ${t('unit.fps')}`);
   }
 

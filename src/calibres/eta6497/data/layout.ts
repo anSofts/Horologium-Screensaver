@@ -155,9 +155,10 @@ export const KEYLESS = {
 } as const satisfies Record<string, number | Pt>;
 
 /**
- * Lever escapement. ETA's CT draws a wheel of 18 teeth, which with this train would beat 21,600 times an hour, the
- * frequency of the sister calibre 6497-2. The stones of the same drawing embrace 60.3°: two and a half pitches of a
- * wheel of 15, the count that the documented 18,000 requires. Angles of lock and drop are estimates.
+ * Lever escapement. Fifteen teeth: train and 18,000 vibrations require them, the stones embrace two and a half of their
+ * pitches (60.3° on ETA's plan view), and an independent visual count by the owner of the project found them. The part
+ * drawing of CT p. 13 shows 18, which would give 21,600: docs/calibres/eta-6497-1/geometry-reconstruction.md. Angles of
+ * lock and drop are estimates.
  */
 export const ESCAPEMENT = {
   teeth: 15, wheelRadius: 3.05, stoneHalfAngleDeg: 30, forkHalfAngleDeg: 5.25, unlockDeg: 1.75, impulseDeg: 8, impulseWheelDeg: 10.4, dropDeg: 1.6,

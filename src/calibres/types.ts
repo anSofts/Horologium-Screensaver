@@ -164,6 +164,8 @@ export interface LessonSpec {
   turnCrown?: number;
   /** Time shown by the hands at the start of the lesson, seconds from midnight. */
   handTime?: number;
+  /** Usable reserve at the start of the lesson, 0..1: a hooked spring that is already full would not let the crown turn. */
+  reserve?: number;
   /** Hides the barrel cover for the length of the lesson. */
   openBarrel?: boolean;
   /** Id of a camera view, instead of the framing of the mode or of `parts`. */

@@ -140,8 +140,9 @@ export function clickSpring(pivot: Pt): { geometry: THREE.BufferGeometry; turn: 
   const path = plan.map(([x, y]) => new THREE.Vector3(x - pivot[0], y - pivot[1], DIAL_SEAT - d));
   const [first, last] = [path[0], path[path.length - 1]];
   const end = (p: THREE.Vector3, dy: number, z: number): THREE.Vector3 => new THREE.Vector3(p.x - 0.02, p.y + dy, z);
-  path.unshift(end(first, 0.12, DIAL_SEAT - DEPTHS.click[1] + 0.12), end(first, 0.12, DIAL_SEAT - d - 0.15));
-  path.push(end(last, -0.12, DIAL_SEAT - d + 0.15), end(last, -0.13, DIAL_SEAT - d + 0.4));
+  // The upright legs leave the ring in bends wider than the wire is thick: a tighter one would fold the tube.
+  path.unshift(end(first, 0.24, DIAL_SEAT - DEPTHS.click[1] + 0.12), end(first, 0.2, DIAL_SEAT - d - 0.17));
+  path.push(end(last, -0.2, DIAL_SEAT - d + 0.17), end(last, -0.24, DIAL_SEAT - d + 0.4));
   const line = new THREE.CatmullRomCurve3(path, false, 'centripetal');
   const [steps, sides] = [150, 8];
   const tube = new THREE.TubeGeometry(line, steps, r, sides);

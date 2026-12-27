@@ -10,6 +10,8 @@ const SECONDS = 16;
 export interface TourStage {
   /** Tints the parts involved and, given any, frames them unless the lesson chose a view. */
   involve(parts: readonly string[], frame: boolean, direction?: readonly [number, number, number]): void;
+  /** Winds or lets down the spring to a share of the usable reserve. */
+  setReserve(share: number): void;
 }
 
 /**
@@ -73,6 +75,7 @@ export class TourController {
     const { api } = this;
     api.setMode(l.mode);
     api.select(l.select ?? null);
+    if (l.reserve !== undefined) this.stage.setReserve(l.reserve);
     if (l.crown !== undefined) api.setCrownPosition(l.crown);
     if (l.openBarrel) api.setOption('barrelLid', false);
     if (l.turnCrown) api.turnCrown(l.turnCrown);

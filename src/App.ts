@@ -205,7 +205,10 @@ export class App implements AppApi {
       this.dirty = true;
     }, definition.assembly);
     this.assemblyCtl.go(0);
-    this.tourCtl = new TourController(this, this.store, definition.lessons, { involve: (parts, frame, direction) => this.involve(parts, frame, direction) });
+    this.tourCtl = new TourController(this, this.store, definition.lessons, {
+      involve: (parts, frame, direction) => this.involve(parts, frame, direction),
+      setReserve: (share) => { this.engine.energy.energy = share; },
+    });
     this.selection = new SelectionManager(this.gfx.renderer.domElement, this.camera, movement, {
       hover: (id) => this.hover(id),
       select: (id) => this.select(id),

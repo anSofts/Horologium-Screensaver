@@ -45,10 +45,13 @@ const screwMouths = (id: string): Cone[] => SCREWS.filter((v) => v.fixes === id)
 
 /** Room for setting lever, yoke and jumper along the whole pull of the stem. */
 const PULL = [0, 0.2, 0.4, 0.6, 0.8, 1].map((k) => TRAVELS[1] * k);
-const leverRoom = (): Region => all(PULL.flatMap((t) => [
-  grown(OUTLINES.settingLever.map((p) => rotate(p, settingLeverAngle(t), KEYLESS.settingLever)), 0.08), grown(OUTLINES.yoke.map((p) => rotate(p, clutch(t).yoke, KEYLESS.yoke)), 0.08),
-]));
-const jumperRoom = (): Region => all(PULL.map((t) => grown(OUTLINES.settingLeverJumper.map((p) => bent(p, jumperBend(t))), 0.1)));
+/** The same margin turned with a rigid part: growing an outline is slow, turning it is not. */
+const turnedRegion = (r: Region, a: number, c: Pt): Region => r.map((rings) => rings.map((ring) => ring.map(([x, y]) => [...rotate([x, y], a, c)] as [number, number])));
+const leverRoom = (): Region => {
+  const [lever, yoke] = [grown(OUTLINES.settingLever, 0.08), grown(OUTLINES.yoke, 0.08)];
+  return all(PULL.flatMap((t) => [turnedRegion(lever, settingLeverAngle(t), KEYLESS.settingLever), turnedRegion(yoke, clutch(t).yoke, KEYLESS.yoke)]));
+};
+const jumperRoom = (): Region => all(PULL.map(jumperBend).map((bend) => grown(OUTLINES.settingLeverJumper.map((p) => bent(p, bend)), 0.1)));
 const springRoom = (): Region => all(OUTLINES.yokeSpring.slice(1).map((p, i) => slot(OUTLINES.yokeSpring[i], p, 0.25, 6)));
 /** Half width of the bearing of the stem, and of the bore for its inner pivot. */
 const BORE = { bearing: 0.62, floor: 1.25, pivot: 0.33 } as const;

@@ -28,7 +28,7 @@ const set = (id: string, position: string, fixes: string, places: readonly Pt[],
 export const SCREWS: readonly ScrewDef[] = [
   // The pivot of the setting lever is itself a screw: loosening it from the caseback side frees the stem.
   ...set('settingLeverScrew', '900', 'settingLever', [[17, -2.204]], 4.05, -1, head(0.57, 0.9, 0.38, 2.6)),
-  ...set('settingLeverJumperScrew', '901', 'settingLeverJumper', [[8.394, 5.6]], 0.08, 1, head(0.86, 0.38, 0.45, 1.1)),
+  ...set('settingLeverJumperScrew', '901', 'settingLeverJumper', [[8.394, 5.6]], 0.08, 1, head(0.86, 0.28, 0.45, 1.2)),
   ...set('trainBridgeScrew', '902', 'trainBridge', [[-12.857, -8.222], [-14.53, 7.2]], 4.15, -1, S902),
   ...set('barrelBridgeScrew', '902', 'barrelBridge', [[-7.805, -11.705], [14.505, -6.852], [11.506, 8.003]], 4.15, -1, S902),
   ...set('balanceBridgeScrew', '902', 'balanceBridge', [[3.47, 15.355]], 4.15, -1, S902),

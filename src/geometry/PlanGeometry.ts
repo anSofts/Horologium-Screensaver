@@ -57,11 +57,29 @@ export function sector(x: number, y: number, r0: number, r1: number, a0: number,
   return polygon(pts);
 }
 
-export const union = (a: Region, ...rest: Region[]): Region => polygonClipping.union(a as Polygon[], ...(rest as Polygon[][]));
-export const difference = (a: Region, ...rest: Region[]): Region =>
-  rest.length ? polygonClipping.difference(a as Polygon[], ...(rest as Polygon[][])) : a;
-export const intersection = (a: Region, ...rest: Region[]): Region =>
-  polygonClipping.intersection(a as Polygon[], ...(rest as Polygon[][]));
+type Operation = 'union' | 'difference' | 'intersection';
+/** Grids tried in turn, mm: all far below the finest detail of a part. */
+const GRIDS = [1e-7, 1e-6, 1e-5] as const;
+const snapped = (region: Region, grid: number): Region => region.map((rings) => rings.map((ring) => ring.map(([x, y]) => [Math.round(x / grid) * grid, Math.round(y / grid) * grid])));
+
+/**
+ * The library cannot close an outline when two points that should be one differ by the last digit of a sine, and browsers
+ * do not round sines alike. Only then the points are put on a fine grid, where they coincide again.
+ */
+function clip(operation: Operation, regions: readonly Region[]): Region {
+  const run = ([first, ...rest]: readonly Region[]): Region => polygonClipping[operation](first as Polygon[], ...(rest as Polygon[][]));
+  for (const grid of [0, ...GRIDS]) {
+    try {
+      return run(grid === 0 ? regions : regions.map((r) => snapped(r, grid)));
+    } catch (error) {
+      if (grid === GRIDS[GRIDS.length - 1]) throw error;
+    }
+  }
+  return [];
+}
+export const union = (a: Region, ...rest: Region[]): Region => clip('union', [a, ...rest]);
+export const difference = (a: Region, ...rest: Region[]): Region => (rest.length ? clip('difference', [a, ...rest]) : a);
+export const intersection = (a: Region, ...rest: Region[]): Region => clip('intersection', [a, ...rest]);
 
 /** Chaikin corner cutting: turns a traced polygon into a flowing outline. */
 export function smooth(pts: readonly Pt[], iterations = 2, ratio = 0.22): Pt[] {

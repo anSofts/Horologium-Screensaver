@@ -51,7 +51,15 @@ The train closes exactly: 80/10 × 60/8 = 60 turns of the seconds wheel per hour
 
 ### Escape wheel: 15 teeth, against the drawing
 
-CT p. 13 draws an escape wheel of **18** teeth, and the teeth seen through the windows on the pallet stones (CT p. 1) agree with it. With this train 18 teeth give 21,600 vibrations per hour, the frequency of the 6497-2, not the 18,000 printed on the same document. The pallet stones of the same drawing embrace 60.3° about the escape axis: two and a half pitches of a wheel of 15 (60°), but three whole pitches of a wheel of 18, with which a lever escapement cannot work. The model therefore uses 15 teeth. Class: RECONSTRUCTED. The likely explanation, not confirmed by ETA, is that the drawing contains the wheel of the sister calibre.
+The wheel has **15 teeth**. Three things agree:
+
+- **Train and frequency.** 80/10 × 60/8 × 70/7 = 600 turns of the escape wheel per hour. ETA prints 18,000 vibrations, two for each tooth: 18,000 / (2 × 600) = 15.
+- **Pallets.** On the plan view of CT p. 1 the stones embrace 60.3° about the escape axis: two and a half pitches of a wheel of 15 (60°). With 18 teeth it would be three whole pitches, and a lever escapement cannot work with a whole number.
+- **Independent visual count.** On 27 December 2026 the owner of the project counted the teeth by eye, separately from this analysis, and found 15. The record does not say which specimen or picture was counted.
+
+**Where the 18 comes from.** It is not a slip in counting. The drawing of the single part in CT p. 13 (position 12) really shows 18 teeth: they can be counted one by one on the page, and the analysis of its vector outline gives 18 tips, 20° apart on average. The teeth seen beside the pallet stones on CT p. 1 have the same spacing. That number was read on the drawing only and never used in the model: with this train 18 teeth would give 21,600 vibrations, against the 18,000 of the same document. For this part the drawing is therefore an illustration and not evidence. ETA does not explain the difference. 21,600 is the frequency of the 6497-2, but the only published count found for that calibre also gives 15 teeth, with another ratio of the train (120/10), so a drawing taken from the sister calibre remains a guess.
+
+Class: RECONSTRUCTED, confirmed by the visual count.
 
 ### Power reserve and turns of the crown
 
@@ -105,7 +113,7 @@ At rest the pin of the setting lever lies in the first notch of the jumper, 3.50
 
 ## Disagreements between sources
 
-- Escape wheel: 18 teeth drawn, 15 required (see above).
+- Escape wheel: the part drawing of CT p. 13 shows 18 teeth; train, frequency, pallets and an independent visual count give 15 (see above).
 - Turns of the crown: 21 as a minimum, 27 needed for 46 h (see above).
 - The horology-student page gives 120 / 10 and 15 teeth for the seconds wheel and escapement of the 6497-2. CT draws 70 / 7. Both close for their own frequency; only CT describes the 6497-1.
 - The wheels of CT2 are illustrations: barrel, centre, third and seconds wheels are all drawn with 84 teeth. They were not used for counting.

@@ -41,7 +41,7 @@ I documenti letti non indicano l'anno di nascita né la storia dell'azienda. Qui
 | Estremità esterna della molla | agganciata al bariletto | RICOSTRUITO | S2 non indica un momento di slittamento e prevede solo la carica manuale; ETA non descrive il fissaggio |
 | Carica manuale | almeno 21 giri dell'albero | VERIFICATO | S2 p.5 |
 | Carica completa da scarica | circa 35 giri di corona, con un giro di bariletto che resta nella molla all'arresto | STIMATO | modello; con i denti contati 21 giri danno circa 36 h e per 46 h ne servono circa 27 |
-| Ruota di scappamento | 15 denti | RICOSTRUITO | dal ruotismo e dalle 18.000 alternanze; il disegno di S1 p.13 mostra 18 denti, che ne darebbero 21.600 |
+| Ruota di scappamento | 15 denti | RICOSTRUITO | dal ruotismo e dalle 18.000 alternanze, confermato da un conteggio visivo indipendente; i 18 denti del disegno del pezzo in S1 p.13 sono [spiegati qui](geometry-reconstruction.md) |
 | Bilanciere e spirale | ottone dorato; Nivarox 2 | VERIFICATO | S2 p.3 |
 | Regolazione | ETACHRON, con freccia; nessuna vite di regolazione fine nell'elenco parti | VERIFICATO | S1 p.3 e p.20, S2 p.2 |
 | Ammortizzatori | Incabloc | VERIFICATO | S1 p.3. S2 p.3 indica Novodiac e Incabloc per le sue due esecuzioni |
