@@ -9,6 +9,7 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e l
 ### Corretto
 
 - Dopo una sospensione della pagina oltre le 12 ore la riserva di carica e, in rari casi, la data erano sbagliate. Ora l'orologio marcia per il tempo davvero trascorso; se la riserva finisce prima, si ritrova fermo.
+- Il pulsante dell'ora di sistema corregge ora anche il giorno quando le lancette sono già giuste, e imposta anche un orologio con la molla scarica.
 - L'ora legale e il cambio di fuso orario spostano le lancette senza consumare la riserva di carica.
 
 ## [2.2.1] - 2026-12-27

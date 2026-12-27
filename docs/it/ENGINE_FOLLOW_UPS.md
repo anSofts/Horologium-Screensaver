@@ -21,7 +21,10 @@ Il motore confrontava le ore del giorno, non gli istanti: 14 ore non consumavano
 
 - Se la sospensione dura più della riserva, l'orologio si ritrova fermo all'ora in cui la molla si è scaricata. Una volta caricato, riprende l'ora del dispositivo.
 - Il passaggio all'ora legale o a un altro fuso sposta le lancette senza consumare la riserva.
+- Chiedere l'ora di sistema corregge anche il giorno, pure quando le lancette sono già giuste. Anche un orologio con la molla scarica viene impostato, una volta sola, e resta fermo finché non lo si carica.
 - Un cronografo lasciato in marcia misura tutta la sospensione, finché dura la riserva.
+
+I riferimenti salvati dei tre calibri sono cambiati solo nello scenario della riserva, dal momento in cui un orologio con la molla scarica riceve l'ora di sistema.
 
 Un programma che mette le lancette all'ora da sé con `setWallTime`, come lo screensaver, non consuma riserva per il tempo precedente. Uno che non fornisce l'istante ha il confronto precedente tra le ore del giorno.
 

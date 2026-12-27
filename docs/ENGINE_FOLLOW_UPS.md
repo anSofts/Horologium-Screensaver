@@ -21,7 +21,10 @@ The engine compared times of the day, not moments: 14 hours used no reserve, 26 
 
 - When the suspension lasts longer than the reserve, the watch is found stopped at the time at which the spring ran down. Once wound, it takes the time of the device again.
 - A change to summer time or to another time zone moves the hands without using the reserve.
+- Asking for the system time also puts the day right, even when the hands already agree. A watch whose spring is down is set too, once, and stays stopped until it is wound.
 - A chronograph left running times the whole suspension, as long as the reserve lasts.
+
+The stored references of the three calibres changed only in the scenario of the reserve, from the moment in which a watch with the spring down is given the system time.
 
 A program that sets the hands by itself with `setWallTime`, such as the screensaver, uses no reserve for the time before. One that does not give the moment gets the earlier comparison of the times of the day.
 
