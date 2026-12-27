@@ -37,6 +37,7 @@
     "previews": "node tools/previews/render.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "fingerprint:update": "UPDATE_FINGERPRINT=1 vitest run tests/regression",
     "validate": "VALIDATION_REPORT=1 vitest run tests/validation"
   },
   "dependencies": {
