@@ -66,15 +66,16 @@ export interface SliderOptions {
   onInput: (v: number) => void;
 }
 
-export function slider(ctx: UiContext, o: SliderOptions): { el: HTMLElement; input: HTMLInputElement; set(v: number): void } {
+export function slider(ctx: UiContext, o: SliderOptions): { el: HTMLElement; input: HTMLInputElement; set(v: number): void; range(min: number, max: number): void } {
   const id = uid('range');
+  let { min, max } = o;
   const input = h('input', { type: 'range', id, min: o.min, max: o.max, step: o.step });
   const out = h('output', { class: 'num', for: id });
   const show = (v: number) => {
     const text = o.format(v);
     setText(out, text);
     setAttr(input, 'aria-valuetext', text);
-    input.style.setProperty('--fill', `${((Math.min(Math.max(v, o.min), o.max) - o.min) / (o.max - o.min)) * 100}%`);
+    input.style.setProperty('--fill', `${((Math.min(Math.max(v, min), max) - min) / (max - min)) * 100}%`);
   };
   input.addEventListener('input', () => {
     const v = Number(input.value);
@@ -88,6 +89,12 @@ export function slider(ctx: UiContext, o: SliderOptions): { el: HTMLElement; inp
     set(v) {
       input.value = String(v);
       show(v);
+    },
+    range(from, to) {
+      if (from === min && to === max) return;
+      [min, max] = [from, to];
+      setAttr(input, 'min', String(min));
+      setAttr(input, 'max', String(max));
     },
   };
 }

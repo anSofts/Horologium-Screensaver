@@ -4,6 +4,17 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- 7750: the hairspring wound the wrong way round and stud and pins had changed places. They now follow ETA's drawings of the 7750, and so do the balance bridge, the stud support and the regulator.
+- 7750: the adjuster was shown as a slotted screw. It is a small index lever.
+
+### Added
+
+- 7750: working fine timing. The index lever is pushed along its scale, on the model or in the panel; new display mode, view and lesson.
+
 ## [2.1.1] - 2026-12-26
 
 ### Changed

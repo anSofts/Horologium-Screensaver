@@ -8,6 +8,7 @@ import type { WallTime } from '../../../simulation/SimulationClock';
 import { DAY, mod, TAU, WatchEngine } from '../../common/WatchEngine';
 import { AXES, DOCUMENTED, ESCAPEMENT, GEARS, MESHES, SWITCHED, type AxisId } from '../data/layout';
 import { Chronograph } from './Chronograph';
+import { Regulator } from './Regulator';
 import type { Eta7750State } from './state';
 
 /** Declared estimates: ETA publishes neither the total number of winding turns nor the stem travel. */
@@ -39,8 +40,9 @@ export class Eta7750Engine extends WatchEngine implements CalibreEngine {
   readonly calendar = new CalendarModel(31);
   readonly days = new CalendarModel(7);
   readonly chronograph = new Chronograph();
+  readonly regulator = new Regulator(DOCUMENTED.vph / 7200);
   readonly state: Eta7750State = {
-    ...createState(), chrono: this.chronograph.pose, readout: this.chronograph.readout, dayIndex: 0, dayFraction: 0, rockingBar: 0, corrector: 0,
+    ...createState(), chrono: this.chronograph.pose, readout: this.chronograph.readout, dayIndex: 0, dayFraction: 0, rockingBar: 0, corrector: 0, indexLever: 0, index: 0,
   };
 
   private correctorAngle = 0;
@@ -70,6 +72,7 @@ export class Eta7750Engine extends WatchEngine implements CalibreEngine {
 
   reset(): void {
     this.resetCommon();
+    this.regulator.set(0);
     this.correctorAngle = 0;
     this.calendar.reset(0, this.startTime);
     this.days.reset(0, this.startTime);
@@ -89,6 +92,11 @@ export class Eta7750Engine extends WatchEngine implements CalibreEngine {
   protected setCalendar(handTime: number, wall?: WallTime): void {
     this.calendar.reset(wall ? wall.date - 1 : this.calendar.index, handTime);
     this.days.reset(wall?.weekday ?? this.days.index, handTime);
+  }
+
+  override advance(simulated: number, leverTime = 0, extra = 0): void {
+    this.rateFactor = this.regulator.factor;
+    super.advance(simulated, leverTime, extra);
   }
 
   /** Levers obey the global pause and slow motion; above normal speed they keep their own pace. */
@@ -131,18 +139,20 @@ export class Eta7750Engine extends WatchEngine implements CalibreEngine {
   turnsPerHour(arbor: string): number | null {
     const s = this.state;
     if (['balance', 'fork', 'rotor', 'reverserGear', 'stem'].includes(arbor)) return null;
-    const escape = DOCUMENTED.vph / (2 * ESCAPEMENT.teeth);
+    // Hands, calendar and chronograph take their pace from the balance.
+    const { factor } = this.regulator;
+    const escape = (factor * DOCUMENTED.vph) / (2 * ESCAPEMENT.teeth);
     const { coupled } = s.readout;
     if (arbor === 'escape') return escape;
     if ((TRAIN as readonly string[]).includes(arbor)) return escape * this.ratio[arbor];
-    if (arbor === 'cannon' || arbor === 'drivingPinion') return arbor === 'cannon' ? -1 : escape * this.ratio.great;
-    if ((MOTION as readonly string[]).includes(arbor)) return -this.ratio[arbor];
-    if (arbor === 'chrono') return coupled ? -60 : 0;
-    if (arbor === 'minuteCounter') return coupled ? -2 : 0;
-    if (arbor === 'minuteDriver') return coupled ? 3 : 0;
-    if (arbor === 'hourCounter') return this.chronograph.hourFree ? -1 / 12 : 0;
-    if (arbor === 'dateRing') return -1 / (24 * 31);
-    if (arbor === 'dayDisc') return 1 / (24 * 7);
+    if (arbor === 'cannon' || arbor === 'drivingPinion') return arbor === 'cannon' ? -factor : escape * this.ratio.great;
+    if ((MOTION as readonly string[]).includes(arbor)) return -factor * this.ratio[arbor];
+    if (arbor === 'chrono') return coupled ? -60 * factor : 0;
+    if (arbor === 'minuteCounter') return coupled ? -2 * factor : 0;
+    if (arbor === 'minuteDriver') return coupled ? 3 * factor : 0;
+    if (arbor === 'hourCounter') return this.chronograph.hourFree ? -factor / 12 : 0;
+    if (arbor === 'dateRing') return -factor / (24 * 31);
+    if (arbor === 'dayDisc') return factor / (24 * 7);
     return 0;
   }
 
@@ -202,6 +212,8 @@ export class Eta7750Engine extends WatchEngine implements CalibreEngine {
     s.stopLever = this.pose.stop;
     s.rockingBar = this.pose.bar;
     s.corrector = this.correctorAngle;
+    s.indexLever = (this.regulator.readout.turnDeg * Math.PI) / 180;
+    s.index = this.regulator.index;
     s.energy = this.energy.energy;
     s.woundFraction = this.energy.woundFraction;
     s.slipping = this.slipTimer > 0;

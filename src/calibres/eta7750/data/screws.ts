@@ -40,7 +40,7 @@ export const SCREWS: readonly ScrewDef[] = [
   ...set('chronoBridgeScrew', '903', '58500', 'chronoBridge', [[[-6.95, -7.65], 5.84], [[7.95, -6], 6.2]], -1, { ...S903, headRadius: 0.75 }),
   ...set('autoBridgeScrew', '903', '51142', 'autoBridge', [[[4.5, -6.75], 7.0], [[-3.3, -5.8], 7.0], [[-2, 4.1], 7.0]], -1, { ...S903, headRadius: 0.8, headHeight: 0.18, shankRadius: 0.36, shankLength: 1 }),
   ...set('minuteJumperScrew', '903', '58270', 'minuteJumper', [[[-9.45, -1.45], 5.52]], -1, { ...S903, headRadius: 0.75, shankLength: 0.8 }),
-  ...set('balanceBridgeScrew', '904', '5121', 'balanceBridge', [[[-1.95, 12.15], 4.78]], -1, head(0.95, 0.25, 0.5, 2)),
+  ...set('balanceBridgeScrew', '904', '5121', 'balanceBridge', [[[-1.58, 12.45], 4.78]], -1, head(0.95, 0.25, 0.5, 2)),
   ...set('jumperPlateScrew', '905', '52595', 'jumperPlate', [[[-5.5, 0.8], 0.2], [[-5.3, -4.4], 0.2]], 1, S905),
   ...set('dateMaintainingPlateScrew', '905', '52535', 'dateMaintainingPlate', [[[4.7, -5.1], 0.2]], 1, S905),
   ...set('settingLeverJumperScrew', '906', '5445', 'settingLeverJumper', [[[11.2, 5.0], 1.32], [[5.0, 3.3], 1.32]], 1, head(0.6, 0.14, 0.3, 0.9)),

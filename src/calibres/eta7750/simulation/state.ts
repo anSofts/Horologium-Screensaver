@@ -45,4 +45,8 @@ export interface Eta7750State extends MovementState {
   rockingBar: number;
   /** Rotation of the double corrector. */
   corrector: number;
+  /** Rotation of the index lever from the middle of its scale, + = towards the plus sign. */
+  indexLever: number;
+  /** Rotation of the regulator about the balance axis, + = away from the stud. */
+  index: number;
 }

@@ -1,7 +1,8 @@
 import type * as THREE from 'three';
-import { circle, difference, merge, polygon, rect, sector, slot, union, type Pt, type Region } from '../../../geometry/PlanGeometry';
+import { circle, difference, intersection, merge, polygon, rect, sector, slot, union, type Pt, type Region } from '../../../geometry/PlanGeometry';
 import { AXES, level, DIAL_SEAT } from '../data/layout';
 import { HOUR_SPRING, LEVERS } from '../data/levers';
+import { OUTLINES, RECESS, REGULATOR } from '../data/regulator';
 import { SCREWS } from '../data/screws';
 import { rotate } from './hammers';
 import { grown, hourHammerSweep, swept } from './leverShapes';
@@ -56,9 +57,9 @@ const barrelBridgeOutline = (): Region => {
   return difference(edge, at('balance', 5.12, 100), ...PUSHER_NOTCHES);
 };
 
-const balanceBridgeOutline = (): Region => union(
-  at('balance', 1.75, 56), plate([[-5.3, 5.55], [0.55, 11.1], [0.3, 14.5], [-3.95, 14.05], [-7.9, 7.8]], 0.4),
-);
+const fromBalance = (pts: readonly Pt[]): Pt[] => pts.map(([x, y]) => [x + AXES.balance[0], y + AXES.balance[1]]);
+/** The drawing reaches 0.2 mm beyond the edge of the other bridges, within the error of its scale. */
+const balanceBridgeOutline = (): Region => intersection(polygon(fromBalance(OUTLINES.bridge)), circle(0, 0, 14.62, 160));
 
 const palletBridgeOutline = (): Region =>
   plate([[-10.15, 7.2], [-9.3, 7.75], [-8.4, 7.2], [-8, 5.75], [-6.2, 5.4], [-5.65, 4.6], [-6.2, 3.95], [-7.3, 4], [-9, 4.1], [-9.65, 4.8]], 0.45);
@@ -82,7 +83,8 @@ const keylessPocket = (): Region => difference(
   plate([[4.7, 1.3], [5.2, 9.4], [6, 12.6], [8.8, 12.4], [12.2, 8.6], [13.3, 5.4], [14, 1.4], [14, -3.4], [11.4, -3.5], [9.5, -3.15], [8.9, -1.6], [6, -1.7]], 0.5),
   disc([2.56, -7.24], 7.6, 80),
 );
-export const CORRECTOR_SCREW: Pt = [AXES.balance[0] + 2.45 * Math.cos(74 * DEG), AXES.balance[1] + 2.45 * Math.sin(74 * DEG)];
+/** Axis of the index lever of the regulator. */
+export const INDEX_LEVER: Pt = [AXES.balance[0] + REGULATOR.axis[0], AXES.balance[1] + REGULATOR.axis[1]];
 const hourSprings = (): Region => union(disc(HOUR_SPRING.coil, 1.3), band([HOUR_SPRING.coil, HOUR_SPRING.armA], 1.5), band([HOUR_SPRING.coil, HOUR_SPRING.armB], 1.3));
 
 /** Places through which the reset lever reaches the dial-side lever. */
@@ -189,7 +191,11 @@ export function balanceBridge(): THREE.BufferGeometry {
   const plan = balanceBridgeOutline();
   const foot = difference(plan, at('balance', 5.12, 100));
   return merge([
-    machined(plan, depth('balanceBridge'), { back: s.back, holes: [at('balance', 0.98), disc(CORRECTOR_SCREW, 0.2, 20)] }),
+    machined(plan, depth('balanceBridge'), {
+      back: [...s.back, [polygon(fromBalance(OUTLINES.step)), 4.58], [disc(fromBalance([RECESS.centre])[0], RECESS.radius, 48), 4.68]], holes: [at('balance', 0.98), disc(INDEX_LEVER, 0.3, 24)],
+    }),
+    // Stepped collar: the stud support and the regulator are clipped around the wide part, the pointer around the narrow one.
+    ring(AXES.balance, 0.98, 1.49, [4.77, 4.955], 56), ring(AXES.balance, 0.98, 1.24, [4.95, 5.045], 56),
     machined(foot, [3.3, 4.31], { back: s.back, bevel: 0 }),
   ]);
 }
