@@ -70,7 +70,7 @@ describe('NH35A definition', () => {
 describe('time read-outs', () => {
   it('counts weekdays from Monday', () => {
     const friday = new Date(2026, 11, 25, 12);
-    expect(readSystemCalendar(friday)).toEqual({ ...readSystemTime(friday), weekday: 4 });
+    expect(readSystemCalendar(friday)).toEqual({ ...readSystemTime(friday), weekday: 4, instant: friday.getTime() / 1000 });
     expect(readSystemCalendar(new Date(2026, 11, 27)).weekday).toBe(6);
     expect(weekday(0)).toBe('Mon');
     expect(weekday(6)).toBe('Sun');
