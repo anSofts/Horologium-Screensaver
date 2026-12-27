@@ -16,8 +16,6 @@ export interface CalibreBehaviour {
   readonly mainspring: 'slipping' | 'hooked';
   /** Hours, across midnight, in which the quick correction is advised against; null where there is nothing to correct. */
   readonly noCorrection: { readonly from: number; readonly to: number } | null;
-  /** Whether the date goes back when the hour hand crosses midnight backwards. */
-  readonly calendarGoesBack?: boolean;
 }
 
 export const crownRole = (b: CalibreBehaviour, p: CrownPosition): CrownRole | undefined => b.crown[p];

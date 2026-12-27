@@ -16,7 +16,7 @@ import type { WallTime } from '../../src/simulation/SimulationClock';
 const GEARED: HourJumperSpec = { notches: 12, hoursPerCrownTurn: 3, link: 'geared' };
 const FINGERS: HourJumperSpec = { ...GEARED, link: 0.6 };
 const LINKS = [['geared', GEARED], ['fingers', FINGERS]] as const;
-const FLYER: CalibreBehaviour = { crown: ['wind', 'zone', 'set'], stopsBalance: true, mainspring: 'slipping', noCorrection: null, calendarGoesBack: true };
+const FLYER: CalibreBehaviour = { crown: ['wind', 'zone', 'set'], stopsBalance: true, mainspring: 'slipping', noCorrection: null };
 const HOUR = 3600;
 
 /** Smallest flyer GMT: hands, calendar and hour jumper on the shared engine, no wheels. */
