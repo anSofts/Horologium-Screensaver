@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CALIBRES, calibreEntry } from './calibres/registry';
+import { crownRole } from './calibres/common/behaviour';
 import { crownTurnsFreely, type CalibreDefinition, type CalibreEngine, type CalibreId, type CalibreMode, type CalibreMovement, type PusherId } from './calibres/types';
 import { CalibreMaterials } from './core/CalibreMaterials';
 import { CameraManager } from './core/CameraManager';
@@ -204,11 +205,14 @@ export class App implements AppApi {
       this.dirty = true;
     }, definition.assembly);
     this.assemblyCtl.go(0);
-    this.tourCtl = new TourController(this, this.store, definition.lessons, { involve: (parts, frame, direction) => this.involve(parts, frame, direction) });
+    this.tourCtl = new TourController(this, this.store, definition.lessons, {
+      involve: (parts, frame, direction) => this.involve(parts, frame, direction),
+      setReserve: (share) => { this.engine.energy.energy = share; },
+    });
     this.selection = new SelectionManager(this.gfx.renderer.domElement, this.camera, movement, {
       hover: (id) => this.hover(id),
       select: (id) => this.select(id),
-      rotate: (d) => this.engine.rotor.drag(d),
+      rotate: (d) => this.engine.rotor?.drag(d),
       canDragRotor: () => this.state.rotorMode === 'manual',
       lever: (id) => (definition.regulatorLever?.part === id && !this.exploded.isDisplaced(id) ? definition.regulatorLever.axis : null),
       turnLever: (d) => this.setRegulator(this.state.regulatorDeg + d / DEG),
@@ -298,10 +302,11 @@ export class App implements AppApi {
     this.resize();
     this.telemetry.fps = this.gfx.measure(seconds);
     const dt = Math.min(seconds, 0.1);
-    const rotorBefore = this.engine.rotor.angle;
+    const { rotor } = this.engine;
+    const rotorBefore = rotor?.angle ?? 0;
     this.engine.update(dt, this.state.systemTime ? readSystemCalendar() : undefined);
     // Whatever its mode, a rotor that hangs still needs no drawing; the engine keeps looking after it.
-    const rotorTurning = Math.abs(this.engine.rotor.angle - rotorBefore) > ROTOR_STILL;
+    const rotorTurning = Math.abs((rotor?.angle ?? 0) - rotorBefore) > ROTOR_STILL;
     const s = this.engine.state;
     this.tourCtl.update(dt);
     this.assemblyCtl.update(dt);
@@ -388,7 +393,7 @@ export class App implements AppApi {
     const s = this.engine.state;
     showTransport(this.store, this.engine);
     t.handTime = s.handTime;
-    t.date = this.engine.calendar.date;
+    t.date = this.engine.calendar?.date ?? null;
     t.weekday = this.current.capabilities.dayDisplay ? this.engine.weekday ?? null : null;
     t.chronograph = this.engine.chronograph?.readout ?? null;
     t.running = s.running;
@@ -411,8 +416,9 @@ export class App implements AppApi {
     this.noticeOnce('hacked', s.hacked);
     this.noticeOnce('reserveEmpty', s.energy <= 0);
     this.noticeOnce('springFull', s.slipping);
+    this.noticeOnce('crownStopped', this.engine.crownStopped);
     this.noticeOnce('resetBlocked', t.chronograph?.inhibited === true);
-    this.noticeOnce('quickDateForbidden', this.state.crownPosition === 1 && t.quickSetForbidden);
+    this.noticeOnce('quickDateForbidden', crownRole(this.current.behaviour, this.state.crownPosition) === 'correct' && t.quickSetForbidden);
   }
 
   private noticeOnce(key: NoticeKey, on: boolean): void {
@@ -675,8 +681,10 @@ export class App implements AppApi {
   }
 
   setCrownPosition(p: CrownPosition): void {
+    const role = crownRole(this.current.behaviour, p);
+    if (!role) return;
     this.engine.setCrown(p);
-    if (p === 2) this.store.set('systemTime', false);
+    if (role === 'set') this.store.set('systemTime', false);
     this.store.set('crownPosition', p);
     this.dirty = true;
   }
@@ -715,6 +723,7 @@ export class App implements AppApi {
   }
 
   setRotorMode(m: RotorMode): void {
+    if (!this.engine.rotor) return;
     this.store.set('rotorMode', m);
     this.engine.rotor.mode = m;
     if (m === 'manual') this.store.notice('manualRotor');
@@ -722,11 +731,12 @@ export class App implements AppApi {
   }
 
   dragRotor(deg: number): void {
-    this.engine.rotor.drag(deg * DEG);
+    this.engine.rotor?.drag(deg * DEG);
     this.dirty = true;
   }
 
   setRotorGravity(tiltDeg: number, directionDeg: number): void {
+    if (!this.engine.rotor) return;
     this.store.set('rotorTiltDeg', tiltDeg);
     this.store.set('rotorDirectionDeg', directionDeg);
     this.engine.rotor.tilt = tiltDeg * DEG;

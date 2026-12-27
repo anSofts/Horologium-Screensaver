@@ -4,6 +4,24 @@
 
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e le versioni seguono il [versionamento semantico](https://semver.org/lang/it/).
 
+## [Non rilasciato]
+
+### Aggiunto
+
+- ETA/Unitas 6497-1, il quarto calibro: carica manuale, piccoli secondi a ore 9, 18.000 alternanze all'ora, senza fermo dei secondi. 74 componenti, 13 modalità, 14 lezioni e lo smontaggio nell'ordine di ETA.
+- Il suo quadrante è di madreperla invecchiata, con lancette a foglia e logo Horologium in oro bruno.
+- Una modalità per i piccoli secondi, e un avviso quando una molla agganciata ferma la corona a carica completa.
+
+### Modificato
+
+- Ogni calibro dichiara che cosa fanno le posizioni della corona, se il bilanciere si ferma durante la messa all'ora e come termina la molla. I tre calibri precedenti si comportano come prima.
+- La pagina iniziale mostra i calibri in una, due o quattro colonne.
+
+### Corretto
+
+- Un movimento poteva non essere costruito in un browser che arrotonda diversamente l'ultima cifra dei seni. Il difetto è emerso sul 6497-1 e poteva riguardare anche il 2824-2.
+- La barra in basso arrotondava la frequenza a un numero intero di hertz.
+
 ## [2.2.2] - 2026-12-27
 
 ### Corretto

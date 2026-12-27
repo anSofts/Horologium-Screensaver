@@ -1,6 +1,8 @@
 import type { CalibreDefinition } from '../types';
+import { correctionInterval } from '../common/behaviour';
+import { BEHAVIOUR } from './data/behaviour';
 import { components } from './data/components';
-import { AXES, CASEBACK, CASING_RADIUS, DIAL_SEAT, DOCUMENTED, ESCAPEMENT } from './data/layout';
+import { AXES, CASEBACK, CASING_RADIUS, DIAL_SEAT, ESCAPEMENT } from './data/layout';
 import { LESSONS } from './data/lessons';
 import { DRIVES, ENERGY_FLOW, MODES } from './data/modes';
 import { REGULATOR } from './data/regulator';
@@ -10,11 +12,10 @@ import { eta7750Meta } from './meta';
 import { Eta7750Movement } from './movement/Eta7750Movement';
 import { Eta7750Engine } from './simulation/Eta7750Engine';
 
-const clock = (h: number): string => `${String(h).padStart(2, '0')}:00`;
-
 /** ETA/Valjoux 7750: automatic day-date chronograph with cam control and oscillating pinion. */
 export const eta7750: CalibreDefinition = {
   meta: eta7750Meta,
+  behaviour: BEHAVIOUR,
   capabilities: { chronograph: true, dayDisplay: true, automaticWinding: 'single', quickCorrection: 'both', assembly: false },
   components,
   sources: SOURCES,
@@ -33,7 +34,8 @@ export const eta7750: CalibreDefinition = {
   drives: DRIVES,
   defaultAmplitudeDeg: ESCAPEMENT.defaultAmplitudeDeg,
   views: VIEWS,
-  quickSet: { from: clock(DOCUMENTED.noQuickSetFrom), to: clock(DOCUMENTED.noQuickSetTo) },
+  crownCountsFromOne: true,
+  quickSet: correctionInterval(BEHAVIOUR),
   gearNames: GEAR_NAMES,
   texts: TEXTS,
   createEngine: () => new Eta7750Engine(),

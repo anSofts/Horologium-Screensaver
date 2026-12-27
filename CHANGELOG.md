@@ -4,6 +4,24 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- ETA/Unitas 6497-1, the fourth calibre: hand-wound, small seconds at 9 o'clock, 18,000 vibrations an hour, no stop seconds. 74 components, 13 modes, 14 lessons and the disassembly in ETA's order.
+- Its dial is aged mother-of-pearl, with leaf hands and the Horologium logo in brown gold.
+- A mode for the small seconds, and a notice when a hooked spring stops the crown at full wind.
+
+### Changed
+
+- Every calibre declares what its crown positions do, whether the balance stops while the hands are set and how its mainspring ends. The three earlier calibres behave as before.
+- The landing page shows the calibres in one, two or four columns.
+
+### Fixed
+
+- A movement could fail to build in a browser that rounds sines differently in the last digit. It was found on the 6497-1 and could also concern the 2824-2.
+- The bottom bar rounded the frequency to a whole number of hertz.
+
 ## [2.2.2] - 2026-12-27
 
 ### Fixed

@@ -69,7 +69,7 @@ await send('Page.addScriptToEvaluateOnNewDocument', { source: `{
 }` });
 const size = (width, height, mobile = false) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
 const go = (path) => send('Page.navigate', { url: SITE + path });
-const LANDING = "document.querySelectorAll('.calibre').length === 3 && [...document.images].every((i) => i.complete && i.naturalWidth > 0)";
+const LANDING = "document.querySelectorAll('.calibre').length === 4 && [...document.images].every((i) => i.complete && i.naturalWidth > 0)";
 const ready = (calibre) => `window.__horologium?.state.calibre === '${calibre}' && window.__horologium.state.switching === null && !document.getElementById('app').inert`;
 const here = () => js(`location.pathname.slice(${FOLDER.length}) + location.search`);
 const shot = async (name) => {
@@ -85,12 +85,13 @@ const check = (code, what, want, got) => {
   results.push(pass);
   console.log(`${pass ? 'PASS' : 'FAIL'}  ${code}  ${what}: ${JSON.stringify(got)}${pass ? '' : `, expected ${JSON.stringify(want)}`}`);
 };
-const CALIBRES = [['nh35', 'nh35a'], ['7750', 'eta7750'], ['2824-2', 'eta2824']];
+// Address, id, whether it has a rotor, last crown position and whether that position stops the balance.
+const CALIBRES = [['nh35', 'nh35a', true, 2, true], ['7750', 'eta7750', true, 2, true], ['2824-2', 'eta2824', true, 2, true], ['6497-1', 'eta6497', false, 1, false]];
 
 try {
   await size(1440, 900);
   await go('');
-  check('LND-1', 'three calibres with their pictures', true, await until(LANDING));
+  check('LND-1', 'four calibres with their pictures', true, await until(LANDING));
   await shot('landing');
   check('LND-2', 'graphics contexts and canvases on the landing page', [null, 0], await js("[sessionStorage.getItem('opened'), document.querySelectorAll('canvas').length]"));
   check('LND-3', 'kilobytes of code on the landing page below 40', true, await js("performance.getEntriesByType('resource').filter((r) => r.name.endsWith('.js')).reduce((s, r) => s + r.decodedBodySize, 0) < 40000"));
@@ -103,13 +104,13 @@ try {
   }
   await size(1440, 900);
 
-  for (const [slug, calibre] of CALIBRES) {
+  for (const [slug, calibre, rotor] of CALIBRES) {
     await go(`calibres/${slug}/?debug`);
     check(`URI-${slug}`, 'direct access', true, await until(ready(calibre)));
-    const initial = "(({ mode, dial, hands, rotorMode, playing, explode, speed, tour }) => ({ mode, dial, hands, rotorMode, playing, explode, speed, tour: tour.active, rotor: __horologium.visibilityOf('rotor') }))(__horologium.state)";
+    const initial = "(({ mode, dial, hands, rotorMode, playing, explode, speed, tour }) => ({ mode, dial, hands, rotorMode, playing, explode, speed, tour: tour.active, rotor: __horologium.components.some((c) => c.id === 'rotor') && __horologium.visibilityOf('rotor') }))(__horologium.state)";
     const first = await js(initial);
-    check(`STD-${slug}`, 'standard configuration', { mode: 'complete', dial: true, hands: true, rotorMode: 'inertial', playing: true, explode: 0, speed: 1, tour: false, rotor: 'visible' }, first);
-    await js("__horologium.setMode('automatic'); __horologium.setOption('dial', false); __horologium.setSpeed(0.1)");
+    check(`STD-${slug}`, 'standard configuration', { mode: 'complete', dial: true, hands: true, rotorMode: 'inertial', playing: true, explode: 0, speed: 1, tour: false, rotor: rotor && 'visible' }, first);
+    await js(`__horologium.setMode('${rotor ? 'automatic' : 'manual'}'); __horologium.setOption('dial', false); __horologium.setSpeed(0.1)`);
     await send('Page.reload');
     await pause(300);
     check(`REF-${slug}`, 'the same calibre after a refresh', true, await until(ready(calibre)));
@@ -123,14 +124,18 @@ try {
   const press = (n) => js(`document.querySelectorAll('.transport button')[${n}].click()`);
   const [PLAY, STEP] = [0, 1];
   const transport = () => js("new Promise((ok) => setTimeout(() => ok([__horologium.state.playing, __horologium.telemetry.running, document.querySelector('.status').dataset.status]), 700))");
-  for (const [slug, calibre] of CALIBRES) {
+  for (const [slug, calibre, , pulledOut, stops] of CALIBRES) {
     await go(`calibres/${slug}/?debug`);
     await until(ready(calibre));
-    await js('__horologium.setCrownPosition(2)');
+    await js(`__horologium.setCrownPosition(${pulledOut})`);
     await press(STEP);
     const pulled = await transport();
     await js('__horologium.setCrownPosition(0)');
-    check(`TRA-${slug}`, 'step refused with the crown pulled, then crown pushed in: playing, running, status', [[true, false, 'hacked'], [true, true, 'running']], [pulled, await transport()]);
+    if (stops) check(`TRA-${slug}`, 'step refused with the crown pulled, then crown pushed in: playing, running, status', [[true, false, 'hacked'], [true, true, 'running']], [pulled, await transport()]);
+    else {
+      await press(PLAY);
+      check(`TRA-${slug}`, 'no stop seconds: the step is made with the crown pulled, then play', [[false, 'paused'], [true, true, 'running']], [[pulled[0], pulled[2]], await transport()]);
+    }
     await js("__horologium.setRotorMode('off'); __horologium.engine.energy.energy = 0; 0");
     await press(STEP);
     const empty = await transport();
@@ -250,7 +255,7 @@ try {
   await until(ready('nh35a'));
 
   // What stays after going round the calibres.
-  const round = async () => { for (const i of [1, 2, 0]) { await pick(i); await until(ready(CALIBRES[i][1])); } await pause(300); return js('__horologium.diagnostics'); };
+  const round = async () => { for (const i of [1, 2, 3, 0]) { await pick(i); await until(ready(CALIBRES[i][1])); } await pause(300); return js('__horologium.diagnostics'); };
   await round();
   const before = await round();
   const after = await round();
@@ -274,8 +279,8 @@ try {
   }
   console.log('      after each round of visits:', visits.map((v) => `${(v.JSHeapUsedSize / 1e6).toFixed(1)} MB, ${v.JSEventListeners} listeners, ${v.Documents} documents`).join(' | '));
   const [a, b] = [visits[2], visits[4]];
-  check('MEM-2', 'listeners and documents grow over six more visits', [false, false], [b.JSEventListeners > a.JSEventListeners, b.Documents > a.Documents]);
-  check('MEM-3', 'memory of the page grows by more than 1 MB over six more visits', false, b.JSHeapUsedSize - a.JSHeapUsedSize > 1e6);
+  check('MEM-2', 'listeners and documents grow over eight more visits', [false, false], [b.JSEventListeners > a.JSEventListeners, b.Documents > a.Documents]);
+  check('MEM-3', 'memory of the page grows by more than 1 MB over eight more visits', false, b.JSHeapUsedSize - a.JSHeapUsedSize > 1e6);
   const [opened, closed] = await js("['opened', 'closed'].map((k) => +sessionStorage.getItem(k))");
   check('MEM-4', 'graphics contexts opened and not given back', 0, opened - closed);
   console.log(`      contexts opened: ${opened}`);

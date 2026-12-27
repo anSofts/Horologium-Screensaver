@@ -47,6 +47,7 @@ describe.each(CALIBRES.map((c) => [c.meta.id, c] as const))('default presentatio
     const def = await entry.load();
     const s = initialState('high', def);
     const [e, still] = [def.createEngine(), def.createEngine()];
+    if (!e.rotor || !still.rotor) return;
     // As after a switch back: the engine has been used in every way that touches the rotor.
     e.rotor.mode = 'demo';
     for (let i = 0; i < 100; i++) e.update(1 / 60);
@@ -72,6 +73,7 @@ describe.each(CALIBRES.map((c) => [c.meta.id, c] as const))('default presentatio
   it('answers to a new direction of gravity', async () => {
     const def = await entry.load();
     const e = def.createEngine();
+    if (!e.rotor) return;
     presentEngine(e, initialState('high', def));
     e.rotor.gravityDirection = 0;
     for (let i = 0; i < 1200; i++) e.update(1 / 60);

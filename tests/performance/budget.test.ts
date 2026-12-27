@@ -51,7 +51,7 @@ function within(name: string, budget: number, work: () => unknown): void {
 }
 
 /** Cost of 20000 frames and of building the movement. */
-const BUDGETS = { nh35a: [2.5, 17], eta7750: [3.1, 53], eta2824: [2.6, 42] } as const;
+const BUDGETS = { nh35a: [2.5, 17], eta7750: [3.1, 53], eta2824: [2.6, 42], eta6497: [1.9, 61] } as const;
 
 describe.each(CALIBRES.map((c) => [c.meta.id, c] as const))('speed of %s', (id, entry) => {
   it('20000 frames of the engine', async () => {

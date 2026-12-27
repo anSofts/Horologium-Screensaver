@@ -10,23 +10,24 @@ Un simulatore 3D interattivo di orologi meccanici, eseguito nel browser e realiz
 
 **[Apri la demo online](https://ansofts.it/horologium)**, oppure clona il repository ed esegui l'applicazione sul tuo computer.
 
-![Pagina iniziale con i tre calibri](docs/screenshots/landing.webp)
+![Pagina iniziale con i quattro calibri](docs/screenshots/landing.webp)
 
-Il sito si apre su una pagina con i tre calibri, in inglese (predefinito) e in italiano. Dentro una simulazione, il titolo in alto cambia calibro:
+Il sito si apre su una pagina con i quattro calibri, in inglese (predefinito) e in italiano. Dentro una simulazione, il titolo in alto cambia calibro:
 
 | Calibro | Tipo | Indirizzo | Disponibile da |
 | --- | --- | --- | --- |
 | **TMI NH35A** | Automatico con data | `calibres/nh35/` | Versione 1.0.0 |
 | **ETA Valjoux 7750** | Cronografo automatico con giorno e data | `calibres/7750/` | Versione 2.0.0 |
 | **ETA 2824-2** | Automatico con secondi al centro e data | `calibres/2824-2/` | Versione 2.1.0 |
+| **ETA/Unitas 6497-1** | Carica manuale con piccoli secondi | `calibres/6497-1/` | In sviluppo |
 
 I collegamenti della versione 2.0, come `?calibre=eta7750`, continuano a funzionare. `?lang=it` apre qualsiasi pagina in italiano.
 
-> Horologium è un progetto didattico indipendente. Non è affiliato, approvato o sponsorizzato da TMI (Time Module), Seiko, ETA, Valjoux, Swatch Group o altri produttori. I nomi dei prodotti appartengono ai rispettivi titolari e servono solo a identificare i movimenti.
+> Horologium è un progetto didattico indipendente. Non è affiliato, approvato o sponsorizzato da TMI (Time Module), Seiko, ETA, Unitas, Valjoux, Swatch Group o altri produttori. I nomi dei prodotti appartengono ai rispettivi titolari e servono solo a identificare i movimenti.
 
 ## Indice
 
-[Schermate](#schermate) · [Obiettivi](#obiettivi-didattici) · [Funzioni](#funzioni) · [NH35A](#specifiche-dellnh35a) · [Valjoux 7750](#eta-valjoux-7750) · [ETA 2824-2](#eta-2824-2) · [Architettura](#architettura) · [Motore cinematico](#motore-cinematico) · [Uso in locale](#uso-in-locale) · [Privacy](#privacy) · [Compatibilità](#compatibilità) · [Fonti](#fonti) · [Limiti](#limiti) · [Roadmap](#roadmap) · [Contribuire](#contribuire) · [Licenza](#licenza)
+[Schermate](#schermate) · [Obiettivi](#obiettivi-didattici) · [Funzioni](#funzioni) · [NH35A](#specifiche-dellnh35a) · [Valjoux 7750](#eta-valjoux-7750) · [ETA 2824-2](#eta-2824-2) · [ETA/Unitas 6497-1](#etaunitas-6497-1) · [Architettura](#architettura) · [Motore cinematico](#motore-cinematico) · [Uso in locale](#uso-in-locale) · [Privacy](#privacy) · [Compatibilità](#compatibilità) · [Fonti](#fonti) · [Limiti](#limiti) · [Roadmap](#roadmap) · [Contribuire](#contribuire) · [Licenza](#licenza)
 
 ## Schermate
 
@@ -145,9 +146,38 @@ Valori della comunicazione tecnica ETA, revisione 25, e delle informazioni di fa
 
 Le [note tecniche](docs/it/calibres/eta-2824-2/) riportano specifiche, ricostruzione, cinematica e ipotesi, con un [report di validazione](docs/it/calibres/eta-2824-2/validation-report.md) di 116 controlli misurati.
 
+## ETA/Unitas 6497-1
+
+| Caratteristica | Valore |
+| --- | --- |
+| Tipo | Carica manuale, piccoli secondi a ore 9 con la corona a ore 3, senza fermo dei secondi |
+| Diametro | 36,60 mm, 37,20 mm totali |
+| Spessore | 4,50 mm |
+| Rubini | 17 |
+| Frequenza | 18.000 alternanze all'ora (2,5 Hz) |
+| Riserva di marcia | 52 ore tipiche, 46 ore minime |
+| Carica | Solo dalla corona |
+
+Valori dalla comunicazione tecnica ETA, revisione 13, e dalle informazioni di fabbricazione, revisione 04. La variante è il **6497-1**; il 6497-2 batte a 21.600 e non è riprodotto.
+
+| Quadrante | Fondello |
+| --- | --- |
+| ![Quadrante di madreperla invecchiata con piccoli secondi a ore 9 e lancette oro bruno](docs/screenshots/eta-6497-1/dial.webp) | ![Fondello con bilanciere, rocchetto e ruota a corona](docs/screenshots/eta-6497-1/caseback.webp) |
+| **Scappamento** | **Messa all'ora** |
+| ![Ruota di scappamento da 15 denti e ancora](docs/screenshots/eta-6497-1/escapement.webp) | ![Meccanismo di corona con la corona estratta](docs/screenshots/eta-6497-1/keyless.webp) |
+
+- **74 componenti**, 13 modalità e 14 lezioni con fonti e approssimazioni dichiarate.
+- **Misurato sui disegni vettoriali ETA**: assi, ponti, leve e quasi tutti i denti. Lo smontaggio segue al contrario l'ordine di ETA.
+- **Quadrante originale** in madreperla invecchiata, i cui colori cambiano con l'angolo di vista, con lancette e logo Horologium in oro bruno.
+- **La corona si ferma a carica completa**, perché la molla è agganciata e non ha una brida che slitta.
+- **Il movimento continua a funzionare durante la messa all'ora**, come indica ETA: non c'è leva stop.
+- **La freccia regola la marcia** girando direttamente la racchetta.
+
+Le [note tecniche](docs/it/calibres/eta-6497-1/) riportano specifiche, ricostruzione e cinematica.
+
 ## Architettura
 
-Ogni calibro è un modulo con dati, motore, parti, modalità e lezioni propri, caricato quando serve. Il codice condiviso conosce i calibri solo attraverso i contratti di `src/calibres/types.ts`.
+Ogni calibro è un modulo con dati, motore, parti, modalità e lezioni propri, caricato quando serve. [Dichiara anche i suoi comportamenti](docs/it/CALIBRE_BEHAVIOURS.md): che cosa fa ogni posizione della corona, se il bilanciere si ferma, come termina la molla. Il codice condiviso conosce i calibri solo attraverso i contratti di `src/calibres/types.ts`.
 
 La simulazione non dipende dal rendering e il codice condiviso non importa nulla da un singolo calibro: i test controllano entrambe le cose. Alcuni file in `data/`, `geometry/`, `movement/` e `simulation/` rimandano soltanto ai moduli dell'NH35A, per i programmi che usano gli indirizzi precedenti.
 
@@ -159,6 +189,7 @@ src/
     nh35a/      dati, simulazione, geometria e movimento dell'NH35A
     eta7750/    lo stesso per il 7750
     eta2824/    lo stesso per il 2824-2
+    eta6497/    lo stesso per il 6497-1
     common/     base dei motori e strumenti di costruzione
   data/         tipi condivisi e logo
   simulation/   modelli condivisi dai motori, senza dipendenze da Three.js
@@ -181,7 +212,7 @@ docs/           documentazione tecnica e schermate
 
 ## Motore cinematico
 
-I motori calcolano il moto, **non le forze**. Questa sezione riporta i numeri dell'NH35A; quelli del [7750](docs/it/calibres/eta-7750/kinematic-analysis.md) e del [2824-2](docs/it/calibres/eta-2824-2/kinematic-analysis.md) sono nei rispettivi documenti.
+I motori calcolano il moto, **non le forze**. Questa sezione riporta i numeri dell'NH35A; quelli del [7750](docs/it/calibres/eta-7750/kinematic-analysis.md), del [2824-2](docs/it/calibres/eta-2824-2/kinematic-analysis.md) e del [6497-1](docs/it/calibres/eta-6497-1/kinematic-analysis.md) sono nei rispettivi documenti.
 
 - Un grafo degli ingranaggi ricava rapporti e versi di rotazione dal numero di denti.
 - Lo scappamento è una macchina a stati analitica con otto fasi. La ruota da 15 denti avanza di 12° per alternanza, prima sul rubino e poi sul tallone del dente.
@@ -192,7 +223,7 @@ I motori calcolano il moto, **non le forze**. Questa sezione riporta i numeri de
 | | Tutti i calibri |
 | --- | --- |
 | **Simulazione cinematica** | Rapporti, fasi, posizioni, messa all'ora, cambio della data, carica e conteggio della riserva |
-| **Simulazione fisica** | Non inclusa: forze, coppie, attriti, urti, dinamica dei contatti, usura, temperatura ed errori di marcia (nel 7750 e nel 2824-2 la marcia segue soltanto il regolatore) |
+| **Simulazione fisica** | Non inclusa: forze, coppie, attriti, urti, dinamica dei contatti, usura, temperatura ed errori di marcia (nei tre calibri ETA la marcia segue soltanto il regolatore) |
 
 La descrizione completa è nel [modello meccanico](docs/it/MECHANICAL_MODEL.md).
 
@@ -250,20 +281,29 @@ Per il 2824-2:
 - [Informazioni di fabbricazione ETA IH 2824-2, revisione 10](https://www.awci.com/wp-content/uploads/2024/08/ETA_2824-2_MANUF_2010_FDE.pdf)
 - [Elenco completo](docs/it/calibres/eta-2824-2/specifications.md#fonti)
 
+Per il 6497-1:
+
+- [Comunicazione tecnica ETA CT 6497-1, revisione 13](https://portal.eta.ch/fr/technicaldocuments/index/pdf/id/1631/)
+- [Informazioni di fabbricazione ETA IH 6497-1, revisione 04](https://atelierhorlogerie.com/wp-content/uploads/2013/04/eta6497manufacture.pdf)
+- [Elenco completo](docs/it/calibres/eta-6497-1/specifications.md)
+
 I documenti sono collegati, non ridistribuiti. Note tecniche dettagliate:
 
 - [Modello meccanico](docs/it/MECHANICAL_MODEL.md)
+- [Che cosa dichiara un calibro](docs/it/CALIBRE_BEHAVIOURS.md)
 - [Interventi successivi sul motore](docs/it/ENGINE_FOLLOW_UPS.md)
 - [Accuratezza e gradi di affidabilità](docs/it/ACCURACY.md)
 - [Fonti](docs/it/SOURCES.md)
 - [Verifiche](docs/it/VALIDATION.md)
 - 7750: [specifiche](docs/it/calibres/eta-7750/specifications.md), [componenti](docs/it/calibres/eta-7750/component-inventory.md), [geometria](docs/it/calibres/eta-7750/geometry-reconstruction.md), [cinematica](docs/it/calibres/eta-7750/kinematic-analysis.md), [cronografo](docs/it/calibres/eta-7750/chronograph-state-machine.md), [ipotesi](docs/it/calibres/eta-7750/assumptions.md), [validazione](docs/it/calibres/eta-7750/validation-plan.md)
 - 2824-2: [specifiche](docs/it/calibres/eta-2824-2/specifications.md), [geometria](docs/it/calibres/eta-2824-2/geometry-reconstruction.md), [cinematica](docs/it/calibres/eta-2824-2/kinematic-analysis.md), [ipotesi e validazione](docs/it/calibres/eta-2824-2/assumptions-and-validation.md)
+- 6497-1: [specifiche](docs/it/calibres/eta-6497-1/specifications.md), [geometria](docs/it/calibres/eta-6497-1/geometry-reconstruction.md), [cinematica](docs/it/calibres/eta-6497-1/kinematic-analysis.md)
 
 ## Limiti
 
 - I modelli non sono adatti alla fabbricazione o alla riparazione.
 - 7750: i profili di platina, ponti e leve sono semplificati, e alcuni pignoni nascosti della carica sono stimati. Le leve del cronografo seguono il brevetto del 1975 e differiscono nei dettagli dai pezzi prodotti oggi.
+- 6497-1: diverse altezze interne, l'estremità agganciata della molla e i 35 giri di corona della carica completa sono ricostruiti o stimati.
 - 2824-2: alcuni denti del modulo automatico possono sbagliare di uno, e i pezzi nascosti nei disegni sono ipotizzati.
 - Non sono stati trovati numeri di denti ufficiali. Sono ricostruiti dai disegni o stimati dai vincoli cinematici.
 - Quasi tutte le altezze interne e gli spessori sono stimati.
@@ -276,7 +316,6 @@ I documenti sono collegati, non ridistribuiti. Note tecniche dettagliate:
 La roadmap è indicativa, senza date né impegni.
 
 - Rifinitura del 7750: i contatti delle leve ancora elencati nella sua documentazione
-- Unitas 6497
 - Altre dimostrazioni didattiche
 - Confronto fra architetture meccaniche diverse
 - Miglioramento graduale della fedeltà geometrica

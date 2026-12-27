@@ -33,7 +33,7 @@ With the preview open, check that the application starts and that the changed pa
 - `src/simulation/` and the `simulation/` folder of each calibre must not import Three.js or interface code. A test enforces this.
 - Put dimensions and mechanical data in `src/calibres/<calibre>/data/`, not in the code.
 - Shared code must not import from the folder of a single calibre. A test enforces this too.
-- `tests/regression` compares geometry and motion of the three calibres with a stored reference. Run `npm run fingerprint:update` only after a deliberate change, and say which one.
+- `tests/regression` compares geometry and motion of the four calibres with a stored reference. Run `npm run fingerprint:update` only after a deliberate change, and say which one.
 - `tests/performance` measures speed against a reference calculation. Raise a budget only for a known reason, and state it. Give the `HEAVY` limit to tests that solve geometry: [why](docs/POST_REFACTOR_STABILITY.md#3-tests-over-the-time-limit).
 - Add or update tests when kinematics or geometry change.
 - Add every interface text in both `src/i18n/it.ts` and `src/i18n/en.ts`.

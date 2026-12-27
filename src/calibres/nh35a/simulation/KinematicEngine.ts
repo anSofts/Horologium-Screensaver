@@ -6,9 +6,11 @@ import { GearGraph } from '../../../simulation/GearGraph';
 import { KeylessModel, type KeylessPose } from './KeylessModel';
 import { MagicLeverModel } from './MagicLeverModel';
 import { createState, type CrownPosition, type MovementState } from '../../../simulation/MovementState';
+import { RotorModel } from '../../../simulation/RotorModel';
 import type { WallTime } from '../../../simulation/SimulationClock';
 import { mod, START_TIME, TAU, WatchEngine } from '../../common/WatchEngine';
 import type { CalibreEngine } from '../../types';
+import { BEHAVIOUR } from '../data/behaviour';
 
 export { START_TIME };
 
@@ -25,7 +27,8 @@ export class KinematicEngine extends WatchEngine implements CalibreEngine {
   readonly escapement = new EscapementStateMachine(ESCAPEMENT);
   readonly energy = new EnergyModel(documented);
   readonly lever = new MagicLeverModel();
-  readonly calendar = new CalendarModel(gearTrain.dateRingTeeth);
+  override readonly rotor = new RotorModel();
+  override readonly calendar = new CalendarModel(gearTrain.dateRingTeeth);
   readonly keyless = new KeylessModel();
   readonly state: MovementState = createState();
 
@@ -37,10 +40,11 @@ export class KinematicEngine extends WatchEngine implements CalibreEngine {
   private lift = 0;
   private readonly pose: KeylessPose = { stem: 0, clutch: 0, settingLever: 0, yoke: 0, stopLever: 0 };
   private readonly ratio: Record<string, number> = {};
+  readonly ratchetPerCrown: number;
   private readonly handPerWheel: number;
 
   constructor() {
-    super();
+    super(BEHAVIOUR);
     const r = (a: string, b: string) => this.graph.requireRatio(a, b);
     for (const id of TRAIN) this.ratio[id] = r('escape', id);
     for (const id of MOTION) this.ratio[id] = r('cannon', id);
@@ -49,6 +53,7 @@ export class KinematicEngine extends WatchEngine implements CalibreEngine {
     this.ratio.sliding = r('windingPinion', 'sliding');
     this.ratio.windToSecond = r('windingPinion', 'secondReduction');
     this.ratio.secondToRatchet = r('secondReduction', 'barrelArbor');
+    this.ratchetPerCrown = Math.abs(this.ratio.windToSecond * this.ratio.secondToRatchet);
     this.ratio.first = r('rotor', 'firstReduction');
     // Hand seconds per radian of the escape wheel, obtained from the centre arbor (one turn per hour).
     this.handPerWheel = (-this.ratio.center * 3600) / TAU;
@@ -81,7 +86,7 @@ export class KinematicEngine extends WatchEngine implements CalibreEngine {
     this.write();
   }
 
-  protected setCalendar(handTime: number, wall?: WallTime): void {
+  protected override setCalendar(handTime: number, wall?: WallTime): void {
     this.calendar.reset(wall ? wall.date - 1 : this.calendar.index, handTime);
   }
 
@@ -101,33 +106,28 @@ export class KinematicEngine extends WatchEngine implements CalibreEngine {
     this.lift *= Math.exp(-leverTime * 5);
   }
 
-  /** Applies a crown rotation immediately. */
-  applyCrown(d: number): void {
-    this.crownAngle += d;
-    if (this.position === 0) {
-      // Breguet teeth: only clockwise rotation is transmitted.
-      if (d < 0) {
-        this.windingPinion += d;
-        this.lift = 0;
-        this.windSecond(d * this.ratio.windToSecond);
-      }
-    } else if (this.position === 1) {
-      this.transAngle += d;
-      if (d > 0) {
-        const link = gearTrain.couplings.find((c) => c.a === 'transE')?.ratio ?? 1;
-        const turn = d * this.ratio.transE * link;
-        this.corrector += turn;
-        this.calendar.correct((-turn / TAU) * gearTrain.correctorTeeth);
-      }
-    } else {
-      const minute = (-d * gearTrain.clutchTeeth) / this.graph.gear('minuteWheel').teeth;
-      this.settingOffset += ((-minute / this.ratio.minute) * 3600) / TAU;
-    }
-    this.write();
+  protected windByCrown(d: number): void {
+    this.windingPinion += d;
+    this.lift = 0;
+    this.windSecond(d * this.ratio.windToSecond);
+  }
+
+  protected override correctByCrown(d: number): void {
+    this.transAngle += d;
+    if (d <= 0) return;
+    const link = gearTrain.couplings.find((c) => c.a === 'transE')?.ratio ?? 1;
+    const turn = d * this.ratio.transE * link;
+    this.corrector += turn;
+    this.calendar.correct((-turn / TAU) * gearTrain.correctorTeeth);
+  }
+
+  protected setByCrown(d: number): void {
+    const minute = (-d * gearTrain.clutchTeeth) / this.graph.gear('minuteWheel').teeth;
+    this.settingOffset += ((-minute / this.ratio.minute) * 3600) / TAU;
   }
 
   /** Applies a rotor rotation immediately. */
-  moveRotor(delta: number): void {
+  override moveRotor(delta: number): void {
     if (delta === 0) return;
     const a1 = this.rotor.angle * this.ratio.first;
     const a0 = a1 - delta * this.ratio.first;
@@ -141,10 +141,6 @@ export class KinematicEngine extends WatchEngine implements CalibreEngine {
     if (arbor === 'dateRing') return -1 / (24 * 31);
     const ratio = this.graph.arborRatio('center', arbor) ?? this.graph.arborRatio('cannon', arbor);
     return ratio === null ? 0 : -ratio;
-  }
-
-  quickSetForbidden(): boolean {
-    return CalendarModel.forbidden(this.state.handTime, documented.noQuickSetFrom, documented.noQuickSetTo);
   }
 
   /** Jumps to the final keyless pose without animation. */

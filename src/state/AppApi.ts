@@ -105,8 +105,8 @@ export interface AppState {
 export interface Telemetry {
   /** Seconds since midnight of day 0. */
   handTime: number;
-  /** 1..31 */
-  date: number;
+  /** 1..31; null without a date. */
+  date: number | null;
   /** 0 = Monday … 6 = Sunday; null without a day display. */
   weekday: number | null;
   /** null for a movement without chronograph. */
@@ -146,7 +146,7 @@ export interface Telemetry {
 
 export type AppEvent = 'change' | 'visibility' | 'notice';
 /** i18n keys under notice.* */
-export type NoticeKey = 'quickDateForbidden' | 'hacked' | 'reserveEmpty' | 'springFull' | 'crownFree' | 'manualRotor' | 'resetBlocked' | 'calibreFailed';
+export type NoticeKey = 'quickDateForbidden' | 'hacked' | 'reserveEmpty' | 'springFull' | 'crownStopped' | 'crownFree' | 'manualRotor' | 'resetBlocked' | 'calibreFailed';
 
 /** One mesh of the gear graph; speed of the driven gear in turns per hour, without sign. */
 export interface GearRow {

@@ -24,7 +24,7 @@ describe.each(CALIBRES.map((c) => [c.meta.id, c] as const))('suspended page with
   const shows = (e: CalibreEngine, w: WallTime): void => {
     const gap = e.state.handTime - w.seconds;
     expect(Math.abs(gap - Math.round(gap / DAY) * DAY)).toBeLessThan(0.3);
-    expect(e.calendar.date).toBe(w.date);
+    if (e.calendar) expect(e.calendar.date).toBe(w.date);
     if (e.weekday !== undefined) expect(e.weekday).toBe(w.weekday);
   };
 
@@ -64,7 +64,7 @@ describe.each(CALIBRES.map((c) => [c.meta.id, c] as const))('suspended page with
     const e = await open(eve);
     const before = e.energy.remainingHours;
     e.update(FRAME, wallAt(eve + 26 * HOUR));
-    expect(e.calendar.date).toBe(1);
+    if (e.calendar) expect(e.calendar.date).toBe(1);
     shows(e, wallAt(eve + 26 * HOUR));
     expect(before - e.energy.remainingHours).toBeCloseTo(26, 4);
   });
@@ -110,6 +110,7 @@ describe.each(CALIBRES.map((c) => [c.meta.id, c] as const))('suspended page with
 
   it('a date changed with the crown is put right when the time of the device is asked for again', async () => {
     const e = await open(START);
+    if (!e.calendar) return;
     for (const direction of [1, -1]) {
       e.setCrown(1);
       e.turnCrown(direction * 5);

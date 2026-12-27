@@ -1,0 +1,67 @@
+import type { LessonSpec } from '../../types';
+
+type Text = readonly [en: string, it: string];
+type Extra = Omit<LessonSpec, 'id' | 'title' | 'text' | 'mode' | 'approximations'> & { approximations?: Text };
+const lesson = (id: string, mode: string, title: Text, text: Text, { approximations, ...rest }: Extra): LessonSpec => ({
+  id, mode, title: { en: title[0], it: title[1] }, text: { en: text[0], it: text[1] }, ...rest, ...(approximations ? { approximations: { en: approximations[0], it: approximations[1] } } : {}),
+});
+
+/** Guided tour of the 6497-1. */
+export const LESSONS: readonly LessonSpec[] = [
+  lesson('anatomy', 'complete', ['A pocket-watch calibre', 'Un calibro da tasca'], [
+    'The 6497-1 measures 36.60 mm across and 4.50 mm in height. There is room for large wheels, a large balance and separate bridges for barrel, train, pallet fork and balance. It has no rotor and no date: 29 numbered positions and seven kinds of screw are enough.',
+    'Il 6497-1 misura 36,60 mm di diametro e 4,50 mm di spessore. C’è spazio per ruote grandi, un bilanciere grande e ponti separati per bariletto, ruotismo, ancora e bilanciere. Non ha rotore né data: bastano 29 posizioni numerate e sette tipi di vite.'],
+  { view: 'caseback', sources: ['ct', 'ih'] }),
+  lesson('energy', 'energyFlow', ['Storing and passing on energy', 'Accumulare e trasmettere l’energia'], [
+    'Here energy has a single way in: the crown. It turns the ratchet wheel and tightens the mainspring. The spring pushes the barrel, one turn in 7 hours 20 minutes, and the train turns that slow, strong motion into the fast, light motion of the balance. ETA states at least 46 hours of running, 52 as a typical value.',
+    'Qui l’energia ha un solo ingresso: la corona. Fa girare il rocchetto e tende la molla. La molla spinge il bariletto, un giro in 7 ore e 20 minuti, e il ruotismo trasforma quel moto lento e forte nel moto rapido e leggero del bilanciere. ETA dichiara almeno 46 ore di marcia, 52 come valore tipico.'],
+  { parts: ['mainspring', 'barrelDrum'], sources: ['ct', 'ih'], approximations: ['The energy is counted in turns of the spring; torque is not computed.', 'L’energia è contata in giri della molla; la coppia non è calcolata.'] }),
+  lesson('fullWind', 'manual', ['When the crown stops', 'Quando la corona si ferma'], [
+    'The outer end of this spring is hooked to the wall of the barrel, so it cannot slip as in an automatic watch. In this model about 35 turns of the crown lead from empty to full; then the crown refuses to go on. That stop is normal: it says that the watch is fully wound, and must not be forced. The 21 turns that ETA asks for are a minimum, not a full wind.',
+    'L’estremità esterna di questa molla è agganciata alla parete del bariletto, quindi non può slittare come in un orologio automatico. In questo modello servono circa 35 giri di corona da scarica a carica; poi la corona non va oltre. È un arresto normale: dice che la carica è completa, e non va forzato. I 21 giri richiesti da ETA sono un minimo, non una carica completa.'],
+  { crown: 0, reserve: 0.8, turnCrown: 5, parts: ['mainspring', 'barrelDrum', 'ratchetWheel'], openBarrel: true, sources: ['ih'], approximations: ['ETA does not say how the spring is fixed: the hooked end is reconstructed. The 35 turns are an estimate.', 'ETA non dice come è fissata la molla: l’estremità agganciata è ricostruita. I 35 giri sono una stima.'] }),
+  lesson('train', 'gearTrain', ['The going train', 'Il ruotismo'], [
+    'Barrel 88 teeth, centre wheel 80, third wheel 60, seconds wheel 70. The centre wheel stands in the middle of the movement and makes exactly one turn an hour, the seconds wheel one a minute. This is the classic layout: the minute hand takes its motion straight from the centre wheel.',
+    'Bariletto 88 denti, ruota di centro 80, mediana 60, ruota dei secondi 70. La ruota di centro sta in mezzo al movimento e fa esattamente un giro all’ora, quella dei secondi uno al minuto. È lo schema classico: la lancetta dei minuti prende il moto direttamente dalla ruota di centro.'],
+  { parts: ['barrelDrum', 'centreWheel', 'thirdWheel', 'secondsWheel'], speed: 10, sources: ['ct'], approximations: ['ETA publishes no tooth table: the teeth are counted on its drawings and checked against the exact speeds.', 'ETA non pubblica una tabella dei denti: sono contati sui suoi disegni e controllati con le velocità esatte.'] }),
+  lesson('escapement', 'escapement', ['The escapement at 2.5 Hz', 'Lo scappamento a 2,5 Hz'], [
+    'At every vibration the lever frees one tooth of the escape wheel, takes its push, hands it to the balance through the impulse jewel and locks the wheel again on the other stone. The escape wheel has 15 teeth and advances 12 degrees each time, 18,000 times an hour.',
+    'A ogni alternanza l’ancora libera un dente della ruota di scappamento, ne riceve la spinta, la passa al bilanciere attraverso l’ellisse e blocca di nuovo la ruota sull’altra levata. La ruota ha 15 denti e avanza ogni volta di 12 gradi, 18.000 volte all’ora.'],
+  { view: 'escapement', parts: ['escapeWheel', 'palletFork', 'palletStoneEntry', 'palletStoneExit', 'impulseJewel'], speed: 0.01, sources: ['ct', 'ih'], approximations: ['The 15 teeth follow from train and frequency and are confirmed by a visual count; ETA’s part drawing shows 18, which do not give 18,000 vibrations. Lock, draw and drop angles are assumed; forces and impacts are not simulated.', 'I 15 denti seguono da ruotismo e frequenza e sono confermati da un conteggio visivo; il disegno ETA del pezzo ne mostra 18, che non danno 18.000 alternanze. Gli angoli di riposo, tiraggio e caduta sono ipotizzati; forze e urti non sono simulati.'] }),
+  lesson('smallSeconds', 'smallSeconds', ['Five steps a second', 'Cinque passi al secondo'], [
+    'The seconds wheel makes one turn a minute away from the centre, so its hand has a small dial of its own. The lower pivot of the wheel is long: it crosses the main plate, stands 0.75 mm above it and carries the hand without any other wheel. At each vibration the hand moves 1.2 degrees, five times a second.',
+    'La ruota dei secondi fa un giro al minuto lontano dal centro, perciò la sua lancetta ha un piccolo quadrante proprio. Il perno inferiore della ruota è lungo: attraversa la platina, ne sporge di 0,75 mm e porta la lancetta senza altre ruote. A ogni alternanza la lancetta avanza di 1,2 gradi, cinque volte al secondo.'],
+  { view: 'secondsView', parts: ['secondsWheel', 'secondHand'], speed: 0.25, sources: ['ct', 'ih'] }),
+  lesson('balance', 'regulator', ['Balance and hairspring', 'Bilanciere e spirale'], [
+    'The balance is the part that measures time. The hairspring always brings it back to the middle, two and a half times a second there and back. ETA sets the amplitude at 320 degrees at most, and at no less than 180 after 24 hours. The balance is of gilded brass, the spring of Nivarox.',
+    'Il bilanciere è il pezzo che misura il tempo. La spirale lo riporta sempre verso il centro, due oscillazioni e mezza al secondo. ETA fissa l’ampiezza a 320 gradi al massimo, e a non meno di 180 dopo 24 ore. Il bilanciere è di ottone dorato, la spirale di Nivarox.'],
+  { view: 'balance', parts: ['balanceWheel', 'balanceStaff', 'hairspring'], speed: 0.1, sources: ['ct', 'ih'], approximations: ['The strip is a massless elastic line; its height is an estimate.', 'La lamina è una linea elastica senza massa; la sua altezza è una stima.'] }),
+  lesson('regulating', 'regulator', ['Regulating with the pointer', 'Regolare con la freccia'], [
+    'Move the pointer in the panel. It turns the lower index, whose pins hold the last arc of the hairspring. When the pins move away from the stud, less spring works, the balance swings faster and the watch gains; the other way it loses. There is no fine screw: a very small movement of the pointer is enough.',
+    'Sposta la freccia nel pannello. Trascina la racchetta inferiore, le cui spinette tengono l’ultimo arco della spirale. Quando le spinette si allontanano dal pitone lavora meno molla, il bilanciere oscilla più in fretta e l’orologio anticipa; nell’altro verso ritarda. Non c’è una vite di regolazione fine: basta un movimento piccolissimo della freccia.'],
+  { view: 'regulatorView', parts: ['regulatorPointer', 'lowerIndex', 'stud', 'hairspring'], sources: ['ct', 'ih'], approximations: ['The range in seconds a day belongs to the model: ETA does not state it. Beat and play of the pins are fixed.', 'L’intervallo in secondi al giorno appartiene al modello: ETA non lo indica. Punto morto e gioco delle spinette sono fissi.'] }),
+  lesson('manualWinding', 'manual', ['Winding by hand', 'Caricare a mano'], [
+    'With the crown pushed in, the sliding pinion meets the winding pinion with ratchet teeth: clockwise it drives, the other way it clicks past. The winding pinion, 13 teeth, turns the crown wheel, 35, and this one the ratchet wheel, 56, fixed on the barrel arbor.',
+    'A corona premuta il pignone scorrevole incontra quello di carica con denti a sega: in senso orario trascina, nell’altro scatta a vuoto. Il pignone di carica, 13 denti, muove la ruota a corona, 35, e questa il rocchetto, 56, fisso sull’albero del bariletto.'],
+  { crown: 0, reserve: 0.3, turnCrown: 5, view: 'windingView', parts: ['slidingPinion', 'windingPinion', 'crownWheel', 'ratchetWheel'], sources: ['ct'] }),
+  lesson('click', 'manual', ['Click and ratchet', 'Cricco e rocchetto'], [
+    'The mainspring would like to turn its arbor back. The click prevents it: a small steel piece that a bent wire pushes between the teeth of the ratchet wheel. While you wind it yields at every tooth and falls into the next gap. That is the sound you hear.',
+    'La molla vorrebbe far tornare indietro il suo albero. Lo impedisce il cricco: un piccolo pezzo d’acciaio che un filo piegato spinge fra i denti del rocchetto. Mentre si carica cede a ogni dente e ricade nel vano seguente. È il rumore che si sente.'],
+  { crown: 0, reserve: 0.3, turnCrown: 5, parts: ['click', 'clickSpring', 'ratchetWheel'], sources: ['ct'] }),
+  lesson('motion', 'motionWorks', ['From the centre wheel to the hands', 'Dalla ruota di centro alle lancette'], [
+    'The cannon pinion sits tightly on the arbor of the centre wheel and turns with it, once an hour, carrying the minute hand. Its 12 teeth drive the minute wheel, 36; the pinion of this wheel, 10, drives the hour wheel, 40. Together they divide by twelve.',
+    'Il pignone calzante è stretto sull’albero della ruota di centro e gira con lei, una volta all’ora, portando la lancetta dei minuti. I suoi 12 denti muovono la ruota di minuteria, 36; il pignone di questa, 10, muove la ruota delle ore, 40. Insieme dividono per dodici.'],
+  { speed: 60, parts: ['centreWheel', 'cannonPinion', 'minuteWheel', 'hourWheel'], sources: ['ct', 'ih'] }),
+  lesson('setting', 'keyless', ['Setting the time', 'Regolare l’ora'], [
+    'Pull the crown out by 0.90 mm, the second of ETA’s two positions. The setting lever turns, the yoke pushes the sliding pinion inwards, and its teeth meet the first setting wheel. A second, identical wheel passes the motion to the minute wheel. One direction of the crown moves the hands forward, the other back.',
+    'Estrai la corona di 0,90 mm, la seconda delle due posizioni di ETA. Il tiretto ruota, la bascula spinge verso l’interno il pignone scorrevole e i suoi denti incontrano il primo rinvio. Un secondo rinvio, identico, passa il moto alla ruota di minuteria. Un verso della corona porta avanti le lancette, l’altro le porta indietro.'],
+  { crown: 1, turnCrown: 1.5, view: 'keylessView', parts: ['settingLever', 'yoke', 'slidingPinion', 'settingWheel', 'settingIntermediate', 'minuteWheel'], sources: ['ct', 'ih'] }),
+  lesson('noStop', 'keyless', ['The seconds do not stop', 'I secondi non si fermano'], [
+    'With the crown pulled out the movement keeps running: ETA calls it time setting without stop seconds. The cannon pinion slips on the centre arbor, so hour and minute hands move while train, balance and small seconds go on. The stem stays geared to the hands, which turn it very slowly as they advance.',
+    'A corona estratta il movimento continua a camminare: ETA parla di rimessa all’ora senza fermo dei secondi. Il pignone calzante slitta sull’albero di centro, così le lancette di ore e minuti si spostano mentre ruotismo, bilanciere e piccoli secondi proseguono. L’albero resta ingranato con le lancette, che avanzando lo fanno girare molto lentamente.'],
+  { crown: 1, turnCrown: 1.5, parts: ['cannonPinion', 'minuteWheel', 'stem', 'secondsWheel'], sources: ['ct'] }),
+  lesson('lepine', 'complete', ['Lépine and Savonnette', 'Lépine e Savonnette'], [
+    'The 6497 is a Lépine calibre: crown, centre and small seconds lie on one line. In an open-faced pocket watch the crown is at 12 and the seconds at 6; in a wristwatch, with the crown at 3, the seconds end up at 9, as here. Its twin, the 6498, is a Savonnette, made for watches with a lid: crown at 3, seconds at 6.',
+    'Il 6497 è un calibro Lépine: corona, centro e piccoli secondi stanno su una sola linea. In un orologio da tasca senza coperchio la corona è a ore 12 e i secondi a ore 6; in un orologio da polso, con la corona a ore 3, i secondi finiscono a ore 9, come qui. Il suo gemello, il 6498, è un Savonnette, pensato per gli orologi con coperchio: corona a ore 3, secondi a ore 6.'],
+  { view: 'dial', parts: ['crown', 'secondHand', 'dial'], sources: ['ct', 'ih'] }),
+];

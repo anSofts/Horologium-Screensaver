@@ -1,4 +1,5 @@
 import type { CalibreEngine, PusherId } from '../../src/calibres/types';
+import type { CrownPosition } from '../../src/simulation/MovementState';
 
 type Wall = NonNullable<Parameters<CalibreEngine['update']>[1]>;
 type Speed = CalibreEngine['clock']['speed'];
@@ -20,6 +21,8 @@ export interface Stage {
 export interface Scenario {
   name: string;
   applies?: (engine: CalibreEngine) => boolean;
+  /** Left out for a movement that is only wound by hand. */
+  needsRotor?: true;
   play(stage: Stage): void;
 }
 
@@ -61,6 +64,8 @@ const press = (s: Stage, id: PusherId, frames = 60): void => {
   s.engine.chronograph!.press(id);
   run(s, frames);
 };
+/** Position that sets the hands: the last one. */
+const outermost = (e: CalibreEngine): CrownPosition => (e.behaviour.crown.length - 1) as CrownPosition;
 const hasChronograph = (e: CalibreEngine): boolean => e.chronograph !== undefined;
 const hasRegulator = (e: CalibreEngine): boolean => e.regulator !== undefined;
 
@@ -87,9 +92,10 @@ export const SCENARIOS: readonly Scenario[] = [
   },
   {
     name: 'pause with rotor',
+    needsRotor: true,
     play(s) {
       const { engine } = s;
-      engine.rotor.mode = 'demo';
+      engine.rotor!.mode = 'demo';
       run(s, 100);
       engine.clock.running = false;
       run(s, 150);
@@ -97,11 +103,11 @@ export const SCENARIOS: readonly Scenario[] = [
       engine.clock.running = true;
       run(s, 230);
       s.mark('demo, running');
-      engine.rotor.mode = 'inertial';
-      engine.rotor.gravityDirection = 0.4;
+      engine.rotor!.mode = 'inertial';
+      engine.rotor!.gravityDirection = 0.4;
       run(s, 90);
       s.mark('inertial', true);
-      engine.rotor.gravityDirection = -Math.PI / 2;
+      engine.rotor!.gravityDirection = -Math.PI / 2;
     },
   },
   {
@@ -161,7 +167,7 @@ export const SCENARIOS: readonly Scenario[] = [
       s.engine.clock.speed = 10;
       run(s, 103);
       s.engine.clock.speed = 1;
-      s.engine.setCrown(2);
+      s.engine.setCrown(outermost(s.engine));
       run(s, 5);
       s.mark('levers moving', true);
       s.engine.turnCrown(-4.1);
@@ -176,7 +182,7 @@ export const SCENARIOS: readonly Scenario[] = [
       s.mark('minutes aligning');
       run(s, 150);
       s.mark('minutes aligned');
-      s.engine.setCrown(2);
+      s.engine.setCrown(outermost(s.engine));
       s.engine.turnCrown(-1.9);
       run(s, 60);
       s.engine.setCrown(1);
@@ -227,7 +233,7 @@ export const SCENARIOS: readonly Scenario[] = [
       run(s, 300);
       s.mark('after midnight again');
       engine.clock.speed = 1;
-      engine.setCrown(2);
+      engine.setCrown(outermost(engine));
       // The hands go back past midnight with the crown, in whichever direction this calibre needs, then forward.
       for (const [label, turn] of [['one way', 14], ['the other way', -28], ['back', 14]] as const) {
         engine.turnCrown(turn);
@@ -259,7 +265,7 @@ export const SCENARIOS: readonly Scenario[] = [
       civil.run(s, 30);
       s.mark('not following');
       s.engine.clock.speed = 1;
-      s.engine.setCrown(2);
+      s.engine.setCrown(outermost(s.engine));
       civil.run(s, 90);
       s.engine.turnCrown(-2);
       civil.run(s, 60);
@@ -322,19 +328,20 @@ export const SCENARIOS: readonly Scenario[] = [
   },
   {
     name: 'rotor by hand',
+    needsRotor: true,
     play(s) {
       const { engine } = s;
-      engine.rotor.mode = 'manual';
+      engine.rotor!.mode = 'manual';
       for (const [label, step] of [['anticlockwise', 0.11], ['clockwise', -0.13]] as const) {
         for (let i = 0; i < 80; i++) {
-          engine.rotor.drag(step);
+          engine.rotor!.drag(step);
           s.frame(FRAME);
         }
         s.mark(label);
       }
       engine.clock.running = false;
       for (let i = 0; i < 25; i++) {
-        engine.rotor.drag(0.07);
+        engine.rotor!.drag(0.07);
         s.frame(FRAME);
       }
       s.mark('while paused', true);
@@ -345,7 +352,7 @@ export const SCENARIOS: readonly Scenario[] = [
     play(s) {
       const { engine } = s;
       engine.turnCrown(-2000);
-      until(s, 'slipping', () => engine.state.slipping, 0.05);
+      until(s, 'full', () => engine.state.slipping || engine.crownStopped, 0.05);
       s.mark('slipping');
       run(s, 20);
       engine.setCrown(1);
@@ -379,7 +386,7 @@ export const SCENARIOS: readonly Scenario[] = [
     name: 'reset',
     play(s) {
       const { engine } = s;
-      engine.rotor.mode = 'demo';
+      if (engine.rotor) engine.rotor.mode = 'demo';
       engine.chronograph?.press('startStop');
       engine.regulator?.set(40);
       engine.setHandTime(DAY - 60);
@@ -388,7 +395,7 @@ export const SCENARIOS: readonly Scenario[] = [
       engine.setCrown(1);
       engine.turnCrown(-9);
       run(s, 50);
-      engine.setCrown(2);
+      engine.setCrown(outermost(engine));
       engine.turnCrown(30);
       run(s, 20);
       s.mark('everything moved', true);
@@ -443,7 +450,7 @@ export const SCENARIOS: readonly Scenario[] = [
       s.mark('after hours');
       // Setting the hands and pulling the crown do not reach the counters in the same way.
       engine.setHandTime(50000);
-      engine.setCrown(2);
+      engine.setCrown(outermost(engine));
       engine.turnCrown(-3);
       run(s, 60);
       s.mark('crown at 2');
