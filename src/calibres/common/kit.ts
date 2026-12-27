@@ -81,6 +81,18 @@ export const arc = (c: Pt, r: number, a0: number, a1: number, n = 24): Pt[] =>
 export const curve = (pts: readonly Pt[], n = 40): Pt[] =>
   new THREE.CatmullRomCurve3(pts.map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'centripetal').getPoints(n).map((v) => [v.x, v.y] as Pt);
 
+/** Openings between the arms of a wheel, with rounded corners: radii of hub and rim, width of the arms. */
+export function windows(arms: number, hub: number, rim: number, width: number, fillet: number): Region[] {
+  const pitch = 360 / arms;
+  const half = (r: number): number => (Math.asin(width / 2 / r) * 180) / Math.PI;
+  const side = (r: number, n: number): Pt[] => Array.from({ length: n + 1 }, (_, i) => polar(r, half(r) + ((pitch - 2 * half(r)) * i) / n));
+  return Array.from({ length: arms }, (_, i) => {
+    const turn = (i * pitch * Math.PI) / 180;
+    const [c, s] = [Math.cos(turn), Math.sin(turn)];
+    return plate([...side(rim, 9), ...side(hub, 4).reverse()].map(([x, y]) => [x * c - y * s, x * s + y * c]), fillet);
+  });
+}
+
 /** Region grown by r on every side: room for a part that moves inside a plate. */
 export function grown(pts: readonly Pt[], r: number): Region {
   const edges = pts.map((p, i) => slot(p, pts[(i + 1) % pts.length], r, 4));
