@@ -19,7 +19,7 @@ Il sito si apre su una pagina con i quattro calibri, in inglese (predefinito) e 
 | **TMI NH35A** | Automatico con data | `calibres/nh35/` | Versione 1.0.0 |
 | **ETA Valjoux 7750** | Cronografo automatico con giorno e data | `calibres/7750/` | Versione 2.0.0 |
 | **ETA 2824-2** | Automatico con secondi al centro e data | `calibres/2824-2/` | Versione 2.1.0 |
-| **ETA/Unitas 6497-1** | Carica manuale con piccoli secondi | `calibres/6497-1/` | In sviluppo |
+| **ETA/Unitas 6497-1** | Carica manuale con piccoli secondi | `calibres/6497-1/` | Prossima versione, non ancora sul sito |
 
 I collegamenti della versione 2.0, come `?calibre=eta7750`, continuano a funzionare. `?lang=it` apre qualsiasi pagina in italiano.
 
@@ -316,6 +316,8 @@ I documenti sono collegati, non ridistribuiti. Note tecniche dettagliate:
 La roadmap è indicativa, senza date né impegni.
 
 - Rifinitura del 7750: i contatti delle leve ancora elencati nella sua documentazione
+- Miyota 9075, con lancetta delle ore indipendente e lancetta delle 24 ore (flyer GMT): in sviluppo
+- Un tourbillon classico da un minuto: la scelta del calibro è in corso
 - Altre dimostrazioni didattiche
 - Confronto fra architetture meccaniche diverse
 - Miglioramento graduale della fedeltà geometrica

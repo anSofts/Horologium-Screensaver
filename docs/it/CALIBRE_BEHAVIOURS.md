@@ -27,4 +27,6 @@ I due calibri ETA avevano lo stesso calcolo della regolazione fine, ognuno la su
 
 ## Verifiche
 
+Il 27 dicembre 2026 il refactoring e il 6497-1 sono stati uniti insieme a `main`. Dopo il merge: 546 test su 546, 69 controlli su 69 nel browser, riferimenti salvati dei tre calibri precedenti invariati, test del salvaschermo 10 su 10.
+
 I 424 test della versione 2.2.2 sono passati sul nuovo codice prima di toccare qualunque file di test, con i riferimenti di regressione invariati. Poi i test hanno ricevuto solo annotazioni di tipo (`e.rotor!`), perché rotore e data ora possono mancare. `tests/behaviour.test.ts` aggiunge 12 test: accordo fra regole, capacità e motore di ogni calibro, e un motore minimo a carica manuale senza rotore, data e fermo macchina.

@@ -27,4 +27,6 @@ The two ETA calibres had the same fine-timing computation, each its own copy. It
 
 ## Checks
 
+On 27 December 2026 the refactoring and the 6497-1 were merged into `main` together. After the merge: 546 of 546 tests, 69 of 69 browser checks, stored references of the three earlier calibres unchanged, screensaver tests 10 of 10.
+
 The 424 tests of version 2.2.2 passed on the new code before any test file was touched, with the regression references unchanged. Afterwards the tests received type annotations only (`e.rotor!`), since rotor and date can now be missing. `tests/behaviour.test.ts` adds 12 tests: agreement between rules, capabilities and engine for every calibre, and a minimal hand-wound engine without rotor, date or stop seconds.
