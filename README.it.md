@@ -250,6 +250,7 @@ Per il 2824-2:
 I documenti sono collegati, non ridistribuiti. Note tecniche dettagliate:
 
 - [Modello meccanico](docs/it/MECHANICAL_MODEL.md)
+- [Interventi successivi sul motore](docs/it/ENGINE_FOLLOW_UPS.md)
 - [Accuratezza e gradi di affidabilità](docs/it/ACCURACY.md)
 - [Fonti](docs/it/SOURCES.md)
 - [Verifiche](docs/it/VALIDATION.md)

@@ -250,6 +250,7 @@ For the 2824-2:
 The documents are linked, not redistributed. Detailed technical notes:
 
 - [Mechanical model](docs/MECHANICAL_MODEL.md)
+- [Engine follow-ups](docs/ENGINE_FOLLOW_UPS.md)
 - [Accuracy and confidence levels](docs/ACCURACY.md)
 - [Sources](docs/SOURCES.md)
 - [Validation](docs/VALIDATION.md)
