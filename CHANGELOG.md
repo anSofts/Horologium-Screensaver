@@ -13,10 +13,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 
 - 2824-2: with the crown in position 1 the "turns freely" notice appeared clockwise, while the date was advancing. It now appears in the other direction.
+- A single step refused by the movement, with the crown at position 2 or the spring down, was shown as a pause while the watch could run. The interface now follows the engine and says why the step is refused.
+- Choosing a partly visible row in the list of the parts no longer makes the list scroll.
 
 ### Added
 
 - Regression test that compares geometry and motion of the three calibres with a stored reference.
+- Tests of the transport commands, separate speed tests, and browser checks of transport, history and list of the parts.
 
 ## [2.2.0] - 2026-12-27
 
