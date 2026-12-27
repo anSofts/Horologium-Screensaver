@@ -99,13 +99,16 @@ Values from ETA's technical communication, revision 19 of 24 November 2026.
 | ![Double hammer resting on two hearts](docs/screenshots/eta-7750/reset.webp) | ![Oscillating pinion between seconds wheel and chronograph wheel](docs/screenshots/eta-7750/pinion-engaged.webp) |
 | **Exploded view** | **Hour counter, dial side** |
 | ![Exploded 7750](docs/screenshots/eta-7750/exploded.webp) | ![Hour counter, hammer and lock](docs/screenshots/eta-7750/hour-counter.webp) |
+| **Fine timing** | |
+| ![Index lever on the plus and minus scale, regulator and hairspring](docs/screenshots/eta-7750/regulator.webp) | |
 
-- **152 components**, 19 display modes and 21 lessons with sources and declared approximations.
+- **152 components**, 20 display modes and 22 lessons with sources and declared approximations.
 - **A chronograph driven by its levers.** A push moves a lever, the lever turns the three-level cam, and every other part follows from the angle of the cam: pinion, brake, hammers and hour lock. The buttons on screen and the pushers of the model give the same command.
 - **Reset while running does nothing**, for the real reason: the lever passes in front of the cam without touching it.
 - **Reset solved on the heart cams.** The rotation comes from the contact between the flat hammer and the outline of the heart, so the direction depends on where the hand was.
 - **Three different counters**: the seconds through the oscillating pinion, the minutes by one step per turn, the hours by friction from the barrel.
 - **Slow motion of the levers** down to 0.02×, while the watch keeps its own speed.
+- **Fine timing with the index lever**, which has no screw: push it along the plus and minus scale, on the model or in the panel, and regulator, hairspring, frequency, hands and chronograph follow. The range belongs to the model.
 - **Everything keeps working in the exploded view**, chronograph included.
 - **Time of day and chronograph are separate.** Setting the hands or following the clock of the device never touches the chronograph.
 
@@ -189,7 +192,7 @@ The engines compute motion, **not forces**. This section gives the numbers of th
 | | All calibres |
 | --- | --- |
 | **Kinematic simulation** | Gear ratios, phases, positions, hand setting, date change, winding and reserve accounting |
-| **Physical simulation** | Not included: forces, torque, friction, impacts, contact dynamics, wear, temperature and rate errors (on the 2824-2 the rate follows only the regulator) |
+| **Physical simulation** | Not included: forces, torque, friction, impacts, contact dynamics, wear, temperature and rate errors (on the 7750 and the 2824-2 the rate follows only the regulator) |
 
 The [mechanical model](docs/MECHANICAL_MODEL.md) document has the full description.
 

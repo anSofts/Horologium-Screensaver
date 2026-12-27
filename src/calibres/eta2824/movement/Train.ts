@@ -4,11 +4,12 @@ import { createCapJewel, createJewel, createSetting } from '../../../geometry/Je
 import { RibbonSpring } from '../../../geometry/SpringFactory';
 import type { EscapementStateMachine } from '../../../simulation/EscapementStateMachine';
 import { DIAL_SEAT, ESCAPEMENT, level } from '../data/layout';
-import { HAIRSPRING, REGULATOR } from '../data/regulator';
+import { HAIRSPRING } from '../data/regulator';
 import {
   balanceStaff, balanceWheel, collet, escapeArbor, impulseJewel, intermediateArbor, lowerIndex, LOWER_SHOCK, palletFork, palletStone, regulatorCorrector, rollerTable, secondsArbor, shockFlange, shockSpring, stud, studSupport, thirdArbor, upperIndex, UPPER_SHOCK,
 } from '../geometry/trainParts';
-import { Hairspring, STATIONS } from '../simulation/Hairspring';
+import { Hairspring } from '../simulation/Hairspring';
+import { STRIP_SEGMENTS, traceStrip } from '../../common/Hairspring';
 import type { Eta2824Context } from './Context';
 
 const DEG = Math.PI / 180;
@@ -56,9 +57,8 @@ export function buildRegulator(ctx: Eta2824Context, machine: EscapementStateMach
 
   // The strip: free tail, stretch held between stud and pins, active part. Its shape comes from the elastic model.
   const [h0, h1] = level('hairspring');
-  const [TAIL, HELD] = [12, 60];
   const model = new Hairspring();
-  const ribbon = new RibbonSpring(TAIL + HELD + STATIONS, HAIRSPRING.thickness, h0, h1);
+  const ribbon = new RibbonSpring(STRIP_SEGMENTS, HAIRSPRING.thickness, h0, h1);
   const mesh = new THREE.Mesh(ribbon.geometry);
   mesh.frustumCulled = false;
   let shown: readonly [number, number] = [NaN, NaN];
@@ -67,22 +67,7 @@ export function buildRegulator(ctx: Eta2824Context, machine: EscapementStateMach
     if (s.balance === shown[0] && s.index === shown[1]) return;
     shown = [s.balance, s.index];
     model.solve(s.balance, s.index);
-    const held = model.heldLength(s.index);
-    ribbon.trace((i, out) => {
-      if (i < TAIL) {
-        const a = (REGULATOR.stud - HAIRSPRING.tail * (1 - i / TAIL)) * DEG;
-        out[0] = HAIRSPRING.terminalRadius * Math.cos(a);
-        out[1] = HAIRSPRING.terminalRadius * Math.sin(a);
-        out[2] = a + Math.PI / 2;
-      } else if (i < TAIL + HELD) {
-        model.rest((held * (i - TAIL)) / HELD, out);
-      } else {
-        const k = i - TAIL - HELD;
-        out[0] = model.x[k];
-        out[1] = model.y[k];
-        out[2] = model.tangent[k];
-      }
-    });
+    traceStrip(model, ribbon, s.index);
   });
   ctx.part('stud').add(stud());
   ctx.part('studSupport').add(studSupport());

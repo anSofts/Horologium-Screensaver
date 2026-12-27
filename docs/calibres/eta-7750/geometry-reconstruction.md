@@ -100,6 +100,20 @@ The last three rows contain estimated teeth. They are consistent, not proven.
 
 Escapement: the distance between escape wheel and pallet fork is 2.98 mm, and between pallet fork and balance 3.20 mm. The model uses an escape wheel radius of 2.545 mm, 0.855 of the first distance.
 
+## Regulator and hairspring
+
+Sources: S2 p.6, no. 27 to 27-5, true plan view of the assembled balance bridge and of each part; S1 p.14 and p.15 for layers and hairspring. Scale 2.585 pt/mm: with it the hole for the bridge screw falls on the matching hole of the main plate in the same drawing.
+
+| Feature | Position about the balance axis | How |
+| --- | --- | --- |
+| Stud | 142.3°, radius 2.82 mm | fork of the stud support, S2 |
+| Pins | 198.1°, radius 2.82 mm | brass block, S2 |
+| Axis of the index lever | 66.9°, 5.32 mm | hole in the bridge, S2 |
+| Scale | centred on the axis of the lever, 6 lines on either side, one every 3.5° | S2 |
+| Pin of the lever | 0.26 mm beyond its axis, away from the tip | perspective of S1 p.14 |
+
+Angles are anticlockwise from the dial, 0 towards 3 o'clock. From the stud the hairspring passes the pins and winds inwards anticlockwise from the dial, clockwise from the caseback, as S1 p.15 shows. The engraved plus sign is an independent check: pushing the lever towards it moves the pins away from the stud, and that is faster only with this direction of winding.
+
 ## Heights
 
 ### Measured on drawing Z0048782 (S2 p.23)

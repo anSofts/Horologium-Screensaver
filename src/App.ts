@@ -83,7 +83,7 @@ export class App implements AppApi {
     this.lights = new LightingManager(this.gfx.renderer, this.world.scene);
     this.camera = new CameraManager(this.gfx.renderer.domElement);
     this.telemetry = {
-      handTime: 0, date: 1, weekday: null, chronograph: null, regulator: null, running: true, hacked: false, aliased: false, slipping: false, phase: 'lockEntry', frequency: 0, balanceDeg: 0, amplitudeDeg: 0,
+      handTime: 0, date: 1, weekday: null, chronograph: null, regulator: null, regulatorRange: 0, running: true, hacked: false, aliased: false, slipping: false, phase: 'lockEntry', frequency: 0, balanceDeg: 0, amplitudeDeg: 0,
       energy: 0, remainingHours: 0, springTurns: 0, springTurnsFull: this.engine.energy.fullTurns, quickSetForbidden: false, crownTurns: 0, fps: 60, drawCalls: 0, triangles: 0, selectedTurnsPerHour: null,
     };
     const { quality, pixelRatioCap, exposure, shadows } = this.store.state;
@@ -210,6 +210,8 @@ export class App implements AppApi {
       select: (id) => this.select(id),
       rotate: (d) => this.engine.rotor.drag(d),
       canDragRotor: () => this.state.rotorMode === 'manual',
+      lever: (id) => (definition.regulatorLever?.part === id && !this.exploded.isDisplaced(id) ? definition.regulatorLever.axis : null),
+      turnLever: (d) => this.setRegulator(this.state.regulatorDeg + d / DEG),
       isPickable: (id) => this.visibility.isSolid(id) || (id === 'rotor' && this.state.rotorMode === 'manual') || this.isPusher(id),
       clipPlane: () => (this.state.mode === 'section' ? this.world.plane : null),
       isButton: (id) => this.isPusher(id),
@@ -394,6 +396,7 @@ export class App implements AppApi {
     t.slipping = s.slipping;
     t.phase = s.phase;
     t.regulator = this.engine.regulator?.readout ?? null;
+    t.regulatorRange = this.engine.regulator?.maxTurnDeg ?? 0;
     t.frequency = s.running ? t.regulator?.frequency ?? this.engine.escapement.beatsPerSecond / 2 : 0;
     t.balanceDeg = s.balance / DEG;
     t.amplitudeDeg = s.running ? this.engine.amplitude() / DEG : 0;

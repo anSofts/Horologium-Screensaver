@@ -29,7 +29,9 @@ Not an official ETA or Swatch Group document. This page lists what the model ass
 | Stop lever, rocking bar, calendar jumpers | pivots | not visible or not measurable |
 | Screws, bearing | lengths; 7 balls | not stated |
 | Balance | Ø 9.6 mm, 3 arms | visual proportion; no value from ETA |
-| Balance spring, mainspring | number of coils and shape | illustration only |
+| Balance spring | 12 coils, strip 0.035 mm, play of the pins | direction, stud, pins and last arc come from ETA's drawings; these values do not |
+| Index lever | pin 0.26 mm off the axis, tip 0.13 mm longer than drawn | the offset is read on the perspective of S1 p.14, the length on photographs. The range of about 19 s a day on either side follows from them; ETA states none |
+| Mainspring | number of coils and shape | illustration only |
 | Hearts | radii between 0.5 and 2.2 mm, linear growth | S6 fig. 1 and fig. 5; true profile unknown |
 | Dial, hands, crown, pushers | free | they are not part of the supplied movement |
 

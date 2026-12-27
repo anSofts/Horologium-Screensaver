@@ -4,6 +4,17 @@
 
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e le versioni seguono il [versionamento semantico](https://semver.org/lang/it/).
 
+## [Non pubblicato]
+
+### Corretto
+
+- 7750: la spirale era avvolta al contrario, e pitone e spine erano scambiati. Ora seguono i disegni ETA del 7750, come il ponte del bilanciere, il portapitone e la racchetta.
+- 7750: l'organo di regolazione era mostrato come una vite a intaglio. È una piccola asta.
+
+### Aggiunto
+
+- 7750: regolazione fine funzionante. L'asta si sposta lungo la sua scala, sul modello o nel pannello; nuove modalità, vista e lezione.
+
 ## [2.1.1] - 2026-12-26
 
 ### Modificato

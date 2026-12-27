@@ -68,7 +68,7 @@ export interface ChronographControl {
 
 /** Fine timing of the rate through the active length of the hairspring. */
 export interface RegulatorReadout {
-  /** Rotation of the eccentric screw from its middle position, degrees; + = faster. */
+  /** Rotation of the eccentric screw or of the index lever from its middle position, degrees; + = faster. */
   readonly turnDeg: number;
   /** Rotation of the index about the balance axis, degrees. */
   readonly indexDeg: number;
@@ -82,7 +82,7 @@ export interface RegulatorReadout {
 export interface RegulatorControl {
   readonly readout: RegulatorReadout;
   readonly maxTurnDeg: number;
-  /** Turns the eccentric screw to an angle, degrees. */
+  /** Turns the screw or the lever to an angle, degrees. */
   set(turnDeg: number): void;
 }
 
@@ -193,6 +193,8 @@ export interface CalibreDefinition {
   lessons: readonly LessonSpec[];
   /** Named part groups behind the display options. */
   partOptions: { dial: readonly string[]; hands: readonly string[]; crown: readonly string[]; barrelLid: readonly string[] };
+  /** Index lever that the pointer can push on the model: part and axis on which it turns, mm. */
+  regulatorLever?: { part: string; axis: readonly [number, number, number] };
   /** Steps of the energy-flow animation. */
   energyFlow: readonly (readonly string[])[];
   drives: readonly (readonly [string, string])[];

@@ -144,4 +144,4 @@ export const ESCAPEMENT = {
   teeth: 20, wheelRadius: 2.545, stoneHalfAngleDeg: 31.5, forkHalfAngleDeg: 5.25, unlockDeg: 1.75, impulseDeg: 8, impulseWheelDeg: 7.5, dropDeg: 1.5,
   liftAngleDeg: DOCUMENTED.liftAngleDeg, defaultAmplitudeDeg: 285, stoneImpulseDeg: 5.5, stoneWheelDeg: 4.7, stoneLength: 0.85, entryDrawDeg: 14, exitDrawDeg: 12,
 } as const;
-export const BALANCE = { outerRadius: 4.8, innerRadius: 4.2, arms: 3, springOuter: 2.35, coils: 12 } as const;
+export const BALANCE = { outerRadius: 4.8, innerRadius: 4.2, arms: 3 } as const;

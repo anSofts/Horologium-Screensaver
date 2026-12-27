@@ -94,7 +94,7 @@ export interface AppState {
   crownPosition: CrownPosition;
   /** Slow-motion factor of the chronograph levers, 1 = real speed. */
   leverSpeed: number;
-  /** Rotation of the eccentric screw of the regulator, degrees; 0 where there is none. */
+  /** Rotation of the screw or lever of the regulator, degrees; 0 where there is none. */
   regulatorDeg: number;
   section: SectionSettings;
   tour: TourStatus;
@@ -113,6 +113,8 @@ export interface Telemetry {
   chronograph: ChronographReadout | null;
   /** null for a movement without a working regulator. */
   regulator: RegulatorReadout | null;
+  /** Travel of its screw or lever on either side of the middle, degrees. */
+  regulatorRange: number;
   running: boolean;
   hacked: boolean;
   /** Balance is drawn on a visual clock because the simulation runs too fast to be sampled. */
@@ -214,7 +216,7 @@ export interface AppApi {
   resetSimulation(): void;
   setAmplitude(deg: number): void;
 
-  /** Turns the eccentric screw of the regulator; away from the middle the hands leave the clock of the device. */
+  /** Turns the screw or lever of the regulator; away from the middle the hands leave the clock of the device. */
   setRegulator(turnDeg: number): void;
 
   setCrownPosition(p: CrownPosition): void;
