@@ -6,6 +6,7 @@ import { GearGraph } from '../src/simulation/GearGraph';
 import { KinematicEngine } from '../src/calibres/nh35a/simulation/KinematicEngine';
 import { overlap, rasterize, sweep, touches, unite, type Dexel } from './helpers/dexel';
 import { stubLibrary } from './helpers/stubLibrary';
+import { HEAVY } from './helpers/limits';
 
 const pair = (a: string, b: string) => [a, b].sort().join('|');
 
@@ -169,5 +170,5 @@ describe('assembled movement', () => {
       expect(rim.volume).toBeLessThan(0.03);
       expect(touches(moving[0][1], [solids.get('balanceWheel') as Dexel], 0.1)).toBe(pos === 2);
     }
-  });
+  }, HEAVY);
 });

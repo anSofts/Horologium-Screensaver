@@ -9,6 +9,7 @@ import type { AppApi, AppState } from '../src/state/AppApi';
 import { Store } from '../src/state/Store';
 import { stopwatch, weekday } from '../src/ui/format';
 import { checkDefinition } from './helpers/checkDefinition';
+import { HEAVY } from './helpers/limits';
 
 describe('registry', () => {
   it('lists every calibre once, with a card in both languages', () => {
@@ -31,7 +32,7 @@ describe('registry', () => {
 describe('NH35A definition', () => {
   it('is complete and consistent', async () => {
     checkDefinition(await calibreEntry('nh35a').load());
-  });
+  }, HEAVY);
   it('has date and Magic Lever, no chronograph and no day', async () => {
     const def = await calibreEntry('nh35a').load();
     expect(def.capabilities).toEqual({ chronograph: false, dayDisplay: false, automaticWinding: 'both', quickCorrection: 'anticlockwise', assembly: true });

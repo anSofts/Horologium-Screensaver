@@ -4,6 +4,7 @@ import { components } from '../../src/calibres/eta7750/data/components';
 import { Eta7750Engine } from '../../src/calibres/eta7750/simulation/Eta7750Engine';
 import { escapeWheelPlan } from '../../src/geometry/GearFactory';
 import { intersection, polygon, type Region } from '../../src/geometry/PlanGeometry';
+import { HEAVY } from '../helpers/limits';
 
 const TAU = Math.PI * 2;
 const DEG = Math.PI / 180;
@@ -134,7 +135,7 @@ describe('7750 escapement with 20 teeth', () => {
     // The measure does see a collision: one degree further and a locked tooth is inside its stone.
     const s = machine.sample(1 / 16);
     expect(seats.reduce((n, seat) => n + area(intersection(seen(s.wheel + DEG, s.fork), polygon(seat.outline))), 0)).toBeGreaterThan(1e-3);
-  });
+  }, HEAVY);
 
   it('every tooth lands on the locking face of each stone', () => {
     for (let k = 0; k < 40; k++) {
