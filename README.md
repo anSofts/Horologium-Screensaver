@@ -162,12 +162,13 @@ Values from ETA's technical communication, revision 13, and manufacturing inform
 
 | Dial | Caseback |
 | --- | --- |
-| ![White dial with small seconds at 9](docs/screenshots/eta-6497-1/dial.webp) | ![Caseback with balance, ratchet wheel and crown wheel](docs/screenshots/eta-6497-1/caseback.webp) |
+| ![Aged mother-of-pearl dial with small seconds at 9 and brown gold hands](docs/screenshots/eta-6497-1/dial.webp) | ![Caseback with balance, ratchet wheel and crown wheel](docs/screenshots/eta-6497-1/caseback.webp) |
 | **Escapement** | **Setting the hands** |
 | ![Escape wheel of 15 teeth and pallet fork](docs/screenshots/eta-6497-1/escapement.webp) | ![Keyless works with the crown pulled out](docs/screenshots/eta-6497-1/keyless.webp) |
 
 - **74 components**, 13 display modes and 14 lessons with sources and declared approximations.
 - **Measured on ETA's vector drawings**: axes, bridges, levers and most teeth. Disassembly follows ETA's order in reverse.
+- **Original dial** in aged mother-of-pearl, whose colours change with the angle of view, with hands and Horologium logo in brown gold.
 - **The crown stops at full wind**, because the spring is hooked and has no slipping bridle.
 - **The movement keeps running while the hands are set**, as ETA states: there is no stop lever.
 - **The pointer regulates the rate** by turning the index directly.

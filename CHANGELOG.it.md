@@ -9,6 +9,7 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e l
 ### Aggiunto
 
 - ETA/Unitas 6497-1, il quarto calibro: carica manuale, piccoli secondi a ore 9, 18.000 alternanze all'ora, senza fermo dei secondi. 74 componenti, 13 modalità, 14 lezioni e lo smontaggio nell'ordine di ETA.
+- Il suo quadrante è di madreperla invecchiata, con lancette a foglia e logo Horologium in oro bruno.
 - Una modalità per i piccoli secondi, e un avviso quando una molla agganciata ferma la corona a carica completa.
 
 ### Modificato

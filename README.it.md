@@ -162,12 +162,13 @@ Valori dalla comunicazione tecnica ETA, revisione 13, e dalle informazioni di fa
 
 | Quadrante | Fondello |
 | --- | --- |
-| ![Quadrante bianco con piccoli secondi a ore 9](docs/screenshots/eta-6497-1/dial.webp) | ![Fondello con bilanciere, rocchetto e ruota a corona](docs/screenshots/eta-6497-1/caseback.webp) |
+| ![Quadrante di madreperla invecchiata con piccoli secondi a ore 9 e lancette oro bruno](docs/screenshots/eta-6497-1/dial.webp) | ![Fondello con bilanciere, rocchetto e ruota a corona](docs/screenshots/eta-6497-1/caseback.webp) |
 | **Scappamento** | **Messa all'ora** |
 | ![Ruota di scappamento da 15 denti e ancora](docs/screenshots/eta-6497-1/escapement.webp) | ![Meccanismo di corona con la corona estratta](docs/screenshots/eta-6497-1/keyless.webp) |
 
 - **74 componenti**, 13 modalità e 14 lezioni con fonti e approssimazioni dichiarate.
 - **Misurato sui disegni vettoriali ETA**: assi, ponti, leve e quasi tutti i denti. Lo smontaggio segue al contrario l'ordine di ETA.
+- **Quadrante originale** in madreperla invecchiata, i cui colori cambiano con l'angolo di vista, con lancette e logo Horologium in oro bruno.
 - **La corona si ferma a carica completa**, perché la molla è agganciata e non ha una brida che slitta.
 - **Il movimento continua a funzionare durante la messa all'ora**, come indica ETA: non c'è leva stop.
 - **La freccia regola la marcia** girando direttamente la racchetta.

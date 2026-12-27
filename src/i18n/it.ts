@@ -128,6 +128,8 @@ const it = {
   'material.print': 'Stampa bianca',
   'material.dialSilver': 'Quadrante argento soleil',
   'material.handBlue': 'Acciaio azzurrato a caldo',
+  'material.dialPearl': 'Madreperla invecchiata',
+  'material.handGold': 'Oro bruno brunito',
   'material.note': 'Resa visiva del modello, non una specifica {maker}.',
 
   'dim.diameter': 'Diametro',

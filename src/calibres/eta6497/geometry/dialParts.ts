@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { circle, difference, merge, polygon, type Pt, type Region } from '../../../geometry/PlanGeometry';
+import { raisedLogo } from '../../../geometry/LogoFactory';
 import { AXES, DEPTHS, DIAL, DIAL_SEAT, HAND_HEIGHTS } from '../data/layout';
 import { disc, machined, pin, polar, ring, slab, turned, type Depth } from './kit';
 
 /**
- * Motion works after ETA's section Z0028408, and an original dial with its hands: opaline surface, numerals and leaf hands in
+ * Motion works after ETA's section Z0028408, and an original dial with its hands: mother-of-pearl, applied logo, numerals and leaf hands in
  * the manner of a pocket watch, sunk small seconds on the axis of the seconds wheel. Feet and holes follow ETA's drawing of the dial.
  */
 const O: Pt = [0, 0];
@@ -14,6 +15,8 @@ const TOP = -H.dialThickness;
 
 /** Sunk counter of the seconds: radius, depth of its floor, radii of its scale. */
 export const COUNTER = { radius: 5.35, floor: -0.2, rail: [4.5, 4.88], numerals: 3.5 } as const;
+/** The logo stands under the 12, as on the other dials: width and foot of the wording. */
+export const LOGO_PLACE = { width: 9.6, foot: 6.2 } as const;
 const TRACK = { rail: [17.3, 17.9], numerals: 14.85 } as const;
 
 // ---- lofts ---------------------------------------------------------------------------------------
@@ -103,6 +106,8 @@ export interface DialGeometry {
   /** Bevelled edge of the counter. */
   rim: THREE.BufferGeometry;
   print: THREE.BufferGeometry;
+  /** Applied logo with its wording. */
+  logo: THREE.BufferGeometry;
 }
 
 /** Railway track: two circles joined by sixty marks, with a stronger mark every five. */
@@ -138,7 +143,7 @@ export function dial(): DialGeometry {
     const [x, y] = polar(COUNTER.numerals, 90 - q * 90);
     print.push(...number(String(q * 15), [c[0] + x, c[1] + y], 1, face));
   }
-  return { plate, feet, counter, rim, print: merge(print) };
+  return { plate, feet, counter, rim, print: merge(print), logo: raisedLogo({ ...LOGO_PLACE, face: DIAL_SEAT - TOP }) };
 }
 
 // ---- hands ---------------------------------------------------------------------------------------

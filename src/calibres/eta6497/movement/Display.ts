@@ -1,3 +1,4 @@
+import { logoFinish } from '../../../materials/LogoFinish';
 import { AXES, DEPTHS } from '../data/layout';
 import { cannonBody, dial, hourHand, hourPipe, minuteHand, minuteHoles, PIPES, secondHand } from '../geometry/dialParts';
 import { ring } from '../geometry/kit';
@@ -22,9 +23,9 @@ export function buildMotion(ctx: Eta6497Context): void {
 export function buildDisplay(ctx: Eta6497Context): void {
   const d = dial();
   const [x, y] = AXES.seconds;
-  // White opaline without direction; only the counter has the silver sunburst, whose strokes start from its own centre.
-  const face = ctx.part('dial').add(d.plate, 'logoWhite').add(d.feet, 'nickelBrass').add(d.print, 'plastic');
-  face.add(d.counter, 'dialSilver', { node: 'counter' }).add(d.rim, 'logoWhite', { node: 'counter' }).node('counter').position.set(x, y, 0);
+  // Dial and counter are two pieces of shell: the clouds of the one do not go on in the other. The logo has the gold of the hands.
+  const face = ctx.part('dial').add(d.plate).add(d.feet, 'nickelBrass').add(d.print, 'plastic').add(d.logo, logoFinish('brownGold'));
+  face.add(d.counter, undefined, { node: 'counter' }).add(d.rim, 'handGold', { node: 'counter' }).node('counter').position.set(x, y, 0);
   ctx.part('hourHand').add(hourHand()).spin();
   ctx.part('minuteHand').add(minuteHand()).spin();
   ctx.part('secondHand').add(secondHand()).spin();
