@@ -14,7 +14,7 @@ const clock = (h: number): string => `${String(h).padStart(2, '0')}:00`;
 /** ETA 2824-2: automatic movement with centre seconds and semi-instantaneous date, wound in both directions. */
 export const eta2824: CalibreDefinition = {
   meta: eta2824Meta,
-  capabilities: { chronograph: false, dayDisplay: false, automaticWinding: 'both', assembly: false },
+  capabilities: { chronograph: false, dayDisplay: false, automaticWinding: 'both', quickCorrection: 'clockwise', assembly: false },
   components,
   sources: SOURCES,
   assembly: [],

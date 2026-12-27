@@ -4,6 +4,20 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- The three calibres share one engine base, and the NH35A has its own folder like the others. Geometry and motion are unchanged; the earlier import addresses used by other programs keep working.
+
+### Fixed
+
+- 2824-2: with the crown in position 1 the "turns freely" notice appeared clockwise, while the date was advancing. It now appears in the other direction.
+
+### Added
+
+- Regression test that compares geometry and motion of the three calibres with a stored reference.
+
 ## [2.2.0] - 2026-12-27
 
 ### Fixed

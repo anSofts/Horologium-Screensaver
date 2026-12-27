@@ -1,10 +1,10 @@
 import { axis, dims, gearTrain, level, outline } from '../data';
 import { SCREWS } from '../geometry/BridgeFactory';
 import { JUMPER_ANGLE, JUMPER_PIVOT, createDateFinger, createDateJumper, createDateRing, createMaintainingPlate } from '../geometry/ComponentFactory';
-import { createSpurGear } from '../geometry/GearFactory';
-import { circle, difference, extrude, polygon, rect, smooth, tube } from '../geometry/PlanGeometry';
-import { dateNumerals } from '../materials/Decals';
-import type { BuildContext } from './BuildContext';
+import { createSpurGear } from '../../../geometry/GearFactory';
+import { circle, difference, extrude, polygon, rect, smooth, tube } from '../../../geometry/PlanGeometry';
+import { dateNumerals } from '../../../materials/Decals';
+import type { BuildContext } from '../../common/BuildContext';
 
 const TAU = Math.PI * 2;
 const FINGER = 2.78;

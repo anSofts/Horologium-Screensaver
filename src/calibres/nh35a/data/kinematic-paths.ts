@@ -1,3 +1,5 @@
+import type { ModeSpec } from '../../../data/types';
+
 /** Directed drive links between components (driver -> driven), used for highlighted paths. */
 export const DRIVES: readonly (readonly [string, string])[] = [
   ['rotor', 'rotorGear'], ['rotorGear', 'firstReductionWheel'], ['firstReductionWheel', 'eccentric'], ['eccentric', 'pawlLever'], ['pawlLever', 'secondReductionWheel'],
@@ -19,23 +21,6 @@ export const ENERGY_FLOW: readonly (readonly string[])[] = [
   ['secondReductionWheel'], ['ratchetWheel', 'barrelArbor'], ['mainspring'], ['barrelDrum'], ['centerWheel'], ['thirdWheel'], ['fourthWheel'], ['escapeWheel'],
   ['palletStoneEntry', 'palletStoneExit', 'palletFork'], ['impulseJewel', 'rollerTable', 'balanceStaff'], ['balanceWheel', 'hairspring'],
 ];
-
-export interface ModeSpec {
-  /** Parts shown with their own material; null = the whole movement. */
-  focus: readonly string[] | null;
-  /** Transparent context parts. */
-  ghost?: readonly string[];
-  /** What happens to all other parts. */
-  others?: 'hidden' | 'ghost' | 'dim';
-  /** Id of the camera preset. */
-  view: string;
-  /** Parts to frame instead of the whole preset view. */
-  frame?: readonly string[];
-  /** Direction of view for `frame`, from target to camera; by default slightly from below, on the caseback or, for the 'dial' view, on the dial side. */
-  direction?: readonly [number, number, number];
-  /** Rotation arrows. */
-  arrows?: readonly string[];
-}
 
 const TRAIN = ['barrelDrum', 'centerWheel', 'thirdWheel', 'fourthWheel', 'escapeWheel'];
 const REGULATING = ['balanceWheel', 'balanceStaff', 'rollerTable', 'impulseJewel', 'hairspring'];

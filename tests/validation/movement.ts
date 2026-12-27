@@ -5,7 +5,7 @@ import { Eta7750Engine } from '../../src/calibres/eta7750/simulation/Eta7750Engi
 import { escapeWheelPlan } from '../../src/geometry/GearFactory';
 import { intersection, polygon, type Region } from '../../src/geometry/PlanGeometry';
 import type { EscapementStateMachine } from '../../src/simulation/EscapementStateMachine';
-import { KinematicEngine } from '../../src/simulation/KinematicEngine';
+import { KinematicEngine } from '../../src/calibres/nh35a/simulation/KinematicEngine';
 import type { CrownPosition } from '../../src/simulation/MovementState';
 import { record, notTested, tables } from './record';
 

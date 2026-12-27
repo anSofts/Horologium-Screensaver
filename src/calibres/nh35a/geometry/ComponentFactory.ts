@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { axis, dims, level, outline, forkWindows } from '../data';
-import { createInternalGear } from './GearFactory';
-import { annulus, circle, difference, extrude, intersection, lathe, merge, polygon, rect, rod, sector, slot, smooth, tube, union, type Pt, type Region } from './PlanGeometry';
+import { createInternalGear } from '../../../geometry/GearFactory';
+import { annulus, circle, difference, extrude, intersection, lathe, merge, polygon, rect, rod, sector, slot, smooth, tube, union, type Pt, type Region } from '../../../geometry/PlanGeometry';
 
 /** Generators for the parts that are neither plain gears nor bridges. All Z values are absolute. */
 

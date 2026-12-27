@@ -1,6 +1,6 @@
 import type { CalibreMovement } from '../calibres/types';
 import type { Look } from '../core/contracts';
-import type { ModeSpec } from '../data/kinematic-paths';
+import type { ModeSpec } from '../data/types';
 import type { AppState, VisibilityState } from '../state/AppApi';
 import { drivePath } from './drivePath';
 

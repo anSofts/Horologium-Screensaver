@@ -1,13 +1,12 @@
 import * as THREE from 'three';
 import { CALIBRES, calibreEntry } from './calibres/registry';
-import type { CalibreDefinition, CalibreEngine, CalibreId, CalibreMode, CalibreMovement, PusherId } from './calibres/types';
+import { crownTurnsFreely, type CalibreDefinition, type CalibreEngine, type CalibreId, type CalibreMode, type CalibreMovement, type PusherId } from './calibres/types';
 import { CalibreMaterials } from './core/CalibreMaterials';
 import { CameraManager } from './core/CameraManager';
 import { LightingManager } from './core/LightingManager';
 import { RendererManager } from './core/RendererManager';
 import { SceneManager } from './core/SceneManager';
-import type { ModeSpec } from './data/kinematic-paths';
-import type { ComponentDef, Subsystem } from './data/types';
+import type { ComponentDef, ModeSpec, Subsystem } from './data/types';
 import type { AnnotationManager } from './interaction/AnnotationManager';
 import { AssemblyController } from './interaction/AssemblyController';
 import { CalibreSession } from './interaction/CalibreSession';
@@ -683,9 +682,7 @@ export class App implements AppApi {
   turnCrown(turns: number): void {
     // The engine measures rotation about +X, which points out of the crown: clockwise from outside is negative.
     this.engine.turnCrown(-turns * TAU);
-    const p = this.state.crownPosition;
-    // With a day display the correction position works in both directions: date one way, day the other.
-    if ((p === 0 && turns < 0) || (p === 1 && turns > 0 && !this.current.capabilities.dayDisplay)) this.store.notice('crownFree');
+    if (crownTurnsFreely(this.current.capabilities, this.state.crownPosition, turns)) this.store.notice('crownFree');
   }
 
   setHandTime(seconds: number): void {

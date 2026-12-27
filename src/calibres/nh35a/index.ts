@@ -1,12 +1,12 @@
-import { assembly, components, dims, gearTrain, sources } from '../../data';
-import { DRIVES, ENERGY_FLOW, MODE_SPECS } from '../../data/kinematic-paths';
+import { assembly, components, dims, gearTrain, sources } from './data';
+import { DRIVES, ENERGY_FLOW, MODE_SPECS } from './data/kinematic-paths';
 import type { LocalizedText } from '../../data/types';
 import type { I18nKey } from '../../i18n';
 import en from '../../i18n/en';
 import it from '../../i18n/it';
 import { PART_OPTIONS } from '../../interaction/VisibilityManager';
-import { NH35Movement } from '../../movement/NH35Movement';
-import { KinematicEngine } from '../../simulation/KinematicEngine';
+import { NH35Movement } from './movement/NH35Movement';
+import { KinematicEngine } from './simulation/KinematicEngine';
 import type { CalibreDefinition, CalibreMode, LessonSpec } from '../types';
 import { nh35aMeta } from './meta';
 
@@ -35,10 +35,10 @@ const lessons: readonly LessonSpec[] = [
   lesson('interactions', 'energyFlow'),
 ];
 
-/** The TMI NH35A: adapts the modules of src/data, src/simulation and src/movement to the calibre contract. */
+/** TMI NH35A: automatic movement with date, manual winding and stop seconds, wound in both directions by the Magic Lever. */
 export const nh35a: CalibreDefinition = {
   meta: nh35aMeta,
-  capabilities: { chronograph: false, dayDisplay: false, automaticWinding: 'both', assembly: true },
+  capabilities: { chronograph: false, dayDisplay: false, automaticWinding: 'both', quickCorrection: 'anticlockwise', assembly: true },
   components,
   sources,
   assembly,

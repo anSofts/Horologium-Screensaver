@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { dims, documented, gearTrain } from '../src/data';
+import { dims, documented, gearTrain, TRAIN_DATA } from '../src/calibres/nh35a/data';
 import { CalendarModel, DAY } from '../src/simulation/CalendarModel';
 import { GearGraph } from '../src/simulation/GearGraph';
-import { KinematicEngine, START_TIME } from '../src/simulation/KinematicEngine';
+import { KinematicEngine, START_TIME } from '../src/calibres/nh35a/simulation/KinematicEngine';
 import type { SimulationClock } from '../src/simulation/SimulationClock';
 
 const TAU = Math.PI * 2;
-const graph = new GearGraph();
+const graph = new GearGraph(TRAIN_DATA);
 const engine = () => {
   const e = new KinematicEngine();
   e.energy.energy = 1;
@@ -197,9 +197,10 @@ describe('calendar', () => {
     expect(e.state.dateFraction).toBe(0);
   });
   it('flags the TMI forbidden interval 21:00 - 04:00', () => {
-    expect(CalendarModel.forbidden(21 * 3600)).toBe(true);
-    expect(CalendarModel.forbidden(DAY + 3.9 * 3600)).toBe(true);
-    expect(CalendarModel.forbidden(START_TIME)).toBe(false);
+    const forbidden = (t: number): boolean => CalendarModel.forbidden(t, documented.noQuickSetFrom, documented.noQuickSetTo);
+    expect(forbidden(21 * 3600)).toBe(true);
+    expect(forbidden(DAY + 3.9 * 3600)).toBe(true);
+    expect(forbidden(START_TIME)).toBe(false);
   });
 });
 

@@ -48,6 +48,10 @@ export abstract class WatchEngine {
   private following = false;
   /** Speed of the balance over its nominal speed: the train, the hands and the reserve all follow it. */
   protected rateFactor = 1;
+  /** Whether the global pause also holds the rotor, except while it is turned by hand. */
+  protected readonly pauseHoldsRotor: boolean = true;
+  /** Whether the movement also uses its reserve for the time in which the hands are set to the civil time again. */
+  protected readonly runsWhileSet: boolean = true;
   private readonly now = sample();
   private readonly visual = sample();
 
@@ -66,6 +70,14 @@ export abstract class WatchEngine {
   }
   get pendingCrown(): number {
     return this.crownQueue;
+  }
+  /** Seconds run by the train since the start. */
+  protected trainSeconds(): number {
+    return this.time;
+  }
+  /** What the seconds hand shows, 0..60. */
+  protected shownSeconds(): number {
+    return mod(this.time, 60);
   }
   amplitude(): number {
     return this.escapement.amplitude * this.energy.amplitudeFactor();
@@ -101,7 +113,7 @@ export abstract class WatchEngine {
     this.alignment = 0;
     this.following = false;
     const whole = Math.round(seconds / 60) * 60;
-    this.settingOffset = whole - this.startTime - Math.floor(this.time / 60) * 60;
+    this.settingOffset = whole - this.startTime - Math.floor(this.trainSeconds() / 60) * 60;
     this.write();
     this.setCalendar(this.state.handTime);
     this.write();
@@ -119,8 +131,7 @@ export abstract class WatchEngine {
 
   update(realSeconds: number, wall?: WallTime): void {
     const real = Math.min(Math.max(realSeconds, 0), this.clock.maxFrame);
-    // The global pause also holds the rotor, except while it is turned by hand.
-    if (this.clock.running || this.rotor.mode === 'manual') this.moveRotor(this.rotor.step(real));
+    if (this.clock.running || !this.pauseHoldsRotor || this.rotor.mode === 'manual') this.moveRotor(this.rotor.step(real));
     if (this.crownQueue !== 0) {
       const max = 9 * real;
       const d = Math.max(-max, Math.min(max, this.crownQueue));
@@ -135,7 +146,7 @@ export abstract class WatchEngine {
     } else if (follows && wall) {
       const lag = wall.seconds - (this.startTime + this.settingOffset + this.time);
       const gap = lag - Math.round(lag / DAY) * DAY;
-      if (this.following && gap > MAX_LAG) {
+      if (this.runsWhileSet && this.following && gap > MAX_LAG) {
         // The page was suspended: a real watch would have kept running meanwhile.
         this.advance(gap, levers);
         if (this.calendar.date !== wall.date) this.setWallTime(wall);
@@ -143,7 +154,7 @@ export abstract class WatchEngine {
       } else if (Math.abs(this.alignment) > 0 || gap < -0.05 || gap > MAX_LAG) {
         this.setWallTime(wall);
         // The hands were set, but the movement kept running during this frame.
-        this.advance(0, levers, real);
+        this.advance(0, levers, this.runsWhileSet ? real : 0);
         simulated = NaN;
       } else simulated = gap;
     } else {
@@ -242,7 +253,7 @@ export abstract class WatchEngine {
 
   /** Pushing the crown in: the minute hand settles on the minute the seconds hand is showing. */
   private alignMinutes(): void {
-    const gap = mod(this.time, 60) - mod(this.state.handTime, 60);
+    const gap = this.shownSeconds() - mod(this.state.handTime, 60);
     this.alignment = gap - Math.round(gap / 60) * 60;
   }
 }

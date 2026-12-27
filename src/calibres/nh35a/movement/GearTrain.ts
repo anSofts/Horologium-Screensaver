@@ -1,6 +1,6 @@
 import { dims, level } from '../data';
-import { lathe } from '../geometry/PlanGeometry';
-import type { BuildContext } from './BuildContext';
+import { lathe } from '../../../geometry/PlanGeometry';
+import type { BuildContext } from '../../common/BuildContext';
 
 /** Going train: centre, third and fourth wheels with their pinions and arbors. */
 export function buildGearTrain(ctx: BuildContext): void {

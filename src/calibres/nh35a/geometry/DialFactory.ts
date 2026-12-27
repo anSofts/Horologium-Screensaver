@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { dims, level } from '../data';
-import { raisedLogo } from './LogoFactory';
-import { circle, difference, extrude, merge, polygon, rect, union, type Pt, type Region } from './PlanGeometry';
+import { raisedLogo } from '../../../geometry/LogoFactory';
+import { circle, difference, extrude, merge, polygon, rect, union, type Pt, type Region } from '../../../geometry/PlanGeometry';
 
 /** Sports dial after the reference photograph, scaled to 28.5 mm: +Y is 12 o'clock, +X the date window. */
 export interface DialParts {

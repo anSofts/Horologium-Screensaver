@@ -1,9 +1,9 @@
 import { dims, level } from '../data';
-import { createEscapeWheel, escapeWheelPlan } from '../geometry/GearFactory';
+import { createEscapeWheel, escapeWheelPlan } from '../../../geometry/GearFactory';
 import { createPalletFork } from '../geometry/ComponentFactory';
-import { extrude, polygon } from '../geometry/PlanGeometry';
-import type { EscapementStateMachine } from '../simulation/EscapementStateMachine';
-import type { BuildContext } from './BuildContext';
+import { extrude, polygon } from '../../../geometry/PlanGeometry';
+import type { EscapementStateMachine } from '../../../simulation/EscapementStateMachine';
+import type { BuildContext } from '../../common/BuildContext';
 import { arbor } from './GearTrain';
 
 /** Swiss lever escapement: escape wheel, fork and ruby pallet stones derived from the escapement geometry. */

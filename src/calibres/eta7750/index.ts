@@ -15,7 +15,7 @@ const clock = (h: number): string => `${String(h).padStart(2, '0')}:00`;
 /** ETA/Valjoux 7750: automatic day-date chronograph with cam control and oscillating pinion. */
 export const eta7750: CalibreDefinition = {
   meta: eta7750Meta,
-  capabilities: { chronograph: true, dayDisplay: true, automaticWinding: 'single', assembly: false },
+  capabilities: { chronograph: true, dayDisplay: true, automaticWinding: 'single', quickCorrection: 'both', assembly: false },
   components,
   sources: SOURCES,
   assembly: [],

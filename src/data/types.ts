@@ -79,3 +79,21 @@ export interface SourceDef {
   kind: 'primary' | 'secondary';
   used: LocalizedText;
 }
+
+/** What a display mode shows and how. */
+export interface ModeSpec {
+  /** Parts shown with their own material; null = the whole movement. */
+  focus: readonly string[] | null;
+  /** Transparent context parts. */
+  ghost?: readonly string[];
+  /** What happens to all other parts. */
+  others?: 'hidden' | 'ghost' | 'dim';
+  /** Id of the camera preset. */
+  view: string;
+  /** Parts to frame instead of the whole preset view. */
+  frame?: readonly string[];
+  /** Direction of view for `frame`, from target to camera; by default slightly from below, on the caseback or, for the 'dial' view, on the dial side. */
+  direction?: readonly [number, number, number];
+  /** Rotation arrows. */
+  arrows?: readonly string[];
+}

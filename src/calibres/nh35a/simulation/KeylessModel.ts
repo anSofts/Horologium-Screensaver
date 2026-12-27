@@ -1,5 +1,5 @@
 import { axis, dims } from '../data';
-import type { CrownPosition } from './MovementState';
+import type { CrownPosition } from '../../../simulation/MovementState';
 
 /** Radius of the brake post carried by the stop lever and its position in the rest pose. */
 export const STOP_POST = { x: -5.4, y: -6.45, r: 0.3 } as const;

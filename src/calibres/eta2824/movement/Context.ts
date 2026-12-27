@@ -1,6 +1,6 @@
 import type * as THREE from 'three';
 import type { IMaterialLibrary } from '../../../core/contracts';
-import { BuildContext } from '../../../movement/BuildContext';
+import { BuildContext } from '../../common/BuildContext';
 import type { MovementPart } from '../../../movement/MovementPart';
 import type { EscapementStateMachine } from '../../../simulation/EscapementStateMachine';
 import type { GearGraph } from '../../../simulation/GearGraph';

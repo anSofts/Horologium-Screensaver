@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import type { CalibreMovement } from '../calibres/types';
-import nh35Stages from '../data/assembly-order.json';
 import type { AssemblyStage, Subsystem } from '../data/types';
 import { disposeTree } from '../core/CalibreMaterials';
 import type { MovementPart } from '../movement/MovementPart';
@@ -28,7 +27,7 @@ export class ExplodedViewManager {
   private subsystem: Subsystem | null = null;
   private removed = 0;
 
-  constructor(private readonly movement: CalibreMovement, overlay: THREE.Group, private readonly stages = nh35Stages as readonly AssemblyStage[]) {
+  constructor(private readonly movement: CalibreMovement, overlay: THREE.Group, private readonly stages: readonly AssemblyStage[]) {
     this.anchor = movement.parts.get('mainPlate')?.def.order ?? Infinity;
     this.computeOffsets();
     for (const p of movement.all) this.reset(p.id);

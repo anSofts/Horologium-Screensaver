@@ -4,6 +4,20 @@
 
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e le versioni seguono il [versionamento semantico](https://semver.org/lang/it/).
 
+## [Non pubblicato]
+
+### Modificato
+
+- I tre calibri condividono la stessa base del motore, e l'NH35A ha una cartella propria come gli altri. Geometria e moto non cambiano; gli indirizzi di importazione precedenti, usati da altri programmi, continuano a funzionare.
+
+### Corretto
+
+- 2824-2: con la corona in posizione 1 l'avviso «gira a vuoto» compariva in senso orario, mentre la data avanzava. Ora compare nell'altro verso.
+
+### Aggiunto
+
+- Test di regressione che confronta geometria e moto dei tre calibri con un riferimento salvato.
+
 ## [2.2.0] - 2026-12-27
 
 ### Corretto

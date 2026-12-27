@@ -1,4 +1,3 @@
-import { axis, gearTrain, type AxisName } from '../data';
 import type { GearDef, MeshDef } from '../data/types';
 
 export interface GearInfo extends GearDef {
@@ -18,7 +17,6 @@ export interface TrainData {
   meshes: MeshDef[];
   axis(name: string): readonly [number, number];
 }
-const NH35_TRAIN: TrainData = { gears: gearTrain.gears, meshes: gearTrain.meshes, axis: (n) => axis(n as AxisName) };
 
 /**
  * Transmission graph. Ratios are derived only from tooth counts and mesh types:
@@ -28,7 +26,7 @@ export class GearGraph {
   readonly gears = new Map<string, GearInfo>();
   readonly meshes: MeshDef[];
 
-  constructor(private readonly train: TrainData = NH35_TRAIN) {
+  constructor(private readonly train: TrainData) {
     this.meshes = train.meshes;
     for (const g of train.gears) {
       const [x, y] = train.axis(g.axis);

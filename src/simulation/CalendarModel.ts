@@ -1,5 +1,3 @@
-import { documented, gearTrain } from '../data';
-
 export const DAY = 86400;
 
 /** Slow push by the finger followed by the snap of the jumper; exactly 0 at the start and 1 at midnight. */
@@ -15,7 +13,7 @@ export function midnightRamp(secondOfDay: number): number {
 
 /** Date ring position. The index advances at every forward midnight; turning back never decrements it. */
 export class CalendarModel {
-  constructor(readonly days: number = gearTrain.dateRingTeeth) {}
+  constructor(readonly days: number) {}
 
   /** 0-based date index: 0 shows 1, 30 shows 31. */
   index = 0;
@@ -77,9 +75,9 @@ export class CalendarModel {
     return this.index + 1;
   }
 
-  /** TMI forbids the quick correction from 21:00 to 04:00. */
-  static forbidden(handTime: number): boolean {
+  /** True in the interval, across midnight, in which the maker forbids the quick correction; hours of the day. */
+  static forbidden(handTime: number, from: number, to: number): boolean {
     const h = (((handTime % DAY) + DAY) % DAY) / 3600;
-    return h >= documented.noQuickSetFrom || h < documented.noQuickSetTo;
+    return h >= from || h < to;
   }
 }

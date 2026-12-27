@@ -1,10 +1,10 @@
 import { axis, dims, gearTrain, level, outline } from '../data';
 import { SCREWS } from '../geometry/BridgeFactory';
 import { createClutchWheel, createCrown, createSettingLever, createStem, createStopLever, createTransmissionA, createWindingPinion, createYoke, createYokeSpring } from '../geometry/KeylessFactory';
-import { extrude, polygon, rod } from '../geometry/PlanGeometry';
-import type { MovementState } from '../simulation/MovementState';
-import type { BuildContext } from './BuildContext';
-import type { MovementPart } from './MovementPart';
+import { extrude, polygon, rod } from '../../../geometry/PlanGeometry';
+import type { MovementState } from '../../../simulation/MovementState';
+import type { BuildContext } from '../../common/BuildContext';
+import type { MovementPart } from '../../../movement/MovementPart';
 
 /** Keyless works: stem, clutch, levers, hacking lever and the manual-winding wheels. */
 export function buildKeyless(ctx: BuildContext): void {

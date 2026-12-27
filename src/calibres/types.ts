@@ -1,7 +1,6 @@
 import type * as THREE from 'three';
 import type { IMaterialLibrary } from '../core/contracts';
-import type { ModeSpec } from '../data/kinematic-paths';
-import type { AssemblyStage, ComponentDef, Confidence, LocalizedText, SourceDef } from '../data/types';
+import type { AssemblyStage, ComponentDef, Confidence, LocalizedText, ModeSpec, SourceDef } from '../data/types';
 import type { MovementPart } from '../movement/MovementPart';
 import type { EscapementStateMachine } from '../simulation/EscapementStateMachine';
 import type { GearGraph } from '../simulation/GearGraph';
@@ -20,7 +19,17 @@ export interface CalibreCapabilities {
   dayDisplay: boolean;
   /** 'both' = either direction winds, 'single' = one direction winds and the other one turns freely. */
   automaticWinding: 'both' | 'single';
+  /** Rotation of the crown, seen from outside, that corrects the date (or the day) in position 1; the other one turns freely. */
+  quickCorrection: 'clockwise' | 'anticlockwise' | 'both';
   assembly: boolean;
+}
+
+/** True when the crown turns freely: nothing is wound, corrected or set. `turns` + = clockwise from outside. */
+export function crownTurnsFreely({ quickCorrection }: CalibreCapabilities, position: CrownPosition, turns: number): boolean {
+  if (turns === 0 || position === 2) return false;
+  // Position 0: the Breguet teeth of every calibre wind clockwise only.
+  const acts = position === 0 ? 'clockwise' : quickCorrection;
+  return acts !== 'both' && acts !== (turns > 0 ? 'clockwise' : 'anticlockwise');
 }
 
 /** Row of the specification card; `value` is shown as it is. */
