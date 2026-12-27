@@ -48,22 +48,22 @@ describe.each(CALIBRES.map((c) => [c.meta.id, c] as const))('default presentatio
     const s = initialState('high', def);
     const [e, still] = [def.createEngine(), def.createEngine()];
     // As after a switch back: the engine has been used in every way that touches the rotor.
-    e.rotor.mode = 'demo';
+    e.rotor!.mode = 'demo';
     for (let i = 0; i < 100; i++) e.update(1 / 60);
-    e.rotor.drag(2);
+    e.rotor!.drag(2);
     presentEngine(e, s);
     presentEngine(still, s);
-    still.rotor.mode = 'off';
-    expect(e.rotor.mode).toBe('inertial');
+    still.rotor!.mode = 'off';
+    expect(e.rotor!.mode).toBe('inertial');
     expect(e.state.running).toBe(true);
-    const [angle, energy] = [e.rotor.angle, e.energy.energy];
-    expect(Math.sin(e.rotor.gravityDirection - angle)).toBeCloseTo(0, 12);
+    const [angle, energy] = [e.rotor!.angle, e.energy.energy];
+    expect(Math.sin(e.rotor!.gravityDirection - angle)).toBeCloseTo(0, 12);
     expect(e.state.angles.rotor).toBe(angle);
     for (let i = 0; i < 300; i++) {
       e.update(1 / 60);
       still.update(1 / 60);
     }
-    expect(e.rotor.angle).toBe(angle);
+    expect(e.rotor!.angle).toBe(angle);
     expect(e.energy.energy).toBeLessThan(energy);
     // The same consumption as with the rotor switched off.
     expect(e.energy.energy).toBe(still.energy.energy);
@@ -73,9 +73,9 @@ describe.each(CALIBRES.map((c) => [c.meta.id, c] as const))('default presentatio
     const def = await entry.load();
     const e = def.createEngine();
     presentEngine(e, initialState('high', def));
-    e.rotor.gravityDirection = 0;
+    e.rotor!.gravityDirection = 0;
     for (let i = 0; i < 1200; i++) e.update(1 / 60);
-    expect(Math.cos(e.rotor.angle)).toBeCloseTo(1, 3);
+    expect(Math.cos(e.rotor!.angle)).toBeCloseTo(1, 3);
   });
 
   it('looks straight at the dial, 12 o’clock up, at every screen shape', async () => {

@@ -51,8 +51,8 @@ function read(e: CalibreEngine): Values {
   flatten('', e.state, out);
   flatten('engine', {
     clockRunning: e.clock.running, stepping: e.stepping, pendingCrown: e.pendingCrown, amplitude: e.amplitude(), quickSetForbidden: e.quickSetForbidden(),
-    turns: e.energy.turns, fullTurns: e.energy.fullTurns, remainingHours: e.energy.remainingHours, date: e.calendar.date,
-    rotorMode: e.rotor.mode, rotorVelocity: e.rotor.velocity,
+    turns: e.energy.turns, fullTurns: e.energy.fullTurns, remainingHours: e.energy.remainingHours, date: e.calendar!.date,
+    rotorMode: e.rotor!.mode, rotorVelocity: e.rotor!.velocity,
   }, out);
   if (e.weekday !== undefined) flatten('engine.weekday', e.weekday, out);
   if (e.chronograph) flatten('engine.chronograph', { ...e.chronograph.readout, moving: e.chronograph.moving }, out);

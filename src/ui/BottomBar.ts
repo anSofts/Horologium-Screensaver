@@ -97,7 +97,8 @@ export class BottomBar implements Panel {
   tick(): void {
     const m = this.ctx.api.telemetry;
     setText(this.time, clock(m.handTime));
-    setText(this.date, m.weekday === null ? t('time.date', { n: m.date }) : t('time.dayDate', { day: weekday(m.weekday), n: m.date }));
+    this.date.hidden = m.date === null;
+    if (m.date !== null) setText(this.date, m.weekday === null ? t('time.date', { n: m.date }) : t('time.dayDate', { day: weekday(m.weekday), n: m.date }));
     setText(this.frequency, `${fixed(m.frequency, 0)} ${t('unit.hz')}`);
     setText(this.fps, `${num(m.fps, 0)} ${t('unit.fps')}`);
   }

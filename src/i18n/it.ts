@@ -277,6 +277,9 @@ const it = {
   'crown.dayDate': 'Data e giorno',
   'crown.dayDate.name': 'Posizione 1: correzione rapida di data e giorno',
   'crown.dayDate.note': 'In senso orario fa avanzare la data, in senso antiorario il giorno.',
+  'crown.running': 'Ora',
+  'crown.running.name': 'Posizione {p}: messa all’ora',
+  'crown.running.note': 'In senso orario porta avanti le sfere, in senso antiorario le porta indietro. Il movimento continua a funzionare.',
   'crown.numbering': '{maker} numera queste tre posizioni 1, 2 e 3.',
 
   'reserve.title': 'Riserva di carica',
@@ -476,6 +479,7 @@ const it = {
   'notice.hacked': 'Movimento fermo: la leva di arresto tocca il bilanciere.',
   'notice.reserveEmpty': 'Riserva esaurita. Carica la molla con la corona o con il rotore.',
   'notice.springFull': 'Molla completamente carica: la briglia scorre nel bariletto.',
+  'notice.crownStopped': 'Molla tutta carica: l’estremità agganciata ferma la corona.',
   'notice.crownFree': 'In questo verso la corona gira a vuoto.',
   'notice.manualRotor': 'Rotore in modalità manuale: trascinalo per caricare la molla.',
   'notice.resetBlocked': 'Azzeramento bloccato: il cronografo è in marcia. Prima fermalo.',

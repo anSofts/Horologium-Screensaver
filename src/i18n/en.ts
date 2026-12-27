@@ -279,6 +279,9 @@ const en: Record<keyof typeof it, string> = {
   'crown.dayDate': 'Date and day',
   'crown.dayDate.name': 'Position 1: quick correction of date and day',
   'crown.dayDate.note': 'Clockwise advances the date, anticlockwise the day.',
+  'crown.running': 'Time',
+  'crown.running.name': 'Position {p}: time setting',
+  'crown.running.note': 'Clockwise moves the hands forward, anticlockwise moves them back. The movement keeps running.',
   'crown.numbering': '{maker} numbers these three positions 1, 2 and 3.',
 
   'reserve.title': 'Power reserve',
@@ -478,6 +481,7 @@ const en: Record<keyof typeof it, string> = {
   'notice.hacked': 'Movement stopped: the stop lever touches the balance.',
   'notice.reserveEmpty': 'Reserve exhausted. Wind the spring with the crown or the rotor.',
   'notice.springFull': 'Spring fully wound: the bridle slips inside the barrel.',
+  'notice.crownStopped': 'Spring fully wound: its hooked end stops the crown.',
   'notice.crownFree': 'The crown turns freely in this direction.',
   'notice.manualRotor': 'Rotor in manual mode: drag it to wind the spring.',
   'notice.resetBlocked': 'Reset blocked: the chronograph is running. Stop it first.',

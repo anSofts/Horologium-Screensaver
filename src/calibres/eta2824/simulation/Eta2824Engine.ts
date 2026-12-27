@@ -3,10 +3,12 @@ import { EnergyModel } from '../../../simulation/EnergyModel';
 import { EscapementStateMachine } from '../../../simulation/EscapementStateMachine';
 import { GearGraph } from '../../../simulation/GearGraph';
 import { createState, type CrownPosition } from '../../../simulation/MovementState';
+import { RotorModel } from '../../../simulation/RotorModel';
 import type { WallTime } from '../../../simulation/SimulationClock';
-import { DAY, mod, TAU, WatchEngine } from '../../common/WatchEngine';
+import { TAU, WatchEngine } from '../../common/WatchEngine';
 import type { CalibreEngine } from '../../types';
-import { AXES, DOCUMENTED, ESCAPEMENT, GEARS, KEYLESS, MESHES, NO_QUICK_SET, type AxisId } from '../data/layout';
+import { BEHAVIOUR } from '../data/behaviour';
+import { AXES, DOCUMENTED, ESCAPEMENT, GEARS, KEYLESS, MESHES, type AxisId } from '../data/layout';
 import { LEVER_ANGLES, settingAxis, SLIDES, stopAngle, TRAVELS } from './keyless';
 import { Hairspring } from './Hairspring';
 import { Regulator } from './Regulator';
@@ -25,14 +27,14 @@ export class Eta2824Engine extends WatchEngine implements CalibreEngine {
   readonly graph = new GearGraph({ gears: GEARS, meshes: MESHES, axis: (n) => AXES[n as AxisId] });
   readonly escapement = new EscapementStateMachine({ ...ESCAPEMENT, vph: DOCUMENTED.vph, escape: AXES.escape, pallet: AXES.pallet, balance: AXES.balance });
   readonly energy: EnergyModel;
-  readonly calendar = new CalendarModel(31);
+  override readonly rotor = new RotorModel();
+  override readonly calendar = new CalendarModel(31);
   readonly state: Eta2824State = { ...createState(), correctorLever: 0, eccentric: 0, index: 0 };
   readonly hairspring = new Hairspring();
   readonly regulator = new Regulator(this.hairspring, DOCUMENTED.vph / 7200);
 
   /** Rotor turns for one turn of the ratchet wheel, in either direction. */
   readonly rotorTurnsPerRatchet: number;
-  /** Turns of the ratchet wheel for one turn of the crown. */
   readonly ratchetPerCrown: number;
   private readonly rotorToLower: number;
   private readonly handPerWheel: number;
@@ -41,7 +43,7 @@ export class Eta2824Engine extends WatchEngine implements CalibreEngine {
   private correctorAngle = 0;
 
   constructor() {
-    super();
+    super(BEHAVIOUR);
     const g = this.graph;
     for (const id of TRAIN) this.ratio[id] = g.requireRatio('escape', id);
     for (const id of MOTION) this.ratio[id] = g.requireRatio('cannon', id);
@@ -67,7 +69,7 @@ export class Eta2824Engine extends WatchEngine implements CalibreEngine {
     this.write();
   }
 
-  protected setCalendar(handTime: number, wall?: WallTime): void {
+  protected override setCalendar(handTime: number, wall?: WallTime): void {
     this.calendar.reset(wall ? wall.date - 1 : this.calendar.index, handTime);
   }
 
@@ -76,28 +78,28 @@ export class Eta2824Engine extends WatchEngine implements CalibreEngine {
     super.setCrown(p);
   }
 
-  applyCrown(d: number): void {
-    this.crownAngle += d;
-    this.slidingAngle += d;
-    if (this.position === 0) {
-      // Breguet teeth: only clockwise rotation is transmitted.
-      if (d < 0) this.wind(d / this.ratio.windingPinion);
-    } else {
-      // The contrate teeth of the sliding pinion pass above the stem: clockwise at the crown is anticlockwise here.
-      const setting = (-d * KEYLESS.slidingTeeth) / KEYLESS.settingTeeth;
-      this.settingAngle += setting;
-      if (this.position === 1) {
-        const corrector = (-setting * KEYLESS.settingTeeth) / KEYLESS.correctorTeeth;
-        this.correctorAngle += corrector;
-        // Clockwise the fingers push the date ring; the other way they yield behind its teeth.
-        this.calendar.correct((-corrector / TAU) * KEYLESS.correctorFingers);
-      } else {
-        // Setting wheel -> minute wheel -> cannon pinion, which slips in its driving wheel.
-        const cannon = (setting * KEYLESS.settingTeeth) / this.graph.gear('cannonPinion').teeth;
-        this.settingOffset -= (cannon * 3600) / TAU;
-      }
-    }
-    this.write();
+  protected windByCrown(d: number): void {
+    this.wind(d / this.ratio.windingPinion);
+  }
+
+  protected override correctByCrown(d: number): void {
+    const corrector = (-this.turnSetting(d) * KEYLESS.settingTeeth) / KEYLESS.correctorTeeth;
+    this.correctorAngle += corrector;
+    // Clockwise the fingers push the date ring; the other way they yield behind its teeth.
+    this.calendar.correct((-corrector / TAU) * KEYLESS.correctorFingers);
+  }
+
+  /** Setting wheel -> minute wheel -> cannon pinion, which slips in its driving wheel. */
+  protected setByCrown(d: number): void {
+    const cannon = (this.turnSetting(d) * KEYLESS.settingTeeth) / this.graph.gear('cannonPinion').teeth;
+    this.settingOffset -= (cannon * 3600) / TAU;
+  }
+
+  /** The contrate teeth of the sliding pinion pass above the stem: clockwise at the crown is anticlockwise here. */
+  private turnSetting(d: number): number {
+    const setting = (-d * KEYLESS.slidingTeeth) / KEYLESS.settingTeeth;
+    this.settingAngle += setting;
+    return setting;
   }
 
   override advance(simulated: number, leverTime = 0, extra = 0): void {
@@ -105,7 +107,7 @@ export class Eta2824Engine extends WatchEngine implements CalibreEngine {
     super.advance(simulated, leverTime, extra);
   }
 
-  moveRotor(delta: number): void {
+  override moveRotor(delta: number): void {
     // Anticlockwise from the dial the reversing wheel couples, clockwise the auxiliary one, which turns it through their upper rims.
     this.wind((Math.abs(delta) * Math.abs(this.rotorToLower)) / Math.abs(this.ratio.reverser));
   }
@@ -120,11 +122,6 @@ export class Eta2824Engine extends WatchEngine implements CalibreEngine {
     if ((MOTION as readonly string[]).includes(arbor)) return -factor * this.ratio[arbor];
     if (arbor === 'dateRing') return -factor / (24 * 31);
     return 0;
-  }
-
-  quickSetForbidden(): boolean {
-    const h = mod(this.state.handTime, DAY) / 3600;
-    return h >= NO_QUICK_SET.from || h < NO_QUICK_SET.to;
   }
 
   /** The setting wheel arrives on its partner with a tooth in a gap: it turns by less than half a pitch. At rest it already faces the corrector. */

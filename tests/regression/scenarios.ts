@@ -89,7 +89,7 @@ export const SCENARIOS: readonly Scenario[] = [
     name: 'pause with rotor',
     play(s) {
       const { engine } = s;
-      engine.rotor.mode = 'demo';
+      engine.rotor!.mode = 'demo';
       run(s, 100);
       engine.clock.running = false;
       run(s, 150);
@@ -97,11 +97,11 @@ export const SCENARIOS: readonly Scenario[] = [
       engine.clock.running = true;
       run(s, 230);
       s.mark('demo, running');
-      engine.rotor.mode = 'inertial';
-      engine.rotor.gravityDirection = 0.4;
+      engine.rotor!.mode = 'inertial';
+      engine.rotor!.gravityDirection = 0.4;
       run(s, 90);
       s.mark('inertial', true);
-      engine.rotor.gravityDirection = -Math.PI / 2;
+      engine.rotor!.gravityDirection = -Math.PI / 2;
     },
   },
   {
@@ -324,17 +324,17 @@ export const SCENARIOS: readonly Scenario[] = [
     name: 'rotor by hand',
     play(s) {
       const { engine } = s;
-      engine.rotor.mode = 'manual';
+      engine.rotor!.mode = 'manual';
       for (const [label, step] of [['anticlockwise', 0.11], ['clockwise', -0.13]] as const) {
         for (let i = 0; i < 80; i++) {
-          engine.rotor.drag(step);
+          engine.rotor!.drag(step);
           s.frame(FRAME);
         }
         s.mark(label);
       }
       engine.clock.running = false;
       for (let i = 0; i < 25; i++) {
-        engine.rotor.drag(0.07);
+        engine.rotor!.drag(0.07);
         s.frame(FRAME);
       }
       s.mark('while paused', true);
@@ -379,7 +379,7 @@ export const SCENARIOS: readonly Scenario[] = [
     name: 'reset',
     play(s) {
       const { engine } = s;
-      engine.rotor.mode = 'demo';
+      engine.rotor!.mode = 'demo';
       engine.chronograph?.press('startStop');
       engine.regulator?.set(40);
       engine.setHandTime(DAY - 60);

@@ -8,6 +8,7 @@ import type { CrownPosition, MovementState } from '../simulation/MovementState';
 import type { RotorModel } from '../simulation/RotorModel';
 import type { SimulationClock, WallTime } from '../simulation/SimulationClock';
 import type { I18nKey } from '../i18n';
+import type { CalibreBehaviour } from './common/behaviour';
 
 /** Contracts that every calibre implements. Shared code (App, interaction, ui) knows calibres only through these. */
 
@@ -17,10 +18,10 @@ export interface CalibreCapabilities {
   chronograph: boolean;
   /** Day of the week next to the date. */
   dayDisplay: boolean;
-  /** 'both' = either direction winds, 'single' = one direction winds and the other one turns freely. */
-  automaticWinding: 'both' | 'single';
-  /** Rotation of the crown, seen from outside, that corrects the date (or the day) in position 1; the other one turns freely. */
-  quickCorrection: 'clockwise' | 'anticlockwise' | 'both';
+  /** 'both' = either direction winds, 'single' = one direction winds and the other one turns freely, null = no rotor. */
+  automaticWinding: 'both' | 'single' | null;
+  /** Rotation of the crown, seen from outside, that corrects the date (or the day) in position 1; the other one turns freely. null = nothing to correct. */
+  quickCorrection: 'clockwise' | 'anticlockwise' | 'both' | null;
   assembly: boolean;
 }
 
@@ -29,7 +30,7 @@ export function crownTurnsFreely({ quickCorrection }: CalibreCapabilities, posit
   if (turns === 0 || position === 2) return false;
   // Position 0: the Breguet teeth of every calibre wind clockwise only.
   const acts = position === 0 ? 'clockwise' : quickCorrection;
-  return acts !== 'both' && acts !== (turns > 0 ? 'clockwise' : 'anticlockwise');
+  return acts !== null && acts !== 'both' && acts !== (turns > 0 ? 'clockwise' : 'anticlockwise');
 }
 
 /** Row of the specification card; `value` is shown as it is. */
@@ -97,19 +98,24 @@ export interface RegulatorControl {
 
 /** Simulation of a calibre, independent of rendering and of the frame rate. */
 export interface CalibreEngine {
+  readonly behaviour: CalibreBehaviour;
   readonly graph: GearGraph;
   readonly clock: SimulationClock;
   readonly escapement: EscapementStateMachine;
-  readonly rotor: RotorModel;
+  /** Missing in a movement that is only wound by hand. */
+  readonly rotor?: RotorModel;
   readonly state: MovementState;
   readonly energy: { energy: number; readonly turns: number; readonly fullTurns: number; readonly remainingHours: number };
-  readonly calendar: { readonly date: number };
+  /** Missing in a movement without a date. */
+  readonly calendar?: { readonly date: number };
   readonly chronograph?: ChronographControl;
   /** Working regulator, for the calibres that have one. */
   readonly regulator?: RegulatorControl;
   readonly stepping: boolean;
   /** Crown turns still queued, radians. */
   readonly pendingCrown: number;
+  /** True for a short time after a spring wound to its end has stopped the crown. */
+  readonly crownStopped: boolean;
   /** 0 = Monday … 6 = Sunday, for calibres with a day display. */
   readonly weekday?: number;
   amplitude(): number;
@@ -193,6 +199,7 @@ export interface CalibreView {
 /** Everything the application needs to show one calibre. */
 export interface CalibreDefinition {
   meta: CalibreMetadata;
+  behaviour: CalibreBehaviour;
   capabilities: CalibreCapabilities;
   components: readonly ComponentDef[];
   sources: readonly SourceDef[];
@@ -209,6 +216,8 @@ export interface CalibreDefinition {
   energyFlow: readonly (readonly string[])[];
   drives: readonly (readonly [string, string])[];
   defaultAmplitudeDeg: number;
+  /** The maker counts the crown positions from 1 instead of 0: the interface says so. */
+  crownCountsFromOne?: boolean;
   /** Additional camera views, shown after dial, caseback, side and iso. */
   views?: readonly CalibreView[];
   /** Interval in which the maker forbids the quick correction, 'hh:mm'; it fills {from} and {to} in the notices. */

@@ -1,10 +1,11 @@
-import type { CalendarModel } from '../../simulation/CalendarModel';
+import { CalendarModel } from '../../simulation/CalendarModel';
 import type { EnergyModel } from '../../simulation/EnergyModel';
 import type { EscapementSample, EscapementStateMachine } from '../../simulation/EscapementStateMachine';
 import type { GearGraph } from '../../simulation/GearGraph';
 import type { CrownPosition, MovementState } from '../../simulation/MovementState';
-import { RotorModel } from '../../simulation/RotorModel';
+import type { RotorModel } from '../../simulation/RotorModel';
 import { SimulationClock, type WallTime } from '../../simulation/SimulationClock';
+import { crownRole, type CalibreBehaviour, type CrownRole } from './behaviour';
 
 export const TAU = Math.PI * 2;
 export const DAY = 86400;
@@ -18,16 +19,19 @@ const sample = (): EscapementSample => ({ phase: 'lockEntry', balance: 0, fork: 
 
 /**
  * What every engine of this kind does in the same way: running from the escapement, following the clock of the
- * device, queued crown turns, hacking at position 2, winding. Trains, levers and calendars belong to each calibre.
+ * device, queued crown turns, winding, setting. What the crown does and what stops the balance are declared by the
+ * behaviour of the calibre; its trains, levers and calendars belong to its own engine.
  */
 export abstract class WatchEngine {
   abstract readonly graph: GearGraph;
   abstract readonly escapement: EscapementStateMachine;
   abstract readonly energy: EnergyModel;
-  abstract readonly calendar: CalendarModel;
+  /** Turns of the ratchet wheel for one turn of the crown. */
+  abstract readonly ratchetPerCrown: number;
   abstract readonly state: MovementState;
+  readonly calendar?: CalendarModel;
+  readonly rotor?: RotorModel;
   readonly clock = new SimulationClock();
-  readonly rotor = new RotorModel();
 
   /** Escapement time, in vibrations of nominal length: advances only while the balance oscillates. */
   time = 0;
@@ -44,6 +48,7 @@ export abstract class WatchEngine {
   protected stepTarget: number | null = null;
   protected position: CrownPosition = 0;
   protected slipTimer = 0;
+  private stopTimer = 0;
   /** True when the previous frame already followed the clock of the device. */
   private following = false;
   /** True when the previous frame was given the time of the device, even if the watch could not follow it. */
@@ -55,12 +60,24 @@ export abstract class WatchEngine {
   private readonly now = sample();
   private readonly visual = sample();
 
-  /** Applies a crown rotation immediately; negative = clockwise seen from outside. */
-  abstract applyCrown(d: number): void;
+  constructor(readonly behaviour: CalibreBehaviour) {}
+
+  /** The crown turned clockwise (d < 0) while it is geared to the ratchet wheel. */
+  protected abstract windByCrown(d: number): void;
+  /** The crown turned while it is geared to the hands. */
+  protected abstract setByCrown(d: number): void;
+  /** The crown turned while it is geared to the correctors. */
+  protected correctByCrown(_d: number): void {
+    /* No calendar. */
+  }
   /** Applies a rotor rotation, + = anticlockwise from the dial. */
-  abstract moveRotor(delta: number): void;
+  moveRotor(_delta: number): void {
+    /* No rotor. */
+  }
   /** Sets the calendar when the hands are set to the civil time (`wall`) or to a given time. */
-  protected abstract setCalendar(handTime: number, wall?: WallTime): void;
+  protected setCalendar(_handTime: number, _wall?: WallTime): void {
+    /* No calendar. */
+  }
   /** Moves the levers of the keyless works towards the current crown position by the fraction k. */
   protected abstract easeLevers(k: number): void;
   protected abstract write(): void;
@@ -70,6 +87,20 @@ export abstract class WatchEngine {
   }
   get pendingCrown(): number {
     return this.crownQueue;
+  }
+  get crownStopped(): boolean {
+    return this.stopTimer > 0;
+  }
+  protected get role(): CrownRole | undefined {
+    return crownRole(this.behaviour, this.position);
+  }
+  /** The stop lever touches the balance. */
+  private get hacked(): boolean {
+    return this.behaviour.stopsBalance && this.role === 'set';
+  }
+  quickSetForbidden(): boolean {
+    const { noCorrection } = this.behaviour;
+    return noCorrection !== null && CalendarModel.forbidden(this.state.handTime, noCorrection.from, noCorrection.to);
   }
   /** Seconds run by the train since the start. */
   protected trainSeconds(): number {
@@ -86,7 +117,8 @@ export abstract class WatchEngine {
   setCrown(p: CrownPosition): void {
     if (p === this.position) return;
     this.following = false;
-    if (this.position === 2) this.alignMinutes();
+    // Where nothing stops the seconds hand, the minute hand stays where it was left.
+    if (this.hacked) this.alignMinutes();
     this.position = p;
     this.crownQueue = 0;
     this.stepTarget = null;
@@ -96,7 +128,31 @@ export abstract class WatchEngine {
     this.crownQueue += radians;
   }
 
+  /** Applies a crown rotation immediately; negative = clockwise seen from outside. */
+  applyCrown(d: number): void {
+    const { role } = this;
+    const turn = role === 'wind' && this.behaviour.mainspring === 'hooked' ? this.heldBySpring(d) : d;
+    this.crownAngle += turn;
+    this.slidingAngle += turn;
+    // Breguet teeth: only clockwise rotation is transmitted.
+    if (role === 'wind') {
+      if (turn < 0) this.windByCrown(turn);
+    } else if (role === 'correct') this.correctByCrown(turn);
+    else this.setByCrown(turn);
+    this.write();
+  }
+
+  /** A hooked spring that is fully wound does not let the crown go further. */
+  private heldBySpring(d: number): number {
+    const room = ((this.energy.fullTurns - this.energy.turns) * TAU) / this.ratchetPerCrown;
+    if (-d <= room) return d;
+    this.crownQueue = 0;
+    this.stopTimer = 0.6;
+    return -room;
+  }
+
   turnRotor(delta: number): void {
+    if (!this.rotor) return;
     this.rotor.angle += delta;
     this.moveRotor(delta);
     this.write();
@@ -104,7 +160,7 @@ export abstract class WatchEngine {
 
   /** Refused, and nothing changes, while the balance is held by the stop lever or the spring is down. */
   stepPhase(): boolean {
-    if (this.position === 2 || this.energy.energy <= 0) return false;
+    if (this.hacked || this.energy.energy <= 0) return false;
     this.clock.running = false;
     this.stepTarget = this.escapement.nextPhaseTime(this.stepTarget ?? this.time, this.amplitude());
     return true;
@@ -136,7 +192,7 @@ export abstract class WatchEngine {
   update(realSeconds: number, wall?: WallTime): void {
     const real = Math.min(Math.max(realSeconds, 0), this.clock.maxFrame);
     // A pause also holds the rotor, except while it is turned by hand.
-    if (this.clock.running || this.rotor.mode === 'manual') this.moveRotor(this.rotor.step(real));
+    if (this.rotor && (this.clock.running || this.rotor.mode === 'manual')) this.moveRotor(this.rotor.step(real));
     if (this.crownQueue !== 0) {
       const max = 9 * real;
       const d = Math.max(-max, Math.min(max, this.crownQueue));
@@ -144,7 +200,7 @@ export abstract class WatchEngine {
       this.applyCrown(d);
     }
     const levers = this.leverTime(real);
-    const follows = wall !== undefined && this.stepTarget === null && this.clock.running && this.clock.speed === 1 && this.position !== 2 && this.energy.energy > 0;
+    const follows = wall !== undefined && this.stepTarget === null && this.clock.running && this.clock.speed === 1 && this.role !== 'set' && this.energy.energy > 0;
     let simulated = 0;
     if (this.stepTarget !== null) {
       simulated = Math.min(this.stepTarget - this.time, real * 0.018) / this.rateFactor;
@@ -166,7 +222,7 @@ export abstract class WatchEngine {
       } else simulated = gap;
     } else {
       // A watch whose spring is down can still be set, once, when it is asked for; it stays stopped.
-      if (wall && !this.linked && this.energy.energy <= 0 && this.position !== 2) this.setWallTime(wall);
+      if (wall && !this.linked && this.energy.energy <= 0 && this.role !== 'set') this.setWallTime(wall);
       simulated = this.clock.tick(real);
     }
     if (!Number.isNaN(simulated)) this.advance(simulated, levers);
@@ -177,6 +233,7 @@ export abstract class WatchEngine {
     if (this.clock.running) this.visualTime += real;
     this.ease(1 - Math.exp(-real * 9));
     this.slipTimer = Math.max(0, this.slipTimer - real);
+    this.stopTimer = Math.max(0, this.stopTimer - real);
     this.write();
   }
 
@@ -187,7 +244,7 @@ export abstract class WatchEngine {
   advance(simulated: number, leverTime = 0, extra = 0): void {
     const wanted = (Math.max(0, simulated) + extra) * this.rateFactor;
     let ran = 0;
-    if (wanted > 0 && this.position !== 2) {
+    if (wanted > 0 && !this.hacked) {
       ran = this.energy.consume(wanted);
       if (extra === 0) this.time += ran;
       if (this.energy.energy <= 0) {
@@ -225,9 +282,12 @@ export abstract class WatchEngine {
     this.following = false;
     this.linked = false;
     this.position = 0;
-    this.rotor.mode = 'off';
-    this.rotor.angle = -Math.PI / 2;
-    this.rotor.velocity = 0;
+    this.stopTimer = 0;
+    if (this.rotor) {
+      this.rotor.mode = 'off';
+      this.rotor.angle = -Math.PI / 2;
+      this.rotor.velocity = 0;
+    }
     this.energy.energy = 0.8;
     this.energy.slipTurns = 0;
     this.clock.running = true;
@@ -250,8 +310,8 @@ export abstract class WatchEngine {
   protected writeEscapement(): number {
     const s = this.state;
     const now = this.escapement.sample(this.time, this.amplitude(), this.now);
-    s.running = this.energy.energy > 0 && this.position !== 2 && (this.clock.running || this.stepTarget !== null);
-    s.hacked = this.position === 2;
+    s.running = this.energy.energy > 0 && !this.hacked && (this.clock.running || this.stepTarget !== null);
+    s.hacked = this.hacked;
     s.aliased = s.running && this.clock.speed > VISUAL_LIMIT;
     const shown = s.aliased ? this.escapement.sample(this.visualTime, this.amplitude(), this.visual) : now;
     s.phase = now.phase;
@@ -263,9 +323,9 @@ export abstract class WatchEngine {
     return now.wheel;
   }
 
-  /** Whether the calendar shows the day of the device. */
+  /** Whether the calendar, if there is one, shows the day of the device. */
   protected sameDay(wall: WallTime): boolean {
-    return this.calendar.date === wall.date;
+    return !this.calendar || this.calendar.date === wall.date;
   }
 
   /** Seconds by which the hands are behind the time of the device, -12 h..12 h: they do not show the day. */

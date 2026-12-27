@@ -27,7 +27,7 @@ describe.each(CALIBRES.map((c) => [c.meta.id, c] as const))('transport of %s', (
   const cases = ([0, 1, 2] as CrownPosition[]).flatMap((crown) => [true, false].flatMap((wound) => [true, false].map((playing) => ({ crown, wound, playing }))));
   it.each(cases)('step with crown at $crown, spring wound: $wound, playing: $playing', async ({ crown, wound, playing }) => {
     const { store, engine } = await open();
-    engine.rotor.mode = 'off';
+    engine.rotor!.mode = 'off';
     play(store, engine, playing);
     engine.setCrown(crown);
     if (!wound) engine.energy.energy = 0;

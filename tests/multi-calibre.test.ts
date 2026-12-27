@@ -148,7 +148,7 @@ describe('directions of the crown', () => {
       e.energy.energy = 0.3;
       e.setCrown(position);
       for (let i = 0; i < 120; i++) e.update(1 / 60);
-      const read = (): number => [e.energy.turns, e.calendar.date, e.state.handTime][position];
+      const read = (): number => [e.energy.turns, e.calendar!.date, e.state.handTime][position];
       const before = read();
       e.turnCrown((clockwise ? -4 : 4) * 2 * Math.PI);
       for (let i = 0; i < 600; i++) e.update(1 / 60);
@@ -175,12 +175,12 @@ describe('directions of the crown', () => {
         e.energy.energy = 0.3;
         e.setCrown(position);
         for (let i = 0; i < 120; i++) e.update(1 / 60);
-        const before = { turns: e.energy.turns, date: e.calendar.date, weekday: e.weekday };
+        const before = { turns: e.energy.turns, date: e.calendar!.date, weekday: e.weekday };
         // As App.turnCrown: clockwise from outside is negative for the engine.
         e.turnCrown(-turns * 2 * Math.PI);
         for (let i = 0; i < 600; i++) e.update(1 / 60);
         expect(e.pendingCrown, 'crown turn completed').toBeCloseTo(0, 9);
-        const acted = e.energy.turns - before.turns > 0.01 || e.calendar.date !== before.date || e.weekday !== before.weekday;
+        const acted = e.energy.turns - before.turns > 0.01 || e.calendar!.date !== before.date || e.weekday !== before.weekday;
         const where = `position ${position}, ${turns > 0 ? 'clockwise' : 'anticlockwise'}`;
         expect(crownTurnsFreely(def.capabilities, position, turns), where).toBe(!acted);
       }

@@ -302,10 +302,10 @@ export function frames(): void {
       until(30);
       e.turnCrown(-9);
       until(60);
-      e.rotor.mode = 'inertial';
-      e.rotor.gravityDirection = 1;
+      e.rotor!.mode = 'inertial';
+      e.rotor!.gravityDirection = 1;
       until(90);
-      return { hand: e.state.handTime, escape: e.state.angles.escape, date: e.calendar.date, turns: e.energy.turns, beats: e.state.beat };
+      return { hand: e.state.handTime, escape: e.state.angles.escape, date: e.calendar!.date, turns: e.energy.turns, beats: e.state.beat };
     };
     const all = rates.map(([, dt]) => play(dt));
     const spread = (k: 'hand' | 'escape' | 'date' | 'turns' | 'beats'): number => Math.max(...all.map((v) => v[k])) - Math.min(...all.map((v) => v[k]));

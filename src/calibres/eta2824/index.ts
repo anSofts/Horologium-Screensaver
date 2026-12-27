@@ -1,6 +1,8 @@
 import type { CalibreDefinition } from '../types';
+import { correctionInterval } from '../common/behaviour';
+import { BEHAVIOUR } from './data/behaviour';
 import { components } from './data/components';
-import { CASEBACK, DIAL_SEAT, ESCAPEMENT, FLANGE_RADIUS, NO_QUICK_SET } from './data/layout';
+import { CASEBACK, DIAL_SEAT, ESCAPEMENT, FLANGE_RADIUS } from './data/layout';
 import { LESSONS } from './data/lessons';
 import { DRIVES, ENERGY_FLOW, MODES } from './data/modes';
 import { SOURCES } from './data/sources';
@@ -9,11 +11,10 @@ import { eta2824Meta } from './meta';
 import { Eta2824Movement } from './movement/Eta2824Movement';
 import { Eta2824Engine } from './simulation/Eta2824Engine';
 
-const clock = (h: number): string => `${String(h).padStart(2, '0')}:00`;
-
 /** ETA 2824-2: automatic movement with centre seconds and semi-instantaneous date, wound in both directions. */
 export const eta2824: CalibreDefinition = {
   meta: eta2824Meta,
+  behaviour: BEHAVIOUR,
   capabilities: { chronograph: false, dayDisplay: false, automaticWinding: 'both', quickCorrection: 'clockwise', assembly: false },
   components,
   sources: SOURCES,
@@ -26,7 +27,7 @@ export const eta2824: CalibreDefinition = {
   drives: DRIVES,
   defaultAmplitudeDeg: ESCAPEMENT.defaultAmplitudeDeg,
   views: VIEWS,
-  quickSet: { from: clock(NO_QUICK_SET.from), to: clock(NO_QUICK_SET.to) },
+  quickSet: correctionInterval(BEHAVIOUR),
   gearNames: GEAR_NAMES,
   texts: TEXTS,
   createEngine: () => new Eta2824Engine(),
