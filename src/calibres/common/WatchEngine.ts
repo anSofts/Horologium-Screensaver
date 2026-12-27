@@ -46,6 +46,10 @@ export abstract class WatchEngine {
   protected slipTimer = 0;
   /** True when the previous frame already followed the clock of the device. */
   private following = false;
+  /** True when the previous frame was given the time of the device, even if the watch could not follow it. */
+  private linked = false;
+  /** Moment of the previous frame, when the clock of the device gives it. */
+  private instant: number | undefined;
   /** Speed of the balance over its nominal speed: the train, the hands and the reserve all follow it. */
   protected rateFactor = 1;
   private readonly now = sample();
@@ -124,6 +128,8 @@ export abstract class WatchEngine {
     this.time += mod(wall.seconds - mod(this.time, 60), 60);
     this.settingOffset = Math.round((wall.seconds - this.time) / 60) * 60 - this.startTime;
     this.setCalendar(wall.seconds, wall);
+    // Hands that are right at this moment have nothing to catch up from before it.
+    this.instant = wall.instant;
     this.write();
   }
 
@@ -143,24 +149,30 @@ export abstract class WatchEngine {
     if (this.stepTarget !== null) {
       simulated = Math.min(this.stepTarget - this.time, real * 0.018) / this.rateFactor;
     } else if (follows && wall) {
-      const lag = wall.seconds - (this.startTime + this.settingOffset + this.time);
-      const gap = lag - Math.round(lag / DAY) * DAY;
-      if (this.following && gap > MAX_LAG) {
-        // The page was suspended: a real watch would have kept running meanwhile.
-        this.advance(gap, levers);
-        if (this.calendar.date !== wall.date) this.setWallTime(wall);
+      const gap = this.behind(wall);
+      // Times of the day alone cannot tell 2 hours from 26, nor a suspended page from a change to summer time.
+      const passed = wall.instant !== undefined && this.instant !== undefined ? wall.instant - this.instant : gap;
+      if (this.following && passed > MAX_LAG) {
+        // The page was suspended: a real watch would have kept running meanwhile, as long as its reserve lasted.
+        this.advance(passed, levers);
+        if (this.energy.energy > 0 && (!this.sameDay(wall) || Math.abs(this.behind(wall)) > MAX_LAG)) this.setWallTime(wall);
         simulated = NaN;
-      } else if (Math.abs(this.alignment) > 0 || gap < -0.05 || gap > MAX_LAG) {
+      } else if (Math.abs(this.alignment) > 0 || gap < -0.05 || gap > MAX_LAG || (!this.following && !this.sameDay(wall))) {
+        // Hands that are right do not say that the day is: it is compared each time the following begins.
         this.setWallTime(wall);
         // The hands were set, but the movement kept running during this frame.
         this.advance(0, levers, real);
         simulated = NaN;
       } else simulated = gap;
     } else {
+      // A watch whose spring is down can still be set, once, when it is asked for; it stays stopped.
+      if (wall && !this.linked && this.energy.energy <= 0 && this.position !== 2) this.setWallTime(wall);
       simulated = this.clock.tick(real);
     }
     if (!Number.isNaN(simulated)) this.advance(simulated, levers);
     this.following = follows;
+    this.linked = wall !== undefined;
+    this.instant = wall?.instant;
     if (this.stepTarget !== null && this.stepTarget - this.time < 1e-9) this.stepTarget = null;
     if (this.clock.running) this.visualTime += real;
     this.ease(1 - Math.exp(-real * 9));
@@ -211,6 +223,7 @@ export abstract class WatchEngine {
     this.visualTime = 0;
     this.stepTarget = null;
     this.following = false;
+    this.linked = false;
     this.position = 0;
     this.rotor.mode = 'off';
     this.rotor.angle = -Math.PI / 2;
@@ -248,6 +261,17 @@ export abstract class WatchEngine {
     s.angles.balance = s.balance;
     s.angles.fork = s.fork;
     return now.wheel;
+  }
+
+  /** Whether the calendar shows the day of the device. */
+  protected sameDay(wall: WallTime): boolean {
+    return this.calendar.date === wall.date;
+  }
+
+  /** Seconds by which the hands are behind the time of the device, -12 h..12 h: they do not show the day. */
+  private behind(wall: WallTime): number {
+    const lag = wall.seconds - (this.startTime + this.settingOffset + this.time);
+    return lag - Math.round(lag / DAY) * DAY;
   }
 
   /** Pushing the crown in: the minute hand settles on the minute the seconds hand is showing. */
