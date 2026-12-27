@@ -51,8 +51,8 @@ function read(e: CalibreEngine): Values {
   flatten('', e.state, out);
   flatten('engine', {
     clockRunning: e.clock.running, stepping: e.stepping, pendingCrown: e.pendingCrown, amplitude: e.amplitude(), quickSetForbidden: e.quickSetForbidden(),
-    turns: e.energy.turns, fullTurns: e.energy.fullTurns, remainingHours: e.energy.remainingHours, date: e.calendar!.date,
-    rotorMode: e.rotor!.mode, rotorVelocity: e.rotor!.velocity,
+    turns: e.energy.turns, fullTurns: e.energy.fullTurns, remainingHours: e.energy.remainingHours, ...(e.calendar && { date: e.calendar.date }),
+    ...(e.rotor && { rotorMode: e.rotor.mode, rotorVelocity: e.rotor.velocity }),
   }, out);
   if (e.weekday !== undefined) flatten('engine.weekday', e.weekday, out);
   if (e.chronograph) flatten('engine.chronograph', { ...e.chronograph.readout, moving: e.chronograph.moving }, out);
@@ -190,7 +190,7 @@ export async function record(id: CalibreId): Promise<Fingerprint> {
 
   mark('start', true, true);
   for (const scenario of SCENARIOS) {
-    if (scenario.applies && !scenario.applies(engine)) continue;
+    if ((scenario.applies && !scenario.applies(engine)) || (scenario.needsRotor && !engine.rotor)) continue;
     const rates = scenario.applies !== undefined;
     engine.reset();
     engine.clock.speed = 1;

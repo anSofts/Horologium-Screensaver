@@ -6,7 +6,7 @@ import type { MovementPart } from '../../src/movement/MovementPart';
  * Volumes shared by two parts are interferences; rotating parts are swept over a full turn.
  */
 export const CELL = 0.08;
-const HALF = 250;
+const HALF = 300;
 const SIZE = HALF * 2;
 type Spans = number[];
 

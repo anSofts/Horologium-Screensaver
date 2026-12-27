@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { crownRole } from '../src/calibres/common/behaviour';
 import { CALIBRES } from '../src/calibres/registry';
 import type { CalibreEngine } from '../src/calibres/types';
 import type { CrownPosition } from '../src/simulation/MovementState';
@@ -27,7 +28,7 @@ describe.each(CALIBRES.map((c) => [c.meta.id, c] as const))('transport of %s', (
   const cases = ([0, 1, 2] as CrownPosition[]).flatMap((crown) => [true, false].flatMap((wound) => [true, false].map((playing) => ({ crown, wound, playing }))));
   it.each(cases)('step with crown at $crown, spring wound: $wound, playing: $playing', async ({ crown, wound, playing }) => {
     const { store, engine } = await open();
-    engine.rotor!.mode = 'off';
+    if (engine.rotor) engine.rotor.mode = 'off';
     play(store, engine, playing);
     engine.setCrown(crown);
     if (!wound) engine.energy.energy = 0;
@@ -35,7 +36,8 @@ describe.each(CALIBRES.map((c) => [c.meta.id, c] as const))('transport of %s', (
     const { beat, phase } = engine.state;
 
     const refused = stepOnce(store, engine);
-    const possible = crown !== 2 && wound;
+    const held = engine.behaviour.stopsBalance && crownRole(engine.behaviour, crown) === 'set';
+    const possible = !held && wound;
     expect(refused).toBe(possible ? null : wound ? 'hacked' : 'reserveEmpty');
     expect(engine.stepping).toBe(possible);
     // An accepted step pauses; a refused one leaves everything as it was.
@@ -85,7 +87,7 @@ describe.each(CALIBRES.map((c) => [c.meta.id, c] as const))('transport of %s', (
   it('a crown pulled during a step leaves the watch paused', async () => {
     const { store, engine } = await open();
     stepOnce(store, engine);
-    engine.setCrown(2);
+    engine.setCrown((engine.behaviour.crown.length - 1) as CrownPosition);
     run(engine, 0.2);
     engine.setCrown(0);
     run(engine, 1);
