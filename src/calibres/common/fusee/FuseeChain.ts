@@ -8,6 +8,8 @@ export interface FuseeSpec {
   readonly turns: number;
   /** Radius of the chain on the drum. */
   readonly drumRadius: number;
+  /** Whether the chain passes between the two bodies, which then turn opposite ways. */
+  readonly crossed: boolean;
   /** Direction in which the groove climbs from the foot: 1 = anticlockwise. */
   readonly hand: 1 | -1;
   /** Height of the chain in the groove at the foot and at the top. */
@@ -30,6 +32,8 @@ export class FuseeChain {
   /** Whole length between the two hooks. */
   readonly length: number;
   private readonly step: number;
+  /** Direction in which the chain runs round the drum, going away from the fusee. */
+  private readonly drumHand: 1 | -1;
   /** Chain length in the groove from the foot to each given radius. */
   private readonly cumulative: number[] = [0];
 
@@ -37,6 +41,7 @@ export class FuseeChain {
     const { radii, turns } = spec;
     if (radii.length < 2 || radii.some((r, i) => i > 0 && r > radii[i - 1])) throw new Error('A fusee narrows from its foot to its top');
     this.step = turns / (radii.length - 1);
+    this.drumHand = spec.crossed ? (spec.hand === 1 ? -1 : 1) : spec.hand;
     for (let i = 1; i < radii.length; i++) this.cumulative.push(this.cumulative[i - 1] + (Math.PI * this.step * (radii[i - 1] + radii[i])));
     this.length = this.inGroove(turns) + this.strand(turns).length + spec.spareTurns * TAU * spec.drumRadius;
   }
@@ -64,13 +69,14 @@ export class FuseeChain {
     return (i + k / (a + Math.sqrt(Math.max(0, a * a + (b - a) * k)))) * this.step;
   }
 
-  /** Free chain between the two bodies with `t` turns on the cone: common tangent on the side where both turn alike. */
-  strand(t: number): { angle: number; length: number } {
-    const { fusee, drum, drumRadius, hand } = this.spec;
+  /** Free chain between the two bodies with `t` turns on the cone: common tangent, outer or crossed. `angle` is where it leaves the cone, `onDrum` where it meets the drum. */
+  strand(t: number): { angle: number; onDrum: number; length: number } {
+    const { fusee, drum, drumRadius, hand, crossed } = this.spec;
     const [dx, dy] = [drum[0] - fusee[0], drum[1] - fusee[1]];
     const distance = Math.hypot(dx, dy);
-    const r = this.radius(t);
-    return { angle: Math.atan2(dy, dx) - hand * Math.acos((r - drumRadius) / distance), length: Math.sqrt(distance ** 2 - (r - drumRadius) ** 2) };
+    const reach = this.radius(t) + (crossed ? drumRadius : -drumRadius);
+    const angle = Math.atan2(dy, dx) - hand * Math.acos(reach / distance);
+    return { angle, onDrum: crossed ? angle + Math.PI : angle, length: Math.sqrt(distance ** 2 - reach ** 2) };
   }
 
   /** Angle of the cone, from the one at which its hook would leave the tangent point, with `t` turns of chain on it. */
@@ -85,8 +91,8 @@ export class FuseeChain {
   }
   /** Angle of the drum, on which the other hook stands. */
   drumAngle(t: number): number {
-    const { angle, length } = this.strand(t);
-    return angle + (this.spec.hand * (this.length - this.inGroove(t) - length)) / this.spec.drumRadius;
+    const { onDrum, length } = this.strand(t);
+    return onDrum + (this.drumHand * (this.length - this.inGroove(t) - length)) / this.spec.drumRadius;
   }
   /** Lever arm of the chain on the cone over that on the drum: it falls as the springs grow stronger. */
   leverage(t: number): number {
@@ -100,8 +106,8 @@ export class FuseeChain {
   place(s: number, t: number, out: [x: number, y: number, z: number, heading: number]): void {
     const { fusee, drum, drumRadius, hand, turns, grooveZ, drumZ } = this.spec;
     const held = this.inGroove(t);
-    const { angle, length } = this.strand(t);
-    const onDrum = (v: number): number => drumZ[0] + ((drumZ[1] - drumZ[0]) * v) / (this.length - this.strand(0).length);
+    const { angle, onDrum: meets, length } = this.strand(t);
+    const height = (v: number): number => drumZ[0] + ((drumZ[1] - drumZ[0]) * v) / (this.length - this.strand(0).length);
     const inCone = (u: number): number => grooveZ[0] + ((grooveZ[1] - grooveZ[0]) * u) / turns;
     if (s <= held) {
       const u = this.turnsFor(s);
@@ -113,17 +119,18 @@ export class FuseeChain {
       out[3] = a + (hand * Math.PI) / 2;
     } else if (s <= held + length) {
       const k = (s - held) / length;
-      const [c, n, r] = [Math.cos(angle), Math.sin(angle), this.radius(t)];
-      out[0] = fusee[0] + r * c + (drum[0] - fusee[0] + (drumRadius - r) * c) * k;
-      out[1] = fusee[1] + r * n + (drum[1] - fusee[1] + (drumRadius - r) * n) * k;
-      out[2] = inCone(t) + (onDrum(this.length - held - length) - inCone(t)) * k;
+      const r = this.radius(t);
+      const [x0, y0] = [fusee[0] + r * Math.cos(angle), fusee[1] + r * Math.sin(angle)];
+      out[0] = x0 + (drum[0] + drumRadius * Math.cos(meets) - x0) * k;
+      out[1] = y0 + (drum[1] + drumRadius * Math.sin(meets) - y0) * k;
+      out[2] = inCone(t) + (height(this.length - held - length) - inCone(t)) * k;
       out[3] = angle + (hand * Math.PI) / 2;
     } else {
-      const a = angle + (hand * (s - held - length)) / drumRadius;
+      const a = meets + (this.drumHand * (s - held - length)) / drumRadius;
       out[0] = drum[0] + drumRadius * Math.cos(a);
       out[1] = drum[1] + drumRadius * Math.sin(a);
-      out[2] = onDrum(this.length - s);
-      out[3] = a + (hand * Math.PI) / 2;
+      out[2] = height(this.length - s);
+      out[3] = a + (this.drumHand * Math.PI) / 2;
     }
   }
 }

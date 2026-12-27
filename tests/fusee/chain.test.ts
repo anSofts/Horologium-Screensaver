@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { FuseeChain, type FuseeSpec } from '../../src/calibres/common/fusee/FuseeChain';
 
 /** Synthetic values: they belong to no calibre. */
-const SPEC: FuseeSpec = { fusee: [8, -6], drum: [-9, 5], radii: [6, 5.2, 4.6, 4.1, 3.7, 3.4, 3.2], turns: 6, drumRadius: 5.5, hand: 1, grooveZ: [1, 5], drumZ: [5, 1], spareTurns: 0.4 };
-const SPECS = [['anticlockwise', SPEC], ['clockwise', { ...SPEC, hand: -1 }]] as const;
+const SPEC: FuseeSpec = { fusee: [8, -6], drum: [-9, 5], radii: [6, 5.2, 4.6, 4.1, 3.7, 3.4, 3.2], turns: 6, drumRadius: 5.5, crossed: false, hand: 1, grooveZ: [1, 5], drumZ: [5, 1], spareTurns: 0.4 };
+const SPECS = [['open chain, anticlockwise', SPEC], ['open chain, clockwise', { ...SPEC, hand: -1 }], ['crossed chain, anticlockwise', { ...SPEC, crossed: true }], ['crossed chain, clockwise', { ...SPEC, crossed: true, hand: -1 }]] as const;
 const TAU = Math.PI * 2;
 const at = (c: FuseeChain, s: number, t: number): [number, number, number, number] => {
   const p: [number, number, number, number] = [0, 0, 0, 0];
@@ -11,7 +11,7 @@ const at = (c: FuseeChain, s: number, t: number): [number, number, number, numbe
   return p;
 };
 
-describe.each(SPECS)('chain on a fusee with an %s groove', (_, spec) => {
+describe.each(SPECS)('fusee with %s groove', (_, spec) => {
   const c = new FuseeChain(spec);
   /** Length measured on the points, not asked of the model. */
   const measured = (t: number, from = 0, to = c.length): number => {
@@ -53,9 +53,9 @@ describe.each(SPECS)('chain on a fusee with an %s groove', (_, spec) => {
       };
       check(c.inGroove(t) * 0.6, spec.fusee, cone);
       check(c.length - 1, spec.drum, drum);
-      // Both turn the same way while winding, and the cone against its own groove.
+      // While winding the cone turns against its own groove, and the drum with it, or the other way with a crossed chain.
       expect(Math.sign(cone)).toBe(-spec.hand);
-      expect(Math.sign(drum)).toBe(-spec.hand);
+      expect(Math.sign(drum)).toBe(spec.crossed ? spec.hand : -spec.hand);
     }
   });
   it('finds the turns again from the angle of the cone', () => {
