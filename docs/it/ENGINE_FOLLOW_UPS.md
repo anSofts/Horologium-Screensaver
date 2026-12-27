@@ -15,9 +15,17 @@ Il refactoring aveva mantenuto apposta due casi in cui l'NH35A non si comportava
 
 `tests/shared-behaviour.test.ts` controlla entrambe su ogni calibro. Il riferimento salvato dell'NH35A è cambiato in quattro scenari: pausa con rotore, ora civile, ora civile interrotta, pagina sospesa. In altri due sono cambiati solo i residui del primo (vedi sotto). I riferimenti dei calibri ETA non sono cambiati.
 
-## Aperti, su tutti i calibri
+## Chiusa: pagina sospesa per più di 12 ore
 
-**Pagina sospesa per più di 12 ore.** Il motore confronta le ore del giorno, non le date. Le lancette sono giuste, la riserva no: 14 ore non consumano nulla, 26 ore contano come 2. Dopo un multiplo quasi esatto di 24 ore anche la data resta indietro, fino al successivo allineamento delle lancette. Per correggerlo serve la data completa dall'orologio del dispositivo.
+Il motore confrontava le ore del giorno, non gli istanti: 14 ore non consumavano riserva, 26 ore contavano come 2 e dopo un multiplo quasi esatto di 24 ore la data restava indietro. Ora l'orologio del dispositivo fornisce anche l'istante (`instant` in `WallTime`), e il motore marcia per il tempo davvero trascorso. `tests/suspension.test.ts` controlla ogni calibro.
+
+- Se la sospensione dura più della riserva, l'orologio si ritrova fermo all'ora in cui la molla si è scaricata. Una volta caricato, riprende l'ora del dispositivo.
+- Il passaggio all'ora legale o a un altro fuso sposta le lancette senza consumare la riserva.
+- Un cronografo lasciato in marcia misura tutta la sospensione, finché dura la riserva.
+
+Un programma che non fornisce l'istante, come lo screensaver, ha il comportamento precedente.
+
+## Aperti, su tutti i calibri
 
 **Residui dopo un azzeramento.** `reset()` non azzera il punto a cui è arrivata la dimostrazione del rotore né, sull'NH35A, l'alzata della ruota scorrevole, che torna da sola in meno di un secondo. Ora, riserva e ingranaggi non ne risentono.
 

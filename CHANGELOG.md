@@ -4,6 +4,13 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- After a page suspended for more than 12 hours the power reserve, and in rare cases the date, were wrong. The watch now runs for the time that has really passed; if the reserve ends first, it is found stopped.
+- Summer time and a change of time zone move the hands without using the power reserve.
+
 ## [2.2.1] - 2026-12-27
 
 ### Changed

@@ -15,9 +15,17 @@ The refactoring had kept on purpose two cases in which the NH35A did not behave 
 
 `tests/shared-behaviour.test.ts` checks both on every calibre. The stored reference of the NH35A changed in four scenarios: pause with rotor, civil clock, civil clock interrupted, suspended page. In two others only leftovers of the first one changed (see below). The references of the ETA calibres did not change.
 
-## Open, on every calibre
+## Closed: page suspended for more than 12 hours
 
-**Page suspended for more than 12 hours.** The engine compares times of the day, not dates. The hands are right, but the reserve is not: 14 hours use nothing, 26 hours count as 2. After almost exactly a multiple of 24 hours the date also stays behind, until the next time the hands are set. A fix needs the full date from the clock of the device.
+The engine compared times of the day, not moments: 14 hours used no reserve, 26 hours counted as 2, and after almost exactly a multiple of 24 hours the date stayed behind. The clock of the device now also gives the moment (`instant` in `WallTime`), and the engine runs for the time that has really passed. `tests/suspension.test.ts` checks every calibre.
+
+- When the suspension lasts longer than the reserve, the watch is found stopped at the time at which the spring ran down. Once wound, it takes the time of the device again.
+- A change to summer time or to another time zone moves the hands without using the reserve.
+- A chronograph left running times the whole suspension, as long as the reserve lasts.
+
+A program that does not give the moment, such as the screensaver, gets the earlier behaviour.
+
+## Open, on every calibre
 
 **Leftovers after a reset.** `reset()` does not clear the point reached by the demonstration of the rotor and, on the NH35A, the lift of the sliding wheel, which goes back by itself in less than a second. It does not affect time, reserve or gears.
 

@@ -4,6 +4,13 @@
 
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e le versioni seguono il [versionamento semantico](https://semver.org/lang/it/).
 
+## [Non pubblicato]
+
+### Corretto
+
+- Dopo una sospensione della pagina oltre le 12 ore la riserva di carica e, in rari casi, la data erano sbagliate. Ora l'orologio marcia per il tempo davvero trascorso; se la riserva finisce prima, si ritrova fermo.
+- L'ora legale e il cambio di fuso orario spostano le lancette senza consumare la riserva di carica.
+
 ## [2.2.1] - 2026-12-27
 
 ### Modificato
