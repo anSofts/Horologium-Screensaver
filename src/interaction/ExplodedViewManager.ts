@@ -20,6 +20,8 @@ export class ExplodedViewManager {
   private readonly target = new Map<string, number>();
   private readonly lines: THREE.LineSegments;
   private readonly linePositions: Float32Array;
+  private readonly at = new THREE.Vector3();
+  private readonly riders: boolean;
   /** Figure number of the main plate, which stays where it is. */
   private readonly anchor: number;
   private value = 0;
@@ -31,6 +33,7 @@ export class ExplodedViewManager {
     this.anchor = movement.parts.get('mainPlate')?.def.order ?? Infinity;
     this.computeOffsets();
     for (const p of movement.all) this.reset(p.id);
+    this.riders = movement.all.some((p) => p.rides);
     this.linePositions = new Float32Array(movement.all.length * 6);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(this.linePositions, 3).setUsage(THREE.DynamicDrawUsage));
@@ -127,13 +130,21 @@ export class ExplodedViewManager {
     return moving;
   }
 
+  /** Lines of parts that go round with a carrier have to follow them at every frame. */
+  follow(): void {
+    if (this.lines.visible && this.riders) this.updateLines();
+  }
+
   /** Shows the alignment lines only for displaced, visible parts. */
   updateLines(): void {
     let n = 0;
     const a = this.linePositions;
     for (const p of this.movement.all) {
       if (!this.isDisplaced(p.id) || !p.root.visible) continue;
-      a.set([p.home.x, p.home.y, p.home.z, p.root.position.x, p.root.position.y, p.root.position.z], n * 6);
+      // A part that a carrier takes round is drawn from where its home is now.
+      const { x, y, z } = p.place(this.at);
+      const { home, root } = p;
+      a.set([x + home.x - root.position.x, y + home.y - root.position.y, z + home.z - root.position.z, x, y, z], n * 6);
       n++;
     }
     this.lines.visible = n > 0;

@@ -110,6 +110,11 @@ export class MovementPart {
     return this;
   }
 
+  /** True for a part that a carrier takes round. */
+  get rides(): boolean {
+    return this.carrier !== null;
+  }
+
   /** Where the home of the part stands now, exploded offset and carrier included. */
   place(out: THREE.Vector3): THREE.Vector3 {
     out.copy(this.root.position);
