@@ -7,6 +7,7 @@ import { ExplodedViewManager } from '../src/interaction/ExplodedViewManager';
 import { VisibilityManager } from '../src/interaction/VisibilityManager';
 import { DEFAULT_PRESENTATION, initialState, presentEngine, resolveView, rotorAfterMode, viewOfMode } from '../src/state/presentation';
 import { stubLibrary } from './helpers/stubLibrary';
+import { HEAVY } from './helpers/limits';
 
 /** As little of a canvas as the orbit controls ask for. */
 function canvas(): HTMLElement {
@@ -40,7 +41,7 @@ describe.each(CALIBRES.map((c) => [c.meta.id, c] as const))('default presentatio
     exploded.set(s.explode);
     exploded.update(1);
     for (const p of movement.all) expect(p.root.position.distanceTo(p.home), p.id).toBeLessThan(1e-9);
-  });
+  }, HEAVY);
 
   it('starts with the rotor at rest, which winds nothing', async () => {
     const def = await entry.load();
@@ -109,7 +110,7 @@ describe.each(CALIBRES.map((c) => [c.meta.id, c] as const))('default presentatio
     c.setCovered([{ left: 0, top: 0.6, right: 1, bottom: 1 }]);
     for (let i = 0; i < 60; i++) c.update(1 / 60);
     expect(towards(c).distanceTo(chosen)).toBeLessThan(1e-6);
-  });
+  }, HEAVY);
 });
 
 describe('modes and default presentation', () => {

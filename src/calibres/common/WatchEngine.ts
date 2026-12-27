@@ -102,10 +102,12 @@ export abstract class WatchEngine {
     this.write();
   }
 
-  stepPhase(): void {
-    if (this.position === 2 || this.energy.energy <= 0) return;
+  /** Refused, and nothing changes, while the balance is held by the stop lever or the spring is down. */
+  stepPhase(): boolean {
+    if (this.position === 2 || this.energy.energy <= 0) return false;
     this.clock.running = false;
     this.stepTarget = this.escapement.nextPhaseTime(this.stepTarget ?? this.time, this.amplitude());
+    return true;
   }
 
   /** Sets the hands directly, keeping the calendar. */

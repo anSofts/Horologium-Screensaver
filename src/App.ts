@@ -19,6 +19,7 @@ import { readSystemCalendar, type Speed } from './simulation/SimulationClock';
 import type { AppApi, AppState, CoveredRect, Diagnostics, GearRow, Lang, ModeName, NoticeKey, Quality, SectionSettings, Telemetry, ViewName, VisibilityState } from './state/AppApi';
 import { DEFAULT_PRESENTATION, initialState, presentEngine, rotorAfterMode, viewOfMode } from './state/presentation';
 import { Store } from './state/Store';
+import { showTransport, stepOnce } from './state/transport';
 
 const TAU = Math.PI * 2;
 const DEG = Math.PI / 180;
@@ -385,6 +386,7 @@ export class App implements AppApi {
   private monitor(): void {
     const t = this.telemetry;
     const s = this.engine.state;
+    showTransport(this.store, this.engine);
     t.handTime = s.handTime;
     t.date = this.engine.calendar.date;
     t.weekday = this.current.capabilities.dayDisplay ? this.engine.weekday ?? null : null;
@@ -622,8 +624,8 @@ export class App implements AppApi {
   }
 
   setPlaying(on: boolean): void {
-    this.store.set('playing', on);
     this.engine.clock.running = on;
+    showTransport(this.store, this.engine);
     this.dirty = true;
   }
 
@@ -645,8 +647,8 @@ export class App implements AppApi {
   }
 
   step(): void {
-    this.store.set('playing', false);
-    this.engine.stepPhase();
+    const refused = stepOnce(this.store, this.engine);
+    if (refused) this.store.notice(refused);
   }
 
   resetSimulation(): void {

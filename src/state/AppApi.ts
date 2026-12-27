@@ -210,7 +210,7 @@ export interface AppApi {
   setSpeed(s: Speed): void;
   /** Links the hands and the date to the clock of the device. Setting the time by hand or running faster unlinks them. */
   setSystemTime(on: boolean): void;
-  /** Pauses and plays one escapement phase in slow motion. */
+  /** Pauses and plays one escapement phase in slow motion. A movement that cannot run stays as it is and a notice says why. */
   step(): void;
   /** Resets the simulation (not the view). */
   resetSimulation(): void;

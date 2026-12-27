@@ -119,6 +119,68 @@ try {
     check(`SLA-${slug}`, 'address without the final slash', `/calibres/${slug}/?debug`, await here());
   }
 
+  // The transport bar shows what the engine does, also when the engine refuses a command.
+  const press = (n) => js(`document.querySelectorAll('.transport button')[${n}].click()`);
+  const [PLAY, STEP] = [0, 1];
+  const transport = () => js("new Promise((ok) => setTimeout(() => ok([__horologium.state.playing, __horologium.telemetry.running, document.querySelector('.status').dataset.status]), 700))");
+  for (const [slug, calibre] of CALIBRES) {
+    await go(`calibres/${slug}/?debug`);
+    await until(ready(calibre));
+    await js('__horologium.setCrownPosition(2)');
+    await press(STEP);
+    const pulled = await transport();
+    await js('__horologium.setCrownPosition(0)');
+    check(`TRA-${slug}`, 'step refused with the crown pulled, then crown pushed in: playing, running, status', [[true, false, 'hacked'], [true, true, 'running']], [pulled, await transport()]);
+    await js("__horologium.setRotorMode('off'); __horologium.engine.energy.energy = 0; 0");
+    await press(STEP);
+    const empty = await transport();
+    await js('__horologium.turnCrown(2)');
+    check(`TRE-${slug}`, 'step refused with the spring down, then wound', [[true, false, 'empty'], [true, true, 'running']], [empty, await transport()]);
+    await press(STEP);
+    await until('!__horologium.engine.stepping');
+    const stepped = await transport();
+    await press(PLAY);
+    check(`TRS-${slug}`, 'step accepted, then play', [[false, false, 'paused'], [true, true, 'running']], [stepped, await transport()]);
+  }
+
+  // List of the parts, with a real pointer and real keys. The page is still on the last calibre.
+  await js("window.list = document.querySelector('.panel-left .panel-scroll'); window.rows = () => [...list.querySelectorAll('.tree-cat li.tree-row .tree-main')].filter((b) => b.offsetParent); window.inside = (el) => { const [r, l] = [el.getBoundingClientRect(), list.getBoundingClientRect()]; return r.top >= l.top - 1 && r.bottom <= l.bottom + 1; }; 0");
+  const clickCut = async (edge) => {
+    const at = await js(`(() => {
+      const l = list.getBoundingClientRect();
+      const row = rows().find((b) => b.getBoundingClientRect().bottom > l.bottom + 200);
+      // Puts the edge of the list through the middle of a row.
+      const r = row.getBoundingClientRect();
+      list.scrollTop += '${edge}' === 'bottom' ? (r.top + r.bottom) / 2 - l.bottom : (r.top + r.bottom) / 2 - l.top;
+      const q = row.getBoundingClientRect();
+      window.row = row;
+      window.before = list.scrollTop;
+      return { x: q.left + 40, y: '${edge}' === 'bottom' ? l.bottom - 4 : l.top + 4 };
+    })()`);
+    for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, ...at, button: 'left', clickCount: 1 });
+    await pause(200);
+    return js("[row.getAttribute('aria-current'), list.scrollTop - before, row.tabIndex, list.querySelectorAll('.tree-main[tabindex=\"0\"]').length]");
+  };
+  check('LST-1', 'click on a row cut by the lower edge: selected, scroll, tab stop, number of tab stops', ['true', 0, 0, 1], await clickCut('bottom'));
+  await js('__horologium.select(null); list.scrollTop = 0');
+  await pause(100);
+  check('LST-2', 'the same at the upper edge', ['true', 0, 0, 1], await clickCut('top'));
+  await js("list.scrollTop = 0; window.far = __horologium.components.find((c) => c.subsystem === 'hands').id; __horologium.select(far)");
+  await pause(200);
+  check('LST-3', 'a part selected elsewhere comes into view', [true, true], await js("[list.scrollTop > 0, inside(list.querySelector('[aria-current]'))]"));
+  await js("list.scrollTop = 0; rows()[0].focus({ preventScroll: true })");
+  const key = async (k) => { for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: k, code: k, windowsVirtualKeyCode: { ArrowDown: 40, End: 35, Enter: 13 }[k], ...(k === 'Enter' && type === 'keyDown' ? { text: '\r' } : {}) }); };
+  const views = [];
+  for (let i = 0; i < 40; i++) {
+    await key('ArrowDown');
+    views.push(await js('inside(document.activeElement)'));
+  }
+  check('LST-4', '40 rows down with the arrow key: the list follows, the row is always in view', [true, true], [await js('list.scrollTop > 0'), views.every(Boolean)]);
+  await js('window.before = list.scrollTop');
+  await key('Enter');
+  await pause(200);
+  check('LST-5', 'Enter selects that row, which keeps focus and tab stop', ['true', 0, true], await js("[document.activeElement.getAttribute('aria-current'), document.activeElement.tabIndex, inside(document.activeElement)]"));
+
   await go('');
   await until(LANDING);
   await js("document.querySelector('.choice button[lang=it]').click()");
@@ -141,17 +203,51 @@ try {
   check('SWI-1', 'the selector changes calibre and address', [true, '/calibres/7750/?debug'], [await until(ready('eta7750')), await here()]);
   await pick(2);
   check('SWI-2', 'and again', [true, '/calibres/2824-2/?debug'], [await until(ready('eta2824')), await here()]);
+  let loadTime = 0;
   for (const [code, step, calibre, slug] of [['HIS-1', 'back', 'eta7750', '7750'], ['HIS-2', 'back', 'nh35a', 'nh35'], ['HIS-3', 'forward', 'eta7750', '7750']]) {
+    const start = performance.now();
     await js(`history.${step}()`);
     check(code, step, [true, `/calibres/${slug}/?debug`], [await until(ready(calibre)), await here()]);
+    loadTime = Math.max(loadTime, performance.now() - start);
   }
-  await js('history.back(); setTimeout(() => history.forward(), 30); setTimeout(() => history.back(), 60)');
-  await pause(1500);
-  check('HIS-4', 'back, forward, back while loading: calibre and address agree', [true, '/calibres/nh35/?debug'], [await until(ready('nh35a')), await here()]);
+
+  // Steps through the history taken while a calibre is still loading. Each one starts when the browser has announced the one
+  // before, never after a fixed time: steps asked for while the page is busy may be dropped by the browser, on any site.
+  // `loading` is the calibre being loaded after each step, which proves that the next one really interrupts it.
+  const steps = (list) => js(`(async () => {
+    const loading = [];
+    for (const step of ${JSON.stringify(list)}) {
+      const announced = new Promise((ok) => addEventListener('popstate', ok, { once: true }));
+      history[step]();
+      await announced;
+      loading.push(__horologium.state.switching?.calibre ?? null);
+    }
+    return loading;
+  })()`);
+  // An abandoned calibre must not turn up later: wait well over the time that a whole change of calibre takes here.
+  const settled = () => pause(Math.max(1500, 4 * loadTime));
+  const shown = async () => [await js('__horologium.state.calibre'), await js('__horologium.state.switching'), await here()];
+  let loading = await steps(['back', 'forward']);
+  await settled();
+  check('HIS-4a', 'forward while the previous calibre loads: it is abandoned', [['nh35a', null], 'eta7750', null, '/calibres/7750/?debug'], [loading, ...await shown()]);
+  loading = await steps(['back', 'forward', 'back']);
+  await until(ready('nh35a'));
+  await settled();
+  check('HIS-4b', 'back, forward, back while loading: the last step wins', [['nh35a', null, 'nh35a'], 'nh35a', null, '/calibres/nh35/?debug'], [loading, ...await shown()]);
   await js('history.back()');
   check('HIS-5', 'back to the landing page', [true, '/'], [await until(LANDING), await here()]);
   await js('history.forward()');
   check('HIS-6', 'forward from there', true, await until(ready('nh35a')));
+  // Steps faster than the page can follow: which of them count is up to the browser, but the calibre is always the one in the address.
+  await js('history.forward()');
+  await until(ready('eta7750'));
+  await js('history.back(); setTimeout(() => history.forward(), 30); setTimeout(() => history.back(), 60)');
+  await settled();
+  const path = await here();
+  const named = CALIBRES.find(([slug]) => path === `/calibres/${slug}/?debug`);
+  check('HIS-7', `steps faster than the page (it stopped at ${path}): calibre and address agree`, true, named ? await until(ready(named[1])) : path === '/' && await until(LANDING));
+  await go('calibres/nh35/?debug');
+  await until(ready('nh35a'));
 
   // What stays after going round the calibres.
   const round = async () => { for (const i of [1, 2, 0]) { await pick(i); await until(ready(CALIBRES[i][1])); } await pause(300); return js('__horologium.diagnostics'); };

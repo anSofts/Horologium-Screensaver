@@ -4,6 +4,7 @@ import { impulseJewelPlan, palletForkPlan } from '../src/calibres/nh35a/geometry
 import { escapeWheelPlan } from '../src/geometry/GearFactory';
 import { intersection, polygon, type Region } from '../src/geometry/PlanGeometry';
 import { EscapementStateMachine } from '../src/simulation/EscapementStateMachine';
+import { HEAVY } from './helpers/limits';
 
 const area = (r: Region): number => r.reduce((sum, poly) => sum + poly.reduce((s, ring, i) => {
   let a = 0;
@@ -50,7 +51,7 @@ describe('lever and pallet stones', () => {
     }
     expect(worst.stone, worst.at).toBeLessThan(0.002);
     expect(worst.fork).toBeLessThan(1e-4);
-  });
+  }, HEAVY);
   it('the impulse jewel passes through the slot without cutting the horns', () => {
     let worst = 0;
     for (const s of samples) {

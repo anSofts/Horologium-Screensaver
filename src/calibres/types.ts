@@ -118,7 +118,8 @@ export interface CalibreEngine {
   setCrown(p: CrownPosition): void;
   turnCrown(radians: number): void;
   setHandTime(seconds: number): void;
-  stepPhase(): void;
+  /** Pauses and runs to the next phase of the escapement; false when the movement cannot run, and then nothing changes. */
+  stepPhase(): boolean;
   /** Mean turns per hour of an arbor while running, + = anticlockwise from the dial; null when it has no constant speed. */
   turnsPerHour(arbor: string): number | null;
   /** True inside the interval in which the maker forbids the quick correction. */

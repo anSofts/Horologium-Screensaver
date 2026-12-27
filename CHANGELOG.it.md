@@ -13,10 +13,13 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e l
 ### Corretto
 
 - 2824-2: con la corona in posizione 1 l'avviso «gira a vuoto» compariva in senso orario, mentre la data avanzava. Ora compare nell'altro verso.
+- Un passo singolo rifiutato dal movimento, con la corona in posizione 2 o la molla scarica, era mostrato come una pausa mentre l'orologio poteva marciare. Ora l'interfaccia segue il motore e dice perché il passo è rifiutato.
+- Scegliere una riga visibile in parte nell'elenco dei componenti non fa più scorrere l'elenco.
 
 ### Aggiunto
 
 - Test di regressione che confronta geometria e moto dei tre calibri con un riferimento salvato.
+- Test dei comandi di marcia, test di velocità separati e controlli nel browser di marcia, cronologia ed elenco dei componenti.
 
 ## [2.2.0] - 2026-12-27
 
