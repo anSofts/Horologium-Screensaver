@@ -31,7 +31,7 @@ export class Eta2824Engine extends WatchEngine implements CalibreEngine {
   override readonly calendar = new CalendarModel(31);
   readonly state: Eta2824State = { ...createState(), correctorLever: 0, eccentric: 0, index: 0 };
   readonly hairspring = new Hairspring();
-  readonly regulator = new Regulator(this.hairspring, DOCUMENTED.vph / 7200);
+  override readonly regulator = new Regulator(this.hairspring, DOCUMENTED.vph / 7200);
 
   /** Rotor turns for one turn of the ratchet wheel, in either direction. */
   readonly rotorTurnsPerRatchet: number;
@@ -100,11 +100,6 @@ export class Eta2824Engine extends WatchEngine implements CalibreEngine {
     const setting = (-d * KEYLESS.slidingTeeth) / KEYLESS.settingTeeth;
     this.settingAngle += setting;
     return setting;
-  }
-
-  override advance(simulated: number, leverTime = 0, extra = 0): void {
-    this.rateFactor = this.regulator.factor;
-    super.advance(simulated, leverTime, extra);
   }
 
   override moveRotor(delta: number): void {

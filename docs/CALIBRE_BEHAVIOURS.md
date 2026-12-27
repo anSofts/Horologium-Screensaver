@@ -15,7 +15,9 @@ Each calibre keeps its values in `data/behaviour.ts`; its engine and its definit
 
 `WatchEngine.applyCrown` chooses by role and calls one method of the calibre: `windByCrown`, `correctByCrown` or `setByCrown`. Ratios, levers and trains stay there, because they are mechanics and not rules. The teeth that wind in one direction only are common to every calibre and are written once.
 
-`rotor` and `calendar` are optional parts of an engine. A movement that has none does not create them, and the rotor panel, the date and the related commands are absent. No value stands for a missing part.
+`rotor`, `calendar` and `regulator` are optional parts of an engine. A movement that has none does not create them, and the rotor panel, the date and the related commands are absent. No value stands for a missing part.
+
+The two ETA calibres had the same fine-timing computation, each its own copy. It is now `common/Regulator.ts`; a calibre only says how its screw or lever turns the index. The need came from the fourth calibre, the 6497-1, which would have been the third copy.
 
 ## What was left out on purpose
 

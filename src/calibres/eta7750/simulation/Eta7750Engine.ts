@@ -43,7 +43,7 @@ export class Eta7750Engine extends WatchEngine implements CalibreEngine {
   override readonly calendar = new CalendarModel(31);
   readonly days = new CalendarModel(7);
   readonly chronograph = new Chronograph();
-  readonly regulator = new Regulator(DOCUMENTED.vph / 7200);
+  override readonly regulator = new Regulator(DOCUMENTED.vph / 7200);
   readonly state: Eta7750State = {
     ...createState(), chrono: this.chronograph.pose, readout: this.chronograph.readout, dayIndex: 0, dayFraction: 0, rockingBar: 0, corrector: 0, indexLever: 0, index: 0,
   };
@@ -101,11 +101,6 @@ export class Eta7750Engine extends WatchEngine implements CalibreEngine {
 
   protected override sameDay(wall: WallTime): boolean {
     return super.sameDay(wall) && (wall.weekday === undefined || this.days.index === wall.weekday);
-  }
-
-  override advance(simulated: number, leverTime = 0, extra = 0): void {
-    this.rateFactor = this.regulator.factor;
-    super.advance(simulated, leverTime, extra);
   }
 
   /** Levers obey the global pause and slow motion; above normal speed they keep their own pace. */

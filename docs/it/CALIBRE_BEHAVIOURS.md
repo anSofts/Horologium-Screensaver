@@ -15,7 +15,9 @@ Ogni calibro tiene i suoi valori in `data/behaviour.ts`; il suo motore e la sua 
 
 `WatchEngine.applyCrown` sceglie in base al ruolo e chiama un metodo del calibro: `windByCrown`, `correctByCrown` o `setByCrown`. Rapporti, leve e ruotismi restano lì, perché sono meccanica e non regole. I denti che caricano in un solo verso sono comuni a tutti i calibri e sono scritti una volta.
 
-`rotor` e `calendar` sono parti facoltative di un motore. Un movimento che non le ha non le crea, e il pannello del rotore, la data e i relativi comandi non ci sono. Nessun valore finto sta al posto di una parte mancante.
+`rotor`, `calendar` e `regulator` sono parti facoltative di un motore. Un movimento che non le ha non le crea, e il pannello del rotore, la data e i relativi comandi non ci sono. Nessun valore finto sta al posto di una parte mancante.
+
+I due calibri ETA avevano lo stesso calcolo della regolazione fine, ognuno la sua copia. Ora è `common/Regulator.ts`; un calibro dice solo come la sua vite o la sua leva gira la racchetta. L’esigenza è venuta dal quarto calibro, il 6497-1, che sarebbe stato la terza copia.
 
 ## Che cosa è rimasto fuori di proposito
 

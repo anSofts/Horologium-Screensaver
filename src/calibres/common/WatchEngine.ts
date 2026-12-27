@@ -5,6 +5,7 @@ import type { GearGraph } from '../../simulation/GearGraph';
 import type { CrownPosition, MovementState } from '../../simulation/MovementState';
 import type { RotorModel } from '../../simulation/RotorModel';
 import { SimulationClock, type WallTime } from '../../simulation/SimulationClock';
+import type { Regulator } from './Regulator';
 import { crownRole, type CalibreBehaviour, type CrownRole } from './behaviour';
 
 export const TAU = Math.PI * 2;
@@ -31,6 +32,7 @@ export abstract class WatchEngine {
   abstract readonly state: MovementState;
   readonly calendar?: CalendarModel;
   readonly rotor?: RotorModel;
+  readonly regulator?: Regulator;
   readonly clock = new SimulationClock();
 
   /** Escapement time, in vibrations of nominal length: advances only while the balance oscillates. */
@@ -56,7 +58,7 @@ export abstract class WatchEngine {
   /** Moment of the previous frame, when the clock of the device gives it. */
   private instant: number | undefined;
   /** Speed of the balance over its nominal speed: the train, the hands and the reserve all follow it. */
-  protected rateFactor = 1;
+  private rateFactor = 1;
   private readonly now = sample();
   private readonly visual = sample();
 
@@ -242,6 +244,7 @@ export abstract class WatchEngine {
    * civil display has already taken from the clock of the device.
    */
   advance(simulated: number, leverTime = 0, extra = 0): void {
+    this.rateFactor = this.regulator?.factor ?? 1;
     const wanted = (Math.max(0, simulated) + extra) * this.rateFactor;
     let ran = 0;
     if (wanted > 0 && !this.hacked) {
