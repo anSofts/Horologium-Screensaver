@@ -27,6 +27,7 @@ const close = (id: string, en: string, it: string, [x, y]: readonly [number, num
 
 export const VIEWS: readonly CalibreView[] = [
   close('balance', 'Balance', 'Bilanciere', AXES.balance, 3.5, 5.6, [-0.26, 0.3, -0.92]),
+  close('regulatorView', 'Regulator', 'Regolazione', [AXES.balance[0] + 0.4, AXES.balance[1] + 1.8], 4.9, 4.4, [-0.14, 0.2, -0.97]),
   close('escapement', 'Escapement', 'Scappamento', [-9.6, 4.2], 2.3, 3.9, [-0.16, 0.34, -0.93]),
   close('camView', 'Cam', 'Camma', AXES.crownWheel, 5.8, 5.4, [0.2, -0.2, -0.95]),
   close('pinionView', 'Oscillating pinion', 'Pignone oscillante', AXES.oscillating, 4, 3.2, [-0.72, 0.25, -0.65]),
@@ -39,6 +40,11 @@ export const TEXTS: NonNullable<CalibreDefinition['texts']> = {
   'refs.statement': t(
     'This model is an educational reconstruction, not a product of ETA, Valjoux or the Swatch Group. It is not suitable for manufacture, inspection, repair or taking dimensions.',
     'Questo modello è una ricostruzione didattica, non un prodotto ETA, Valjoux o Swatch Group. Non è adatto alla fabbricazione, al collaudo, alla riparazione o alla ricerca di quote.'),
+  'regulator.screw': t('Index lever', 'Asta di regolazione'),
+  'regulator.index': t('Regulator', 'Racchetta'),
+  'regulator.note': t(
+    'Push the lever here or drag it on the model. Its pin moves the regulator, the regulator shortens or lengthens the part of the hairspring that works, and the frequency follows. Away from the middle the hands leave the system time. The range belongs to the model: ETA does not publish it. Beat and play of the pins are separate adjustments, fixed here.',
+    'Sposta l’asta da qui oppure trascinala sul modello. Il suo perno muove la racchetta, la racchetta accorcia o allunga la parte di spirale che lavora, e la frequenza la segue. Fuori dal centro le lancette lasciano l’ora di sistema. L’intervallo è del modello: ETA non lo pubblica. Punto morto e gioco delle spine sono regolazioni distinte, qui fisse.'),
   'reserve.note': t(
     'Didactic model: the reserve falls at a uniform rate and no torque is computed. The two turns left in the spring when the movement stops are an assumption.',
     'Modello didattico: la riserva cala in modo uniforme e nessuna coppia è calcolata. I due giri che restano nella molla all’arresto sono un’ipotesi.'),

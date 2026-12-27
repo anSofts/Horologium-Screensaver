@@ -1,8 +1,9 @@
 import type { CalibreDefinition } from '../types';
 import { components } from './data/components';
-import { CASEBACK, CASING_RADIUS, DIAL_SEAT, DOCUMENTED, ESCAPEMENT } from './data/layout';
+import { AXES, CASEBACK, CASING_RADIUS, DIAL_SEAT, DOCUMENTED, ESCAPEMENT } from './data/layout';
 import { LESSONS } from './data/lessons';
 import { DRIVES, ENERGY_FLOW, MODES } from './data/modes';
+import { REGULATOR } from './data/regulator';
 import { SOURCES } from './data/sources';
 import { GEAR_NAMES, TEXTS, VIEWS } from './data/texts';
 import { eta7750Meta } from './meta';
@@ -27,6 +28,7 @@ export const eta7750: CalibreDefinition = {
     crown: ['crown'],
     barrelLid: ['barrelLid'],
   },
+  regulatorLever: { part: 'regulatorCorrector', axis: [AXES.balance[0] + REGULATOR.axis[0], AXES.balance[1] + REGULATOR.axis[1], DIAL_SEAT - 4.9] },
   energyFlow: ENERGY_FLOW,
   drives: DRIVES,
   defaultAmplitudeDeg: ESCAPEMENT.defaultAmplitudeDeg,

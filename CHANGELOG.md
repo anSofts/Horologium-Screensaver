@@ -18,6 +18,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Regression test that compares geometry and motion of the three calibres with a stored reference.
 
+## [2.2.0] - 2026-12-27
+
+### Fixed
+
+- 7750: the hairspring wound the wrong way round and stud and pins had changed places. They now follow ETA's drawings of the 7750, and so do the balance bridge, the stud support and the regulator.
+- 7750: the adjuster was shown as a slotted screw. It is a small index lever.
+
+### Added
+
+- 7750: working fine timing. The index lever is pushed along its scale, on the model or in the panel; new display mode, view and lesson.
+
 ## [2.1.1] - 2026-12-26
 
 ### Changed
@@ -87,6 +98,7 @@ First public release, with the TMI NH35A calibre.
 - Kinematic, geometric and structural tests.
 - Documentation in English and Italian.
 
+[2.2.0]: https://github.com/anSofts/horologium/releases/tag/v2.2.0
 [2.1.1]: https://github.com/anSofts/horologium/releases/tag/v2.1.1
 [2.1.0]: https://github.com/anSofts/horologium/releases/tag/v2.1.0
 [2.0.0]: https://github.com/anSofts/horologium/releases/tag/v2.0.0

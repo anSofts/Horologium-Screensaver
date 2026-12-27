@@ -99,13 +99,16 @@ Valori della comunicazione tecnica ETA, revisione 19 del 24 novembre 2026.
 | ![Doppio martello appoggiato su due cuori](docs/screenshots/eta-7750/reset.webp) | ![Pignone oscillante fra ruota dei secondi e ruota cronografica](docs/screenshots/eta-7750/pinion-engaged.webp) |
 | **Vista esplosa** | **Contaore, lato quadrante** |
 | ![7750 esploso](docs/screenshots/eta-7750/exploded.webp) | ![Contaore, martello e blocco](docs/screenshots/eta-7750/hour-counter.webp) |
+| **Regolazione fine** | |
+| ![Asta sulla scala + e −, racchetta e spirale](docs/screenshots/eta-7750/regulator.webp) | |
 
-- **152 componenti**, 19 modalità e 21 lezioni con fonti e approssimazioni dichiarate.
+- **152 componenti**, 20 modalità e 22 lezioni con fonti e approssimazioni dichiarate.
 - **Un cronografo mosso dalle sue leve.** Un pulsante muove una leva, la leva gira la camma a tre livelli e ogni altro pezzo segue l'angolo della camma: pignone, freno, martelli e blocco delle ore. I pulsanti sullo schermo e quelli del modello danno lo stesso comando.
 - **L'azzeramento in marcia non fa nulla**, per la ragione reale: la leva passa davanti alla camma senza toccarla.
 - **Azzeramento risolto sulle camme a cuore.** La rotazione nasce dal contatto fra il martello piano e il profilo del cuore: il verso dipende quindi da dov'era la lancetta.
 - **Tre contatori diversi**: i secondi con il pignone oscillante, i minuti con uno scatto a giro, le ore per attrito dal bariletto.
 - **Rallentatore delle leve** fino a 0,02×, mentre l'orologio mantiene la sua velocità.
+- **Regolazione fine con l'asta**, che non ha viti: si spinge lungo la scala + e −, sul modello o nel pannello, e la seguono racchetta, spirale, frequenza, lancette e cronografo. L'intervallo è del modello.
 - **Tutto continua a funzionare nella vista esplosa**, cronografo compreso.
 - **Ora e cronografo sono separati.** Regolare le lancette o seguire l'orologio del dispositivo non tocca mai il cronografo.
 
@@ -189,7 +192,7 @@ I motori calcolano il moto, **non le forze**. Questa sezione riporta i numeri de
 | | Tutti i calibri |
 | --- | --- |
 | **Simulazione cinematica** | Rapporti, fasi, posizioni, messa all'ora, cambio della data, carica e conteggio della riserva |
-| **Simulazione fisica** | Non inclusa: forze, coppie, attriti, urti, dinamica dei contatti, usura, temperatura ed errori di marcia (nel 2824-2 la marcia segue soltanto il regolatore) |
+| **Simulazione fisica** | Non inclusa: forze, coppie, attriti, urti, dinamica dei contatti, usura, temperatura ed errori di marcia (nel 7750 e nel 2824-2 la marcia segue soltanto il regolatore) |
 
 La descrizione completa è nel [modello meccanico](docs/it/MECHANICAL_MODEL.md).
 

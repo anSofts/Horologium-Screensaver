@@ -8,6 +8,10 @@ export interface SelectionEvents {
   /** Rotation of the rotor dragged by the pointer, radians. */
   rotate(delta: number): void;
   canDragRotor(): boolean;
+  /** Axis of a small lever that the pointer can push, or null for any other part. */
+  lever(id: string): readonly [number, number, number] | null;
+  /** Rotation of that lever about its axis, radians. */
+  turnLever(delta: number): void;
   isPickable(id: string): boolean;
   clipPlane(): THREE.Plane | null;
   /** Parts that act when they are clicked instead of being selected. */
@@ -17,7 +21,7 @@ export interface SelectionEvents {
 
 const CLICK_SLOP = 5;
 
-/** Pointer picking on the 3-D parts: hover, click and manual rotor drag. */
+/** Pointer picking on the 3-D parts: hover, click, manual drag of the rotor and of the regulator lever. */
 export class SelectionManager {
   private readonly raycaster = new THREE.Raycaster();
   private readonly pointer = new THREE.Vector2();
@@ -25,6 +29,9 @@ export class SelectionManager {
   private readonly point = new THREE.Vector3();
   private down: { x: number; y: number } | null = null;
   private dragAngle: number | null = null;
+  /** Axis of the lever being pushed; null while the rotor is dragged. */
+  private leverAxis: readonly [number, number, number] | null = null;
+  private readonly leverPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
   private hoverPending = false;
   private touch = false;
   private readonly listeners = new AbortController();
@@ -55,7 +62,7 @@ export class SelectionManager {
   }
 
   private hover(id: string | null): void {
-    this.el.style.cursor = id !== null && this.events.isButton(id) ? 'pointer' : '';
+    this.el.style.cursor = id === null ? '' : this.events.lever(id) ? 'grab' : this.events.isButton(id) ? 'pointer' : '';
     this.events.hover(id);
   }
 
@@ -78,14 +85,18 @@ export class SelectionManager {
 
   private angleAt(): number | null {
     this.raycaster.setFromCamera(this.pointer, this.camera.camera);
-    return this.raycaster.ray.intersectPlane(this.plane, this.point) ? Math.atan2(this.point.y, this.point.x) : null;
+    const [x, y] = this.leverAxis ?? [0, 0];
+    return this.raycaster.ray.intersectPlane(this.leverAxis ? this.leverPlane : this.plane, this.point) ? Math.atan2(this.point.y - y, this.point.x - x) : null;
   }
 
   private readonly onDown = (e: PointerEvent): void => {
     if (e.button !== 0) return;
     this.setPointer(e);
     this.down = { x: e.clientX, y: e.clientY };
-    if (this.events.canDragRotor() && this.pick() === 'rotor') {
+    const id = this.pick();
+    this.leverAxis = id === null ? null : this.events.lever(id);
+    if (this.leverAxis) this.leverPlane.constant = -this.leverAxis[2];
+    if (this.leverAxis || (id === 'rotor' && this.events.canDragRotor())) {
       this.dragAngle = this.angleAt();
       if (this.dragAngle !== null) {
         this.camera.setEnabled(false);
@@ -102,7 +113,8 @@ export class SelectionManager {
       let d = a - this.dragAngle;
       d -= Math.round(d / (Math.PI * 2)) * Math.PI * 2;
       this.dragAngle = a;
-      this.events.rotate(d);
+      if (this.leverAxis) this.events.turnLever(d);
+      else this.events.rotate(d);
       return;
     }
     this.hoverPending = true;
@@ -123,6 +135,7 @@ export class SelectionManager {
     this.down = null;
     if (this.dragAngle !== null) {
       this.dragAngle = null;
+      this.leverAxis = null;
       this.camera.setEnabled(true);
     }
   };

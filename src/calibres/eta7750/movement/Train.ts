@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 import { createEscapeWheel, escapeWheelPlan } from '../../../geometry/GearFactory';
 import { createCapJewel, createJewel, createSetting, createShockSpring } from '../../../geometry/JewelFactory';
-import { createHairspring } from '../../../geometry/SpringFactory';
+import { RibbonSpring } from '../../../geometry/SpringFactory';
 import type { EscapementStateMachine } from '../../../simulation/EscapementStateMachine';
-import { BALANCE, DIAL_SEAT, ESCAPEMENT, level } from '../data/layout';
+import { Hairspring, STRIP_SEGMENTS, traceStrip } from '../../common/Hairspring';
+import { DIAL_SEAT, ESCAPEMENT, level } from '../data/layout';
+import { HAIRSPRING, STRIP_THICKNESS } from '../data/regulator';
 import {
-  balanceStaff, balanceWheel, collet, escapeArbor, greatArbor, impulseJewel, palletFork, palletStone, REGULATOR, regulator, regulatorCorrector, regulatorPointer, rollerTable, secondsArbor, stud, studSupport, thirdArbor,
+  balanceStaff, balanceWheel, collet, escapeArbor, greatArbor, impulseJewel, palletFork, palletStone, regulator, regulatorCorrector, regulatorKey, regulatorPointer, rollerTable, scaleMarks, secondsArbor, stud, studSupport, thirdArbor,
 } from '../geometry/regulatorParts';
 import type { Eta7750Context } from './Context';
-
-const DEG = Math.PI / 180;
 
 /** Great, third and seconds wheels. */
 export function buildTrain(ctx: Eta7750Context): void {
@@ -56,25 +56,25 @@ export function buildRegulator(ctx: Eta7750Context, machine: EscapementStateMach
   ctx.part('impulseJewel').add(impulseJewel(g.rollerRadius).rotateZ(jewelAngle)).spin();
 
   const [h0, h1] = level('hairspring');
-  const spring = createHairspring({
-    innerRadius: 0.48, outerRadius: BALANCE.springOuter, coils: BALANCE.coils, thickness: 0.035, z0: h0, z1: h1,
-    outerAngle: REGULATOR.stud * DEG, terminalRadius: REGULATOR.terminal, terminalSpan: 75 * DEG, segments: 900,
-  });
-  const mesh = new THREE.Mesh(spring.ribbon.geometry);
+  const model = new Hairspring(HAIRSPRING);
+  const ribbon = new RibbonSpring(STRIP_SEGMENTS, STRIP_THICKNESS, h0, h1);
+  const mesh = new THREE.Mesh(ribbon.geometry);
   mesh.frustumCulled = false;
-  let last = NaN;
+  let shown: readonly [number, number] = [NaN, NaN];
   ctx.part('hairspring').addMesh(mesh, 'blued');
   ctx.pose('hairspring', (s) => {
-    if (s.balance !== last) {
-      last = s.balance;
-      spring.set(last);
-    }
+    if (s.balance === shown[0] && s.index === shown[1]) return;
+    shown = [s.balance, s.index];
+    model.solve(s.balance, s.index);
+    traceStrip(model, ribbon, s.index);
   });
   ctx.part('stud').add(stud());
   ctx.part('studSupport').add(studSupport());
-  ctx.part('regulator').add(regulator());
-  ctx.part('regulatorPointer').add(regulatorPointer());
+  ctx.part('regulator').add(regulator()).add(regulatorKey(), 'brass');
+  ctx.part('regulatorPointer').add(regulatorPointer()).add(scaleMarks(), 'darkSteel');
+  for (const id of ['regulator', 'regulatorPointer']) ctx.pose(id, (s, body) => { body.rotation.z = s.index; });
   ctx.part('regulatorCorrector').add(regulatorCorrector());
+  ctx.pose('regulatorCorrector', (s, body) => { body.rotation.z = s.indexLever; });
 
   // Pierced jewel, cap jewel and lyre spring inside their setting; both sides use the same construction.
   const shock = (id: string, d: Record<'setting' | 'hole' | 'cap' | 'spring', readonly [number, number]>, r: number): void => {

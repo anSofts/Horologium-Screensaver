@@ -100,6 +100,20 @@ Le ultime tre righe contengono denti stimati. Sono coerenti, non dimostrate.
 
 Scappamento: l'interasse fra ruota e ancora è 2,98 mm, fra ancora e bilanciere 3,20 mm. Il modello usa una ruota di scappamento di raggio 2,545 mm, 0,855 del primo interasse.
 
+## Regolatore e spirale
+
+Fonti: S2 p.6, n. 27-27-5, vera pianta del ponte del bilanciere montato e di ogni pezzo; S1 p.14 e p.15 per gli strati e la spirale. Scala 2,585 pt/mm: con questa il foro della vite del ponte cade sul foro corrispondente della platina nello stesso disegno.
+
+| Elemento | Posizione attorno all'asse del bilanciere | Come |
+| --- | --- | --- |
+| Pitone | 142,3°, raggio 2,82 mm | forcella del portapitone, S2 |
+| Spine | 198,1°, raggio 2,82 mm | blocchetto di ottone, S2 |
+| Asse dell'asta | 66,9°, 5,32 mm | foro nel ponte, S2 |
+| Scala | centrata sull'asse dell'asta, 6 tacche per lato, una ogni 3,5° | S2 |
+| Perno dell'asta | 0,26 mm oltre il suo asse, dalla parte opposta alla punta | prospettiva di S1 p.14 |
+
+Gli angoli sono antiorari dal quadrante, 0 verso le ore 3. Dal pitone la spirale passa fra le spine e si avvolge verso l'interno in senso antiorario dal quadrante, orario dal fondello, come mostra S1 p.15. Il segno + inciso è una conferma indipendente: spingendo l'asta da quella parte le spine si allontanano dal pitone, e l'orologio accelera solo se la spirale ha questo verso.
+
 ## Quote in altezza
 
 ### Misurate sul disegno Z0048782 (S2 p.23)
