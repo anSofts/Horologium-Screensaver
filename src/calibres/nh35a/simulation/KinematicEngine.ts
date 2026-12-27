@@ -29,9 +29,6 @@ export class KinematicEngine extends WatchEngine implements CalibreEngine {
   readonly keyless = new KeylessModel();
   readonly state: MovementState = createState();
 
-  // The rotor of this calibre goes on turning in a pause, and setting the hands to the civil time uses no reserve.
-  protected override readonly pauseHoldsRotor = false;
-  protected override readonly runsWhileSet = false;
   private windingPinion = 0;
   private transAngle = 0;
   private corrector = 0;

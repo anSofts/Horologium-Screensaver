@@ -48,10 +48,6 @@ export abstract class WatchEngine {
   private following = false;
   /** Speed of the balance over its nominal speed: the train, the hands and the reserve all follow it. */
   protected rateFactor = 1;
-  /** Whether the global pause also holds the rotor, except while it is turned by hand. */
-  protected readonly pauseHoldsRotor: boolean = true;
-  /** Whether the movement also uses its reserve for the time in which the hands are set to the civil time again. */
-  protected readonly runsWhileSet: boolean = true;
   private readonly now = sample();
   private readonly visual = sample();
 
@@ -133,7 +129,8 @@ export abstract class WatchEngine {
 
   update(realSeconds: number, wall?: WallTime): void {
     const real = Math.min(Math.max(realSeconds, 0), this.clock.maxFrame);
-    if (this.clock.running || !this.pauseHoldsRotor || this.rotor.mode === 'manual') this.moveRotor(this.rotor.step(real));
+    // A pause also holds the rotor, except while it is turned by hand.
+    if (this.clock.running || this.rotor.mode === 'manual') this.moveRotor(this.rotor.step(real));
     if (this.crownQueue !== 0) {
       const max = 9 * real;
       const d = Math.max(-max, Math.min(max, this.crownQueue));
@@ -148,7 +145,7 @@ export abstract class WatchEngine {
     } else if (follows && wall) {
       const lag = wall.seconds - (this.startTime + this.settingOffset + this.time);
       const gap = lag - Math.round(lag / DAY) * DAY;
-      if (this.runsWhileSet && this.following && gap > MAX_LAG) {
+      if (this.following && gap > MAX_LAG) {
         // The page was suspended: a real watch would have kept running meanwhile.
         this.advance(gap, levers);
         if (this.calendar.date !== wall.date) this.setWallTime(wall);
@@ -156,7 +153,7 @@ export abstract class WatchEngine {
       } else if (Math.abs(this.alignment) > 0 || gap < -0.05 || gap > MAX_LAG) {
         this.setWallTime(wall);
         // The hands were set, but the movement kept running during this frame.
-        this.advance(0, levers, this.runsWhileSet ? real : 0);
+        this.advance(0, levers, real);
         simulated = NaN;
       } else simulated = gap;
     } else {
