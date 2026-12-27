@@ -98,6 +98,43 @@ describe.each(CALIBRES.map((c) => [c.meta.id, c] as const))('suspended page with
     }
   });
 
+  it.each([0, 24, 26, 48, 24 * 7, 24 * 31])('linked again after %i hours on its own time: hour and day are those of the device', async (hours) => {
+    const e = await open(START);
+    e.update(FRAME);
+    // Another day under hands that are already right.
+    const later = wallAt(START + 2 * FRAME + hours * HOUR);
+    e.update(FRAME, later);
+    shows(e, later);
+    expect(e.state.running).toBe(true);
+  });
+
+  it('a date changed with the crown is put right when the time of the device is asked for again', async () => {
+    const e = await open(START);
+    for (const direction of [1, -1]) {
+      e.setCrown(1);
+      e.turnCrown(direction * 5);
+      for (let i = 0; i < 120; i++) e.update(FRAME);
+      e.setCrown(0);
+      for (let i = 0; i < 60; i++) e.update(FRAME);
+    }
+    expect(e.calendar.date).not.toBe(14);
+    e.update(FRAME, wallAt(START + 6.2));
+    shows(e, wallAt(START + 6.2));
+  });
+
+  it('a watch with the spring down is set when it is asked for, and stays stopped', async () => {
+    const e = await open(START);
+    e.update(FRAME, wallAt(START + 100 * HOUR));
+    expect(e.energy.energy).toBe(0);
+    e.update(FRAME);
+    const asked = wallAt(START + 100 * HOUR + 1);
+    e.update(FRAME, asked);
+    shows(e, asked);
+    for (let i = 1; i <= 300; i++) e.update(FRAME, wallAt(START + 100 * HOUR + 1 + i * FRAME));
+    expect(e.state.running).toBe(false);
+    shows(e, asked);
+  });
+
   it('a pause does not count as running', async () => {
     const e = await open(START);
     e.clock.running = false;

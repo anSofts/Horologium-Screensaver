@@ -94,6 +94,10 @@ export class Eta7750Engine extends WatchEngine implements CalibreEngine {
     this.days.reset(wall?.weekday ?? this.days.index, handTime);
   }
 
+  protected override sameDay(wall: WallTime): boolean {
+    return super.sameDay(wall) && (wall.weekday === undefined || this.days.index === wall.weekday);
+  }
+
   override advance(simulated: number, leverTime = 0, extra = 0): void {
     this.rateFactor = this.regulator.factor;
     super.advance(simulated, leverTime, extra);
