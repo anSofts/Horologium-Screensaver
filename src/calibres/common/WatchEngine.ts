@@ -126,6 +126,8 @@ export abstract class WatchEngine {
     this.time += mod(wall.seconds - mod(this.time, 60), 60);
     this.settingOffset = Math.round((wall.seconds - this.time) / 60) * 60 - this.startTime;
     this.setCalendar(wall.seconds, wall);
+    // Hands that are right at this moment have nothing to catch up from before it.
+    this.instant = wall.instant;
     this.write();
   }
 

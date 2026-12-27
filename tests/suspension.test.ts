@@ -85,6 +85,19 @@ describe.each(CALIBRES.map((c) => [c.meta.id, c] as const))('suspended page with
     shows(e, wallAt(START + 14 * HOUR, 2));
   });
 
+  it('hands set from outside, as the screensaver does, have nothing to catch up', async () => {
+    const e = await open(START);
+    for (const later of [START + 14 * HOUR, START + 400 * DAY, START - 3 * HOUR]) {
+      const before = e.energy.remainingHours;
+      if (!('setWallTime' in e)) throw new Error('The engine cannot be set from outside');
+      (e as CalibreEngine & { setWallTime(w: WallTime): void }).setWallTime(wallAt(later));
+      e.update(FRAME, wallAt(later));
+      expect((before - e.energy.remainingHours) * HOUR).toBeLessThan(0.1);
+      shows(e, wallAt(later));
+      expect(e.state.running).toBe(true);
+    }
+  });
+
   it('a pause does not count as running', async () => {
     const e = await open(START);
     e.clock.running = false;
