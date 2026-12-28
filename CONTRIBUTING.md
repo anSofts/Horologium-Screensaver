@@ -56,4 +56,4 @@ Do not add manuals, drawings, photographs, 3D models, fonts or logos unless thei
 
 ## License
 
-By contributing, you agree that your contribution is released under the [MIT License](LICENSE).
+By contributing, you agree that your contribution is released under the [GNU Affero General Public License, version 3](LICENSE).

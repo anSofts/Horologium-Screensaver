@@ -1,6 +1,6 @@
 {
   "name": "horologium",
-  "version": "2.2.2",
+  "version": "2.3.0",
   "private": true,
   "type": "module",
   "description": "An interactive, browser-based 3D mechanical watch simulator built with Three.js, designed to teach the principles of mechanical horology through detailed geometry, real-time kinematics and interactive visualization.",
@@ -24,7 +24,7 @@
     "type": "git",
     "url": "git+https://github.com/anSofts/horologium.git"
   },
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "author": "Anthony Alessio Tralongo",
   "engines": {
     "node": "^20.19.0 || >=22.12.0"

@@ -4,7 +4,7 @@
 
 [English](README.md) | **Italiano**
 
-[![Licenza: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Licenza: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 
 Un simulatore 3D interattivo di orologi meccanici, eseguito nel browser e realizzato con Three.js. Insegna i principi dell'orologeria meccanica con geometria dettagliata, cinematica in tempo reale e visualizzazione interattiva.
 
@@ -19,13 +19,13 @@ Il sito si apre su una pagina con i sei calibri, in inglese (predefinito) e in i
 | **TMI NH35A** | Automatico con data | `calibres/nh35/` | Versione 1.0.0 |
 | **ETA Valjoux 7750** | Cronografo automatico con giorno e data | `calibres/7750/` | Versione 2.0.0 |
 | **ETA 2824-2** | Automatico con secondi al centro e data | `calibres/2824-2/` | Versione 2.1.0 |
-| **ETA/Unitas 6497-1** | Carica manuale con piccoli secondi | `calibres/6497-1/` | Prossima versione, non ancora sul sito |
-| **Miyota 9075** | Automatico flyer GMT con data | `calibres/9075/` | Prossima versione, non ancora sul sito |
-| **Breguet 569** | Tourbillon a carica manuale con conoide e catena | `calibres/569/` | Prossima versione, non ancora sul sito |
+| **ETA/Unitas 6497-1** | Carica manuale con piccoli secondi | `calibres/6497-1/` | Versione 2.3.0 |
+| **Miyota 9075** | Automatico flyer GMT con data | `calibres/9075/` | Versione 2.3.0 |
+| **Breguet 569** | Tourbillon a carica manuale con conoide e catena | `calibres/569/` | Versione 2.3.0 |
 
 I collegamenti della versione 2.0, come `?calibre=eta7750`, continuano a funzionare. `?lang=it` apre qualsiasi pagina in italiano.
 
-> Horologium è un progetto didattico indipendente. Non è affiliato, approvato o sponsorizzato da TMI (Time Module), Seiko, ETA, Unitas, Valjoux, Swatch Group o altri produttori. I nomi dei prodotti appartengono ai rispettivi titolari e servono solo a identificare i movimenti.
+> Horologium è un progetto didattico indipendente. Non è affiliato, approvato o sponsorizzato da TMI (Time Module), Seiko, ETA, Unitas, Valjoux, Breguet, Swatch Group, Miyota, Citizen o altri produttori. I nomi dei prodotti appartengono ai rispettivi titolari e servono solo a identificare i movimenti.
 
 ## Indice
 
@@ -378,8 +378,6 @@ I documenti sono collegati, non ridistribuiti. Note tecniche dettagliate:
 La roadmap è indicativa, senza date né impegni.
 
 - Rifinitura del 7750: i contatti delle leve ancora elencati nella sua documentazione
-- Miyota 9075, con lancetta delle ore indipendente e lancetta delle 24 ore (flyer GMT): unito, nella prossima versione
-- Breguet 569, un tourbillon da un minuto con conoide e catena: unito, nella prossima versione
 - Altre dimostrazioni didattiche
 - Confronto fra architetture meccaniche diverse
 - Miglioramento graduale della fedeltà geometrica
@@ -390,4 +388,4 @@ Correzioni, misure, traduzioni e codice sono benvenuti. Leggi prima [CONTRIBUTIN
 
 ## Licenza
 
-Il codice originale è distribuito con [licenza MIT](LICENSE). Le dipendenze e i materiali citati mantengono i propri termini, descritti in [THIRD_PARTY_NOTICES.it.md](THIRD_PARTY_NOTICES.it.md).
+Copyright (C) 2026 Anthony Alessio Tralongo. Dalla versione 2.3.0 il codice originale è distribuito con la [GNU Affero General Public License, versione 3](LICENSE): puoi usarlo, studiarlo, modificarlo e condividerlo, e chi distribuisce una versione modificata, o la fa usare ad altri attraverso una rete, deve offrirne il codice sorgente con la stessa licenza. Il codice pubblicato prima di questo cambio resta disponibile con licenza MIT. Le dipendenze e i materiali citati mantengono i propri termini, descritti in [THIRD_PARTY_NOTICES.it.md](THIRD_PARTY_NOTICES.it.md).
