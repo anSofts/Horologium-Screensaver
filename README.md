@@ -10,6 +10,8 @@ An interactive, browser-based 3D mechanical watch simulator built with Three.js,
 
 **[Open the live demo](https://ansofts.it/horologium)**, or clone the repository and run it on your computer.
 
+The same calibres are also a screen saver for macOS, Windows and Linux: **[Horologium Screensaver](https://github.com/anSofts/Horologium-Screensaver)**.
+
 ![Landing page with the six calibres](docs/screenshots/landing.webp)
 
 The site opens on a page with the six calibres, in English (default) and Italian. Inside a simulation, the title in the header changes calibre:
