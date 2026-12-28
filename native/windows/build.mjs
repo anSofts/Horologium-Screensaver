@@ -30,7 +30,7 @@ function stageFile(src, dst) {
 const flags = ['-nologo', '-optimize+', '-deterministic', '-warnaserror+',
   '-r:System.Runtime.Serialization.dll', '-r:System.Xml.Linq.dll', 'Contract.cs'];
 const test = '.build/tests.exe';
-run('csc', ...flags, '-out:' + test, 'Tests.cs');
+run('csc', ...flags, '-r:System.IO.Compression.dll', '-out:' + test, 'Tests.cs', 'Install.cs');
 if (windows) run(resolve(test));
 else run('mono', test);
 
@@ -61,5 +61,5 @@ process.chdir('..');
 run('csc', '-nologo', '-optimize+', '-deterministic', '-warnaserror+', '-target:winexe',
   '-platform:anycpu', '-win32manifest:host.manifest', '-r:System.Windows.Forms.dll',
   '-r:System.IO.Compression.dll', '-resource:.build/Horologium-Windows.zip,Payload',
-  '-out:.build/Horologium-Setup.exe', 'Setup.cs');
+  '-out:.build/Horologium-Setup.exe', 'Setup.cs', 'Install.cs');
 console.log(resolve('.build/Horologium-Windows.zip'), resolve('.build/Horologium-Setup.exe'));
