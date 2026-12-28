@@ -44,7 +44,7 @@ const STROKE = 4.15;
 /** Play between the pawl at rest and the tooth that it takes. */
 const PLAY = 0.1;
 /** Part of a tooth that a pawl pushes before the detent throws the wheel over. */
-const THROW = 0.6;
+const THROW = 0.75;
 /** Place of the stroke at which the day star passes: the same lever moves it, just before the last tooth. */
 const STAR = 0.42;
 /** Part of the step of the driving ring at which the lever is let go. */

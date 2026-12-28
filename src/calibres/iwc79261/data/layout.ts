@@ -12,7 +12,14 @@ export const CASING_RADIUS = 15;
 export const AXES = { ...BASE_AXES, ...BLOCK_AXES } as const;
 
 /** Printed by IWC for this calibre. */
-export const DOCUMENTED = { vph: 28800, jewels: 39, powerReserveHours: 44, noQuickSetFrom: 20, noQuickSetTo: 2 } as const;
+export const DOCUMENTED = { vph: 28800, jewels: 39, powerReserveHours: 44, noQuickSetFrom: 20, noQuickSetTo: 2, dateChangesFrom: 0, dateChangesBy: 1 } as const;
+
+/**
+ * Hours by which the finger of the date wheel comes later than in the 7750. RECONSTRUCTED, not measured on a watch: IWC only says
+ * that the date changes between 0:00 and 1:00. Finger, ring and jumper keep their motion; the finger is just mounted further back
+ * on its wheel. With this phase even the first tooth of a night that passes four falls after midnight, and the last before one.
+ */
+export const LATER = 58 / 60;
 
 /** Of the day and date work of the 7750 only what moves the ring of 31 teeth is left. */
 export const REMOVED = ['dayDriveWheel', 'dayDisc', 'dayJumper'] as const;

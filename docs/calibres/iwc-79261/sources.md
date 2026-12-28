@@ -26,6 +26,7 @@ Nothing below is redistributed: the documents are linked. Values were read or me
 - The century slide moves 1.2 mm every hundred years (`journal`); it carries 19, 20 and 21 (`klaus`, `odetsIwc`).
 - Crown: 0 winds, 1 advances the calendar one day at a time, clockwise only, 2 sets the hands and stops the balance. No correction from 20:00 to 2:00. The calendar cannot go back (`manual`).
 - Day and seconds at 9, moon and minute counter at 12, date at 3, month and hour counter at 6, year between 7 and 8 (`manual`).
+- When the hands are turned forwards the date changes between 0:00 and 1:00 (`manual`).
 - The calendar needs a correction on 1 March 2100 (`klaus`, `journal`, `odetsIwc`).
 
 ## Measured on Fig. 1 of the patent
@@ -49,6 +50,7 @@ The day, moon and month axes must stand over the counters of the 7750, which are
 
 ## Estimated
 
+- **The phase of the night.** That all steps fall between 0:00 and 1:00 is documented; the minutes are not. The delay of 58 minutes on the 7750 is a reconstruction, see [kinematics](kinematic-analysis.md#when-it-changes).
 - Thickness of the block, 1.3 mm: the hand-wound Portofino is 3.15 mm thick with a base of 1.85 (`odetsIwc`). The heights inside it are a choice of the model.
 - Shares of the stroke at which each tooth passes; shapes hidden in the figure; feet and shape of detents and springs; the line on which the figures of the year are read; how IWC lengthened the pipes and arbors of the 7750.
 - The 31 teeth of the date are drawn symmetrical, so that the detent can finish the step; the slot in the arm of the lever is drawn open.

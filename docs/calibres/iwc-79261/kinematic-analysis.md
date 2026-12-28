@@ -44,13 +44,29 @@ The events of a night always come in this order:
 3. the **last tooth**, with pawl 14. If it is the long one, it takes along step disc, month, year, decade and century, one after the other;
 4. the **release**: the lever falls back, and the feeler lands on the step of the new month.
 
-A pawl lifts the detent for 0.6 of a tooth, then the detent finishes the step. Nothing moves backwards: when the hands are turned back the pawls slip, and the next midnight advances the calendar again. That is what the real watch does and why IWC tells to set it forwards.
+A pawl lifts the detent for three quarters of a tooth, then the detent finishes the step. Nothing moves backwards: when the hands are turned back the pawls slip, and the next midnight advances the calendar again. That is what the real watch does and why IWC tells to set it forwards.
 
 ## Why it is right at any speed
 
 `PerpetualCalendar` is a source of events for `EventTrain`: it receives the place of the ring and passes every event up to it, in order, even if one frame holds many nights. Its state does not depend on the number of calls, on the speed or on the frames. See [Time Warp](../../TIME_WARP.md).
 
-At normal speed the first two extra teeth can pass in the evening, while the ring is pushed slowly; the others pass in the last minute before midnight, when the jumper of the ring throws it over. IWC only says that the change is complete by one o'clock.
+## When it changes
+
+The phase of the night is **reconstructed, not measured on a watch and not published by IWC**. The only document is the manual of the Ref. 3758: when the date changes, the hands stand between 0:00 and 1:00. The model puts every step inside that hour and does not aim at midnight.
+
+| | Ordinary night | End of a February of 28 days |
+| --- | --- | --- |
+| The finger meets the ring, the slow push begins | 23:28 | 23:28 |
+| Lever joins the drive, detent of the date slowly lifted | 0:57 | from 23:30 |
+| First, second, third extra tooth | none | 0:02, 0:41, 0:57:09 |
+| Day | 0:57:33 | 0:57:33 |
+| Last tooth, with month, year and century when it is their turn | 0:57:39 | 0:57:39 |
+| Lever let go | before 0:58 | before 0:58 |
+
+- **How.** Finger, ring of 31 teeth and jumper keep the motion that they have in the [7750](../eta-7750/kinematic-analysis.md): ninety minutes of slow push, then the throw. In the 79261 the finger is mounted 14.5° further back on its 24-hour wheel, so everything comes 58 minutes later. The 7750 is not touched and still changes at midnight.
+- **Why 58 minutes.** Between the first of four teeth and the last, the slow push takes 55 minutes. Only delays from 56 to 60 minutes keep all of them inside the documented hour.
+- **What follows from it.** On an ordinary night the date changes near the end of the hour. After midnight on 1 March the hand passes 29, 30 and 31 before it reaches 1. Whether a real 79261 does it in the same minutes is not known.
+- **Set to the time of the device** between 0:00 and 0:58, the watch shows the day before, as it would on the wrist.
 
 ## The moon
 
@@ -65,6 +81,8 @@ The disc is set from an almanac: the mean new moon of 6 January 2000, 18:14 UTC,
 | Nights with 1, 2, 3 and 4 teeth, tooth by tooth | in order |
 | Change of year, decade and century; end of the slide | right |
 | The same time in one step, in thousands, at 3600× and at 86400× with four lengths of frame | same state |
+| Moments of each step on six nights, in steps of 0.5 s | all between 0:00 and 1:00, in the order above |
+| The same night at 1×, 3600× and 86400×, compared every 150 s | same displays; wheels and levers within 1e-6 |
 | Four years through the whole movement, from the escapement | 1,461 of 1,461 days |
 | Crown: whole days, forward only, through the end of February | right |
 | Chronograph running or not | no effect on the calendar, nor of the calendar on it |

@@ -16,6 +16,8 @@ export interface CalibreBehaviour {
   readonly mainspring: 'slipping' | 'hooked';
   /** Hours, across midnight, in which the quick correction is advised against; null where there is nothing to correct. */
   readonly noCorrection: { readonly from: number; readonly to: number } | null;
+  /** Hours after midnight between which the maker says that the date changes. Missing = the date is complete at midnight. */
+  readonly dateChange?: { readonly from: number; readonly to: number };
 }
 
 export const crownRole = (b: CalibreBehaviour, p: CrownPosition): CrownRole | undefined => b.crown[p];

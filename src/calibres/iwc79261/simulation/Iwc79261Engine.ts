@@ -5,12 +5,14 @@ import { almanacMoonAge } from '../../common/perpetual/moon';
 import { PerpetualCalendar } from '../../common/perpetual/PerpetualCalendar';
 import { ChronographEngine } from '../../eta7750/simulation/ChronographEngine';
 import { BEHAVIOUR } from '../data/behaviour';
-import { AXES, DOCUMENTED, GEARS, MESHES } from '../data/layout';
+import { AXES, DOCUMENTED, GEARS, LATER, MESHES } from '../data/layout';
 import type { Iwc79261State } from './state';
 
 /** Day on which the simulation starts: Monday, 1 January 2024. */
 const START = { year: 2024, month: 0, date: 1, weekday: 0 } as const;
 const DAYS_A_YEAR = 365.25;
+/** The finger is mounted later on its wheel: the ring goes by hands that are this much behind, seconds. */
+const BEHIND = LATER * 3600;
 
 /** Date ring of the 7750, used as driving wheel: it counts its steps, and has no numbers. The date is read on the block. */
 class DrivingRing extends CalendarModel {
@@ -21,6 +23,15 @@ class DrivingRing extends CalendarModel {
   override advance(n: number): void {
     super.advance(n);
     this.steps += n;
+  }
+  override follow(handTime: number): number {
+    return super.follow(handTime - BEHIND);
+  }
+  override reset(index: number, handTime: number): void {
+    super.reset(index, handTime - BEHIND);
+  }
+  override fraction(handTime: number): number {
+    return super.fraction(handTime - BEHIND);
   }
   override get date(): number {
     return this.block.readout.date;
@@ -81,14 +92,27 @@ export class Iwc79261Engine extends ChronographEngine {
     this.calendar.reset(this.calendar.index, handTime);
     if (!wall) return;
     // A device that tells only the day leaves month and year as they are.
+    const { year, month, date, weekday } = this.dayOnDial(wall);
+    this.setDate(year, month, date, weekday);
+  }
+
+  /**
+   * The day that the watch has to show at a civil time: until the change is complete it is still the day before. Like the person
+   * who sets a watch, it looks at an almanac; nothing of it is used once the watch is set.
+   */
+  private dayOnDial(wall: WallTime): { year: number; month: number; date: number; weekday: number } {
     const now = this.perpetual.settled;
-    this.setDate(wall.year ?? now.year, wall.month ?? now.month, wall.date, wall.weekday ?? now.weekday);
+    const [year, month, weekday] = [wall.year ?? now.year, wall.month ?? now.month, wall.weekday ?? now.weekday];
+    if (wall.seconds >= BEHIND) return { year, month, date: wall.date, weekday };
+    const before = new Date(Date.UTC(year, month, wall.date - 1));
+    return { year: before.getUTCFullYear(), month: before.getUTCMonth(), date: before.getUTCDate(), weekday: (weekday + 6) % 7 };
   }
 
   /** The day on which the stroke began counts, not the teeth that have already passed at night. */
   protected override sameDay(wall: WallTime): boolean {
     const now = this.perpetual.settled;
-    return now.date === wall.date && (wall.weekday === undefined || now.weekday === wall.weekday) && (wall.month === undefined || now.month === wall.month) && (wall.year === undefined || now.year === wall.year);
+    const day = this.dayOnDial(wall);
+    return now.date === day.date && now.weekday === day.weekday && now.month === day.month && now.year === day.year;
   }
 
   override turnsPerHour(arbor: string): number | null {

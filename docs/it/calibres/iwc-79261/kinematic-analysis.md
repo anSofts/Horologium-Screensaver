@@ -44,13 +44,29 @@ Gli eventi di una notte arrivano sempre in quest'ordine:
 3. l'**ultimo dente**, con il cricchetto 14. Se è quello lungo, trascina disco a gradini, mese, anno, decina e secolo, uno dopo l'altro;
 4. il **rilascio**: la leva ricade, e il tastatore si posa sul gradino del nuovo mese.
 
-Un cricchetto solleva lo scatto per 0,6 di dente, poi lo scatto completa il passo. Nulla si muove all'indietro: quando si riportano indietro le lancette i cricchetti scivolano, e la mezzanotte seguente fa avanzare di nuovo il calendario. È quello che fa l'orologio reale, ed è il motivo per cui IWC dice di regolarlo in avanti.
+Un cricchetto solleva lo scatto per tre quarti di dente, poi lo scatto completa il passo. Nulla si muove all'indietro: quando si riportano indietro le lancette i cricchetti scivolano, e la mezzanotte seguente fa avanzare di nuovo il calendario. È quello che fa l'orologio reale, ed è il motivo per cui IWC dice di regolarlo in avanti.
 
 ## Perché è giusto a ogni velocità
 
 `PerpetualCalendar` è una sorgente di eventi per `EventTrain`: riceve la posizione dell'anello e passa ogni evento fino a quella, in ordine, anche se un fotogramma contiene molte notti. Il suo stato non dipende dal numero di chiamate, dalla velocità o dai fotogrammi. Vedi [Time Warp](../../TIME_WARP.md).
 
-A velocità normale i primi due denti supplementari possono passare la sera, mentre l'anello è spinto piano; gli altri passano nell'ultimo minuto prima di mezzanotte, quando il saltarello fa scattare l'anello. IWC dice solo che il cambio è completo entro l'una.
+## Quando cambia
+
+La fase della notte è **ricostruita: non è misurata su un orologio e IWC non la pubblica**. L'unico documento è il manuale della Ref. 3758: quando la data cambia, le lancette stanno fra le 0:00 e l'1:00. Il modello colloca ogni scatto dentro quell'ora e non punta alla mezzanotte.
+
+| | Notte normale | Fine di un febbraio di 28 giorni |
+| --- | --- | --- |
+| Il dito incontra l'anello, comincia la spinta lenta | 23:28 | 23:28 |
+| La leva si unisce al comando, lo scatto della data si solleva piano | 0:57 | dalle 23:30 |
+| Primo, secondo, terzo dente supplementare | nessuno | 0:02, 0:41, 0:57:09 |
+| Giorno | 0:57:33 | 0:57:33 |
+| Ultimo dente, con mese, anno e secolo quando tocca a loro | 0:57:39 | 0:57:39 |
+| Rilascio della leva | prima delle 0:58 | prima delle 0:58 |
+
+- **Come.** Dito, anello di 31 denti e saltarello conservano il moto che hanno nel [7750](../eta-7750/kinematic-analysis.md): novanta minuti di spinta lenta, poi lo scatto. Nel 79261 il dito è montato 14,5° più indietro sulla sua ruota delle 24 ore, quindi tutto arriva 58 minuti dopo. Il 7750 non è toccato e cambia ancora a mezzanotte.
+- **Perché 58 minuti.** Fra il primo di quattro denti e l'ultimo la spinta lenta impiega 55 minuti. Solo ritardi da 56 a 60 minuti li tengono tutti dentro l'ora documentata.
+- **Che cosa ne segue.** In una notte normale la data cambia verso la fine dell'ora. Dopo la mezzanotte del 1° marzo la lancetta passa per 29, 30 e 31 prima di arrivare a 1. Non si sa se un 79261 reale lo faccia negli stessi minuti.
+- **Regolato sull'ora del dispositivo** fra le 0:00 e le 0:58, l'orologio mostra il giorno prima, come farebbe al polso.
 
 ## La luna
 
@@ -65,6 +81,8 @@ Il disco si regola con un almanacco: la luna nuova media del 6 gennaio 2000, 18:
 | Notti con 1, 2, 3 e 4 denti, dente per dente | in ordine |
 | Cambio di anno, decina e secolo; fine del cursore | giusto |
 | Lo stesso tempo in un passo, in migliaia, a 3600× e a 86400× con quattro durate di fotogramma | stesso stato |
+| Istanti di ogni scatto in sei notti, a passi di 0,5 s | tutti fra le 0:00 e l'1:00, nell'ordine indicato |
+| La stessa notte a 1×, 3600× e 86400×, confrontata ogni 150 s | stesse indicazioni; ruote e leve entro 1e-6 |
 | Quattro anni attraverso l'intero movimento, dallo scappamento | 1.461 giorni su 1.461 |
 | Corona: giorni interi, solo in avanti, attraverso la fine di febbraio | giusto |
 | Cronografo in marcia o no | nessun effetto sul calendario, né del calendario su di esso |
