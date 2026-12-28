@@ -15,9 +15,9 @@ const WINDING = ['windingPinion', 'windingWheel', 'windingIntermediate', 'fuseeR
 const CLICKS = ['fuseeClick', 'fuseeClickSpring', 'drumRatchet', 'drumClick', 'drumClickSpring'];
 const SETTING = ['settingWheel1', 'settingWheel2', 'settingWheel3', 'settingWheel4', 'settingWheel5', 'settingPillar'];
 const LEVERS = ['settingLever', 'settingLeverJumper', 'yoke', 'yokeSpring'];
-const MOTION = ['cannonPinion', 'minuteWheel', 'hourWheel'];
+const MOTION = ['cannonArbor', 'cannonPinion', 'minuteWheel', 'hourWheel'];
 const RESERVE = ['reserveScale', 'reserveFixedRing', 'reservePlanets', 'reserveRing', 'reservePointer'];
-const PLATES = ['mainPlate', 'dialBridge', 'cageBridge', 'largeWheelBridge', 'secondWheelBridge', 'windingBridge', 'keylessBridge', 'dial', 'drumLid'];
+const PLATES = ['mainPlate', 'dialBridge', 'cageBridge', 'largeWheelBridge', 'secondWheelBridge', 'windingBridge', 'keylessBridge', 'motionCover', 'dial', 'drumLid'];
 
 export const ENERGY_FLOW: readonly (readonly string[])[] = [
   ['crown', 'stem'], ['slidingPinion', 'windingPinion'], ['windingWheel'], ['windingIntermediate'], ['fuseeRatchet', 'fuseeArbor'], ['fuseePlanet'], ['fusee'], ['chain'], ['drum'], SPRINGS,
@@ -31,11 +31,11 @@ export const DRIVES: readonly (readonly [string, string])[] = [
   ['crown', 'stem'], ['stem', 'slidingPinion'], ['slidingPinion', 'windingPinion'], ['windingPinion', 'windingWheel'], ['windingWheel', 'windingIntermediate'], ['windingIntermediate', 'fuseeRatchet'], ['fuseeRatchet', 'fuseeArbor'],
   ['fuseeClickSpring', 'fuseeClick'], ['fuseeClick', 'fuseeRatchet'], ['fuseeArbor', 'fuseePlanet'], ['fuseePlanet', 'fusee'], ['drumClickSpring', 'drumClick'], ['drumClick', 'drumRatchet'], ['drumRatchet', 'drumArbor'],
   ['mainspringUpper', 'drum'], ['mainspringLower', 'drum'], ['drum', 'chain'], ['chain', 'fusee'], ['fusee', 'fuseePlanet'], ['fuseePlanet', 'fuseeCarrier'], ['fuseeCarrier', 'fuseeGreatWheel'],
-  ['fusee', 'stopStar'], ['stopStarJumper', 'stopStar'],
+  ['fusee', 'stopStar'], ['drumClickSpring', 'stopStarJumper'], ['stopStarJumper', 'stopStar'],
   ['fuseeGreatWheel', 'largeWheel'], ['largeWheel', 'secondWheel'], ['secondWheel', 'cagePinion'], ['cagePinion', 'cageBase'], ['cageBase', 'cageUpper'], ['cageBase', 'escapeWheel'], ['fixedWheel', 'escapeWheel'],
   ['escapeWheel', 'palletStoneEntry'], ['escapeWheel', 'palletStoneExit'], ['palletStoneEntry', 'palletFork'], ['palletStoneExit', 'palletFork'], ['palletFork', 'impulseJewel'], ['impulseJewel', 'rollerTable'], ['rollerTable', 'balanceStaff'],
   ['balanceStaff', 'balanceWheel'], ['balanceStaff', 'hairspring'],
-  ['fuseeGreatWheel', 'cannonPinion'], ['cannonPinion', 'minuteHand'], ['cannonPinion', 'minuteWheel'], ['minuteWheel', 'hourWheel'], ['hourWheel', 'hourHand'],
+  ['fuseeGreatWheel', 'cannonArbor'], ['cannonArbor', 'cannonPinion'], ['cannonPinion', 'minuteHand'], ['cannonPinion', 'minuteWheel'], ['minuteWheel', 'hourWheel'], ['hourWheel', 'hourHand'],
   ['stem', 'settingLever'], ['settingLeverJumper', 'settingLever'], ['settingLever', 'yoke'], ['yokeSpring', 'yoke'], ['yoke', 'slidingPinion'], ['slidingPinion', 'settingWheel1'], ['settingWheel1', 'settingWheel2'], ['settingWheel2', 'settingWheel3'],
   ['settingWheel3', 'settingWheel4'], ['settingWheel4', 'settingWheel5'], ['settingWheel5', 'settingPillar'], ['settingPillar', 'minuteWheel'],
   ['drum', 'reservePlanets'], ['reserveFixedRing', 'reservePlanets'], ['reservePlanets', 'reserveRing'], ['reserveRing', 'reservePointer'],
@@ -59,7 +59,7 @@ export const MODES: readonly CalibreMode[] = [
     it: 'La grande ruota porta un satellite. Da un lato incontra il pignone dell’albero di carica, dall’altro la ruota dentro il cono. Mentre si carica, il satellite riporta indietro il cono e si appoggia sulla grande ruota nel verso di marcia: la spinta non si interrompe mai.\nMentre l’orologio cammina l’albero è trattenuto dal suo cricco e il cono gira un po’ più piano della grande ruota: 0,84 giri contro uno, perciò un giro del cono dura circa nove ore e mezza. È un nostro calcolo dai denti contati; il pignone piccolo del satellite è nascosto e i suoi 14 denti sono ricostruiti.',
   }),
   mode('manual', 'Winding by hand', 'Carica manuale', 'From the crown to the fusee, not to the drum', 'Dalla corona al conoide, non al tamburo', { focus: ['crown', 'stem', 'slidingPinion', ...WINDING, ...CLICKS, ...DIFFERENTIAL, 'fusee', 'chain', ...DRUM, ...STAR], ghost: ['mainPlate'], others: 'hidden', view: 'caseback', frame: ['crown', ...WINDING, 'fuseeClick', 'drumRatchet'], arrows: ['fuseeRatchet'] }),
-  mode('motionWorks', 'Motion works', 'Minuteria', 'From the great wheel to the two hands of the off-centre dial', 'Dalla grande ruota alle due lancette del quadrante decentrato', { focus: [...MOTION, 'settingPillar', 'fuseeGreatWheel', 'hourHand', 'minuteHand'], ghost: ['dialBridge'], others: 'hidden', view: 'motionView', frame: [...MOTION, 'settingPillar'], arrows: MOTION }),
+  mode('motionWorks', 'Motion works', 'Minuteria', 'From the great wheel to the two hands of the off-centre dial', 'Dalla grande ruota alle due lancette del quadrante decentrato', { focus: [...MOTION, 'settingPillar', 'fuseeGreatWheel', 'hourHand', 'minuteHand'], ghost: ['dialBridge', 'motionCover'], others: 'hidden', view: 'motionView', frame: [...MOTION, 'settingPillar'], arrows: MOTION }),
   mode('reserve', 'Reserve indicator', 'Indicatore della riserva', 'It compares the drum with a ring that stands still', 'Confronta il tamburo con un anello che sta fermo', { focus: [...RESERVE, 'drum', 'drumLid', 'drumArbor'], ghost: ['dialBridge', 'chain'], others: 'hidden', view: 'chainView', frame: ['reserveRing', 'reservePointer', 'reserveScale', 'drumLid'], direction: [-0.35, -0.3, 0.89], arrows: ['drum'] }),
   mode('keyless', 'Keyless works', 'Meccanismo di corona', 'Two positions of the stem: winding and time setting', 'Le due posizioni dell’albero: carica e rimessa all’ora', { focus: ['crown', 'stem', 'slidingPinion', ...WINDING, ...LEVERS, ...SETTING, ...MOTION], ghost: ['mainPlate'], others: 'hidden', view: 'keylessView', frame: [...LEVERS, ...SETTING, 'windingWheel'], arrows: ['settingWheel4'] }),
   mode('energyFlow', 'Energy flow', 'Flusso di energia', 'From winding to oscillation, step by step', 'Dalla carica all’oscillazione, passo per passo', { focus: [...new Set(ENERGY_FLOW.flat())], ghost: ['mainPlate'], others: 'hidden', view: 'iso', frame: ['mainPlate', 'crown'], direction: [0.3, -0.55, 0.78] }),

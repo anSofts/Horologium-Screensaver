@@ -200,7 +200,7 @@ export const WEBS = { second: { at: AXES.second, radius: 1.15, depth: [1.33, 1.8
  * fusee (photographs 21, 66 and 67). The wall is the disc less these circles, ± 0.3; a window at 6 o'clock shows pillar and star.
  */
 export const DIAL_BRIDGE = {
-  radius: 8.5, screws: [[-8.4, -13.52], [-11.5, -8.27], [2.28, -6.81]],
+  radius: 8.5, screwHole: { at: [-8.4, -13.52], radius: 1.05 }, holes: [[-11.5, -8.27], [-6.42, -14.95], [2.28, -6.81]], holeRadius: 0.55,
   wallClearances: [{ at: AXES.drum, radius: 7.55 }, { at: AXES.fusee, radius: 9 }, { at: AXES.settingPillar, radius: 2.55 }, { at: AXES.minuteWheel, radius: 1.9 }, { at: AXES.cannon, radius: 1.15 }],
   wallWindow: [[-3.6, -13.6], [-3.6, -17], [2.6, -17], [2.6, -13.6]],
   /** Pockets for hour and minute wheel. Their floor is cut away where the lid of the drum rises. */

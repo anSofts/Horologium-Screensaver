@@ -60,10 +60,11 @@ Counted twice on the photographs by independent counts. The complete chains are 
 | Inside the fusee: arbor pinion, planet wheel, planet pinion, gear of the cone | 20, 50, 14, 36 | RECONSTRUCTED: 50 and 36 counted on an exploded picture, the 14 hidden everywhere |
 | Winding: contrate and spur teeth, intermediate, wheel on the fusee arbor | 21 and 28, 37, 54 | VERIFIED for 37 and 54, RECONSTRUCTED for 21 and 28 |
 | Ratchet of the drum | 52 | VERIFIED |
-| Setting wheels | 44, 38, 37, 70, 70 | VERIFIED for 44 and 38, RECONSTRUCTED for the others |
+| Setting wheels | 44, 38, 37, 70, 70 | VERIFIED. Of the two of 70 only 51 and 40 teeth are seen; the rest follows from the pitch |
 | Setting pillar | 44 and 55 | RECONSTRUCTED for 44, VERIFIED for 55 |
 | Hour wheel | 48 | RECONSTRUCTED: 47 to 49 on the photographs |
-| Minute wheel, its pinion, cannon pinion | not countable | ESTIMATED: chosen for exactly 12 to 1 |
+| Minute wheel; its pinion; cannon pinion | 72; 12; 24 | RECONSTRUCTED: 69 to 73 on two arcs; ESTIMATED: not visible, chosen for exactly 12 to 1; RECONSTRUCTED: about 24 on an exploded picture |
+| Winding pinion, sliding pinion | 14, 14 | ESTIMATED: seen edge-on |
 | Rings of the reserve indicator | 54 and 80 | RECONSTRUCTED, on an exploded picture |
 
 From these numbers:
@@ -104,6 +105,7 @@ The total agrees with the engraved number, **but the list is not proven**. An ex
 - **Power reserve.** The Swatch Group (S2, 2022) and the independent sources (S3, S4, S5) say 50 hours. The product page of Breguet (S1, read on 27 December 2026) says 55. Both are official. The model uses 50. The number of turns of the fusee allows either.
 - **Frequency.** S5 prints 18,800 vibrations an hour. The 2.5 Hz of all the others make 18,000, and the counted teeth give one turn of the cage a minute with 18,000 only.
 - **Silicon.** S4 says that escape wheel and lever are of silicon; S2 speaks of a lever with silicon horns. The photographs show a lever with ruby pallet stones and a separate fork piece that looks different from the body. The model follows S2 for the lever and leaves the escape wheel open.
+- **Cage and balance.** Published: 17 and 13 mm (S4). Measured on the photographs with the plate as scale: 16.7 and 13.4 mm. The model uses the measured sizes.
 - **Number of components.** 503 or 542: see above.
 
 ## Sources

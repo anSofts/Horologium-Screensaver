@@ -13,7 +13,7 @@ import type { CageGear, CageSpec } from '../../common/tourbillon/cage';
  */
 export const PLATE_FACE = 0;
 export const PLATE_RADIUS = 18.05;
-/** Upper face of the dial, highest point (tip of the arbor that carries the minute hand) and lowest one (keyless bridge). Measured apart, the last two give 10.86; 10.9 is published. */
+/** Upper face of the dial, highest point (tip of the arbor that carries the minute hand) and lowest one (keyless bridge). The tip was read between 6.2 and 6.5 on four photographs, so the measured height is 10.7 to 10.9; 10.9 is published, and the tip is set to close it. */
 export const DIAL_TOP = 5.5;
 export const HIGHEST = 6.46;
 export const CASEBACK = -4.44;
@@ -56,16 +56,16 @@ export const DEPTHS = {
   cageRiser: [-2.33, -2.02], cageRing: [-3.46, -2.92], cagePad: [-3.77, -3.47], cageUpperArms: [-4.65, -4.37], cageCapUpper: [-5.3, -4.88], cagePivotUpper: [-6.2, -5.3],
   escapePinion: [-0.52, 0.21], escapeWheel: [-1.76, -1.61], palletFork: [-1.78, -1.6], palletStones: [-1.92, -1.42], escapeBridgeBody: [-2, -1.25], escapeBridgeArm: [-2.37, -2],
   impulseJewel: [-2.55, -1.62], roller: [-2.7, -2.55], balanceStaff: [-4.55, -1.05], balanceWheel: [-3.45, -3.1], hairspring: [-3.61, -3.49], overcoil: [-3.92, -3.8],
-  stud: [-4.12, -3.72], studHolder: [-4.34, -4.12], cageShockLower: [-1.25, -0.6], cageShockUpper: [-4.88, -4.4], balanceScrews: [-3.4, -3.15],
+  stud: [-4.12, -3.72], studHolder: [-4.34, -4.12], studClamp: [-4.92, -4.34], cageShockLower: [-1.25, -0.6], cageShockUpper: [-4.88, -4.4], balanceScrews: [-3.4, -3.15],
   cageSafetyLever: [1.15, 1.35],
   // Bridges of the dial side.
-  dialBridge: [-5.05, -4.3], dialBridgeSkirt: [-4.3, 0], motionFloor: [-4.2, -3.95], motionCover: [-5.05, -4.92], drumArm: [-5.05, -4.6], fuseeArm: [-5.05, -4.3], bridgeFeet: [-1.7, 0],
+  dialBridge: [-5.05, -4.3], dialBridgeSkirt: [-4.3, 0], motionFloor: [-4.2, -3.95], motionCover: [-5.05, -4.92], drumArm: [-5.05, -4.65], fuseeArm: [-5.05, -4.3], bridgeFeet: [-1.7, 0],
   cageBridge: [-6.15, -5.4], cageBridgeFoot: [-1.75, 0],
   // Motion works, under the dial.
   cannonPinion: [-4.52, -4.22], minuteWheel: [-4.5, -4.25], minutePinion: [-4.88, -4.5], hourWheel: [-4.85, -4.6], settingPillarUpper: [-4.5, -4.25], settingPillar: [-4.98, 3.4], settingPillarLower: [2, 2.5],
   dial: [-5.5, -5.1], hourHand: [-5.95, -5.75], minuteHand: [-6.28, -6.08],
   // Power reserve.
-  reserveFixedRing: [-4.5, -3.65], reservePlanets: [-4.48, -3.3], reserveRing: [-4.5, -4.25], reservePointer: [-4.62, -4.5], reserveScale: [-4.2, 0],
+  reserveFixedRing: [-4.5, -3.65], reservePlanets: [-4.48, -3.3], reserveRing: [-4.5, -4.25], reservePointer: [-4.6, -4.5], reserveScale: [-4.2, 0],
   // Stop works.
   stopStar: [-0.35, 0.2], stopStarJumper: [-0.1, 0.2], stopStarPin: [0.2, 2.05],
   // Winding and setting, caseback side.
@@ -90,7 +90,7 @@ const gear = (teeth: number, confidence: CageGear['confidence'], evidence: strin
 export const CAGE: CageSpec = {
   axis: AXES.cage,
   pinion: gear(14, 'RECONSTRUCTED', 'Too dark to count on photograph 41; its diameter gives 13.5 ± 0.5 teeth and only 14 closes one turn per minute from the counted wheels'),
-  fixedWheel: { ...gear(120, 'VERIFIED', `${PHOTO} 38; counted twice independently`), mesh: 'external' },
+  fixedWheel: { ...gear(120, 'VERIFIED', `${PHOTO} 38; two separate counts`), mesh: 'external' },
   escapePinion: gear(16, 'RECONSTRUCTED', 'Seen from the side only, photographs 41 and 54 (13 to 16); module gives 16.3 ± 0.7 and 18,000 vibrations with 120 and 20 teeth need 16'),
   escapeTeeth: 20,
   places: { escape: AXES.escape, pallet: AXES.pallet, balance: AXES.balance },
@@ -108,9 +108,9 @@ const HIDDEN = 'Part of the rim is covered on photograph 58; the visible teeth f
 export const GEARS: GearDef[] = [
   g('greatWheel', 'greatWheel', 'fusee', 144, 'wheel', 'VERIFIED', '89 gaps on five arcs of photograph 63 fit 144 only; same number on the exploded view 78'),
   g('largePinion', 'large', 'large', 18, 'pinion', 'VERIFIED', `${PHOTO} 83`),
-  g('largeWheel', 'large', 'large', 140, 'wheel', 'VERIFIED', `${PHOTO} 83; counted twice independently`),
+  g('largeWheel', 'large', 'large', 140, 'wheel', 'VERIFIED', `${PHOTO} 83; two separate counts`),
   g('secondPinion', 'second', 'second', 20, 'pinion', 'VERIFIED', `${PHOTO} 83`),
-  g('secondWheel', 'second', 'second', 120, 'wheel', 'VERIFIED', `${PHOTO} 83; counted twice independently`),
+  g('secondWheel', 'second', 'second', 120, 'wheel', 'VERIFIED', `${PHOTO} 83; two separate counts`),
   g('cannonArborPinion', 'cannonArbor', 'cannon', 18, 'pinion', 'RECONSTRUCTED', 'Photograph 63 and exploded view 74 fit 18 best; one turn per hour from the great wheel needs 18'),
   g('cannonPinion', 'cannon', 'cannon', 24, 'pinion', 'RECONSTRUCTED', 'Seen only on the exploded view 74: 24 ± 1; twelve to one with a minute wheel near 72 and an hour wheel of 48'),
   g('minuteWheel', 'minuteWheel', 'minuteWheel', 72, 'wheel', 'RECONSTRUCTED', 'Two arcs on photograph 34 give 69 to 73; 72 closes the motion works'),
@@ -119,7 +119,7 @@ export const GEARS: GearDef[] = [
   g('windingPinion', 'windingPinion', 'windingWheel', 14, 'pinion', 'ESTIMATED', 'Seen edge-on, photograph 58: 14 ± 2', 1.12),
   g('windingContrate', 'windingWheel', 'windingWheel', 21, 'wheel', 'RECONSTRUCTED', 'Counted all round on photograph 61, foreshortened', 1.4),
   g('windingSpur', 'windingWheel', 'windingWheel', 28, 'wheel', 'RECONSTRUCTED', 'Photograph 61: 28 ± 1; the centre distance agrees'),
-  g('windingIntermediate', 'windingIntermediate', 'windingIntermediate', 37, 'wheel', 'VERIFIED', 'Counted all round on photograph 61 by two people'),
+  g('windingIntermediate', 'windingIntermediate', 'windingIntermediate', 37, 'wheel', 'VERIFIED', 'Counted all round on photograph 61 in two separate counts; the centre distance agrees'),
   g('fuseeRatchet', 'fuseeArbor', 'fusee', 54, 'wheel', 'VERIFIED', `${PHOTO} 58, again on 59`),
   g('drumRatchet', 'drumArbor', 'drum', 52, 'wheel', 'VERIFIED', 'Saw teeth counted on photograph 58, two short arcs interpolated'),
   g('setting1', 'setting1', 'setting1', 44, 'wheel', 'VERIFIED', HIDDEN),
@@ -215,7 +215,7 @@ export const KEYLESS = {
 
 export const DOCUMENTED = {
   vph: 18000, jewels: 43,
-  /** Breguet; other sources give 55. Six turns of the cone at 9.47 h are 56.8 h. */
+  /** Swatch Group release of 2022 and the reviews; the product page of Breguet now prints 55. Six turns of the cone at 9.47 h are 56.8 h. */
   powerReserveHours: 50, otherReserveHours: 55,
   /** Lift angle and amplitudes are not published: ESTIMATED, usual values. */
   liftAngleDeg: 44, maxAmplitudeDeg: 320, minAmplitudeDeg: 180,
@@ -250,7 +250,7 @@ export const JEWELS = {
   largeLower: { on: 'large', depth: [0.12, 0.55], radius: 0.5, hole: 0.15 }, largeUpper: { on: 'large', depth: [3.6, 4.05], radius: 0.74, hole: 0.15 },
   cannonLower: { on: 'cannon', depth: [2.7, 3.1], radius: 0.7, hole: 0.18 }, cannonUpper: { on: 'cannon', depth: [-4.2, -3.95], radius: 0.6, hole: 0.4 },
   fuseeLower: { on: 'fusee', depth: [2.7, 3.1], radius: 0.8, hole: 0.5 }, fuseeUpper: { on: 'fusee', depth: [-4.95, -4.5], radius: 0.95, hole: 0.4 },
-  drumLower: { on: 'drum', depth: [1.1, 1.55], radius: 0.72, hole: 0.5 }, drumUpper: { on: 'drum', depth: [-4.95, -4.62], radius: 0.95, hole: 0.45 },
+  drumLower: { on: 'drum', depth: [1.1, 1.55], radius: 0.72, hole: 0.5 }, drumUpper: { on: 'drum', depth: [-4.95, -4.67], radius: 0.95, hole: 0.45 },
   setting2Lower: { on: 'setting2', depth: [1.5, 1.85], radius: 0.45, hole: 0.12 }, setting2Upper: { on: 'setting2', depth: [3.85, 4.25], radius: 0.62, hole: 0.12 },
   setting3Lower: { on: 'setting3', depth: [1.5, 1.85], radius: 0.45, hole: 0.12 }, setting3Upper: { on: 'setting3', depth: [3.85, 4.25], radius: 0.62, hole: 0.12 },
   setting4Lower: { on: 'setting4', depth: [1.65, 2.05], radius: 0.55, hole: 0.12 }, setting4Upper: { on: 'setting4', depth: [3.85, 4.25], radius: 0.62, hole: 0.12 },

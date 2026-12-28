@@ -44,8 +44,8 @@ export const ASSEMBLY: readonly AssemblyStage[] = [
     'Two ratchets with two different tasks: the one on the fusee arbor holds what the crown has wound, the one on the drum arbor sets the first tension of the springs.',
     'Due ruote a cricco con due compiti diversi: quella sull’albero del conoide trattiene ciò che la corona ha caricato, quella sull’albero del tamburo dà alle molle la prima tensione.']),
   stage('motion', 1, [42, 44], ['Motion works', 'Minuteria'], [
-    'Hour wheel, minute wheel and cannon pinion lie in the disc of the bridge, under the dial.',
-    'Ruota delle ore, ruota della minuteria e pignone calzante stanno nel disco del ponte, sotto il quadrante.']),
+    'Two screws free the cover. Under it hour wheel, minute wheel and cannon pinion lie in the disc of the bridge.',
+    'Due viti liberano il coperchio. Sotto, ruota delle ore, ruota della minuteria e pignone calzante stanno nel disco del ponte.']),
   stage('dialBridge', 1, [45, 50], ['Bridge of drum, fusee and dial', 'Ponte di tamburo, conoide e quadrante'], [
     'One bridge for three tasks. The rings of the reserve indicator hang under one of its arms.',
     'Un solo ponte per tre compiti. Sotto uno dei suoi bracci sono appesi gli anelli dell’indicatore della riserva.']),
@@ -53,8 +53,8 @@ export const ASSEMBLY: readonly AssemblyStage[] = [
     'Unhook the chain at both ends and lift the drum. It has no teeth: it pulls the chain and nothing else. Inside there are two springs, one above the other.',
     'Sgancia la catena ai due capi e solleva il tamburo. Non ha denti: tira la catena e nient’altro. Dentro ci sono due molle, una sopra l’altra.']),
   stage('fusee', 1, [59, 68], ['Stop star, fusee and its differential', 'Stella d’arresto, conoide e suo differenziale'], [
-    'First the star and its jumper, then the fusee. Opened, it shows the planet wheel on its gold carrier, the pinion of the arbor and the three ruby pads on which the cone turns.',
-    'Prima la stella con il suo scatto, poi il conoide. Aperto, mostra il satellite sul suo supporto dorato, il pignone dell’albero e i tre appoggi di rubino su cui gira il cono.']),
+    'First the star and its jumper, then the fusee. Opened, it shows the planet wheel on its gold carrier, the pinion of the arbor and the three ruby pads on which the cone turns. The setting pillar and the arbor of the minute hand follow.',
+    'Prima la stella con il suo scatto, poi il conoide. Aperto, mostra il satellite sul suo supporto dorato, il pignone dell’albero e i tre appoggi di rubino su cui gira il cono. Seguono la colonna della rimessa all’ora e l’albero della lancetta dei minuti.']),
   stage('train', -1, [69, 72], ['Train bridges and wheels', 'Ponti e ruote del ruotismo'], [
     'Two separate bridges, one screw each, for the only two wheels between fusee and cage.',
     'Due ponti separati, una vite ciascuno, per le sole due ruote fra conoide e gabbia.']),

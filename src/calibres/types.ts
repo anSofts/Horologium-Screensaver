@@ -12,7 +12,7 @@ import type { CalibreBehaviour } from './common/behaviour';
 
 /** Contracts that every calibre implements. Shared code (App, interaction, ui) knows calibres only through these. */
 
-export type CalibreId = 'nh35a' | 'eta7750' | 'eta2824' | 'eta6497';
+export type CalibreId = 'nh35a' | 'eta7750' | 'eta2824' | 'eta6497' | 'breguet569';
 
 export interface CalibreCapabilities {
   chronograph: boolean;

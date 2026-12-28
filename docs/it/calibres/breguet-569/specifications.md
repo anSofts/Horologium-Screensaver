@@ -60,10 +60,11 @@ Contati due volte sulle fotografie, in modo indipendente. Le catene complete son
 | Dentro il conoide: pignone dell’albero, satellite, suo pignone, ruota del cono | 20, 50, 14, 36 | RICOSTRUITO: 50 e 36 contati su un esploso, il 14 nascosto ovunque |
 | Carica: denti frontali e sul bordo, rinvio, ruota sull’albero del conoide | 21 e 28, 37, 54 | VERIFICATO per 37 e 54, RICOSTRUITO per 21 e 28 |
 | Ruota a cricco del tamburo | 52 | VERIFICATO |
-| Ruote della rimessa all’ora | 44, 38, 37, 70, 70 | VERIFICATO per 44 e 38, RICOSTRUITO per le altre |
+| Ruote della rimessa all’ora | 44, 38, 37, 70, 70 | VERIFICATO. Delle due da 70 si vedono solo 51 e 40 denti; il resto segue dal passo |
 | Colonna della rimessa all’ora | 44 e 55 | RICOSTRUITO per 44, VERIFICATO per 55 |
 | Ruota delle ore | 48 | RICOSTRUITO: da 47 a 49 sulle fotografie |
-| Ruota della minuteria, suo pignone, pignone calzante | non contabili | STIMATO: scelti per avere esattamente 12 a 1 |
+| Ruota della minuteria; suo pignone; pignone calzante | 72; 12; 24 | RICOSTRUITO: da 69 a 73 su due archi; STIMATO: non visibile, scelto per avere esattamente 12 a 1; RICOSTRUITO: circa 24 su un esploso |
+| Pignone di carica, pignone scorrevole | 14, 14 | STIMATO: visti di taglio |
 | Anelli dell’indicatore della riserva | 54 e 80 | RICOSTRUITO, su un esploso |
 
 Da questi numeri:
@@ -104,6 +105,7 @@ Il totale concorda con il numero inciso, **ma l’elenco non è dimostrato**. Un
 - **Riserva di marcia.** Lo Swatch Group (S2, 2022) e le fonti indipendenti (S3, S4, S5) dicono 50 ore. La pagina prodotto di Breguet (S1, letta il 27 dicembre 2026) dice 55. Entrambe sono ufficiali. Il modello usa 50. Il numero di giri del conoide è compatibile con entrambe.
 - **Frequenza.** S5 riporta 18.800 alternanze all’ora. I 2,5 Hz di tutti gli altri ne danno 18.000, e i denti contati danno un giro della gabbia al minuto solo con 18.000.
 - **Silicio.** S4 dice che ruota di scappamento e ancora sono di silicio; S2 parla di un’ancora con forchetta di silicio. Le fotografie mostrano un’ancora con levate di rubino e una forchetta separata, di aspetto diverso dal corpo. Il modello segue S2 per l’ancora e lascia aperta la questione della ruota.
+- **Gabbia e bilanciere.** Pubblicati: 17 e 13 mm (S4). Misurati sulle fotografie con la platina come scala: 16,7 e 13,4 mm. Il modello usa le misure rilevate.
 - **Numero di componenti.** 503 o 542: vedi sopra.
 
 ## Fonti
