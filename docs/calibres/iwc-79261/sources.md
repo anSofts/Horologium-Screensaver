@@ -1,5 +1,7 @@
 # IWC 79261: sources and what they prove
 
+**English** | [Italiano](../../it/calibres/iwc-79261/sources.md)
+
 Nothing below is redistributed: the documents are linked. Values were read or measured on them on 28 December 2026.
 
 ## Sources
@@ -48,7 +50,8 @@ The day, moon and month axes must stand over the counters of the 7750, which are
 ## Estimated
 
 - Thickness of the block, 1.3 mm: the hand-wound Portofino is 3.15 mm thick with a base of 1.85 (`odetsIwc`). The heights inside it are a choice of the model.
-- Shares of the stroke at which each tooth passes; shapes hidden in the figure; how IWC lengthened the pipes and arbors of the 7750.
+- Shares of the stroke at which each tooth passes; shapes hidden in the figure; feet and shape of detents and springs; the line on which the figures of the year are read; how IWC lengthened the pipes and arbors of the 7750.
+- The 31 teeth of the date are drawn symmetrical, so that the detent can finish the step; the slot in the arm of the lever is drawn open.
 
 ## Not verified
 
