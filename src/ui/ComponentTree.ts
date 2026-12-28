@@ -30,8 +30,8 @@ export class ComponentTree implements Panel {
   private readonly clear: HTMLButtonElement;
   private hovered: Row | null = null;
   private selected: Row | null = null;
-  /** Set while the selection comes from this list, which must not scroll under the pointer. */
-  private own = false;
+  /** Part just chosen in this list, which must not scroll under the pointer. The state announces the choice later: it is kept until then. */
+  private own: string | null = null;
 
   constructor(private readonly ctx: UiContext, onClose: () => void) {
     const hint = uid('tree-hint');
@@ -157,9 +157,8 @@ export class ComponentTree implements Panel {
     const el = h('li', { class: 'tree-row' }, main, eye);
     const row: Row = { def, el, main, eye, haystack: fold([def.name.it, def.name.en, def.code ?? '', def.id].join('|')) };
     main.addEventListener('click', () => {
-      this.own = true;
+      this.own = def.id;
       api.select(api.state.selected === def.id ? null : def.id);
-      this.own = false;
     });
     eye.addEventListener('click', () => api.setVisibility([def.id], NEXT[api.visibilityOf(def.id)]));
     el.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') api.hover(def.id); });
@@ -191,6 +190,8 @@ export class ComponentTree implements Panel {
 
   private markSelected(id: string | null): void {
     const row = (id && this.rows.get(id)) || null;
+    const own = id !== null && this.own === id;
+    this.own = null;
     if (this.selected !== row) {
       this.selected?.el.classList.remove('is-selected');
       this.selected?.main.removeAttribute('aria-current');
@@ -199,11 +200,11 @@ export class ComponentTree implements Panel {
     if (!row) return;
     row.el.classList.add('is-selected');
     row.main.setAttribute('aria-current', 'true');
-    if (this.own) return;
     const cat = this.categories.find((c) => c.id === row.def.subsystem);
     if (cat && !cat.open) this.setOpen(cat, true);
+    // The tab stop follows every choice; only one made elsewhere brings its row into view.
     this.rove(row.main);
-    this.reveal();
+    if (!own) this.reveal();
   }
 
   private filter(): void {

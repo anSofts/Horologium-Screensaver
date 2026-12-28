@@ -35,7 +35,9 @@ La simulazione è separata dai fotogrammi: 30, 60 e 144 fps danno lo stesso stat
 
 A velocità 1× il movimento segue l'orologio del dispositivo. I minuti interi agiscono sul pignone calzante, i secondi sul treno, così la sfera dei secondi resta legata allo scappamento e avanza a sei scatti al secondo. Lo scarto rispetto all'ora reale è inferiore a 0,2 s.
 
-Pausa e rallentatore sospendono la sincronia, che riprende tornando a 1×. Dopo una sospensione della pagina le sfere vengono riposizionate senza consumare la riserva. Nei mesi di meno di 31 giorni il disco passa a mezzanotte dal 30 al 31, come nel movimento reale; la data corretta torna alla sincronizzazione successiva.
+Pausa e rallentatore sospendono la sincronia, che riprende tornando a 1×. La pausa ferma anche il rotore, tranne quando lo si gira a mano. Dopo una sospensione della pagina l'orologio recupera come se avesse continuato a marciare, e il tempo trascorso si toglie dalla riserva. Se la riserva finisce prima, l'orologio si ritrova fermo in quel momento e riprende l'ora di sistema quando lo si carica. Nei mesi di meno di 31 giorni il disco passa a mezzanotte dal 30 al 31, come nel movimento reale; la data corretta torna alla sincronizzazione successiva.
+
+In un movimento con secondo fuso orario si può scegliere da sola l'ora di ciascuna lancetta. La scelta è conservata come distanza in ore intere dall'orologio del dispositivo: l'ora di sistema corregge minuti, secondi e data e lascia le due ore come sono state scelte, mentre azzerare la simulazione le cancella. La lancetta dei minuti è comune alle due ore, perciò non si possono mostrare insieme fusi con mezz'ore. Scegliere un'ora imposta direttamente le lancette; i pulsanti e la corona mostrano come lo fa il movimento.
 
 ## Energia
 

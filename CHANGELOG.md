@@ -4,6 +4,64 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- ETA/Unitas 6497-1, the fourth calibre: hand-wound, small seconds at 9 o'clock, 18,000 vibrations an hour, no stop seconds. 74 components, 13 modes, 14 lessons and the disassembly in ETA's order.
+- Its dial is aged mother-of-pearl, with leaf hands and the Horologium logo in brown gold.
+- A mode for the small seconds, and a notice when a hooked spring stops the crown at full wind.
+- Miyota 9075, a flyer GMT: 24-hour hand for home time, hour hand and date moved by whole hours while the movement runs, dial with an inner scale of 24 hours. 126 components, 15 modes, 18 lessons.
+- A panel for the second time zone, for calibres that have one. The hour of the local time and that of the GMT time are chosen separately, and the system time button keeps them.
+- Breguet 569, a hand-wound tourbillon with fusee and chain: cage of one turn a minute, planetary fusee that keeps the watch running while it is wound, 152 links, stop star, reserve indicator. 177 components, 17 modes, 18 lessons. Hairspring with overcoil, collet and foot, bent as one elastic strip. Cage, stud holder and regulating screws follow photographs of the real tourbillon.
+
+### Changed
+
+- Every calibre declares what its crown positions do, whether the balance stops while the hands are set and how its mainspring ends. The three earlier calibres behave as before.
+- The landing page shows the calibres in one, two or three columns.
+
+### Fixed
+
+- A movement could fail to build in a browser that rounds sines differently in the last digit. It was found on the 6497-1 and could also concern the 2824-2.
+- The bottom bar rounded the frequency to a whole number of hertz.
+
+## [2.2.2] - 2026-12-27
+
+### Fixed
+
+- After a page suspended for more than 12 hours the power reserve, and in rare cases the date, were wrong. The watch now runs for the time that has really passed; if the reserve ends first, it is found stopped.
+- The system time button now also puts the day right when the hands already agree, and sets a watch whose spring is down.
+- Summer time and a change of time zone move the hands without using the power reserve.
+
+## [2.2.1] - 2026-12-27
+
+### Changed
+
+- The three calibres share one engine base, and the NH35A has its own folder like the others. Geometry and motion are unchanged; the earlier import addresses used by other programs keep working.
+- NH35A: a pause also stops the rotor, and time spent with the page suspended is taken from the power reserve, as on the other calibres.
+
+### Fixed
+
+- 2824-2: with the crown in position 1 the "turns freely" notice appeared clockwise, while the date was advancing. It now appears in the other direction.
+- A single step refused by the movement, with the crown at position 2 or the spring down, was shown as a pause while the watch could run. The interface now follows the engine and says why the step is refused.
+- Choosing a partly visible row in the list of the parts no longer makes the list scroll.
+
+### Added
+
+- Regression test that compares geometry and motion of the three calibres with a stored reference.
+- Tests of the transport commands, separate speed tests, and browser checks of transport, history and list of the parts.
+
+## [2.2.0] - 2026-12-27
+
+### Fixed
+
+- 7750: the hairspring wound the wrong way round and stud and pins had changed places. They now follow ETA's drawings of the 7750, and so do the balance bridge, the stud support and the regulator.
+- 7750: the adjuster was shown as a slotted screw. It is a small index lever.
+
+### Added
+
+- 7750: working fine timing. The index lever is pushed along its scale, on the model or in the panel; new display mode, view and lesson.
+
 ## [2.1.1] - 2026-12-26
 
 ### Changed
@@ -73,6 +131,9 @@ First public release, with the TMI NH35A calibre.
 - Kinematic, geometric and structural tests.
 - Documentation in English and Italian.
 
+[2.2.2]: https://github.com/anSofts/horologium/releases/tag/v2.2.2
+[2.2.1]: https://github.com/anSofts/horologium/releases/tag/v2.2.1
+[2.2.0]: https://github.com/anSofts/horologium/releases/tag/v2.2.0
 [2.1.1]: https://github.com/anSofts/horologium/releases/tag/v2.1.1
 [2.1.0]: https://github.com/anSofts/horologium/releases/tag/v2.1.0
 [2.0.0]: https://github.com/anSofts/horologium/releases/tag/v2.0.0

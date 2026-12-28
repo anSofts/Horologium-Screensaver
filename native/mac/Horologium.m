@@ -70,6 +70,9 @@
 }
 
 - (void)startAnimation {
+    // A balance in sight makes five beats a second: at the usual pace its swing would be lost between two pictures.
+    BOOL balance = [self.config[@"calibre"] isEqual:@"Breguet 569"] || [self.config[@"rotation"] boolValue];
+    self.animationTimeInterval = 1.0 / (balance ? 20 : 6);
     if (!self.isAnimating) [super startAnimation];
     [self reloadDial];
     if (!self.isPreview && self.window) [self.window makeFirstResponder:self];

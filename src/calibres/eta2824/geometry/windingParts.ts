@@ -1,8 +1,7 @@
 import * as THREE from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createCrownTeeth, toothOutline } from '../../../geometry/GearFactory';
-import { alongX } from '../../../geometry/KeylessFactory';
-import { circle, difference, extrude, intersection, lathe, merge, polygon, rect, toShapes, union, type Pt, type Region } from '../../../geometry/PlanGeometry';
+import { alongX, circle, difference, extrude, intersection, lathe, merge, polygon, rect, toShapes, union, type Pt, type Region } from '../../../geometry/PlanGeometry';
 import { AXES, DIAL_SEAT, KEYLESS } from '../data/layout';
 import { OUTLINES } from '../data/outlines';
 import { camTrack, CORRECTOR_RADIUS, SETTING_RADIUS } from '../simulation/keyless';

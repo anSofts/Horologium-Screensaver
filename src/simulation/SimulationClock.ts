@@ -9,15 +9,21 @@ export interface WallTime {
   date: number;
   /** 0 = Monday … 6 = Sunday, for calibres that show the day. */
   weekday?: number;
+  /** The moment itself, seconds: it tells how long a page was suspended, whatever happened meanwhile to the local time. */
+  instant?: number;
 }
 
 export function readSystemTime(now = new Date()): WallTime {
   return { seconds: now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() + now.getMilliseconds() / 1000, date: now.getDate() };
 }
 
-/** The same reading with the day of the week. */
-export function readSystemCalendar(now = new Date()): WallTime {
-  return { ...readSystemTime(now), weekday: (now.getDay() + 6) % 7 };
+/** The same reading with the day of the week and the moment, in a place that is `hours` ahead of the device. */
+export function readSystemCalendar(now = new Date(), hours = 0): WallTime {
+  const ahead = readSystemTime(now).seconds + hours * 3600;
+  const days = Math.floor(ahead / 86400);
+  // Noon exists on every day, also on those when the clocks change.
+  const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + days, 12);
+  return { seconds: ahead - days * 86400, date: day.getDate(), weekday: (day.getDay() + 6) % 7, instant: now.getTime() / 1000 };
 }
 
 /** Simulation clock decoupled from the frame rate: every tick converts real elapsed time to simulated time. */

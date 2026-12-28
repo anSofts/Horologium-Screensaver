@@ -2,8 +2,11 @@ import * as THREE from 'three';
 import { expect, it } from 'vitest';
 import { DIAL_SEAT } from '../src/calibres/eta7750/data/layout';
 import { COUNTERS, dial, DIAL, HAND_LEVELS, LOGO_BOX } from '../src/calibres/eta7750/geometry/dialParts';
-import { components as data, dims } from '../src/data';
-import { createDial } from '../src/geometry/DialFactory';
+import { components as unitas } from '../src/calibres/eta6497/data/components';
+import { AXES } from '../src/calibres/eta6497/data/layout';
+import { COUNTER, dial as unitasDial, HAND_LEVELS as UNITAS_LEVELS } from '../src/calibres/eta6497/geometry/dialParts';
+import { components as data, dims } from '../src/calibres/nh35a/data';
+import { createDial } from '../src/calibres/nh35a/geometry/DialFactory';
 import { raisedLogo } from '../src/geometry/LogoFactory';
 import { LOGO_FINISHES, logoFinish, type LogoFinish } from '../src/materials/LogoFinish';
 
@@ -67,4 +70,17 @@ it('stands between the hands and the triangle of the NH35A, under the hour hand'
   expect(min.y).toBeGreaterThan(2);
   expect(max.z).toBeLessThan(hour.position[2] - 0.2);
   for (const id of ['hourHand', 'minuteHand', 'secondHand']) expect(data.find((c) => c.id === id)!.material).toBe('hand');
+});
+
+it('stands under the 12 of the 6497-1, clear of hub, numeral and counter, below the hour hand and in the gold of the hands', () => {
+  const { logo } = unitasDial();
+  logo.computeBoundingBox();
+  const { min, max } = logo.boundingBox!;
+  expect((min.x + max.x) / 2).toBeCloseTo(0, 1);
+  expect(min.y).toBeGreaterThan(4);
+  // The numeral is 3.05 mm high and stands 14.85 mm from the axis.
+  expect(max.y).toBeLessThan(14.85 - 3.05 / 2 - 1);
+  expect(Math.hypot(min.x - AXES.seconds[0], min.y - AXES.seconds[1])).toBeGreaterThan(COUNTER.radius + 1);
+  expect(max.z).toBeLessThan(DIAL_SEAT - UNITAS_LEVELS.hour - 0.2);
+  for (const id of ['hourHand', 'minuteHand', 'secondHand']) expect(unitas.find((c) => c.id === id)!.material).toBe(logoFinish('brownGold'));
 });

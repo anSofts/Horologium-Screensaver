@@ -29,7 +29,9 @@ Non è un documento ufficiale ETA o Swatch Group. Questa pagina elenca ciò che 
 | Leva stop, bascula del rinvio, scatti del calendario | perni | non visibili o non misurabili |
 | Viti, cuscinetto | lunghezze; 7 sfere | non dichiarati |
 | Bilanciere | Ø 9,6 mm, 3 razze | proporzione a vista; nessun valore ETA |
-| Spirale, molla motrice | numero di spire e forma | solo illustrazione |
+| Spirale | 12 spire, lamina da 0,035 mm, gioco delle spine | verso, pitone, spine e ultimo arco vengono dai disegni ETA; questi valori no |
+| Asta di regolazione | perno a 0,26 mm dal centro, punta più lunga di 0,13 mm rispetto al disegno | l'eccentricità è letta sulla prospettiva di S1 p.14, la lunghezza su fotografie. Ne deriva l'intervallo di circa 19 s al giorno per lato; ETA non ne dichiara uno |
+| Molla motrice | numero di spire e forma | solo illustrazione |
 | Cuori | raggi fra 0,5 e 2,2 mm, crescita lineare | S6 fig. 1 e fig. 5; profilo reale ignoto |
 | Quadrante, sfere, corona, pulsanti | liberi | non fanno parte del movimento fornito |
 

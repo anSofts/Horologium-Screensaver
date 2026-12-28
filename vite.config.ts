@@ -68,5 +68,15 @@ export default defineConfig({
   plugins: [calibrePages()],
   server: { port: 5173 },
   build: { target: 'es2022', chunkSizeWarningLimit: 1200, rollupOptions: { input: ['index.html', TEMPLATE] } },
-  test: { include: ['tests/**/*.test.ts'], environment: 'node' },
+  test: {
+    environment: 'node',
+    // Each worker is a process with its own compiler and garbage collector. One for every core makes them wait for each other
+    // and saves no time: on 14 cores, 8 workers finish as soon as 13 and the longest tests take half as long.
+    maxWorkers: '60%',
+    projects: [
+      { extends: true, test: { name: 'checks', include: ['tests/**/*.test.ts'], exclude: ['tests/performance/**'] } },
+      // Speed is measured when nothing else of the suite is running.
+      { extends: true, test: { name: 'performance', include: ['tests/performance/**/*.test.ts'], fileParallelism: false, sequence: { groupOrder: 1 } } },
+    ],
+  },
 });

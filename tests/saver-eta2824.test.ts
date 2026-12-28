@@ -19,8 +19,8 @@ describe('2824-2 screensaver civil time', () => {
       expect(s.dateFraction).toBe(0);
     }
   });
-  it('offers the three calibres and keeps each one in the preferences', () => {
-    expect(registry.map((c) => c.id)).toEqual(['NH35A', 'Valjoux 7750', 'ETA 2824-2']);
+  it('offers every calibre and keeps each one in the preferences', () => {
+    expect(registry.map((c) => c.id)).toEqual(['NH35A', 'Valjoux 7750', 'ETA 2824-2', 'Unitas 6497-1', 'Miyota 9075', 'Breguet 569']);
     for (const { id } of registry) expect(clean({ calibre: id }).calibre).toBe(id);
   });
 });

@@ -1,12 +1,14 @@
-import { assembly, components, dims, gearTrain, sources } from '../../data';
-import { DRIVES, ENERGY_FLOW, MODE_SPECS } from '../../data/kinematic-paths';
+import { assembly, components, dims, gearTrain, sources } from './data';
+import { DRIVES, ENERGY_FLOW, MODE_SPECS } from './data/kinematic-paths';
+import { correctionInterval } from '../common/behaviour';
+import { BEHAVIOUR } from './data/behaviour';
 import type { LocalizedText } from '../../data/types';
 import type { I18nKey } from '../../i18n';
 import en from '../../i18n/en';
 import it from '../../i18n/it';
 import { PART_OPTIONS } from '../../interaction/VisibilityManager';
-import { NH35Movement } from '../../movement/NH35Movement';
-import { KinematicEngine } from '../../simulation/KinematicEngine';
+import { NH35Movement } from './movement/NH35Movement';
+import { KinematicEngine } from './simulation/KinematicEngine';
 import type { CalibreDefinition, CalibreMode, LessonSpec } from '../types';
 import { nh35aMeta } from './meta';
 
@@ -35,10 +37,11 @@ const lessons: readonly LessonSpec[] = [
   lesson('interactions', 'energyFlow'),
 ];
 
-/** The TMI NH35A: adapts the modules of src/data, src/simulation and src/movement to the calibre contract. */
+/** TMI NH35A: automatic movement with date, manual winding and stop seconds, wound in both directions by the Magic Lever. */
 export const nh35a: CalibreDefinition = {
   meta: nh35aMeta,
-  capabilities: { chronograph: false, dayDisplay: false, automaticWinding: 'both', assembly: true },
+  behaviour: BEHAVIOUR,
+  capabilities: { chronograph: false, dayDisplay: false, automaticWinding: 'both', quickCorrection: 'anticlockwise', assembly: true },
   components,
   sources,
   assembly,
@@ -55,7 +58,7 @@ export const nh35a: CalibreDefinition = {
     { id: 'escapement', label: text('view.escapement'), target: [-3.3, -2.35, -0.6], direction: [-0.16, -0.34, -0.93], radius: 3.6, z: [-0.6, 0.4] },
     { id: 'magicLever', label: text('view.magicLever'), target: [2.6, -1.4, -2.4], direction: [0.2, -0.3, -0.93], radius: 6.6, z: [-0.5, 0.5] },
   ],
-  quickSet: { from: '21:00', to: '04:00' },
+  quickSet: correctionInterval(BEHAVIOUR),
   gearNames: Object.fromEntries(gearTrain.gears.filter((g) => `gear.${g.id}` in en).map((g) => [g.id, text(`gear.${g.id}` as I18nKey)])),
   texts: {
     'app.title': { en: 'CALIBRE NH35', it: 'CALIBRE NH35' },

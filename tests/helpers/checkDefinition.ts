@@ -88,9 +88,11 @@ export function checkDefinition(def: CalibreDefinition): void {
     expect(keys[key], `text ${key} replaces nothing`).toBeDefined();
     text(own, key);
   }
-  // Without it the notices would show their placeholders.
-  expect(def.quickSet?.from).toMatch(/^\d\d:\d\d$/);
-  expect(def.quickSet?.to).toMatch(/^\d\d:\d\d$/);
+  // Where something can be corrected, the notices would show their placeholders without it.
+  if (def.behaviour.noCorrection) {
+    expect(def.quickSet?.from).toMatch(/^\d\d:\d\d$/);
+    expect(def.quickSet?.to).toMatch(/^\d\d:\d\d$/);
+  } else expect(def.quickSet).toBeUndefined();
   expect(def.envelope.radius).toBeGreaterThan(0);
   expect(def.envelope.dialSeatZ).toBeGreaterThan(def.envelope.casebackZ);
 

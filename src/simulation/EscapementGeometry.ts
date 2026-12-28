@@ -1,5 +1,3 @@
-import { axis, dims, documented } from '../data';
-
 const DEG = Math.PI / 180;
 type V2 = [number, number];
 
@@ -43,9 +41,6 @@ export interface EscapementLayout {
   entryDrawDeg: number;
   exitDrawDeg: number;
 }
-export const NH35_ESCAPEMENT: EscapementLayout = {
-  ...dims.escapement, stoneHalfAngleDeg: 30, vph: documented.vph, escape: axis('escape'), pallet: axis('pallet'), balance: axis('balance'),
-};
 
 /** Stone outline and its own frame, expressed around the pallet axis. */
 export interface StoneSeat {
@@ -80,7 +75,7 @@ export class EscapementGeometry {
   readonly entry: Stone;
   readonly exit: Stone;
 
-  constructor(readonly layout: EscapementLayout = NH35_ESCAPEMENT) {
+  constructor(readonly layout: EscapementLayout) {
     const x = layout;
     const { escape: e, pallet: p, balance: b } = x;
     this.R = x.wheelRadius;

@@ -47,3 +47,7 @@ Da collaudare in sessione grafica attiva su Apple Silicon e Intel con modulo ins
 La build Horologium-macOS-AppKit usa un WKWebView trasparente, esegue esplicitamente il rendering anche con pagina nascosta e consegna le istantanee a drawRect. Una sola richiesta resta in volo. Oltre 650 ms senza un'immagine recente il modulo torna al quadrante nativo. Per questa build la presentazione macOS è limitata a 6 Hz. L'istantanea è ritagliata sull'area disegnata e conserva la scala Retina. Le preferenze FPS superiori non hanno effetto sull'host Mac. Il costo delle copie è da misurare.
 
 Il test AppKit ha rilevato Three.js anche in stato hidden. In Impostazioni di Sistema il quadrante blu è comparso e la lancetta dei secondi è avanzata. Alle 14:43:48 macOS ha avviato il modulo dopo un minuto e il processo ha ricevuto immagini. Attività JS ancora osservata dopo 38 secondi. Da verificare visivamente il display bloccato e il funzionamento del pannello Opzioni nell'host reale.
+
+## Calibri 6497-1, 9075 e 569
+
+Build 9, versione 1.2.0. Con il Breguet 569, o con l'alternanza dei calibri, il modulo chiede 20 immagini al secondo invece di 6: il bilanciere è in vista e fa cinque alternanze al secondo. Nel test AppKit, in una finestra di 900 × 600 punti su Apple Silicon, ne arrivano 20. Il consumo prolungato non è stato misurato.

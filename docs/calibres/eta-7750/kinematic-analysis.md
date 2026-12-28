@@ -110,6 +110,18 @@ Two independent checks:
 - On the date ring drawn in S2 p.7 the numbers increase anticlockwise, so a clockwise ring brings the next number to the window. On the day disc the names follow clockwise, so an anticlockwise disc brings the next day.
 - S7 shows that the ratchet winds clockwise seen from the caseback. The gear chain gives the same direction to the rotor. S8, S10 and S11 report the same direction.
 
+## Fine timing
+
+The index lever turns by an angle a, up to 21° on either side. Its pin, at e = 0.26 mm from the axis, moves the slotted arm of the regulator, whose axis is D = 5.32 mm away: the regulator turns by atan(e sin a / (D + e cos a)), less than one degree. The pins slide along the last arc of the hairspring and change its active length L, about 110 mm; the frequency goes with 1/√L.
+
+| Lever | Regulator | Active length | Rate |
+| --- | --- | --- | --- |
+| -21° | -0.96° | 109.94 mm | -18.6 s/d |
+| one division, +3.5° | +0.17° | 109.88 mm | +3.2 s/d |
+| +21° | +0.96° | 109.84 mm | +18.6 s/d |
+
+Train, hands, calendar, reserve and chronograph all take this rate from the balance.
+
 ## What cannot be determined
 
 - The teeth of the hidden pinions of the automatic winding, and the action of the one-way device inside the reversing wheel.

@@ -171,7 +171,7 @@ int main(int argc, const char **argv) {
         // The whole runtime, not only the model, for every calibre.
         [clock stopAnimation];
         [window setContentSize:NSMakeSize(900,600)];
-        for (NSString *calibre in @[@"NH35A", @"Valjoux 7750", @"ETA 2824-2"]) {
+        for (NSString *calibre in @[@"NH35A", @"Valjoux 7750", @"ETA 2824-2", @"Unitas 6497-1", @"Miyota 9075", @"Breguet 569"]) {
             memory.data = [NSJSONSerialization dataWithJSONObject:@{@"calibre":calibre} options:0 error:nil];
             clock = [[isolated alloc] initWithFrame:NSMakeRect(0,0,900,600) isPreview:YES];
             window.contentView = clock;
@@ -179,8 +179,14 @@ int main(int argc, const char **argv) {
             web = inspect(clock);
             pump(1.5);
             check([js(web, @"document.body.dataset.renderer") isEqual:@"three"], calibre);
+            // Pictures that really reach the view in three seconds.
+            int shown = 0;
+            id lastFrame = nil;
+            NSDate *until = [NSDate dateWithTimeIntervalSinceNow:3];
+            while (until.timeIntervalSinceNow > 0) { pump(.01); id f = [clock valueForKey:@"frameImage"]; if (f != lastFrame) { shown++; lastFrame = f; } }
+            NSLog(@"%@: %.1f pictures a second", calibre, shown / 3.);
             snapshot(web, [NSString stringWithFormat:@"mac-runtime-%@.png", [calibre componentsSeparatedByString:@" "].lastObject]);
-            if (![calibre isEqual:@"ETA 2824-2"]) [clock stopAnimation];
+            if (![calibre isEqual:@"Breguet 569"]) [clock stopAnimation];
         }
         [web.navigationDelegate webViewWebContentProcessDidTerminate:web];
         check(!web.superview && ![clock valueForKey:@"dial"], @"defensive clock on WebKit termination callback");

@@ -29,6 +29,8 @@ export class ReserveSection implements Panel {
   }
 
   refresh(): void {
+    // A hooked spring has no bridle: at full wind it stops the crown.
+    this.bridle.el.hidden = this.ctx.api.definition.behaviour.mainspring === 'hooked';
     this.tick();
   }
 

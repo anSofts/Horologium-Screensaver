@@ -4,6 +4,64 @@
 
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e le versioni seguono il [versionamento semantico](https://semver.org/lang/it/).
 
+## [Non rilasciato]
+
+### Aggiunto
+
+- ETA/Unitas 6497-1, il quarto calibro: carica manuale, piccoli secondi a ore 9, 18.000 alternanze all'ora, senza fermo dei secondi. 74 componenti, 13 modalità, 14 lezioni e lo smontaggio nell'ordine di ETA.
+- Il suo quadrante è di madreperla invecchiata, con lancette a foglia e logo Horologium in oro bruno.
+- Una modalità per i piccoli secondi, e un avviso quando una molla agganciata ferma la corona a carica completa.
+- Miyota 9075, un flyer GMT: lancetta delle 24 ore per l'ora di casa, lancetta delle ore e data spostate a ore intere mentre il movimento è in marcia, quadrante con scala interna delle 24 ore. 126 componenti, 15 modalità, 18 lezioni.
+- Un pannello per il secondo fuso orario, nei calibri che ne hanno uno. L'ora locale e quella GMT si scelgono separatamente, e il pulsante dell'ora di sistema le mantiene.
+- Breguet 569, un tourbillon a carica manuale con conoide e catena: gabbia da un giro al minuto, conoide epicicloidale che mantiene la marcia durante la carica, 152 maglie, stella d'arresto, indicatore di riserva. 177 componenti, 17 modalità, 18 lezioni. Spirale con curva Breguet, virola e piedino, flessa come un’unica lamina elastica. Gabbia, porta-pitone e viti di regolazione seguono le fotografie del tourbillon reale.
+
+### Modificato
+
+- Ogni calibro dichiara che cosa fanno le posizioni della corona, se il bilanciere si ferma durante la messa all'ora e come termina la molla. I tre calibri precedenti si comportano come prima.
+- La pagina iniziale mostra i calibri in una, due o tre colonne.
+
+### Corretto
+
+- Un movimento poteva non essere costruito in un browser che arrotonda diversamente l'ultima cifra dei seni. Il difetto è emerso sul 6497-1 e poteva riguardare anche il 2824-2.
+- La barra in basso arrotondava la frequenza a un numero intero di hertz.
+
+## [2.2.2] - 2026-12-27
+
+### Corretto
+
+- Dopo una sospensione della pagina oltre le 12 ore la riserva di carica e, in rari casi, la data erano sbagliate. Ora l'orologio marcia per il tempo davvero trascorso; se la riserva finisce prima, si ritrova fermo.
+- Il pulsante dell'ora di sistema corregge ora anche il giorno quando le lancette sono già giuste, e imposta anche un orologio con la molla scarica.
+- L'ora legale e il cambio di fuso orario spostano le lancette senza consumare la riserva di carica.
+
+## [2.2.1] - 2026-12-27
+
+### Modificato
+
+- I tre calibri condividono la stessa base del motore, e l'NH35A ha una cartella propria come gli altri. Geometria e moto non cambiano; gli indirizzi di importazione precedenti, usati da altri programmi, continuano a funzionare.
+- NH35A: la pausa ferma anche il rotore, e il tempo passato con la pagina sospesa si toglie dalla riserva di carica, come sugli altri calibri.
+
+### Corretto
+
+- 2824-2: con la corona in posizione 1 l'avviso «gira a vuoto» compariva in senso orario, mentre la data avanzava. Ora compare nell'altro verso.
+- Un passo singolo rifiutato dal movimento, con la corona in posizione 2 o la molla scarica, era mostrato come una pausa mentre l'orologio poteva marciare. Ora l'interfaccia segue il motore e dice perché il passo è rifiutato.
+- Scegliere una riga visibile in parte nell'elenco dei componenti non fa più scorrere l'elenco.
+
+### Aggiunto
+
+- Test di regressione che confronta geometria e moto dei tre calibri con un riferimento salvato.
+- Test dei comandi di marcia, test di velocità separati e controlli nel browser di marcia, cronologia ed elenco dei componenti.
+
+## [2.2.0] - 2026-12-27
+
+### Corretto
+
+- 7750: la spirale era avvolta al contrario, e pitone e spine erano scambiati. Ora seguono i disegni ETA del 7750, come il ponte del bilanciere, il portapitone e la racchetta.
+- 7750: l'organo di regolazione era mostrato come una vite a intaglio. È una piccola asta.
+
+### Aggiunto
+
+- 7750: regolazione fine funzionante. L'asta si sposta lungo la sua scala, sul modello o nel pannello; nuove modalità, vista e lezione.
+
 ## [2.1.1] - 2026-12-26
 
 ### Modificato
@@ -73,6 +131,9 @@ Prima versione pubblica, con il calibro TMI NH35A.
 - Test cinematici, geometrici e strutturali.
 - Documentazione in inglese e italiano.
 
+[2.2.2]: https://github.com/anSofts/horologium/releases/tag/v2.2.2
+[2.2.1]: https://github.com/anSofts/horologium/releases/tag/v2.2.1
+[2.2.0]: https://github.com/anSofts/horologium/releases/tag/v2.2.0
 [2.1.1]: https://github.com/anSofts/horologium/releases/tag/v2.1.1
 [2.1.0]: https://github.com/anSofts/horologium/releases/tag/v2.1.0
 [2.0.0]: https://github.com/anSofts/horologium/releases/tag/v2.0.0

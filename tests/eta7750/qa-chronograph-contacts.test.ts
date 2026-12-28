@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { AXES } from '../../src/calibres/eta7750/data/layout';
 import { Eta7750Movement } from '../../src/calibres/eta7750/movement/Eta7750Movement';
 import { Eta7750Engine } from '../../src/calibres/eta7750/simulation/Eta7750Engine';
+import { HEAVY } from '../helpers/limits';
 import { stubLibrary } from '../helpers/stubLibrary';
 
 /**
@@ -186,7 +187,7 @@ describe('chronograph contacts measured on the meshes', () => {
       worst = Math.min(worst, gap('swingHammer', 'chronoWheel', 6.05), gap('swingHammer', 'minuteCounterWheel', 6.05), gap('hourHammer', 'hourCounterArbor', 1.28));
     }
     expect(worst).toBeGreaterThan(-0.01);
-  });
+  }, HEAVY);
 
   it('the finger pushes the minute driver at the end of the minute and is clear at zero', () => {
     go('running');
@@ -201,7 +202,7 @@ describe('chronograph contacts measured on the meshes', () => {
 
   it('the brake never touches the wheel while the cam passes from reset to running', () => {
     expect(Math.min(...during('reset', 'startStop', 'brakeLever', 'chronoWheel', 5.7))).toBeGreaterThan(0.05);
-  });
+  }, HEAVY);
 
   it('every follower stays out of the cam during all four pushes', () => {
     const pairs = [['clutchLever', 6], ['hammer', 6.4], ['camJumper', 5.6], ['brakeLever', 5.7]] as const;
@@ -211,7 +212,7 @@ describe('chronograph contacts measured on the meshes', () => {
         expect(worst, `${part}, ${id} from ${from}`).toBeGreaterThan(-0.03);
       }
     }
-  });
+  }, HEAVY);
 
   it('the cam carries the hammer while it is lifted', () => {
     for (const s of ['stopped', 'running'] as const) {
