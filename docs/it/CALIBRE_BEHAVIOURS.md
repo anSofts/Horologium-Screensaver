@@ -23,7 +23,7 @@ I due calibri ETA avevano lo stesso calcolo della regolazione fine, ognuno la su
 
 - Verso della correzione rapida e carica del rotore erano già dichiarati in `capabilities`: restano lì e non sono ripetuti.
 - Tre ruotismi con la stessa forma non bastano per un ruotismo generico: i rapporti vengono dal grafo di ogni calibro.
-- Quadrante e movimento sono ancora costruiti insieme (fase 4, non iniziata).
+- Quadrante e movimento a quel tempo erano ancora costruiti insieme: la fase 4 li ha separati, vedi [DISPLAYS](DISPLAYS.md).
 
 ## Verifiche
 

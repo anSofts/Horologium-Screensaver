@@ -65,7 +65,7 @@ The list describes the NH35A; the chronograph is described [below](#eta-valjoux-
 - **Disassembly and reassembly** in 14 stages that follow the TMI figure order.
 - **Section plane** on three axes, with position and rotation.
 - **Guided tour** of ten lessons.
-- **Demonstration dial and pencil hands**, which can be hidden.
+- **Demonstration dial and hands**, which can be hidden.
 - Isolate, hide, make transparent, frame and trace the drive path of any part.
 
 ## NH35A specifications
