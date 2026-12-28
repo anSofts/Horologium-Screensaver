@@ -106,8 +106,6 @@ internal class Host : Form
     readonly bool secondary;
     readonly Timer timer = new Timer { Interval = 200 };
     readonly Placeholder fallback = new Placeholder { Dock = DockStyle.Fill };
-    bool drawn;          // the page has said that the model is there
-    double pageAt = -1; // when the page was loaded; its clock takes a little longer
     WebView2 web;
     readonly Dismissal mouse = new Dismissal();
     static readonly System.Diagnostics.Stopwatch age = System.Diagnostics.Stopwatch.StartNew();
@@ -250,23 +248,11 @@ internal class Host : Form
             bool read = GetCursorPos(out Point now);
             if (mouse.Moved(age.Elapsed.TotalSeconds, read, now.X, now.Y)) { Stop("mouse moved to " + now); return; }
         }
-        if (pageAt >= 0 && age.Elapsed.TotalSeconds - pageAt > 8) Reveal("without waiting for the model");
         if (fallback.Visible) fallback.Invalidate();
-    }
-
-    // The page takes over from the placeholder, once.
-    void Reveal(string how)
-    {
-        if (pageAt < 0) return;
-        pageAt = -1;
-        Journal.Write("page revealed " + how);
-        fallback.Hide();
     }
 
     void Failed()
     {
-        pageAt = -1;
-        drawn = false;
         if (IsDisposed || Disposing) return;
         fallback.Visible = true;
         Tick();
@@ -310,8 +296,8 @@ internal class Host : Form
             {
                 Journal.Write("page " + (e.IsSuccess ? "shown" : "failed: " + e.WebErrorStatus));
                 if (!e.IsSuccess) { Failed(); return; }
-                pageAt = age.Elapsed.TotalSeconds;
-                if (drawn) Reveal("with the model");
+                // The page draws the same clock until the model is ready. Nothing may cover it: Windows stops the drawing of what cannot be seen.
+                fallback.Hide();
             };
             core.ProcessFailed += (s,e) =>
             {
@@ -327,13 +313,18 @@ internal class Host : Form
                 string message;
                 try { message = e.TryGetWebMessageAsString(); }
                 catch (ArgumentException) { return; }
-                if (message == "ready") { drawn = true; Reveal("with the model"); return; }
+                if (message != null && message.StartsWith("model ", StringComparison.Ordinal))
+                {
+                    Journal.Write(message.Substring(0, Math.Min(message.Length, 300)));
+                    return;
+                }
                 if (mode == Mode.Run && message == "exit" && age.Elapsed.TotalSeconds > Dismissal.Settling) Stop("input on the page");
             };
             string script = Contract.Bootstrap(config, false, secondary);
-            // Tells when the model has been drawn: until then the page shows its own emergency dial.
-            script += ";(()=>{const t=setInterval(()=>{if(document.body&&document.body.dataset.renderer==='three'){clearInterval(t);" +
-                "requestAnimationFrame(()=>requestAnimationFrame(()=>window.chrome.webview.postMessage('ready')))}},40)})();";
+            // For the log: how long the model took, and on which graphics.
+            script += ";(()=>{const t=setInterval(()=>{if(document.body&&document.body.dataset.renderer==='three'){clearInterval(t);let g='';" +
+                "try{const c=document.querySelector('#model').getContext('webgl2');g=c.getParameter(c.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)}catch{}" +
+                "window.chrome.webview.postMessage('model drawn '+Math.round(performance.now())+' ms after the page began, '+g)}},40)})();";
             if (mode == Mode.Run)
                 script += ";['keydown','pointerdown','wheel'].forEach(k=>addEventListener(k," +
                     "e=>{if(e.isTrusted)window.chrome.webview.postMessage('exit')},true));";

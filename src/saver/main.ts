@@ -1,6 +1,7 @@
 import { clean, settings, type Config } from './settings';
 import { select, type Model } from './registry';
 import { fallback } from './fallback';
+import { plainClock } from './plain';
 let raw = window.horo?.config;
 if (!window.horo)
   try {
@@ -17,6 +18,13 @@ function start(c: Config) {
     aux = document.querySelector<HTMLCanvasElement>('#aux')!,
     extra = document.getElementById('extra')!,
     signature = document.getElementById('signature')!;
+  // A host that shows a plain clock of its own while the page loads asks for the same one until the model is there.
+  const plain = window.horo?.plain ? document.createElement('canvas') : null;
+  let prepared: 'no' | 'running' | 'yes' = 'no';
+  if (plain) {
+    plain.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:10';
+    document.body.append(plain);
+  }
   let nativeFrame = false;
   let model: Model | undefined,
     failed = false,
@@ -56,6 +64,8 @@ function start(c: Config) {
   function release() {
     canvas.hidden = aux.hidden = true;
     face.hidden = false;
+    prepared = 'no';
+    if (plain) plain.hidden = false;
     document.body.dataset.renderer = 'canvas';
     try {
       model?.dispose();
@@ -97,6 +107,7 @@ function start(c: Config) {
       failed = false;
       main.animate([{ opacity: 0.65 }, { opacity: Number(main.style.opacity) }], 600);
     }
+    if (plain && !plain.hidden) plainClock(plain, now);
     if (!model) {
       signature.textContent = [c.brand ? 'HOROLOGIUM' : '', c.name ? cal.id : ''].filter(Boolean).join(' · ');
       fallback(face, c, now);
@@ -110,7 +121,17 @@ function start(c: Config) {
         canvas,
         aux,
       );
+      if (plain && model.prepare && prepared !== 'yes') {
+        if (prepared === 'no') {
+          prepared = 'running';
+          const mine = model;
+          const done = () => { if (model === mine) prepared = 'yes'; };
+          model.prepare(new Date(), performance.now() - origin).then(done, done);
+        }
+        return;
+      }
       model.draw(new Date(), performance.now() - origin);
+      if (plain) plain.hidden = true;
       canvas.hidden = false;
       face.hidden = true;
       document.body.dataset.renderer = 'three';
