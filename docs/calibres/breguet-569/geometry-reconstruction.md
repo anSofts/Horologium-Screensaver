@@ -144,3 +144,11 @@ The part beside the fusee is a star with six short teeth and one long finger, he
 ## Not measured
 
 Interior of the drum and of the springs; lower side of the bridges, apart from 61, 66 and 67; second notch of the setting lever jumper and travel of the stem (0.8 mm, ESTIMATED); shape of the horns and of the roller; play of the pivots; thickness of the jewels; threads.
+
+## Changes made while building the solids
+
+- **Setting lever and yoke.** Their fingers pass under the stem, 0.25 to 0.6 mm deeper than the rest of the part. On the photographs only the outline is visible.
+- **Retaining ring of the fusee.** Its bore is 13.96 mm instead of 12.4, so that the three ruby pads fit inside it.
+- **Foot of the cage.** The base is open around the escape pinion; the foot with its jewel hangs from two walls beside it.
+- **Screw of the second-wheel bridge.** Its shank (always an estimate) is 0.65 mm long, to stay clear of the fixed wheel.
+- **Spring of the fusee click.** It ends on the tail of the click, before the screw that the traced line would cross.

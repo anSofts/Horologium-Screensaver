@@ -20,6 +20,7 @@ Il sito si apre su una pagina con i quattro calibri, in inglese (predefinito) e 
 | **ETA Valjoux 7750** | Cronografo automatico con giorno e data | `calibres/7750/` | Versione 2.0.0 |
 | **ETA 2824-2** | Automatico con secondi al centro e data | `calibres/2824-2/` | Versione 2.1.0 |
 | **ETA/Unitas 6497-1** | Carica manuale con piccoli secondi | `calibres/6497-1/` | Prossima versione, non ancora sul sito |
+| **Breguet 569** | Tourbillon a carica manuale con conoide e catena | `calibres/569/` | In sviluppo, non ancora sul sito |
 
 I collegamenti della versione 2.0, come `?calibre=eta7750`, continuano a funzionare. `?lang=it` apre qualsiasi pagina in italiano.
 
@@ -27,7 +28,7 @@ I collegamenti della versione 2.0, come `?calibre=eta7750`, continuano a funzion
 
 ## Indice
 
-[Schermate](#schermate) · [Obiettivi](#obiettivi-didattici) · [Funzioni](#funzioni) · [NH35A](#specifiche-dellnh35a) · [Valjoux 7750](#eta-valjoux-7750) · [ETA 2824-2](#eta-2824-2) · [ETA/Unitas 6497-1](#etaunitas-6497-1) · [Architettura](#architettura) · [Motore cinematico](#motore-cinematico) · [Uso in locale](#uso-in-locale) · [Privacy](#privacy) · [Compatibilità](#compatibilità) · [Fonti](#fonti) · [Limiti](#limiti) · [Roadmap](#roadmap) · [Contribuire](#contribuire) · [Licenza](#licenza)
+[Schermate](#schermate) · [Obiettivi](#obiettivi-didattici) · [Funzioni](#funzioni) · [NH35A](#specifiche-dellnh35a) · [Valjoux 7750](#eta-valjoux-7750) · [ETA 2824-2](#eta-2824-2) · [ETA/Unitas 6497-1](#etaunitas-6497-1) · [Breguet 569](#breguet-569) · [Architettura](#architettura) · [Motore cinematico](#motore-cinematico) · [Uso in locale](#uso-in-locale) · [Privacy](#privacy) · [Compatibilità](#compatibilità) · [Fonti](#fonti) · [Limiti](#limiti) · [Roadmap](#roadmap) · [Contribuire](#contribuire) · [Licenza](#licenza)
 
 ## Schermate
 
@@ -175,6 +176,34 @@ Valori dalla comunicazione tecnica ETA, revisione 13, e dalle informazioni di fa
 
 Le [note tecniche](docs/it/calibres/eta-6497-1/) riportano specifiche, ricostruzione e cinematica.
 
+## Breguet 569
+
+| Caratteristica | Valore |
+| --- | --- |
+| Tipo | Tourbillon a carica manuale con conoide e catena, visto dal lato quadrante; senza fermo dei secondi |
+| Diametro | 36 mm (16 linee) |
+| Spessore | 10,9 mm |
+| Rubini | 43 |
+| Frequenza | 18.000 alternanze all'ora (2,5 Hz) |
+| Riserva di marcia | 50 ore (55 sulla pagina prodotto del costruttore) |
+| Gabbia | Un giro al minuto, 16,7 mm di diametro misurati |
+
+Non esiste un disegno pubblicato: il modello è una ricostruzione da fotografie, in scala sulla platina. Non ha legami con Breguet o con lo Swatch Group.
+
+| Quadrante | Tourbillon |
+| --- | --- |
+| ![Quadrante decentrato, tourbillon, tamburo e conoide](docs/screenshots/breguet-569/dial.webp) | ![Gabbia con bilanciere, ancora e ruota di scappamento sopra la ruota fissa](docs/screenshots/breguet-569/tourbillon.webp) |
+| **Conoide e catena** | **Dentro il conoide** |
+| ![Catena fra il cono scanalato e il tamburo](docs/screenshots/breguet-569/fusee.webp) | ![Satellite fra albero di carica e grande ruota](docs/screenshots/breguet-569/differential.webp) |
+
+- **177 componenti**, 17 modalità e 18 lezioni con fonti e approssimazioni dichiarate.
+- **Il minuto della gabbia non è programmato.** Risulta dalla ruota fissa da 120, dal pignone di scappamento da 16 e dalle 18.000 alternanze.
+- **Ogni maglia della catena conserva il suo posto** su cono e tamburo. L'angolo del cono deriva dagli ingranaggi e dalla catena, e i due concordano.
+- **L'orologio cammina mentre lo si carica**, grazie al satellite dentro il cono. Una stella ferma la corona dopo sei giri.
+- **Quadrante originale** con il logo Horologium.
+
+Le [note tecniche](docs/it/calibres/breguet-569/) riportano specifiche, ricostruzione e cinematica. Il [nucleo del tourbillon](docs/it/TOURBILLON_MODULE.md) è condiviso e non appartiene a nessun calibro.
+
 ## Architettura
 
 Ogni calibro è un modulo con dati, motore, parti, modalità e lezioni propri, caricato quando serve. [Dichiara anche i suoi comportamenti](docs/it/CALIBRE_BEHAVIOURS.md): che cosa fa ogni posizione della corona, se il bilanciere si ferma, come termina la molla. Il codice condiviso conosce i calibri solo attraverso i contratti di `src/calibres/types.ts`.
@@ -298,12 +327,14 @@ I documenti sono collegati, non ridistribuiti. Note tecniche dettagliate:
 - 7750: [specifiche](docs/it/calibres/eta-7750/specifications.md), [componenti](docs/it/calibres/eta-7750/component-inventory.md), [geometria](docs/it/calibres/eta-7750/geometry-reconstruction.md), [cinematica](docs/it/calibres/eta-7750/kinematic-analysis.md), [cronografo](docs/it/calibres/eta-7750/chronograph-state-machine.md), [ipotesi](docs/it/calibres/eta-7750/assumptions.md), [validazione](docs/it/calibres/eta-7750/validation-plan.md)
 - 2824-2: [specifiche](docs/it/calibres/eta-2824-2/specifications.md), [geometria](docs/it/calibres/eta-2824-2/geometry-reconstruction.md), [cinematica](docs/it/calibres/eta-2824-2/kinematic-analysis.md), [ipotesi e validazione](docs/it/calibres/eta-2824-2/assumptions-and-validation.md)
 - 6497-1: [specifiche](docs/it/calibres/eta-6497-1/specifications.md), [geometria](docs/it/calibres/eta-6497-1/geometry-reconstruction.md), [cinematica](docs/it/calibres/eta-6497-1/kinematic-analysis.md)
+- 569: [specifiche](docs/it/calibres/breguet-569/specifications.md), [geometria](docs/it/calibres/breguet-569/geometry-reconstruction.md), [cinematica](docs/it/calibres/breguet-569/kinematic-analysis.md)
 
 ## Limiti
 
 - I modelli non sono adatti alla fabbricazione o alla riparazione.
 - 7750: i profili di platina, ponti e leve sono semplificati, e alcuni pignoni nascosti della carica sono stimati. Le leve del cronografo seguono il brevetto del 1975 e differiscono nei dettagli dai pezzi prodotti oggi.
 - 6497-1: diverse altezze interne, l'estremità agganciata della molla e i 35 giri di corona della carica completa sono ricostruiti o stimati.
+- 569: tutto è misurato su fotografie. Altezze interne, interno di tamburo e conoide, diversi pignoni, angolo di levata e ampiezza sono ricostruiti o stimati. La gravità non è simulata.
 - 2824-2: alcuni denti del modulo automatico possono sbagliare di uno, e i pezzi nascosti nei disegni sono ipotizzati.
 - Non sono stati trovati numeri di denti ufficiali. Sono ricostruiti dai disegni o stimati dai vincoli cinematici.
 - Quasi tutte le altezze interne e gli spessori sono stimati.

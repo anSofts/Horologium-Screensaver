@@ -20,6 +20,7 @@ The site opens on a page with the four calibres, in English (default) and Italia
 | **ETA Valjoux 7750** | Automatic day-date chronograph | `calibres/7750/` | Version 2.0.0 |
 | **ETA 2824-2** | Automatic with centre seconds and date | `calibres/2824-2/` | Version 2.1.0 |
 | **ETA/Unitas 6497-1** | Hand-wound with small seconds | `calibres/6497-1/` | Next version, not on the site yet |
+| **Breguet 569** | Hand-wound tourbillon with fusee and chain | `calibres/569/` | In development, not on the site yet |
 
 Links of version 2.0, such as `?calibre=eta7750`, keep working. `?lang=it` opens any page in Italian.
 
@@ -27,7 +28,7 @@ Links of version 2.0, such as `?calibre=eta7750`, keep working. `?lang=it` opens
 
 ## Contents
 
-[Screenshots](#screenshots) · [Goals](#educational-goals) · [Features](#features) · [NH35A](#nh35a-specifications) · [Valjoux 7750](#eta-valjoux-7750) · [ETA 2824-2](#eta-2824-2) · [ETA/Unitas 6497-1](#etaunitas-6497-1) · [Architecture](#architecture) · [Kinematic engine](#kinematic-engine) · [Getting started](#getting-started) · [Privacy](#privacy) · [Compatibility](#compatibility) · [Sources](#sources) · [Limitations](#limitations) · [Roadmap](#roadmap) · [Contributing](#contributing) · [License](#license)
+[Screenshots](#screenshots) · [Goals](#educational-goals) · [Features](#features) · [NH35A](#nh35a-specifications) · [Valjoux 7750](#eta-valjoux-7750) · [ETA 2824-2](#eta-2824-2) · [ETA/Unitas 6497-1](#etaunitas-6497-1) · [Breguet 569](#breguet-569) · [Architecture](#architecture) · [Kinematic engine](#kinematic-engine) · [Getting started](#getting-started) · [Privacy](#privacy) · [Compatibility](#compatibility) · [Sources](#sources) · [Limitations](#limitations) · [Roadmap](#roadmap) · [Contributing](#contributing) · [License](#license)
 
 ## Screenshots
 
@@ -45,6 +46,7 @@ Links of version 2.0, such as `?calibre=eta7750`, keep working. `?lang=it` opens
 - Make fast or hidden motion readable with slow motion, single steps, transparency and cross-sections.
 - Connect each visible movement to a gear ratio that can be checked.
 - State which data are documented and which are reconstructed or estimated.
+- 569: everything is measured on photographs. Inner heights, the inside of drum and fusee, several pinions, lift angle and amplitude are reconstructed or estimated. Gravity is not simulated.
 
 ## Features
 
@@ -175,6 +177,34 @@ Values from ETA's technical communication, revision 13, and manufacturing inform
 
 The [technical notes](docs/calibres/eta-6497-1/) list specifications, reconstruction and kinematics.
 
+## Breguet 569
+
+| Characteristic | Value |
+| --- | --- |
+| Type | Hand-wound tourbillon with fusee and chain, seen from the dial side; no stop seconds |
+| Diameter | 36 mm (16 lignes) |
+| Height | 10.9 mm |
+| Jewels | 43 |
+| Frequency | 18,000 vibrations per hour (2.5 Hz) |
+| Power reserve | 50 hours (55 on the maker's product page) |
+| Cage | One turn a minute, 16.7 mm across as measured |
+
+There is no published drawing: the model is a reconstruction from photographs, scaled by the plate. It has no connection with Breguet or the Swatch Group.
+
+| Dial | Tourbillon |
+| --- | --- |
+| ![Off-centre dial, tourbillon, drum and fusee](docs/screenshots/breguet-569/dial.webp) | ![Cage with balance, lever and escape wheel over the fixed wheel](docs/screenshots/breguet-569/tourbillon.webp) |
+| **Fusee and chain** | **Inside the fusee** |
+| ![Chain between the grooved cone and the drum](docs/screenshots/breguet-569/fusee.webp) | ![Planet wheel between winding arbor and great wheel](docs/screenshots/breguet-569/differential.webp) |
+
+- **177 components**, 17 display modes and 18 lessons with sources and declared approximations.
+- **The minute of the cage is not programmed.** It comes from the fixed wheel of 120, the escape pinion of 16 and the 18,000 vibrations.
+- **Every link of the chain keeps its place** on cone and drum. The angle of the cone follows from the gears and from the chain, and the two agree.
+- **The watch runs while it is wound**, thanks to the planet wheel inside the cone. A star stops the crown after six turns.
+- **Original dial** with the Horologium logo.
+
+The [technical notes](docs/calibres/breguet-569/) list specifications, reconstruction and kinematics. The [tourbillon core](docs/TOURBILLON_MODULE.md) is shared and belongs to no calibre.
+
 ## Architecture
 
 Each calibre is a module with its own data, engine, parts, modes and lessons, loaded on demand. It also [declares its behaviours](docs/CALIBRE_BEHAVIOURS.md): what each crown position does, whether the balance stops, how the spring ends. The shared code knows calibres only through the contracts in `src/calibres/types.ts`.
@@ -287,6 +317,8 @@ For the 6497-1:
 - [ETA Manufacturing Information IH 6497-1, revision 04](https://atelierhorlogerie.com/wp-content/uploads/2013/04/eta6497manufacture.pdf)
 - [Complete list](docs/calibres/eta-6497-1/specifications.md#sources)
 
+For the 569: [complete list](docs/calibres/breguet-569/specifications.md).
+
 The documents are linked, not redistributed. Detailed technical notes:
 
 - [Mechanical model](docs/MECHANICAL_MODEL.md)
@@ -298,6 +330,7 @@ The documents are linked, not redistributed. Detailed technical notes:
 - 7750: [specifications](docs/calibres/eta-7750/specifications.md), [components](docs/calibres/eta-7750/component-inventory.md), [geometry](docs/calibres/eta-7750/geometry-reconstruction.md), [kinematics](docs/calibres/eta-7750/kinematic-analysis.md), [chronograph](docs/calibres/eta-7750/chronograph-state-machine.md), [assumptions](docs/calibres/eta-7750/assumptions.md), [validation](docs/calibres/eta-7750/validation-plan.md)
 - 2824-2: [specifications](docs/calibres/eta-2824-2/specifications.md), [geometry](docs/calibres/eta-2824-2/geometry-reconstruction.md), [kinematics](docs/calibres/eta-2824-2/kinematic-analysis.md), [assumptions and validation](docs/calibres/eta-2824-2/assumptions-and-validation.md)
 - 6497-1: [specifications](docs/calibres/eta-6497-1/specifications.md), [geometry](docs/calibres/eta-6497-1/geometry-reconstruction.md), [kinematics](docs/calibres/eta-6497-1/kinematic-analysis.md)
+- 569: [specifications](docs/calibres/breguet-569/specifications.md), [geometry](docs/calibres/breguet-569/geometry-reconstruction.md), [kinematics](docs/calibres/breguet-569/kinematic-analysis.md)
 
 ## Limitations
 

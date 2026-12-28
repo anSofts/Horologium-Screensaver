@@ -144,3 +144,11 @@ Il pezzo accanto al conoide è una stella con sei denti corti e un dito lungo, t
 ## Non misurati
 
 Interno del tamburo e delle molle; faccia inferiore dei ponti, tranne 61, 66 e 67; seconda tacca dello scatto della tiretta e corsa dell’albero di carica (0,8 mm, ESTIMATED); forma delle corna e del disco; gioco dei perni; spessore dei rubini; filettature.
+
+## Modifiche fatte costruendo i solidi
+
+- **Tiretto e bascula.** Le loro dita passano sotto l'albero di carica, da 0,25 a 0,6 mm più in profondità del resto del pezzo. Sulle fotografie se ne vede solo il contorno.
+- **Anello di ritegno del conoide.** Il foro è di 13,96 mm invece di 12,4, perché i tre appoggi di rubino vi stiano dentro.
+- **Piede della gabbia.** La base è aperta attorno al pignone di scappamento; il piede con il suo rubino pende da due pareti ai suoi lati.
+- **Vite del ponte della seconda ruota.** Il gambo (sempre una stima) è lungo 0,65 mm, per non toccare la ruota fissa.
+- **Molla del cricco del conoide.** Termina sulla coda del cricco, prima della vite che la linea tracciata attraverserebbe.
