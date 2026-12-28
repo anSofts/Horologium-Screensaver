@@ -6,7 +6,7 @@ import { SUBSYSTEMS } from './ComponentTree';
 import { iconButton, select, slider, textButton, toggle } from './controls';
 import { touches, type Keys, type Panel, type UiContext } from './context';
 import { h, setText } from './dom';
-import { clock, num, weekday } from './format';
+import { clock, monthName, num, weekday } from './format';
 import { swapIcon } from './icons';
 
 /** Views of every calibre; its own close-ups go in between. */
@@ -117,7 +117,9 @@ export class BottomBar implements Panel {
     setText(this.time, clock(m.handTime));
     if (isAccelerated(this.ctx.api.state.speed)) setText(this.warpTime, t('transport.elapsedValue', { days: num(Math.floor(m.accelerated / 86400), 0), time: clock(m.accelerated) }));
     this.date.hidden = m.date === null;
-    if (m.date !== null) setText(this.date, m.weekday === null ? t('time.date', { n: m.date }) : t('time.dayDate', { day: weekday(m.weekday), n: m.date }));
+    // Written from the wheels, not from a calendar of the computer: this one can show 29 February 2100.
+    if (m.perpetual) setText(this.date, t('time.fullDate', { day: weekday(m.perpetual.weekday), n: m.perpetual.date, month: monthName(m.perpetual.month), year: m.perpetual.year }));
+    else if (m.date !== null) setText(this.date, m.weekday === null ? t('time.date', { n: m.date }) : t('time.dayDate', { day: weekday(m.weekday), n: m.date }));
     this.home.hidden = m.homeTime === null;
     if (m.homeTime !== null) setText(this.home, t('time.home', { time: clock(m.homeTime).slice(0, 5) }));
     setText(this.frequency, `${num(m.frequency, 1)} ${t('unit.hz')}`);

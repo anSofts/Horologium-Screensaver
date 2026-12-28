@@ -90,11 +90,12 @@ export class PerpetualCalendar implements EventSource {
   private moonStart = 0;
   private ring = 0;
   private readonly train = new EventTrain([this]);
-  /** Number of teeth that the date wheel has passed since the start of the present stroke. */
-  passed = 0;
+  /** Displays when the present stroke began: at night some teeth of the next day may already have passed. */
+  settled!: PerpetualReadout;
 
   constructor(readonly spec: PerpetualSpec) {
     if (spec.steps.length !== PROGRAM) throw new Error('The step disc carries 48 months');
+    this.settled = this.readout;
   }
 
   // ---- lever --------------------------------------------------------------------------------
@@ -129,12 +130,11 @@ export class PerpetualCalendar implements EventSource {
       if (this.catches(step.tooth)) this.turnDate();
     } else if (step.kind === 'star') this.star++;
     else if (step.kind === 'date') this.turnDate();
-    else this.passed = 0;
+    else this.settled = this.readout;
   }
 
   /** One tooth of the date wheel. The long tooth, which passes with the last date, takes the step disc along. */
   private turnDate(): void {
-    this.passed++;
     if (this.date < LAST) {
       this.date++;
       return;
@@ -173,7 +173,7 @@ export class PerpetualCalendar implements EventSource {
     const tooth = (7 * this.spec.moonRatio) / this.spec.moonTeeth;
     this.moonStart = Math.round((to.moonAge - this.star) / tooth) * tooth;
     this.ring = ring;
-    this.passed = 0;
+    this.settled = this.readout;
   }
 
   // ---- displays -----------------------------------------------------------------------------

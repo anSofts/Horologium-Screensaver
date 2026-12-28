@@ -165,5 +165,5 @@ describe.each(CALIBRES.map((c) => [c.meta.id, c] as const))('suspended page with
 
 it('the clock of the device gives the moment', () => {
   const now = new Date(2026, 11, 25, 15, 42, 37, 250);
-  expect(readSystemCalendar(now)).toEqual({ seconds: 15 * 3600 + 42 * 60 + 37.25, date: 25, weekday: 4, instant: now.getTime() / 1000 });
+  expect(readSystemCalendar(now)).toEqual({ seconds: 15 * 3600 + 42 * 60 + 37.25, date: 25, weekday: 4, month: 11, year: 2026, instant: now.getTime() / 1000 });
 });

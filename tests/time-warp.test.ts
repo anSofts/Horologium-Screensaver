@@ -255,7 +255,10 @@ describe.each(CALIBRES.map((c) => [c.meta.id, c] as const))('accelerated time on
       const once = await open(demonstration);
       once.advance(day * DAY);
       error.push(Math.abs(e.state.handTime - start - day * DAY), Math.abs(e.state.handTime - once.state.handTime));
-      if (e.calendar) expect(e.calendar.date).toBe((day % 31) + 1);
+      // The perpetual calendar starts on 1 January 2024 and, like the real one, is a day late after February 2100.
+      const civil = new Date(Date.UTC(2024, 0, 1 + day - (day > 27817 ? 1 : 0)));
+      if (e.perpetual) expect([e.perpetual.readout.year, e.perpetual.readout.month, e.perpetual.readout.date]).toEqual([civil.getUTCFullYear(), civil.getUTCMonth(), civil.getUTCDate()]);
+      else if (e.calendar) expect(e.calendar.date).toBe((day % 31) + 1);
       if (e.weekday !== undefined) expect(e.weekday).toBe(day % 7);
     }
     if (process.env.SHOW_COST) console.log(`${id}: error in seconds after 10 and 100 years, against the exact time and against one step: ${error.map((x) => x.toExponential(1)).join(', ')}`);

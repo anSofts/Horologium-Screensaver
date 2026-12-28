@@ -52,15 +52,14 @@ export class Iwc79261Engine extends ChronographEngine {
   }
 
   override reset(): void {
-    this.setDate(START.year, START.month, START.date, START.weekday);
     this.hold(() => super.reset());
     this.setDate(START.year, START.month, START.date, START.weekday);
-    this.write();
   }
 
   /** Puts every display on a day, as after an assembly. The moon is taken from an almanac. */
   setDate(year: number, month: number, date: number, weekday: number): void {
     this.perpetual.set({ year, month, date, weekday, moonAge: almanacMoonAge(year, month, date) }, this.calendar.steps);
+    this.write();
   }
 
   private hold(act: () => void): void {
@@ -80,13 +79,16 @@ export class Iwc79261Engine extends ChronographEngine {
 
   protected override setCalendar(handTime: number, wall?: WallTime): void {
     this.calendar.reset(this.calendar.index, handTime);
-    if (wall?.year !== undefined && wall.month !== undefined) this.setDate(wall.year, wall.month, wall.date, wall.weekday ?? this.weekday);
+    if (!wall) return;
+    // A device that tells only the day leaves month and year as they are.
+    const now = this.perpetual.settled;
+    this.setDate(wall.year ?? now.year, wall.month ?? now.month, wall.date, wall.weekday ?? now.weekday);
   }
 
-  /** The day before midnight counts: at night the block may already have passed some teeth of the next one. */
+  /** The day on which the stroke began counts, not the teeth that have already passed at night. */
   protected override sameDay(wall: WallTime): boolean {
-    const now = this.perpetual.readout;
-    return this.perpetual.passed > 0 || (now.date === wall.date && (wall.weekday === undefined || now.weekday === wall.weekday) && (wall.month === undefined || now.month === wall.month) && (wall.year === undefined || now.year === wall.year));
+    const now = this.perpetual.settled;
+    return now.date === wall.date && (wall.weekday === undefined || now.weekday === wall.weekday) && (wall.month === undefined || now.month === wall.month) && (wall.year === undefined || now.year === wall.year);
   }
 
   override turnsPerHour(arbor: string): number | null {

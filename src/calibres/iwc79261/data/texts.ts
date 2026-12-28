@@ -33,7 +33,7 @@ export const TEXTS: NonNullable<CalibreDefinition['texts']> = {
     'Il periodo si riferisce al secondo ingranaggio nominato. Le ruote del calendario si muovono a scatti: il loro periodo è una media su quattro anni. I denti del movimento sono contati sui disegni ETA, quelli del calendario sono nel brevetto; quelli del treno della luna sono ricostruiti dal suo rapporto, 8,4375. Un cerchio vuoto segnala quelli stimati.'),
   'crown.dayDate': t('Calendar', 'Calendario'),
   'crown.dayDate.name': t('Position 1: calendar, one day at a time', 'Posizione 1: calendario, un giorno alla volta'),
-  'crown.dayDate.note': t('Clockwise advances the whole calendar, day, date, month, year and moon together. Anticlockwise turns freely: nothing can go back.', 'In senso orario fa avanzare tutto il calendario insieme: giorno, data, mese, anno e luna. In senso antiorario gira a vuoto: nulla può tornare indietro.'),
+  'crown.dayDate.note': t('Clockwise advances the date and, together with it, day, month, year and moon. Anticlockwise turns freely: nothing can go back.', 'In senso orario fa avanzare la data e, insieme, giorno, mese, anno e luna. In senso antiorario gira a vuoto: nulla può tornare indietro.'),
   'crown.forbidden': t('IWC forbids to correct the calendar between {from} and {to}. Move the hands out of this interval first.', 'IWC vieta di correggere il calendario fra le {from} e le {to}. Prima porta le lancette fuori da questo intervallo.'),
   'notice.quickDateForbidden': t('IWC forbids to correct the calendar between {from} and {to}.', 'IWC vieta di correggere il calendario fra le {from} e le {to}.'),
 };

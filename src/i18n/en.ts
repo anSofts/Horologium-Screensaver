@@ -473,6 +473,7 @@ const en: Record<keyof typeof it, string> = {
   'time.shown': 'Simulated time',
   'time.date': 'date {n}',
   'time.dayDate': '{day}, date {n}',
+  'time.fullDate': '{day} {n} {month} {year}',
   'time.home': 'GMT {time}',
   'time.input': 'Time to set',
   'time.set': 'Set',

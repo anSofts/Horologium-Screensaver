@@ -35,8 +35,6 @@ describe('calendar block of the 79261', () => {
   const place = (day: readonly [number, number, number], part: number): void => {
     engine.reset();
     engine.setDate(day[0], day[1], day[2], (new Date(Date.UTC(...day)).getUTCDay() + 6) % 7);
-    // The quick corrector puts the ring at any place of its step.
-    engine.calendar.quick = 0;
     const base = engine.calendar.steps;
     engine.perpetual.follow(base + part);
     engine.state.perpetual = engine.perpetual.pose;

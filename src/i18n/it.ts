@@ -471,6 +471,7 @@ const it = {
   'time.shown': 'Ora simulata',
   'time.date': 'data {n}',
   'time.dayDate': '{day}, data {n}',
+  'time.fullDate': '{day} {n} {month} {year}',
   'time.home': 'GMT {time}',
   'time.input': 'Ora da impostare',
   'time.set': 'Imposta',

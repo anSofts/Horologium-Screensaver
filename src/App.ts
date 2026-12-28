@@ -93,7 +93,7 @@ export class App implements AppApi {
     this.lights = new LightingManager(this.gfx.renderer, this.world.scene);
     this.camera = new CameraManager(this.gfx.renderer.domElement);
     this.telemetry = {
-      handTime: 0, accelerated: 0, homeTime: null, zoneOffset: 0, date: 1, weekday: null, chronograph: null, regulator: null, regulatorRange: 0, running: true, hacked: false, aliased: false, slipping: false, phase: 'lockEntry', frequency: 0, balanceDeg: 0, amplitudeDeg: 0,
+      handTime: 0, accelerated: 0, homeTime: null, zoneOffset: 0, date: 1, weekday: null, perpetual: null, chronograph: null, regulator: null, regulatorRange: 0, running: true, hacked: false, aliased: false, slipping: false, phase: 'lockEntry', frequency: 0, balanceDeg: 0, amplitudeDeg: 0,
       energy: 0, remainingHours: 0, springTurns: 0, springTurnsFull: this.engine.energy.fullTurns, quickSetForbidden: false, crownTurns: 0, fps: 60, drawCalls: 0, triangles: 0, selectedTurnsPerHour: null,
     };
     const { quality, pixelRatioCap, exposure, shadows } = this.store.state;
@@ -411,6 +411,7 @@ export class App implements AppApi {
     t.homeTime = this.engine.secondZone?.home ?? null;
     t.zoneOffset = this.engine.secondZone?.offset ?? 0;
     t.weekday = this.current.capabilities.dayDisplay ? this.engine.weekday ?? null : null;
+    t.perpetual = this.engine.perpetual?.readout ?? null;
     t.chronograph = this.engine.chronograph?.readout ?? null;
     t.running = s.running;
     t.hacked = s.hacked;

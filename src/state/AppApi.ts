@@ -1,3 +1,4 @@
+import type { PerpetualReadout } from '../calibres/common/perpetual/PerpetualCalendar';
 import type { CalibreDefinition, CalibreId, CalibreMetadata, ChronographReadout, PusherId, RegulatorReadout } from '../calibres/types';
 import type { ComponentDef, Confidence, GearDef, Subsystem } from '../data/types';
 import type { EnergySupply } from '../simulation/EnergyModel';
@@ -118,6 +119,8 @@ export interface Telemetry {
   date: number | null;
   /** 0 = Monday … 6 = Sunday; null without a day display. */
   weekday: number | null;
+  /** Everything that a perpetual calendar shows; null for the others. */
+  perpetual: PerpetualReadout | null;
   /** null for a movement without chronograph. */
   chronograph: ChronographReadout | null;
   /** null for a movement without a working regulator. */

@@ -11,6 +11,7 @@ import type { SimulationClock, WallTime } from '../simulation/SimulationClock';
 import type { I18nKey } from '../i18n';
 import type { CalibreBehaviour } from './common/behaviour';
 import type { DisplayDesign } from './common/display';
+import type { PerpetualReadout } from './common/perpetual/PerpetualCalendar';
 import type { CaseMount, DialMount } from './common/mounts';
 
 /** Contracts that every calibre implements. Shared code (App, interaction, ui) knows calibres only through these. */
@@ -127,6 +128,8 @@ export interface CalibreEngine {
   readonly simulated: number;
   /** Missing in a movement without a date. */
   readonly calendar?: { readonly date: number };
+  /** Month, year and moon, for a movement with a perpetual calendar: read from its wheels. */
+  readonly perpetual?: { readonly readout: PerpetualReadout };
   readonly chronograph?: ChronographControl;
   /** Second time zone, for the calibres that have one. */
   readonly secondZone?: SecondZoneControl;
