@@ -201,19 +201,12 @@ export class Miyota9075Engine extends WatchEngine implements CalibreEngine {
     a.stem = this.crownAngle;
     a.clutchWheel = this.slidingAngle;
 
-    s.crownPosition = this.position;
-    s.stemShift = this.pose.stem;
-    s.clutchShift = this.pose.clutch;
     s.settingLever = this.pose.stem / STEM_TRAVEL[2];
     s.yoke = s.settingLever;
     s.stopLever = this.pose.clutch / -KEYLESS.clutchTravel[2];
     s.ratchetSlide = this.pose.slide;
     s.index = this.regulator.index;
-    s.energy = this.energy.energy;
-    s.woundFraction = this.energy.woundFraction;
-    s.slipping = this.slipTimer > 0;
     // The click holds the lower wheel of the reverser.
-    const tooth = (a.reverser * this.graph.gear('reverserWheel').teeth) / TAU;
-    s.clickLift = tooth - Math.floor(tooth);
+    this.writeWinding((a.reverser * this.graph.gear('reverserWheel').teeth) / TAU, this.pose);
   }
 }

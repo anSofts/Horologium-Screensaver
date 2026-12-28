@@ -148,15 +148,9 @@ export class Breguet569Engine extends WatchEngine implements CalibreEngine {
     a.stem = this.crownAngle;
     a.slidingPinion = this.slidingAngle;
 
-    s.crownPosition = this.position;
-    s.stemShift = this.pose.stem;
-    s.clutchShift = this.pose.slide;
     s.settingLever = this.pose.stem / STEM_TRAVEL[1];
     s.yoke = s.settingLever;
-    s.energy = this.energy.energy;
-    s.woundFraction = this.energy.woundFraction;
-    const tooth = (this.ratchet * this.graph.gear('fuseeRatchet').teeth) / TAU;
-    s.clickLift = tooth - Math.floor(tooth);
+    this.writeWinding((this.ratchet * this.graph.gear('fuseeRatchet').teeth) / TAU, { stem: this.pose.stem, clutch: this.pose.slide });
   }
 }
 
