@@ -12,7 +12,7 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e l
 - Il suo quadrante è di madreperla invecchiata, con lancette a foglia e logo Horologium in oro bruno.
 - Una modalità per i piccoli secondi, e un avviso quando una molla agganciata ferma la corona a carica completa.
 - Miyota 9075, un flyer GMT: lancetta delle 24 ore per l'ora di casa, lancetta delle ore e data spostate a ore intere mentre il movimento è in marcia, quadrante con scala interna delle 24 ore. 126 componenti, 15 modalità, 18 lezioni.
-- Un pannello per il secondo fuso orario, nei calibri che ne hanno uno.
+- Un pannello per il secondo fuso orario, nei calibri che ne hanno uno. L'ora locale e quella GMT si scelgono separatamente, e il pulsante dell'ora di sistema le mantiene.
 
 ### Modificato
 

@@ -228,6 +228,11 @@ export interface AppApi {
   turnCrown(turns: number): void;
   /** Moves the hour hand of a GMT movement by whole hours: pulls the crown to that position and turns it. */
   jumpHour(hours: number): void;
+  /**
+   * Chooses the hour of one of the two times of a GMT movement; the other stays. The choice is a distance from the clock of
+   * the device, which `setSystemTime` keeps and `resetSimulation` clears.
+   */
+  setZoneHour(hand: 'local' | 'home', hour: number): void;
   /** Sets the shown time, keeping the date. */
   setHandTime(seconds: number): void;
 

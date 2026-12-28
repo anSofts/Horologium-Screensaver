@@ -120,6 +120,30 @@ try {
     check(`SLA-${slug}`, 'address without the final slash', `/calibres/${slug}/?debug`, await here());
   }
 
+  // Two times on a GMT movement, chosen through the page; the system time button must leave the hours as they were chosen.
+  await go('calibres/9075/?debug');
+  await until(ready('miyota9075'));
+  await js(`window.pick = (n, v) => { const s = document.querySelectorAll('.zone-time select')[n]; s.value = String(v).padStart(2, '0'); s.dispatchEvent(new Event('change')); };
+    window.system = () => document.querySelector('.system-time').click();
+    window.hour = (s) => Math.floor((s % 86400) / 3600);
+    window.times = () => new Promise((ok) => setTimeout(() => { const t = __horologium.telemetry, d = new Date(); ok([hour(t.handTime), hour(t.homeTime), Math.floor(t.handTime / 60) % 60 === d.getMinutes(), __horologium.state.systemTime]); }, 500)); 0`);
+  const [LOCAL, GMT] = [0, 1];
+  await js(`pick(${LOCAL}, 15); pick(${GMT}, 13)`);
+  check('GMT-1', 'local and GMT hour chosen on the system time: local, GMT, minutes of the device, linked', [15, 13, true, true], await js('times()'));
+  await js('system()');
+  await js('system()');
+  check('GMT-2', 'system time off and on again', [15, 13, true, true], await js('times()'));
+  await js(`__horologium.setHandTime(10 * 3600 + ((new Date().getMinutes() + 30) % 60) * 60); pick(${LOCAL}, 4); pick(${GMT}, 22)`);
+  check('GMT-3', 'chosen away from the system time', [4, 22, false, false], await js('times()'));
+  await js('system()');
+  check('GMT-4', 'then a click on system time', [4, 22, true, true], await js('times()'));
+  await js('__horologium.startTour(false); __horologium.tourGo(7)');
+  await pause(500);
+  await js('__horologium.stopTour()');
+  check('GMT-5', 'the same after the guided tour', [4, 22, true, true], await js('times()'));
+  await js('__horologium.resetSimulation()');
+  check('GMT-6', 'cleared by the reset', true, await js('times().then(([a, b]) => a === b && a === new Date().getHours())'));
+
   // The transport bar shows what the engine does, also when the engine refuses a command.
   const press = (n) => js(`document.querySelectorAll('.transport button')[${n}].click()`);
   const [PLAY, STEP] = [0, 1];
