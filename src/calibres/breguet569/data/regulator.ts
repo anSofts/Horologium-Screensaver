@@ -18,14 +18,14 @@ const OVERCOIL_ANGLE = 294;
  * angle, which goes from the radius of the stud to that of the outermost coil. That arc is 17.1 mm long against 15.8 of
  * the measured curve, on a spring of 176. The model does not see the reason for an overcoil, which is to keep the coils
  * concentric: in it they still shift sideways. As there is no index, the pins of the model coincide with the stud and never
- * move. The angles of the bend are counted along the strip from the stud: with this winding they are not directions.
+ * move.
  */
 export const HAIRSPRING: HairspringSpec = {
   stud: STUD, pins: STUD,
   /** Outwards the strip runs anticlockwise from the dial. */
   winding: 1,
   innerRadius: 0.645, outerRadius: 3.22, turns: 13.1,
-  bendTo: STUD, bendFrom: STUD + OVERCOIL_ANGLE,
+  bendTo: STUD, bendFrom: STUD - OVERCOIL_ANGLE,
   terminalRadius: 3.44,
   tail: 0,
 };
