@@ -1,9 +1,7 @@
-import * as THREE from 'three';
-import { createEscapeWheel } from '../../../geometry/GearFactory';
-import { createCapJewel, createJewel, createSetting } from '../../../geometry/JewelFactory';
-import { RibbonSpring } from '../../../geometry/SpringFactory';
 import type { EscapementStateMachine } from '../../../simulation/EscapementStateMachine';
-import { STRIP_SEGMENTS, traceStrip } from '../../common/Hairspring';
+import { shockAbsorber } from '../../common/parts/bearings';
+import { leverEscapement } from '../../common/parts/escapement';
+import { hairspring } from '../../common/parts/springs';
 import { DIAL_SEAT, level } from '../data/layout';
 import { HAIRSPRING } from '../data/regulator';
 import {
@@ -32,18 +30,11 @@ export function buildTrain(ctx: Eta6497Context): void {
 }
 
 export function buildEscapement(ctx: Eta6497Context, machine: EscapementStateMachine): void {
-  const g = machine.geometry;
-  const escape = ctx.part('escapeWheel');
-  const [z0, z1] = level('escapeWheel');
-  const wheel = (detail: number): THREE.BufferGeometry => createEscapeWheel(escapeWheel(g.R, { radius: g.heelRadius, angle: g.heelAngle }, detail), z0, z1).rotateZ(machine.restOffset);
-  escape.add(wheel(1), undefined, { low: wheel(0) });
-  ctx.layered(escape, 'escapePinion', 'escapePinion', { bore: 0.18 });
-  escape.add(escapeArbor()).spin();
-  const seats = [g.seat(g.entry), g.seat(g.exit)];
-  ctx.part('palletFork').add(palletFork(g.forkToBalance, g.rollerRadius, seats));
-  ctx.part('palletStoneEntry').add(palletStone(seats[0]));
-  ctx.part('palletStoneExit').add(palletStone(seats[1]));
-  for (const id of ['palletFork', 'palletStoneEntry', 'palletStoneExit']) ctx.pose(id, (s, body) => { body.rotation.z = g.lineAngle + s.angles.fork; });
+  leverEscapement(ctx, machine, {
+    layer: level('escapeWheel'), wheel: (g, detail) => escapeWheel(g.R, { radius: g.heelRadius, angle: g.heelAngle }, detail),
+    arbor: (escape) => { ctx.layered(escape, 'escapePinion', 'escapePinion', { bore: 0.18 }); escape.add(escapeArbor()); },
+    fork: (g, seats) => palletFork(g.forkToBalance, g.rollerRadius, seats), stone: palletStone,
+  });
 }
 
 export function buildRegulator(ctx: Eta6497Context, machine: EscapementStateMachine): void {
@@ -55,20 +46,7 @@ export function buildRegulator(ctx: Eta6497Context, machine: EscapementStateMach
   ctx.part('rollerTable').add(rollerTable(g.rollerRadius).rotateZ(jewelAngle)).spin();
   ctx.part('impulseJewel').add(impulseJewel(g.rollerRadius).rotateZ(jewelAngle)).spin();
 
-  // The strip: free tail, stretch held between stud and pins, active part. Its shape comes from the elastic model.
-  const [h0, h1] = level('hairspring');
-  const model = new Hairspring();
-  const ribbon = new RibbonSpring(STRIP_SEGMENTS, HAIRSPRING.thickness, h0, h1);
-  const mesh = new THREE.Mesh(ribbon.geometry);
-  mesh.frustumCulled = false;
-  let shown: readonly [number, number] = [NaN, NaN];
-  ctx.part('hairspring').addMesh(mesh, 'blued');
-  ctx.pose('hairspring', (s) => {
-    if (s.balance === shown[0] && s.index === shown[1]) return;
-    shown = [s.balance, s.index];
-    model.solve(s.balance, s.index);
-    traceStrip(model, ribbon, s.index);
-  });
+  hairspring(ctx, new Hairspring(), HAIRSPRING.thickness, level('hairspring'), 'blued');
   ctx.part('stud').add(stud());
   ctx.part('studSupport').add(studSupport());
   const index = lowerIndex();
@@ -76,14 +54,8 @@ export function buildRegulator(ctx: Eta6497Context, machine: EscapementStateMach
   ctx.part('regulatorPointer').add(regulatorPointer());
   for (const id of ['lowerIndex', 'regulatorPointer']) ctx.pose(id, (s, body) => { body.rotation.z = s.index; });
 
-  // Pierced jewel in its brass setting, cap jewel and lyre spring; both sides use the same construction.
-  const shock = (id: string, d: typeof UPPER_SHOCK | typeof LOWER_SHOCK): void => {
-    const z = (v: readonly [number, number]): [number, number] => [DIAL_SEAT - v[1], DIAL_SEAT - v[0]];
-    const flip = (geometry: THREE.BufferGeometry, v: readonly [number, number]): THREE.BufferGeometry => (d.cap[0] < d.hole[0] ? geometry.translate(0, 0, -(z(v)[0] + z(v)[1])).rotateX(Math.PI) : geometry);
-    ctx.part(id).add(createSetting(1.14, d.outer, ...z(d.setting))).add(createSetting(0.49, 1.15, ...z(d.hole)), 'brass').add(createJewel(0.5, 0.065, ...z(d.hole)), 'ruby')
-      .add(flip(createCapJewel(0.68, ...z(d.cap)), d.cap), 'ruby').add(lyreSpring(d.spring), 'brass');
-  };
-  shock('upperShock', UPPER_SHOCK);
-  shock('lowerShock', LOWER_SHOCK);
+  for (const [id, d] of [['upperShock', UPPER_SHOCK], ['lowerShock', LOWER_SHOCK]] as const) {
+    shockAbsorber(ctx, id, { seat: DIAL_SEAT, depths: d, setting: [1.14, d.outer], holder: [0.49, 1.15], jewel: [0.5, 0.065], cap: 0.68, spring: lyreSpring(d.spring), springMaterial: 'brass' });
+  }
   ctx.part('upperShock').add(shockBlock());
 }

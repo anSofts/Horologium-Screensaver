@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { components } from '../../src/calibres/miyota9075/data/components';
+import { miyota9075 } from '../../src/calibres/miyota9075';
 import { CASEBACK, CASING_RADIUS, DEPTHS, DIAL_SEAT, FLANGE_RADIUS, GEARS, HAND_HEIGHTS, HEIGHT, KEYLESS, MESHES, STEM_TRAVEL, type LevelId } from '../../src/calibres/miyota9075/data/layout';
 import { Miyota9075Movement } from '../../src/calibres/miyota9075/movement/Miyota9075Movement';
 import { Miyota9075Engine } from '../../src/calibres/miyota9075/simulation/Miyota9075Engine';
 import { overlap, rasterize, sweep, touches, unite, type Dexel } from '../helpers/dexel';
 import { stubLibrary } from '../helpers/stubLibrary';
 
+const { components } = miyota9075;
 const pair = (a: string, b: string): string => [a, b].sort().join('|');
 /** Contacts that exist in the real mechanism; everything else must stay clear in every position. */
 const FUNCTIONAL = new Set([

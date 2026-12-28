@@ -38,7 +38,7 @@ export const AXES = {
 export type AxisId = keyof typeof AXES;
 
 /** Depth ranges below the dial seat, [towards the dial, towards the caseback]. */
-const DEPTHS = {
+export const DEPTHS = {
   dayDisc: [0.02, 0.17], dayStar: [0.52, 0.78], dateRing: [0.34, 0.5], dateTeeth: [0.5, 0.78], keepers: [0.2, 0.32], jumpers: [0.54, 0.78], calendarPlate: [0, 1.3],
   hourWheel: [1.4, 1.6], cannonGear: [1.65, 2.1], minuteWheel: [1.68, 1.85], minutePinion: [1.36, 1.66], drivingPinion: [1.64, 1.85],
   interDateWheel: [1.4, 1.6], interDatePinion: [1.02, 1.38], dayDateWheels: [1.05, 1.25], dayDateFingers: [0.52, 0.78],
@@ -145,3 +145,7 @@ export const ESCAPEMENT = {
   liftAngleDeg: DOCUMENTED.liftAngleDeg, defaultAmplitudeDeg: 285, stoneImpulseDeg: 5.5, stoneWheelDeg: 4.7, stoneLength: 0.85, entryDrawDeg: 14, exitDrawDeg: 12,
 } as const;
 export const BALANCE = { outerRadius: 4.8, innerRadius: 4.2, arms: 3 } as const;
+
+/** Depth of the stem axis, and its travel: ETA does not publish the second, 0.4 mm a position is an estimate. */
+export const STEM_DEPTH = 3;
+export const STEM_TRAVEL = [0, 0.4, 0.8] as const;

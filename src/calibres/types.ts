@@ -9,6 +9,8 @@ import type { RotorModel } from '../simulation/RotorModel';
 import type { SimulationClock, WallTime } from '../simulation/SimulationClock';
 import type { I18nKey } from '../i18n';
 import type { CalibreBehaviour } from './common/behaviour';
+import type { DisplayDesign } from './common/display';
+import type { CaseMount, DialMount } from './common/mounts';
 
 /** Contracts that every calibre implements. Shared code (App, interaction, ui) knows calibres only through these. */
 
@@ -225,6 +227,13 @@ export interface CalibreDefinition {
   assembly: readonly AssemblyStage[];
   /** Movement envelope, mm: radius, dial seat and caseback. */
   envelope: { radius: number; dialSeatZ: number; casebackZ: number };
+  /** Places that the movement offers to dial and hands, and to a case. */
+  mounts: { readonly dial: DialMount; readonly casing: CaseMount };
+  /** Dial and hands of this definition, and every design that fits the movement. */
+  display: string;
+  displays: readonly DisplayDesign[];
+  /** The same calibre with another design: only the entries of dial and hands change. */
+  dressed(display: string): CalibreDefinition;
   modes: readonly CalibreMode[];
   lessons: readonly LessonSpec[];
   /** Named part groups behind the display options. */

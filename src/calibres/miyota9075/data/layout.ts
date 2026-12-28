@@ -239,6 +239,8 @@ export const KEYLESS = {
  * Stem 065-A05: inner end and length as delivered from the drawing. Where it is cut, and the crown, depend on the case: demonstration values.
  */
 export const STEM = { inner: 2.88, delivered: 22.8, outer: 15.6, crown: 16.6 } as const;
+/** Radius of the demonstration crown. */
+export const CROWN_RADIUS = 2.6;
 
 /**
  * The index wheel carries the hour hand and a star of 12; the jumper on the hour wheel holds it. The corrector train is always in mesh. One turn of

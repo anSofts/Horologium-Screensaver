@@ -1,23 +1,22 @@
 import * as THREE from 'three';
-import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { LOGO } from '../../../data/logo';
 import { raisedLogo } from '../../../geometry/LogoFactory';
 import { circle, difference, extrude, merge, polygon, rect, union, type Pt, type Region } from '../../../geometry/PlanGeometry';
-import { AXES, DIAL_SEAT, HAND_HEIGHTS } from '../data/layout';
-import { disc, machined, pin, ring, slab, turned } from './kit';
-import { PLACES } from './places';
+import { DIAL_MOUNT as MOUNT } from '../data/mount';
+import { disc, machined, pin, ring, slab, turned } from '../geometry/kit';
 
 /** Original dial and hands of the model: dark blue, three recessed counters on the mechanical axes. */
 const O: Pt = [0, 0];
 const DEG = Math.PI / 180;
+const DIAL_SEAT = MOUNT.seatZ;
 
 export const DIAL = {
-  radius: 14.7, thickness: HAND_HEIGHTS.dialThickness, counterRadius: 3.35, counterFloor: 0.25,
-  window: { x0: 4.2, x1: 11.05, half: 1.02 },
+  radius: 14.7, thickness: MOUNT.thickness, counterRadius: 3.35, counterFloor: 0.25,
+  window: MOUNT.window,
   track: { inner: 12.95, outer: 13.62, numerals: 14.13 },
 } as const;
 const TOP = -DIAL.thickness;
-export const COUNTERS = { seconds: AXES.seconds, minutes: AXES.minuteCounter, hours: AXES.hourCounter } as const;
+export const COUNTERS = { seconds: MOUNT.hands.smallSecondHand.axis, minutes: MOUNT.hands.minuteCounterHand.axis, hours: MOUNT.hands.hourCounterHand.axis } as const;
 const centres = Object.values(COUNTERS) as Pt[];
 
 /** Rectangle that the owner of the project drew on the dial for the logo: centre and size, mm. */
@@ -55,7 +54,7 @@ export function dial(): DialGeometry {
     machined(circle(0, 0, DIAL.radius, 240), [TOP, 0], {
       dial: centres.map((c) => [disc(c, R, 96), -DIAL.counterFloor] as const), holes: [circle(0, 0, 1.12, 48), window, ...centres.map((c) => disc(c, 0.3, 24))], bevel: 0.04,
     }),
-    pin(PLACES.dialFoot1, 0.34, [-0.05, 1.85]), pin(PLACES.dialFoot2, 0.34, [-0.05, 1.85]),
+    ...MOUNT.feet.map((p) => pin(p, 0.34, [-0.05, 1.85])),
   ]);
 
   const outer: Region[] = [];
@@ -126,29 +125,18 @@ function sword(length: number, half: number, bore: number, depth: number): HandG
 }
 /** Depths of the lower faces: hour hand lowest, minute hand above it, chronograph seconds on top. */
 export const HAND_LEVELS = { hour: -1.08, minute: -1.62, chrono: -2.12, counter: -0.46 } as const;
-export const hourHand = (): HandGeometry => sword(8.1, 0.62, HAND_HEIGHTS.hourFit / 2, HAND_LEVELS.hour);
-export const minuteHand = (): HandGeometry => sword(12.7, 0.52, HAND_HEIGHTS.minuteFit / 2, HAND_LEVELS.minute);
+export const hourHand = (): HandGeometry => sword(8.1, 0.62, MOUNT.hands.hourHand.fit, HAND_LEVELS.hour);
+export const minuteHand = (): HandGeometry => sword(12.7, 0.52, MOUNT.hands.minuteHand.fit, HAND_LEVELS.minute);
 
 export const chronoSecondHand = (): HandGeometry => {
-  const b = HAND_HEIGHTS.chronoFit / 2;
+  const b = MOUNT.hands.chronoSecondHand.fit;
   const plan = difference(union(
     polygon([[-0.13, -2.2], [-0.085, 6], [-0.045, 13.5], [0.045, 13.5], [0.085, 6], [0.13, -2.2]]), circle(0, 0, 0.46, 40), polygon([[-0.13, -1.8], [-0.34, -3.6], [0.34, -3.6], [0.13, -1.8]]),
   ), circle(0, 0, b, 24));
   return { body: merge([extruded(plan, HAND_LEVELS.chrono, 0.12, 0.025), ring(O, b, 0.3, [HAND_LEVELS.chrono - 0.18, HAND_LEVELS.chrono + 0.08], 32)]) };
 };
 export const counterHand = (): HandGeometry => {
-  const b = HAND_HEIGHTS.counterFit / 2;
+  const b = MOUNT.hands.smallSecondHand.fit;
   const plan = difference(union(polygon([[-0.11, -0.95], [-0.1, 0.6], [-0.03, 2.85], [0.03, 2.85], [0.1, 0.6], [0.11, -0.95]]), circle(0, 0, 0.32, 32), circle(0, -0.95, 0.17, 20)), circle(0, 0, b, 20));
   return { body: merge([extruded(plan, HAND_LEVELS.counter, 0.09, 0.02), ring(O, b, 0.2, [HAND_LEVELS.counter - 0.13, HAND_LEVELS.counter + 0.06], 24)]) };
 };
-
-// ---- pushers ---------------------------------------------------------------------------------
-
-/** Pusher built along +x from its tip, which touches the tab of the lever. */
-export const pusher = (): THREE.BufferGeometry => {
-  const profile: Pt[] = [[0, 0], [0.5, 0], [0.55, 0.06], [0.55, 2.2], [1.15, 2.25], [1.2, 2.3], [1.2, 2.9], [1.62, 2.95], [1.7, 3.05], [1.7, 4.35], [1.5, 4.6], [0, 4.66]];
-  const g = new THREE.LatheGeometry(profile.map(([r, x]) => new THREE.Vector2(Math.max(r, 1e-4), x)), 48).toNonIndexed();
-  g.rotateZ(-Math.PI / 2);
-  return toCreasedNormals(g, 0.6);
-};
-

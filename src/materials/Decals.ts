@@ -22,7 +22,40 @@ function texture(el: HTMLCanvasElement): THREE.CanvasTexture {
   return t;
 }
 
-const FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif';
+/** Print drawn on a canvas and laid on a dial or on a weight: only the ink shows. */
+export function printed(el: HTMLCanvasElement, geometry: THREE.BufferGeometry, { roughness = 0.6, metalness = 0 } = {}): Decal {
+  const material = new THREE.MeshStandardMaterial({ map: texture(el), transparent: true, depthWrite: false, metalness, roughness, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  return { mesh: new THREE.Mesh(geometry), material };
+}
+
+export const FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif';
+
+/** Square canvas over a disc: origin in the middle, y still pointing down. */
+export interface Sheet {
+  readonly g: CanvasRenderingContext2D;
+  /** Pixels per millimetre. */
+  readonly k: number;
+  print(geometry: THREE.BufferGeometry, roughness?: number): Decal;
+}
+export function sheet(size: number, radius: number): Sheet | null {
+  const c = canvas(size);
+  if (!c) return null;
+  const { el, g } = c;
+  g.translate(size / 2, size / 2);
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  return { g, k: size / 2 / radius, print: (geometry, roughness = 0.65) => printed(el, geometry, { roughness }) };
+}
+/** Text squeezed or stretched to an exact width in millimetres. */
+export function fitText({ g, k }: Sheet, text: string, width: number, px: number, x: number, y: number, weight = 600): void {
+  g.save();
+  g.font = `${weight} ${px * k}px ${FONT}`;
+  const w = g.measureText(text).width / k;
+  g.translate(x * k, -y * k);
+  g.scale(width / w, 1);
+  g.fillText(text, 0, 0);
+  g.restore();
+}
 
 /**
  * Black numerals 1-31, upright in the window at 3 o'clock. `turns`: way in which the ring goes forward, so that the next

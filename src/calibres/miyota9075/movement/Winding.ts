@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { createSpurGear } from '../../../geometry/GearFactory';
 import { createMainspring } from '../../../geometry/SpringFactory';
+import { mountBearing } from '../../common/parts/bearings';
+import { mainspring } from '../../common/parts/springs';
 import { AXES, DEPTHS, DIAL_SEAT, level, TIP_RADII } from '../data/layout';
 import { polar, ring } from '../geometry/kit';
 import { arborBetween } from '../geometry/trainParts';
@@ -18,19 +20,7 @@ export function buildEnergy(ctx: Miyota9075Context): void {
   ctx.part('barrelLid').add(barrelLid()).spin();
   ctx.part('barrelArbor').add(barrelArbor()).spin();
   const [s0, s1] = level('mainspring');
-  const spring = createMainspring({ arborRadius: BARREL.arbor, drumRadius: BARREL.inner - 0.05, pitch: BARREL.pitch, thickness: BARREL.springThickness, z0: s0, z1: s1, segments: 1200 });
-  const mesh = new THREE.Mesh(spring.ribbon.geometry);
-  mesh.frustumCulled = false;
-  let shown = -1;
-  ctx.part('mainspring').addMesh(mesh, 'spring');
-  ctx.pose('mainspring', (s, body) => {
-    body.rotation.z = s.angles.barrelArbor;
-    // One update every 0.05 % of wind is below one pixel of coil motion.
-    if (Math.abs(s.woundFraction - shown) > 5e-4) {
-      shown = s.woundFraction;
-      spring.set(shown);
-    }
-  });
+  mainspring(ctx, createMainspring({ arborRadius: BARREL.arbor, drumRadius: BARREL.inner - 0.05, pitch: BARREL.pitch, thickness: BARREL.springThickness, z0: s0, z1: s1, segments: 1200 }));
   const ratchet = ctx.part('ratchetWheel');
   ctx.layered(ratchet, 'ratchet', 'ratchetWheel', { bore: 0.01, holes: [ratchetBore(ctx.graph.gear('ratchet').phase)] });
   ratchet.spin();
@@ -69,23 +59,7 @@ export function buildAutomatic(ctx: Miyota9075Context): void {
   ctx.part('rotor').add(r.web).add(r.weight, 'weight').spin();
   const bearing = ctx.part('ballBearing');
   ctx.layered(bearing, 'rotorGear', 'rotorGear', { bore: 2.4 });
-  const b = ballBearing();
-  bearing.add(b.outer).add(b.inner, 'polished', { node: 'inner' }).add(b.cage, 'brass', { node: 'cage' });
-  const balls = new THREE.InstancedMesh(new THREE.SphereGeometry(BEARING.ballRadius, 18, 12), undefined, BEARING.balls);
-  const m = new THREE.Matrix4();
-  for (let i = 0; i < BEARING.balls; i++) {
-    const [x, y] = polar(BEARING.pitchRadius, (i * 360) / BEARING.balls);
-    balls.setMatrixAt(i, m.makeTranslation(x, y, DIAL_SEAT - BEARING.depth));
-  }
-  balls.computeBoundingSphere();
-  bearing.addMesh(balls, 'polished', 'cage');
-  // The balls roll between the turning outer race and the fixed inner one.
-  const cage = (BEARING.pitchRadius + BEARING.ballRadius) / (2 * BEARING.pitchRadius);
-  ctx.pose('ballBearing', (s, body, part) => {
-    body.rotation.z = s.angles.rotor;
-    part.node('inner').rotation.z = -s.angles.rotor;
-    part.node('cage').rotation.z = s.angles.rotor * (cage - 1);
-  });
+  mountBearing(bearing, BEARING, DIAL_SEAT - BEARING.depth, ballBearing());
 
   const first = ctx.part('reductionWheel1');
   ctx.layered(first, 'reduction1Wheel', 'reduction1Wheel', { bore: 0.43 });

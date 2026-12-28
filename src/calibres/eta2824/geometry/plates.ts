@@ -1,6 +1,6 @@
 import type * as THREE from 'three';
 import { circle, difference, intersection, merge, polygon, rect, sector, slot, union, type Pt, type Region } from '../../../geometry/PlanGeometry';
-import { AXES, BALANCE, DATE_RING, FLANGE_RADIUS, HAND_HEIGHTS, KEYLESS, type LevelId } from '../data/layout';
+import { AXES, BALANCE, DATE_RING, DIAL_FEET, FLANGE_RADIUS, HAND_HEIGHTS, KEYLESS, type LevelId } from '../data/layout';
 import { OUTLINES } from '../data/outlines';
 import { REGULATOR } from '../data/regulator';
 import { SCREWS } from '../data/screws';
@@ -36,7 +36,6 @@ const STEM_OPENING: Region[] = [rect(7.4, -1, 9.75, 1), rect(9.6, -1.5, 10.2, 1.
 const EDGE_NOTCHES: Region[] = ([[9.52, 8.67], [-6.4, 11.1], [-12.95, 0], [-3.3, -12.6]] as Pt[]).map((p) => disc(p, 0.75));
 /** The barrel almost reaches the edge: the plate is open there. */
 const BARREL_EDGE: Region = sector(0, 0, 12, 14, -1.36, -0.86, 16);
-export const DIAL_FEET: readonly Pt[] = [[11.6, 3.78], [-11.6, -3.78]];
 const FASTENERS: readonly Pt[] = [[10.55, 5.1], [-10.55, -5.1]];
 
 export function mainPlate(): THREE.BufferGeometry {

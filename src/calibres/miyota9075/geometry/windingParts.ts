@@ -2,8 +2,7 @@ import * as THREE from 'three';
 import { createCrownTeeth, toothOutline } from '../../../geometry/GearFactory';
 import { alongX, circle, difference, extrude, intersection, lathe, merge, polygon, rect, slot, type Pt, type Region } from '../../../geometry/PlanGeometry';
 import { clear, collide, flexible, rotate } from '../../common/contacts';
-import { AXES, DEPTHS, GEARS, JEWELS, KEYLESS, ROTOR, STEM, STEM_DEPTH, TIP_RADII } from '../data/layout';
-import { CROWN_RADIUS } from '../data/display';
+import { CROWN_RADIUS, AXES, DEPTHS, GEARS, JEWELS, KEYLESS, ROTOR, STEM, STEM_DEPTH, TIP_RADII } from '../data/layout';
 import { CLICK_PIVOT, OUTLINES, type OutlineId } from '../data/outlines';
 import { depth, disc, pin, polar, relative, ring, slab, turned } from './kit';
 
