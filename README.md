@@ -21,7 +21,7 @@ A native screen saver for **macOS, Windows and Linux** that turns your display i
 | **Miyota 9075** | Automatic GMT | Second scale of 24 hours with its own hand, date |
 | **Breguet 569** | Hand-wound tourbillon with fusee and chain | The open movement: the cage turns once a minute |
 
-Choose one, or let them take turns. In the packages of version 2.3.0 the NH35A still has its earlier blue dial.
+Choose one, or let them take turns.
 
 ## Install
 
