@@ -352,6 +352,7 @@ export class App implements AppApi {
     }
     this.dirty = false;
     this.movement.update(s);
+    this.exploded.follow();
     this.annotations.updateArrows(s, dt, cam.position.z);
     this.annotations.updateLabels(this.state.labels, cam, this.size.w, this.size.h, this.labelled);
     this.gfx.render(this.world.scene, cam);

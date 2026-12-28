@@ -74,7 +74,7 @@ export class AnnotationManager {
       a.rate += (rate - a.rate) * Math.min(1, dt * 4);
       a.group.visible = a.part.root.visible && Math.abs(a.rate) > 1e-7;
       if (!a.group.visible) continue;
-      a.group.position.copy(a.part.root.position);
+      a.part.place(a.group.position);
       a.group.position.z += cameraZ > 0 ? 0.35 : -0.35;
       a.group.scale.y = a.rate >= 0 ? 1 : -1;
     }
@@ -92,7 +92,7 @@ export class AnnotationManager {
     for (const l of this.labels) {
       let show = l.part.root.visible && only(l.part.id);
       if (show) {
-        l.part.root.getWorldPosition(this.v).project(camera);
+        l.part.place(this.v).applyMatrix4(this.movement.group.matrixWorld).project(camera);
         const ax = (this.v.x * 0.5 + 0.5) * width;
         const ay = (0.5 - this.v.y * 0.5) * height;
         show = this.v.z < 1 && ax > 0 && ax < width - 40 && ay > 10 && ay < height - 10;
