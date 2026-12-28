@@ -1,393 +1,94 @@
-# Horologium
-
-> **Questo è Horologium Screensaver**, il salvaschermo nativo costruito su [Horologium](https://github.com/anSofts/horologium), il simulatore interattivo di orologeria. [Scaricalo per macOS, Windows e Linux](https://github.com/anSofts/Horologium-Screensaver/releases) · [installazione e prove](SCREENSAVER.md). Il resto della pagina descrive il simulatore su cui si basa.
-
-**Laboratorio interattivo di orologeria**
+# Horologium Screensaver
 
 [English](README.md) | **Italiano**
 
 [![Licenza: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 
-Un simulatore 3D interattivo di orologi meccanici, eseguito nel browser e realizzato con Three.js. Insegna i principi dell'orologeria meccanica con geometria dettagliata, cinematica in tempo reale e visualizzazione interattiva.
+Un salvaschermo nativo per **macOS, Windows e Linux** che trasforma lo schermo in un orologio meccanico. Sei calibri disegnati in 3D mostrano l'ora del tuo computer. A muovere le lancette è un treno di ingranaggi simulato, non un'animazione.
 
-**[Apri la demo online](https://ansofts.it/horologium)**, oppure clona il repository ed esegui l'applicazione sul tuo computer.
+**[Scarica l'ultima versione](https://github.com/anSofts/Horologium-Screensaver/releases/latest)**
 
-![Pagina iniziale con i sei calibri](docs/screenshots/landing.webp)
+![I sei calibri come li mostra il salvaschermo](docs/screensaver/images/calibres.jpg)
 
-Il sito si apre su una pagina con i sei calibri, in inglese (predefinito) e in italiano. Dentro una simulazione, il titolo in alto cambia calibro:
+## Calibri
 
-| Calibro | Tipo | Indirizzo | Disponibile da |
-| --- | --- | --- | --- |
-| **TMI NH35A** | Automatico con data | `calibres/nh35/` | Versione 1.0.0 |
-| **ETA Valjoux 7750** | Cronografo automatico con giorno e data | `calibres/7750/` | Versione 2.0.0 |
-| **ETA 2824-2** | Automatico con secondi al centro e data | `calibres/2824-2/` | Versione 2.1.0 |
-| **ETA/Unitas 6497-1** | Carica manuale con piccoli secondi | `calibres/6497-1/` | Versione 2.3.0 |
-| **Miyota 9075** | Automatico flyer GMT con data | `calibres/9075/` | Versione 2.3.0 |
-| **Breguet 569** | Tourbillon a carica manuale con conoide e catena | `calibres/569/` | Versione 2.3.0 |
+| Calibro | Movimento | Che cosa vedi |
+| --- | --- | --- |
+| **NH35A** | Automatico con data | Quadrante diver soleil petrolio, indici luminescenti |
+| **Valjoux 7750** | Cronografo automatico | Tre contatori, giorno e data |
+| **ETA 2824-2** | Automatico con data | Quadrante soleil argento, lancette blu, secondi al centro |
+| **Unitas 6497-1** | Carica manuale | Quadrante in madreperla, piccoli secondi |
+| **Miyota 9075** | GMT automatico | Seconda scala di 24 ore con la sua lancetta, data |
+| **Breguet 569** | Tourbillon a carica manuale con conoide e catena | Il movimento a vista: la gabbia fa un giro al minuto |
 
-I collegamenti della versione 2.0, come `?calibre=eta7750`, continuano a funzionare. `?lang=it` apre qualsiasi pagina in italiano.
+Scegline uno, oppure falli alternare. Nei pacchetti della versione 2.3.0 l'NH35A ha ancora il precedente quadrante blu.
 
-> Horologium è un progetto didattico indipendente. Non è affiliato, approvato o sponsorizzato da TMI (Time Module), Seiko, ETA, Unitas, Valjoux, Breguet, Swatch Group, Miyota, Citizen o altri produttori. I nomi dei prodotti appartengono ai rispettivi titolari e servono solo a identificare i movimenti.
+## Installazione
 
-## Indice
+| Sistema | Pacchetto | Come si avvia |
+| --- | --- | --- |
+| **macOS** 12 o successivo | `…-macOS.zip` | Apri **Horologium.saver**, poi scegli Horologium nelle Impostazioni di Sistema |
+| **Windows** 10 o 11 | `…-Windows.zip` | Estrai e avvia **Horologium-Setup.exe** |
+| **Linux** | `…-Linux.zip` | Estrai, poi `./horologium --fullscreen` |
 
-[Schermate](#schermate) · [Obiettivi](#obiettivi-didattici) · [Funzioni](#funzioni) · [NH35A](#specifiche-dellnh35a) · [Valjoux 7750](#eta-valjoux-7750) · [ETA 2824-2](#eta-2824-2) · [ETA/Unitas 6497-1](#etaunitas-6497-1) · [Miyota 9075](#miyota-9075) · [Breguet 569](#breguet-569) · [Architettura](#architettura) · [Motore cinematico](#motore-cinematico) · [Uso in locale](#uso-in-locale) · [Privacy](#privacy) · [Compatibilità](#compatibilità) · [Fonti](#fonti) · [Limiti](#limiti) · [Roadmap](#roadmap) · [Contribuire](#contribuire) · [Licenza](#licenza)
+- **Windows** richiede .NET Framework 4.8 e Microsoft Edge WebView2 Runtime. L'installatore ti avvisa se ne manca uno.
+- **Linux** richiede Python 3.9, GTK 3 e WebKitGTK 4.1. Nei desktop Wayland l'orologio non parte da solo quando il computer è inattivo: avvialo a mano o con una scorciatoia da tastiera. Su X11 si può aggiungere a XScreenSaver.
+- I programmi non hanno una firma commerciale, quindi macOS e Windows possono avvisarti o bloccarli. Rispetta le regole del tuo computer.
 
-## Schermate
+## Opzioni
 
-| Lato fondello | Vista esplosa |
+Apri **Horologium Settings.app** su macOS, **Impostazioni di Horologium** nel menu Start di Windows, oppure esegui `./horologium --settings` su Linux.
+
+- **Aspetto:** un calibro, o tutti a rotazione; diametro; luminosità; data; nome del calibro.
+- **Lettura:** ora digitale a 12 o 24 ore, alto contrasto.
+- **Schermi:** tutti o solo il principale, spostamento lento e attenuazione dopo cinque minuti per gli OLED.
+- **Grafica:** qualità, con risparmio energetico, e 15, 30 o 60 fotogrammi al secondo.
+- **Solo NH35A:** quadrante in trasparenza, fondello accanto al quadrante, oppure movimento esploso.
+
+Interfaccia in italiano e inglese. Tutto funziona sul tuo computer: l'orologio non scarica e non invia nulla.
+
+## Tecnologie
+
+Una pagina disegna l'orologio; un piccolo programma nativo per ogni sistema la mostra.
+
+| Parte | Realizzata con |
 | --- | --- |
-| ![Lato fondello con il rotore](docs/screenshots/caseback.webp) | ![Vista esplosa lungo l'asse del movimento](docs/screenshots/exploded.webp) |
-| **Scappamento** | **Treno del tempo** |
-| ![Ruota di scappamento, ancora e disco](docs/screenshots/escapement.webp) | ![Bariletto, ruote, scappamento e bilanciere](docs/screenshots/going-train.webp) |
-| **Carica automatica** | **Telefono** |
-| ![Dentatura del rotore, ruote di riduzione e leva di carica](docs/screenshots/automatic-winding.webp) | <img src="docs/screenshots/mobile.webp" alt="Layout per telefono con il quadrante" width="240"> |
+| Orologio | TypeScript, Three.js, WebGL 2; Vite riunisce tutto in un solo file HTML |
+| macOS | Objective-C, framework ScreenSaver, AppKit, WKWebView; universale per Apple silicon e Intel |
+| Windows | C#, .NET Framework 4.8, Windows Forms, WebView2 |
+| Linux | Python, GTK 3, WebKitGTK; disegno affidato al processore se la scheda video non ha WebGL 2 |
+| Test | Vitest per gli orologi, controlli nativi per ogni programma |
 
-## Obiettivi didattici
+Durante il caricamento compare un orologio semplice, che resta se il 3D non è disponibile.
 
-- Mostrare come l'energia passa dalla corona o dal rotore alla molla, poi al treno e al bilanciere.
-- Rendere leggibili i moti veloci o nascosti con rallentatore, passi singoli, trasparenze e sezioni.
-- Collegare ogni movimento visibile a un rapporto di trasmissione verificabile.
-- Dichiarare quali dati sono documentati e quali ricostruiti o stimati.
+## Provato su
 
-## Funzioni
+- macOS 26.7.3, Apple silicon
+- Windows 11, 64 bit
+- Parrot Security 7.4, ARM64, Plasma su Wayland, in una macchina virtuale
 
-L'elenco descrive l'NH35A; il cronografo è descritto [più avanti](#eta-valjoux-7750).
+Non ancora provato: Mac Intel, Windows 10, Windows su ARM, altri sistemi Linux. Su Windows resta da confermare l'avvio automatico dopo il tempo di inattività. [Dettagli](docs/screensaver/PIATTAFORME.md).
 
-- **111 componenti** con geometria procedurale, elenco con ricerca e una scheda per ogni parte: funzione, codice TMI quando è documentato, dimensioni, fonti e grado di affidabilità.
-- **Dodici modalità**: completo, esploso, treno del tempo, scappamento, automatico, carica manuale, calendario, corona e leve, flusso di energia, raggi X, sezione e smontaggio.
-- **Ora di sistema**: ore, minuti, secondi e data seguono l'orologio del dispositivo.
-- **Controllo del tempo** da 0,01× a 3600×, pausa, azzeramento e passo di una singola fase dello scappamento.
-- **Corona a tre posizioni**: carica, correzione rapida della data e messa all'ora con fermo dei secondi. Un avviso segnala l'intervallo 21:00–04:00, in cui la correzione rapida è vietata.
-- **Rotore** fermo, mosso a mano, in oscillazione dimostrativa o secondo un modello inerziale qualitativo.
-- **Smontaggio e rimontaggio** in 14 fasi, nell'ordine delle figure TMI.
-- **Piano di sezione** su tre assi, con posizione e rotazione.
-- **Visita guidata** di dieci lezioni.
-- **Quadrante e sfere a matita dimostrativi**, che si possono nascondere.
-- Ogni parte si può isolare, nascondere, rendere trasparente e inquadrare, e se ne può seguire la catena di trasmissione.
+## Compilazione
 
-## Specifiche dell'NH35A
+Con Node 20.19 oppure 22.12 e successivi:
 
-| Caratteristica | Valore |
-| --- | --- |
-| Tipo | Automatico con carica manuale, data e fermo dei secondi |
-| Diametro | 27,40 mm, oppure 29,36 mm con il distanziale |
-| Altezza | 5,32 mm |
-| Rubini | 24 |
-| Frequenza | 21.600 alternanze all'ora (3 Hz) |
-| Riserva di carica | Circa 41 ore |
-| Carica | Rotore bidirezionale e corona |
-
-I valori provengono dai documenti TMI elencati in [Fonti](#fonti).
-
-## ETA Valjoux 7750
-
-| Caratteristica | Valore |
-| --- | --- |
-| Tipo | Cronografo automatico con carica manuale, giorno, data e fermo dei secondi |
-| Diametro | 30,00 mm |
-| Altezza | 7,90 mm |
-| Rubini | 25 |
-| Frequenza | 28.800 alternanze all'ora (4 Hz) |
-| Riserva di carica | 54 ore tipiche, 48 ore minime |
-| Carica | Rotore in un solo verso, e corona |
-| Cronografo | 60 secondi al centro, 30 minuti alle 12, 12 ore alle 6; comando a camma, pignone oscillante |
-
-Valori della comunicazione tecnica ETA, revisione 19 del 24 novembre 2026.
-
-![Avvio, arresto e azzeramento del cronografo, con le leve rallentate](docs/screenshots/eta-7750/chronograph-sequence.webp)
-
-| Quadrante | Fondello |
-| --- | --- |
-| ![Quadrante con il cronografo in marcia](docs/screenshots/eta-7750/dial.webp) | ![Fondello con il rotore](docs/screenshots/eta-7750/caseback.webp) |
-| **Azzeramento: martelli sulle camme a cuore** | **Pignone oscillante** |
-| ![Doppio martello appoggiato su due cuori](docs/screenshots/eta-7750/reset.webp) | ![Pignone oscillante fra ruota dei secondi e ruota cronografica](docs/screenshots/eta-7750/pinion-engaged.webp) |
-| **Vista esplosa** | **Contaore, lato quadrante** |
-| ![7750 esploso](docs/screenshots/eta-7750/exploded.webp) | ![Contaore, martello e blocco](docs/screenshots/eta-7750/hour-counter.webp) |
-| **Regolazione fine** | |
-| ![Asta sulla scala + e −, racchetta e spirale](docs/screenshots/eta-7750/regulator.webp) | |
-
-- **152 componenti**, 20 modalità e 22 lezioni con fonti e approssimazioni dichiarate.
-- **Un cronografo mosso dalle sue leve.** Un pulsante muove una leva, la leva gira la camma a tre livelli e ogni altro pezzo segue l'angolo della camma: pignone, freno, martelli e blocco delle ore. I pulsanti sullo schermo e quelli del modello danno lo stesso comando.
-- **L'azzeramento in marcia non fa nulla**, per la ragione reale: la leva passa davanti alla camma senza toccarla.
-- **Azzeramento risolto sulle camme a cuore.** La rotazione nasce dal contatto fra il martello piano e il profilo del cuore: il verso dipende quindi da dov'era la lancetta.
-- **Tre contatori diversi**: i secondi con il pignone oscillante, i minuti con uno scatto a giro, le ore per attrito dal bariletto.
-- **Rallentatore delle leve** fino a 0,02×, mentre l'orologio mantiene la sua velocità.
-- **Regolazione fine con l'asta**, che non ha viti: si spinge lungo la scala + e −, sul modello o nel pannello, e la seguono racchetta, spirale, frequenza, lancette e cronografo. L'intervallo è del modello.
-- **Tutto continua a funzionare nella vista esplosa**, cronografo compreso.
-- **Ora e cronografo sono separati.** Regolare le lancette o seguire l'orologio del dispositivo non tocca mai il cronografo.
-
-ETA non pubblica una tabella dei denti. I denti sono stati contati sui suoi disegni, e treno, minuteria e contatori danno poi velocità esatte. I documenti su [fonti, ricostruzione e ipotesi](docs/it/calibres/eta-7750/) dicono che cosa è verificato, ricostruito o stimato.
-
-## ETA 2824-2
-
-| Caratteristica | Valore |
-| --- | --- |
-| Tipo | Automatico con carica manuale, secondi al centro, data e fermo macchina |
-| Diametro | 25,60 mm, 26,00 mm totali |
-| Spessore | 4,60 mm |
-| Rubini | 25 |
-| Frequenza | 28.800 alternanze all'ora (4 Hz) |
-| Riserva di marcia | 42 ore tipiche, 38 ore minime |
-| Carica | Rotore nei due versi, e corona |
-
-Valori della comunicazione tecnica ETA, revisione 25, e delle informazioni di fabbricazione, revisione 10.
-
-| Quadrante | Fondello |
-| --- | --- |
-| ![Quadrante argento con lancette blu](docs/screenshots/eta-2824-2/dial.webp) | ![Fondello con rotore, bilanciere e regolatore](docs/screenshots/eta-2824-2/caseback.webp) |
-| **Due ruote d'inversione** | **Rinvio e leva stop** |
-| ![Dentatura del rotore, invertitrici e riduzione](docs/screenshots/eta-2824-2/automatic.webp) | ![Meccanismo di corona con la corona estratta](docs/screenshots/eta-2824-2/keyless.webp) |
-
-![Regolatore ETACHRON con il pannello della regolazione fine](docs/screenshots/eta-2824-2/regulator.webp)
-
-- **104 componenti**, 13 modalità e 17 lezioni con fonti e approssimazioni dichiarate.
-- **Misurato sui disegni vettoriali ETA**: assi, profili e denti. I conteggi del ruotismo coincidono con fotografie al microscopio indipendenti.
-- **Carica nei due versi** con due ruote d'inversione che si danno il cambio.
-- **Meccanismo di corona risolto dai contatti**: un solo rinvio si sposta fra correttore della data e ruota di minuteria, e la leva stop raggiunge l'orlo del bilanciere solo a corona tutta estratta.
-- **Regolazione fine funzionante.** La vite eccentrica muove la racchetta, la racchetta cambia la lunghezza attiva della spirale, e frequenza e lancette seguono. L'intervallo appartiene al modello.
-- **Lancetta dei secondi sul ruotismo**, otto passi al secondo.
-
-Le [note tecniche](docs/it/calibres/eta-2824-2/) riportano specifiche, ricostruzione, cinematica e ipotesi, con un [report di validazione](docs/it/calibres/eta-2824-2/validation-report.md) di 116 controlli misurati.
-
-## ETA/Unitas 6497-1
-
-| Caratteristica | Valore |
-| --- | --- |
-| Tipo | Carica manuale, piccoli secondi a ore 9 con la corona a ore 3, senza fermo dei secondi |
-| Diametro | 36,60 mm, 37,20 mm totali |
-| Spessore | 4,50 mm |
-| Rubini | 17 |
-| Frequenza | 18.000 alternanze all'ora (2,5 Hz) |
-| Riserva di marcia | 52 ore tipiche, 46 ore minime |
-| Carica | Solo dalla corona |
-
-Valori dalla comunicazione tecnica ETA, revisione 13, e dalle informazioni di fabbricazione, revisione 04. La variante è il **6497-1**; il 6497-2 batte a 21.600 e non è riprodotto.
-
-| Quadrante | Fondello |
-| --- | --- |
-| ![Quadrante di madreperla invecchiata con piccoli secondi a ore 9 e lancette oro bruno](docs/screenshots/eta-6497-1/dial.webp) | ![Fondello con bilanciere, rocchetto e ruota a corona](docs/screenshots/eta-6497-1/caseback.webp) |
-| **Scappamento** | **Messa all'ora** |
-| ![Ruota di scappamento da 15 denti e ancora](docs/screenshots/eta-6497-1/escapement.webp) | ![Meccanismo di corona con la corona estratta](docs/screenshots/eta-6497-1/keyless.webp) |
-
-- **74 componenti**, 13 modalità e 14 lezioni con fonti e approssimazioni dichiarate.
-- **Misurato sui disegni vettoriali ETA**: assi, ponti, leve e quasi tutti i denti. Lo smontaggio segue al contrario l'ordine di ETA.
-- **Quadrante originale** in madreperla invecchiata, i cui colori cambiano con l'angolo di vista, con lancette e logo Horologium in oro bruno.
-- **La corona si ferma a carica completa**, perché la molla è agganciata e non ha una brida che slitta.
-- **Il movimento continua a funzionare durante la messa all'ora**, come indica ETA: non c'è leva stop.
-- **La freccia regola la marcia** girando direttamente la racchetta.
-
-Le [note tecniche](docs/it/calibres/eta-6497-1/) riportano specifiche, ricostruzione e cinematica.
-
-## Miyota 9075
-
-| Caratteristica | Valore |
-| --- | --- |
-| Tipo | Automatico flyer GMT: lancetta delle 24 ore per l'ora di casa, lancetta delle ore a passi interi, data a ore 3 |
-| Diametro | 25,60 mm, 26,00 mm in tutto |
-| Spessore | 4,92 mm |
-| Rubini | 24 |
-| Frequenza | 28.800 alternanze all'ora (4 Hz) |
-| Riserva di marcia | circa 42 ore |
-| Carica | Rotore in un solo verso, e corona |
-
-Valori da specifica, disegni e manuale di istruzioni Miyota.
-
-| Quadrante | Fondello |
-| --- | --- |
-| ![Quadrante petrolio con scala interna delle 24 ore e quattro lancette](docs/screenshots/miyota-9075/dial.webp) | ![Fondello con rotore, bariletto e ruote di riduzione](docs/screenshots/miyota-9075/caseback.webp) |
-| **Secondo fuso orario** | **Regolazione delle lancette** |
-| ![Gruppo ore con stella, lancetta delle 24 ore e comando della data](docs/screenshots/miyota-9075/zone.webp) | ![Meccanismo di corona con la corona tutta estratta](docs/screenshots/miyota-9075/keyless.webp) |
-
-- **126 componenti**, 15 modalità e 18 lezioni con fonti e approssimazioni dichiarate.
-- **La lancetta delle ore salta perché salta una stella.** Becco, stella, dito e denti della data si toccano sui contorni misurati; il programma non corregge nessuna lancetta.
-- **Il movimento non si ferma mai** mentre si regola l'ora locale. La data segue la lancetta delle ore oltre la mezzanotte, avanti e indietro.
-- **Ogni treno chiude esattamente** con i denti contati sulle tavole Miyota e sulle fotografie.
-- **Quadrante originale** con scala interna delle 24 ore, metà diurna e notturna, e logo Horologium.
-- È simulato solo il flyer. Il [nucleo condiviso](docs/it/CALIBRE_BEHAVIOURS.md) lascia spazio a un caller, che non esiste ancora.
-
-Le [note tecniche](docs/it/calibres/miyota-9075/) riportano specifiche, ricostruzione e cinematica.
-## Breguet 569
-
-| Caratteristica | Valore |
-| --- | --- |
-| Tipo | Tourbillon a carica manuale con conoide e catena, visto dal lato quadrante; senza fermo dei secondi |
-| Diametro | 36 mm (16 linee) |
-| Spessore | 10,9 mm |
-| Rubini | 43 |
-| Frequenza | 18.000 alternanze all'ora (2,5 Hz) |
-| Riserva di marcia | 50 ore (55 sulla pagina prodotto del costruttore) |
-| Gabbia | Un giro al minuto, 16,7 mm di diametro misurati |
-
-Non esiste un disegno pubblicato: il modello è una ricostruzione da fotografie, in scala sulla platina. Non ha legami con Breguet o con lo Swatch Group.
-
-| Quadrante | Tourbillon |
-| --- | --- |
-| ![Quadrante decentrato, tourbillon, tamburo e conoide](docs/screenshots/breguet-569/dial.webp) | ![Gabbia con bilanciere, ancora e ruota di scappamento sopra la ruota fissa](docs/screenshots/breguet-569/tourbillon.webp) |
-| **Conoide e catena** | **Dentro il conoide** |
-| ![Catena fra il cono scanalato e il tamburo](docs/screenshots/breguet-569/fusee.webp) | ![Satellite fra albero di carica e grande ruota](docs/screenshots/breguet-569/differential.webp) |
-
-- **177 componenti**, 17 modalità e 18 lezioni con fonti e approssimazioni dichiarate.
-- **Il minuto della gabbia non è programmato.** Risulta dalla ruota fissa da 120, dal pignone di scappamento da 16 e dalle 18.000 alternanze.
-- **Ogni maglia della catena conserva il suo posto** su cono e tamburo. L'angolo del cono deriva dagli ingranaggi e dalla catena, e i due concordano.
-- **L'orologio cammina mentre lo si carica**, grazie al satellite dentro il cono. Una stella ferma la corona dopo sei giri.
-- **Quadrante originale** con il logo Horologium.
-
-Le [note tecniche](docs/it/calibres/breguet-569/) riportano specifiche, ricostruzione e cinematica. Il [nucleo del tourbillon](docs/it/TOURBILLON_MODULE.md) è condiviso e non appartiene a nessun calibro.
-
-## Architettura
-
-Ogni calibro è un modulo con dati, motore, parti, modalità e lezioni propri, caricato quando serve. [Dichiara anche i suoi comportamenti](docs/it/CALIBRE_BEHAVIOURS.md): che cosa fa ogni posizione della corona, se il bilanciere si ferma, come termina la molla. Il codice condiviso conosce i calibri solo attraverso i contratti di `src/calibres/types.ts`.
-
-La simulazione non dipende dal rendering e il codice condiviso non importa nulla da un singolo calibro: i test controllano entrambe le cose. Alcuni file in `data/`, `geometry/`, `movement/` e `simulation/` rimandano soltanto ai moduli dell'NH35A, per i programmi che usano gli indirizzi precedenti.
-
-```
-src/
-  landing/      pagina iniziale, senza Three.js, e le sue immagini
-  routes.ts     indirizzi delle pagine
-  calibres/     contratti, catalogo, registro e una cartella per calibro
-    nh35a/      dati, simulazione, geometria e movimento dell'NH35A
-    eta7750/    lo stesso per il 7750
-    eta2824/    lo stesso per il 2824-2
-    eta6497/    lo stesso per il 6497-1
-    common/     base dei motori e strumenti di costruzione
-  data/         tipi condivisi e logo
-  simulation/   modelli condivisi dai motori, senza dipendenze da Three.js
-  geometry/     generatori condivisi di ingranaggi, rubini, molle e piastre
-  movement/     classe condivisa di una parte
-  materials/    materiali PBR, texture procedurali, shader di sezione
-  core/         renderer, scena, luci e camera
-  interaction/  selezione, visibilità, esploso, etichette e visita guidata
-  state/        stato dell'applicazione e contratto con l'interfaccia
-  ui/           interfaccia in TypeScript e DOM
-  i18n/ styles/
-calibres/       modello della pagina di un calibro; la build ne crea una per ciascuno
-public/         file copiati come sono, per esempio la pagina 404
-tools/          immagini della pagina iniziale e controlli nel browser
-tests/          test cinematici, geometrici e strutturali; validation/ scrive il report
-docs/           documentazione tecnica e schermate
-```
-
-**Tecnologie:** TypeScript in modalità strict, Three.js su WebGL 2, Vite e Vitest. `polygon-clipping` esegue le operazioni booleane in 2D. Non ci sono framework per l'interfaccia né backend.
-
-## Motore cinematico
-
-I motori calcolano il moto, **non le forze**. Questa sezione riporta i numeri dell'NH35A; quelli del [7750](docs/it/calibres/eta-7750/kinematic-analysis.md), del [2824-2](docs/it/calibres/eta-2824-2/kinematic-analysis.md) e del [6497-1](docs/it/calibres/eta-6497-1/kinematic-analysis.md) sono nei rispettivi documenti.
-
-- Un grafo degli ingranaggi ricava rapporti e versi di rotazione dal numero di denti.
-- Lo scappamento è una macchina a stati analitica con otto fasi. La ruota da 15 denti avanza di 12° per alternanza, prima sul rubino e poi sul tallone del dente.
-- Il treno dà 60 × 12 × 15 × 2 = 21.600 alternanze all'ora.
-- I risultati non dipendono dal numero di fotogrammi.
-- Oltre 2× bilanciere e ancora sono disegnati su un orologio visivo più lento, perché a schermo il loro moto reale ingannerebbe. Le sfere restano esatte.
-
-| | Tutti i calibri |
-| --- | --- |
-| **Simulazione cinematica** | Rapporti, fasi, posizioni, messa all'ora, cambio della data, carica e conteggio della riserva |
-| **Simulazione fisica** | Non inclusa: forze, coppie, attriti, urti, dinamica dei contatti, usura, temperatura ed errori di marcia (nei tre calibri ETA la marcia segue soltanto il regolatore) |
-
-La descrizione completa è nel [modello meccanico](docs/it/MECHANICAL_MODEL.md).
-
-## Uso in locale
-
-Serve Node.js 20.19 o successivo della serie 20.x, oppure 22.12 o successivo.
-
-```bash
-git clone https://github.com/anSofts/horologium.git
-cd horologium
+```sh
 npm ci
-npm run dev
+npm run build:saver
+npm test
 ```
 
-Poi apri http://localhost:5173, oppure http://localhost:5173/calibres/7750/ per un solo calibro. Dopo l'installazione l'applicazione non ha bisogno di internet.
+Poi compila il programma per il tuo sistema: [macOS](native/mac/README.md), [Windows](native/windows/README.md), [Linux](native/linux/README.md). `tools/screensaver/package.sh` prepara i tre pacchetti su un Mac.
 
-| Comando | Scopo |
-| --- | --- |
-| `npm run dev` | Server di sviluppo |
-| `npm run typecheck` | Controllo dei tipi |
-| `npm test` | Test |
-| `npm run build` | Controllo dei tipi e build di produzione in `dist/` |
-| `npm run preview` | Server locale per la build di produzione |
-| `npm run validate` | Validazione quantitativa, scrive il report |
-| `npm run validate:pages` | Build, poi pagina iniziale e indirizzi in un Chrome locale |
-| `npm run previews` | Disegna dai modelli le immagini della pagina iniziale, in un Chrome locale |
+Per approfondire: [guida d'uso](SCREENSAVER.md), [scelte tecniche](docs/screensaver/ADR-001.md), [funzionamento](docs/screensaver/RUNTIME.md), [aggiornare i calibri](docs/screensaver/SYNC.md), [verifiche](docs/screensaver/VERIFICA.md).
 
-La build in `dist/` è un sito statico con percorsi relativi: può servirla qualsiasi server web statico, nella radice di un dominio o in una sottocartella. Ogni calibro ha una pagina reale: non servono regole di riscrittura. Per mostrare la pagina 404 del sito agli indirizzi sconosciuti, indicala al server, per esempio con `ErrorDocument 404 /horologium/404.html` su Apache.
+## Progetto collegato
 
-## Privacy
-
-Horologium funziona interamente nel tuo browser, sia sul sito sia nella copia locale. Non ha account, cookie, statistiche o tracciamento, e non salva né invia i tuoi dati. L'ora di sistema è letta sul dispositivo e non lo lascia mai.
-
-## Compatibilità
-
-Serve un browser con WebGL 2. Il layout si adatta a computer, tablet e telefono, con mouse o tocco.
-
-Il responsabile del progetto ha provato l'applicazione su più dispositivi. Le verifiche registrate in [VALIDATION.md](docs/it/VALIDATION.md) riguardano Chromium su Apple M4 Pro; non esiste ancora una matrice formale di browser e dispositivi. Le segnalazioni sono benvenute.
-
-## Fonti
-
-- [TMI Technical Guide and Parts Catalogue, serie NH3](https://www.timemodule.com/upload/category/24/technical_guide/NH35_TG.pdf)
-- [TMI Specification Sheet, NH35A](https://www.timemodule.com/upload/category/24/spec_sheet/NH35_SS.pdf)
-- [TMI Parts List, NH35A](https://www.timemodule.com/upload/category/24/parts_list/NH35_PL.pdf)
-
-Per il 7750:
-
-- [Comunicazione tecnica ETA CT 7750, revisione 19](https://shopb2b.eta.ch/technicaldocuments/index/pdf/id/2081/)
-- [Brevetto US 3,890,779](https://patents.google.com/patent/US3890779A/en), Valjoux SA, 1975 (scaduto)
-- [Elenco completo](docs/it/calibres/eta-7750/sources.md)
-
-Per il 2824-2:
-
-- [Comunicazione tecnica ETA CT 2824-2, revisione 25](https://portal.eta.ch/fr/technicaldocuments/index/pdf/id/1884/)
-- [Informazioni di fabbricazione ETA IH 2824-2, revisione 10](https://www.awci.com/wp-content/uploads/2024/08/ETA_2824-2_MANUF_2010_FDE.pdf)
-- [Elenco completo](docs/it/calibres/eta-2824-2/specifications.md#fonti)
-
-Per il 6497-1:
-
-- [Comunicazione tecnica ETA CT 6497-1, revisione 13](https://portal.eta.ch/fr/technicaldocuments/index/pdf/id/1631/)
-- [Informazioni di fabbricazione ETA IH 6497-1, revisione 04](https://atelierhorlogerie.com/wp-content/uploads/2013/04/eta6497manufacture.pdf)
-- [Elenco completo](docs/it/calibres/eta-6497-1/specifications.md)
-
-I documenti sono collegati, non ridistribuiti. Note tecniche dettagliate:
-
-- [Modello meccanico](docs/it/MECHANICAL_MODEL.md)
-- [Che cosa dichiara un calibro](docs/it/CALIBRE_BEHAVIOURS.md)
-- [Interventi successivi sul motore](docs/it/ENGINE_FOLLOW_UPS.md)
-- [Accuratezza e gradi di affidabilità](docs/it/ACCURACY.md)
-- [Fonti](docs/it/SOURCES.md)
-- [Verifiche](docs/it/VALIDATION.md)
-- 7750: [specifiche](docs/it/calibres/eta-7750/specifications.md), [componenti](docs/it/calibres/eta-7750/component-inventory.md), [geometria](docs/it/calibres/eta-7750/geometry-reconstruction.md), [cinematica](docs/it/calibres/eta-7750/kinematic-analysis.md), [cronografo](docs/it/calibres/eta-7750/chronograph-state-machine.md), [ipotesi](docs/it/calibres/eta-7750/assumptions.md), [validazione](docs/it/calibres/eta-7750/validation-plan.md)
-- 2824-2: [specifiche](docs/it/calibres/eta-2824-2/specifications.md), [geometria](docs/it/calibres/eta-2824-2/geometry-reconstruction.md), [cinematica](docs/it/calibres/eta-2824-2/kinematic-analysis.md), [ipotesi e validazione](docs/it/calibres/eta-2824-2/assumptions-and-validation.md)
-- 6497-1: [specifiche](docs/it/calibres/eta-6497-1/specifications.md), [geometria](docs/it/calibres/eta-6497-1/geometry-reconstruction.md), [cinematica](docs/it/calibres/eta-6497-1/kinematic-analysis.md)
-- 9075: [specifiche](docs/it/calibres/miyota-9075/specifications.md), [geometria](docs/it/calibres/miyota-9075/geometry-reconstruction.md), [cinematica](docs/it/calibres/miyota-9075/kinematic-analysis.md)
-- 569: [specifiche](docs/it/calibres/breguet-569/specifications.md), [geometria](docs/it/calibres/breguet-569/geometry-reconstruction.md), [cinematica](docs/it/calibres/breguet-569/kinematic-analysis.md)
-
-## Limiti
-
-- I modelli non sono adatti alla fabbricazione o alla riparazione.
-- 7750: i profili di platina, ponti e leve sono semplificati, e alcuni pignoni nascosti della carica sono stimati. Le leve del cronografo seguono il brevetto del 1975 e differiscono nei dettagli dai pezzi prodotti oggi.
-- 6497-1: diverse altezze interne, l'estremità agganciata della molla e i 35 giri di corona della carica completa sono ricostruiti o stimati.
-- 9075: altezze interne, corsa dell'albero, viti e spire della spirale sono stimate; il verso della corona in B e C è dedotto.
-- 569: tutto è misurato su fotografie. Altezze interne, interno di tamburo e conoide, diversi pignoni, angolo di levata e ampiezza sono ricostruiti o stimati. La gravità non è simulata.
-- 2824-2: alcuni denti del modulo automatico possono sbagliare di uno, e i pezzi nascosti nei disegni sono ipotizzati.
-- Non sono stati trovati numeri di denti ufficiali. Sono ricostruiti dai disegni o stimati dai vincoli cinematici.
-- Quasi tutte le altezze interne e gli spessori sono stimati.
-- Il numero di date per giro di corona è stimato.
-- La riserva di carica cala in modo uniforme, e l'ampiezza non deriva dalla coppia.
-- Quadrante, sfere, corona e pulsanti sono dimostrativi e non appartengono ai movimenti.
-
-## Roadmap
-
-La roadmap è indicativa, senza date né impegni.
-
-- Rifinitura del 7750: i contatti delle leve ancora elencati nella sua documentazione
-- Altre dimostrazioni didattiche
-- Confronto fra architetture meccaniche diverse
-- Miglioramento graduale della fedeltà geometrica
-
-## Contribuire
-
-Correzioni, misure, traduzioni e codice sono benvenuti. Leggi prima [CONTRIBUTING.it.md](CONTRIBUTING.it.md). Le modifiche sono elencate in [CHANGELOG.it.md](CHANGELOG.it.md).
+I movimenti vengono da **[Horologium](https://github.com/anSofts/horologium)**, un simulatore in cui si possono smontare e studiare: [provalo nel browser](https://ansofts.it/horologium).
 
 ## Licenza
 
-Copyright (C) 2026 Anthony Alessio Tralongo. Dalla versione 2.3.0 il codice originale è distribuito con la [GNU Affero General Public License, versione 3](LICENSE): puoi usarlo, studiarlo, modificarlo e condividerlo, e chi distribuisce una versione modificata, o la fa usare ad altri attraverso una rete, deve offrirne il codice sorgente con la stessa licenza. Il codice pubblicato prima di questo cambio resta disponibile con licenza MIT. Le dipendenze e i materiali citati mantengono i propri termini, descritti in [THIRD_PARTY_NOTICES.it.md](THIRD_PARTY_NOTICES.it.md).
+Copyright (C) 2026 Anthony Alessio Tralongo. [GNU Affero General Public License, versione 3](LICENSE). I componenti di terze parti mantengono le proprie licenze: vedi le [attribuzioni](THIRD_PARTY_NOTICES.it.md).
+
+Progetto indipendente, non affiliato a ETA, Unitas, Valjoux, Breguet, Swatch Group, Miyota, Citizen, TMI, Seiko o altri produttori. I nomi dei prodotti servono solo a identificare i movimenti. Quadranti e lancette sono disegni originali.

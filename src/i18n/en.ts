@@ -134,6 +134,10 @@ const en: Record<keyof typeof it, string> = {
   'material.handBlue': 'Heat-blued steel',
   'material.dialPearl': 'Aged mother-of-pearl',
   'material.handGold': 'Brown burnished gold',
+  'material.dialSoleil': 'Petrol sunburst dial',
+  'material.indexSatin': 'Brushed marker steel',
+  'material.handSatin': 'Brushed hand metal',
+  'material.lumeSoft': 'Warm luminous material',
   'material.note': 'Visual rendering of the model, not a {maker} specification.',
 
   'dim.diameter': 'Diameter',

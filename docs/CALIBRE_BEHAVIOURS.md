@@ -23,7 +23,7 @@ The two ETA calibres had the same fine-timing computation, each its own copy. It
 
 - Direction of the quick correction and winding of the rotor were already declared in `capabilities`: they stay there and are not repeated.
 - Three gear trains with the same shape are not a reason for a generic train: ratios come from each gear graph.
-- Dial and movement are still built together (phase 4, not started).
+- Dial and movement were still built together at that time: phase 4 has separated them, see [DISPLAYS](DISPLAYS.md).
 
 ## Checks
 

@@ -1,13 +1,11 @@
 import { dims, level } from '../data';
-import { createHand } from '../geometry/ComponentFactory';
-import { createDial } from '../geometry/DialFactory';
 import { tube } from '../../../geometry/PlanGeometry';
-import { dialText } from '../../../materials/Decals';
-import { logoFinish } from '../../../materials/LogoFinish';
 import type { BuildContext } from '../../common/BuildContext';
+import { mountDisplay } from '../../common/display';
+import { DISPLAYS } from '../display';
 
-/** Motion works with the demonstration dial and hands. */
-export function buildMotionWorks(ctx: BuildContext): void {
+/** Motion works: cannon pinion, minute wheel, hour wheel. */
+export function buildMotion(ctx: BuildContext): void {
   const p = dims.posts;
   let [z0, z1] = level('cannonGear');
   const cannon = ctx.part('cannonPinion');
@@ -25,16 +23,10 @@ export function buildMotionWorks(ctx: BuildContext): void {
   [z0, z1] = level('hourWheel');
   ctx.addGear(hour, 'hourWheel', { z0, z1, bore: 0.47 });
   hour.add(tube(0.47, p.hourTubeR, z1 - 0.02, p.hourTubeTop, 48)).spin();
+}
 
-  const { plate, frames, lume: markers, track, logo } = createDial();
-  const dial = ctx.part('dial').add(plate).add(frames, 'hand').add(markers, 'lume').add(track, 'dateWhite').add(logo, logoFinish('white'));
-  const text = dialText('AUTOMATIC', dims.dial.textWidth, dims.dial.textY, level('dial')[1]);
-  if (text) dial.addMesh(text.mesh, text.material);
-
-  for (const [id, kind] of [['hourHand', 'hour'], ['minuteHand', 'minute'], ['secondHand', 'second']] as const) {
-    const { body, lume } = createHand(kind);
-    const part = ctx.part(id).add(body);
-    if (lume) part.add(lume, 'lume');
-    part.spin();
-  }
+/** Motion works with the first dial and its hands: all that a clock seen from the front needs. The screensaver calls it. */
+export function buildMotionWorks(ctx: BuildContext): void {
+  buildMotion(ctx);
+  mountDisplay(ctx, DISPLAYS[0]);
 }

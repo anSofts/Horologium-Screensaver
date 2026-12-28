@@ -150,6 +150,26 @@ const FINISHES: Record<MaterialName, Finish> = {
     grain: { texture: 'satin', pattern: 'straight', scale: [0.12, 0.6], slope: 0.05, rough: 0.06, angle: 0 },
     cut: { color: 0x9a7236, direction: 1, spacing: 4 },
   },
+  // Petrol blue sunburst under lacquer: the strokes leave from the centre, so the light gathers in two fans that turn with the view.
+  dialSoleil: {
+    color: 0x0c5a6e, metalness: 0.92, roughness: 0.4, anisotropy: 0.85, clearcoat: 0.45,
+    grain: { texture: 'brushed', pattern: 'radial', scale: [0.05, 0.85], slope: 0.14, rough: 0.14 },
+    cut: { color: 0x2f8a9c, direction: -1, spacing: 6 },
+  },
+  // Flat tops of applied markers, brushed along the radius of the dial.
+  indexSatin: {
+    color: 0xd4d6d9, metalness: 1, roughness: 0.3, anisotropy: 0.6,
+    grain: { texture: 'brushed', pattern: 'radial', scale: [0.2, 1.4], slope: 0.16, rough: 0.14 },
+    cut: { color: 0xb4bcc6, direction: 1, spacing: 4 },
+  },
+  // Brushed facet of a hand, strokes along it.
+  handSatin: {
+    color: 0xb7babf, metalness: 1, roughness: 0.36, anisotropy: 0.55,
+    grain: { texture: 'brushed', pattern: 'straight', scale: [0.15, 1.2], slope: 0.2, rough: 0.16, angle: 90 },
+    cut: { color: 0x9ea8b4, direction: -1, spacing: 4 },
+  },
+  // Matt luminous paste, warm with a shade of green, which reflects and does not glow.
+  lumeSoft: { color: 0xd9e3c2, metalness: 0, roughness: 0.82, cut: { color: 0xd2dcc0, direction: 1, spacing: 4 } },
   print: { color: 0xe6e8ea, metalness: 0, roughness: 0.6, cut: { color: 0xe6e8ea, direction: 1, spacing: 4 } },
 };
 

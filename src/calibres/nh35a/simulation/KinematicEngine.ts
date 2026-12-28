@@ -190,17 +190,10 @@ export class KinematicEngine extends WatchEngine implements CalibreEngine {
     for (const id of QUICK_SET) a[id] = this.transAngle * this.ratio[id];
     a.corrector = this.corrector;
 
-    s.crownPosition = this.position;
-    s.stemShift = this.pose.stem;
-    s.clutchShift = this.pose.clutch;
     s.settingLever = this.pose.settingLever;
     s.yoke = this.pose.yoke;
     s.stopLever = this.pose.stopLever;
-    s.energy = this.energy.energy;
-    s.woundFraction = this.energy.woundFraction;
-    s.slipping = this.slipTimer > 0;
     s.slidingLift = this.lift;
-    const tooth = (a.barrelArbor * this.graph.gear('ratchet').teeth) / TAU;
-    s.clickLift = tooth - Math.floor(tooth);
+    this.writeWinding((a.barrelArbor * this.graph.gear('ratchet').teeth) / TAU, this.pose);
   }
 }

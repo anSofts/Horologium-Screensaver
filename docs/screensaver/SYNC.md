@@ -31,7 +31,7 @@ Se tutto passa e le immagini in `native/mac/dist/evidence` sono corrette, porta 
 Il codice dello screensaver vive in `src/saver`, `native`, `tests/saver*`, `docs/screensaver`, `qa`, `tools/screensaver`, `build-saver.mjs` e `SCREENSAVER.md`. Fuori da queste cartelle cambiano solo:
 
 - `package.json`: lo script `build:saver`. Mantieni gli script di entrambe le parti.
-- `README.md` e `README.it.md`: la riga che rimanda a SCREENSAVER.md.
+- `README.md` e `README.it.md`: descrivono solo lo screensaver e non hanno niente in comune con quelli di Horologium. In caso di conflitto tieni sempre la versione di questo repository: `git checkout --ours README.md README.it.md`. Se il merge riesce da solo, controlla comunque che non sia entrato nulla.
 - `.gitignore`: la riga `dist-saver/`.
 - `NOTICE`: il nome e l'indirizzo dello screensaver.
 - `tests/app-data.test.ts`: la regola sul codice dei singoli calibri salta `src/saver`, che li sceglie per nome.

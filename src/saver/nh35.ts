@@ -79,10 +79,11 @@ export const nh35: Calibre = {
       const basic = (color: number) => new T.MeshBasicMaterial({ color, toneMapped: false });
       const [hour, minute, seconds] = hands;
       for (const mesh of hour.meshes) mesh.scale.x = 1.65;
-      hour.meshes[0].material = basic(0x101822);
-      minute.meshes[0].material = basic(0x101822);
-      if (hour.meshes[1]) hour.meshes[1].material = basic(0xffff00);
-      if (minute.meshes[1]) minute.meshes[1].material = basic(0xffffff);
+      // The second piece of a hand is its lume; metal may come in more than one piece.
+      const paint = (hand: typeof hour, lume: number) =>
+        hand.meshes.forEach((mesh, i) => (mesh.material = basic(i === 1 ? lume : 0x101822)));
+      paint(hour, 0xffff00);
+      paint(minute, 0xffffff);
       for (const m of seconds.meshes) m.material = basic(0xff5132);
     }
     const label = document.createElement('canvas');

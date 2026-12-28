@@ -11,11 +11,12 @@ type GearLook = Omit<WheelOptions, 'teeth' | 'pitchRadius' | 'kind'> & { kind?: 
 /** Shared services of the movement builders: part registry, gear geometry from the graph, screw cache. */
 export class BuildContext {
   readonly parts = new Map<string, MovementPart>();
-  private readonly defs: ReadonlyMap<string, ComponentDef>;
+  /** Every component of the calibre as it is being built. */
+  readonly register: ReadonlyMap<string, ComponentDef>;
   private readonly screws = new Map<string, [THREE.BufferGeometry, THREE.BufferGeometry]>();
 
   constructor(readonly graph: GearGraph, private readonly library: IMaterialLibrary, defs: readonly ComponentDef[]) {
-    this.defs = new Map(defs.map((c) => [c.id, c]));
+    this.register = new Map(defs.map((c) => [c.id, c]));
   }
 
   part(id: string): MovementPart {
@@ -27,7 +28,7 @@ export class BuildContext {
   }
 
   def(id: string): ComponentDef {
-    const d = this.defs.get(id);
+    const d = this.register.get(id);
     if (!d) throw new Error(`Component ${id} is missing from the components of the calibre`);
     return d;
   }

@@ -36,7 +36,7 @@ Diameter 27.40 mm (29.36 with the spacer), height 5.32 mm, rotor Ø26.80, stem a
 - Mainspring, barrel cover, barrel arbor and eccentric.
 - Tooth profile of the escape wheel, and split of the impulse between tooth and stone.
 - Dial: proportions taken from a reference photograph, with a chosen diameter of 28.5 mm. Colour, thickness and relief are free choices.
-- Crown and pencil hands: for demonstration, not part of the supplied movement.
+- Crown, dial and hands: for demonstration, not part of the supplied movement.
 
 ## Known simplifications
 

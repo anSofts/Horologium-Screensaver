@@ -1,60 +1,22 @@
-import * as THREE from 'three';
-import type { IMaterialLibrary } from '../../../core/contracts';
-import type { MovementPart } from '../../../movement/MovementPart';
-import type { MovementState } from '../../../simulation/MovementState';
-import type { CalibreMovement } from '../../types';
-import { components } from '../data/components';
-import { Eta6497Context, type Eta6497Source } from './Context';
-import { buildDisplay, buildMotion } from './Display';
+import { assembler, type AssembledMovement } from '../../common/AssembledMovement';
+import { LayeredContext } from '../../common/LayeredContext';
+import { register } from '../data/components';
+import { level } from '../data/layout';
+import { DISPLAYS } from '../display';
+import type { Eta6497Context, Eta6497Source } from './Context';
 import { buildBridges, buildFrame } from './Frame';
 import { buildKeyless } from './Keyless';
+import { buildMotion } from './Motion';
 import { buildEscapement, buildRegulator, buildTrain } from './Train';
 import { buildEnergy } from './Winding';
 
-/** The complete ETA/Unitas 6497-1: every entry of the component register as an independent, animated 3-D part. */
-export class Eta6497Movement implements CalibreMovement {
-  readonly group = new THREE.Group();
-  readonly parts: ReadonlyMap<string, MovementPart>;
-  readonly all: readonly MovementPart[];
-
-  private constructor(ctx: Eta6497Context) {
-    this.parts = ctx.parts;
-    this.all = components.map((c) => this.part(c.id));
-    for (const p of this.all) this.group.add(p.root);
-  }
-
-  /** Builders run one at a time so that a loading indicator can be painted between them. */
-  static *build(engine: Eta6497Source, library: IMaterialLibrary): Generator<number, Eta6497Movement> {
-    const ctx = new Eta6497Context(engine, library);
-    const steps = [
-      () => buildFrame(ctx), () => buildBridges(ctx), () => buildEnergy(ctx), () => buildTrain(ctx), () => buildEscapement(ctx, engine.escapement), () => buildRegulator(ctx, engine.escapement),
-      () => buildKeyless(ctx), () => buildMotion(ctx), () => buildDisplay(ctx),
-    ];
-    for (let i = 0; i < steps.length; i++) {
-      steps[i]();
-      yield (i + 1) / steps.length;
-    }
-    const movement = new Eta6497Movement(ctx);
-    movement.update(engine.state);
-    return movement;
-  }
-
-  /** Synchronous build, used by the tests. */
-  static create(engine: Eta6497Source, library: IMaterialLibrary): Eta6497Movement {
-    const it = Eta6497Movement.build(engine, library);
-    for (;;) {
-      const r = it.next();
-      if (r.done) return r.value;
-    }
-  }
-
-  part(id: string): MovementPart {
-    const p = this.parts.get(id);
-    if (!p) throw new Error(`Component ${id} has no geometry`);
-    return p;
-  }
-
-  update(state: MovementState): void {
-    for (const p of this.all) p.update(state);
-  }
-}
+/** The complete ETA/Unitas 6497-1. */
+export type Eta6497Movement = AssembledMovement;
+export const Eta6497Movement = assembler<Eta6497Source, Eta6497Context>({
+  displays: DISPLAYS, register,
+  context: (engine, library, defs) => new LayeredContext(engine, library, defs, level),
+  works: (ctx, { escapement }) => [
+    () => buildFrame(ctx), () => buildBridges(ctx), () => buildEnergy(ctx), () => buildTrain(ctx), () => buildEscapement(ctx, escapement), () => buildRegulator(ctx, escapement),
+    () => buildKeyless(ctx), () => buildMotion(ctx),
+  ],
+});

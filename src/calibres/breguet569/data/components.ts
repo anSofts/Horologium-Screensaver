@@ -1,6 +1,7 @@
-import type { ComponentDef, Confidence, LocalizedText, MaterialName, Subsystem } from '../../../data/types';
+import type { ComponentDef, LocalizedText, MaterialName, Subsystem } from '../../../data/types';
 import type { Pt } from '../../../geometry/PlanGeometry';
-import { AXES, BALANCE, CAGE, CAGE_RADII, CHAIN, DEPTHS, DIAL, DRUM, FUSEE_BODY, FUSEE_GEARS, GEARS, HAND_HEIGHTS, JEWELS, KEYLESS, PLANET_DISTANCE, PLATE_RADIUS, RESERVE, STEM_DEPTH, STEM_TRAVEL, STOP, TIP_RADII, zOf, type AxisId, type LevelId } from './layout';
+import { confidenceOf, round, text as t, type Grades } from '../../common/register';
+import { AXES, BALANCE, CAGE, CAGE_RADII, CHAIN, DEPTHS, DRUM, FUSEE_BODY, FUSEE_GEARS, GEARS, HAND_HEIGHTS, JEWELS, KEYLESS, PLANET_DISTANCE, PLATE_RADIUS, RESERVE, STEM_DEPTH, STEM_TRAVEL, STOP, TIP_RADII, zOf, type AxisId, type LevelId } from './layout';
 import { HAIRSPRING, STRIP, STUD_PIN } from './regulator';
 import { SCREWS, type ScrewDef } from './screws';
 
@@ -10,9 +11,6 @@ import { SCREWS, type ScrewDef } from './screws';
  * Places and heights come from layout.ts. Parts on the cage stand at its reference angle. The model has no titanium,
  * silicon or gold among its materials: the text names the real one, the material is the closest in look.
  */
-type Grade = 'V' | 'R' | 'E';
-const GRADE: Record<Grade, Confidence> = { V: 'VERIFIED', R: 'RECONSTRUCTED', E: 'ESTIMATED' };
-
 interface Row {
   id: string;
   sub: Subsystem;
@@ -29,7 +27,7 @@ interface Row {
   side?: 1 | -1;
   arbor?: string;
   /** Confidence of identity, position and shape. */
-  k?: `${Grade}${Grade}${Grade}`;
+  k?: Grades;
   src?: readonly string[];
   jewels?: number;
   explode?: [number, number, number];
@@ -90,12 +88,9 @@ const PLACES: Readonly<Record<string, Place>> = {
   settingWheel1: wheel(A('setting1'), DEPTHS.setting1, TIP_RADII.setting1), settingWheel2: wheel(A('setting2'), DEPTHS.setting2, TIP_RADII.setting2), settingWheel3: wheel(A('setting3'), DEPTHS.setting3, TIP_RADII.setting3), settingWheel4: wheel(A('setting4'), DEPTHS.setting4, TIP_RADII.setting4), settingWheel5: wheel(A('setting5'), DEPTHS.setting5, TIP_RADII.setting5),
   settingPillar: wheel(A('settingPillar'), DEPTHS.settingPillar, TIP_RADII.settingPillarUpper), cannonArbor: p(A('cannon'), DEPTHS.cannonArbor), cannonPinion: p(A('cannon'), [-HAND_HEIGHTS.cannonTip, DEPTHS.cannonPinion[1]], { outerDiameter: TIP_RADII.cannonPinion * 2, tubeDiameter: HAND_HEIGHTS.minuteFit }),
   minuteWheel: wheel(A('minuteWheel'), span('minutePinion', 'minuteWheel'), TIP_RADII.minuteWheel), hourWheel: p(A('cannon'), [-HAND_HEIGHTS.hourPipeTip, DEPTHS.hourWheel[1]], { outerDiameter: TIP_RADII.hourWheel * 2, tubeDiameter: HAND_HEIGHTS.hourFit }),
-  dial: p(DIAL.centre, DEPTHS.dial, { diameter: DIAL.radius * 2 }), hourHand: p(A('cannon'), DEPTHS.hourHand), minuteHand: p(A('cannon'), DEPTHS.minuteHand),
 };
 
-const round = (v: number): number => Math.round(v * 1000) / 1000;
 function component(r: Row, { at, depth, dim }: Place): ComponentDef {
-  const [identity, position, shape] = [...(r.k ?? 'VVR')] as Grade[];
   const dimensions: Record<string, number> = { ...(dim?.headDiameter ? {} : { thickness: depth[1] - depth[0] }), ...(r.pinion ? { pinionTeeth: teethOf(r.pinion) } : {}), ...dim };
   return {
     id: r.id, name: { en: r.en, it: r.it }, code: null, plate: `TNW ${r.fig}`, subsystem: r.sub,
@@ -103,12 +98,11 @@ function component(r: Row, { at, depth, dim }: Place): ComponentDef {
     dimensions: Object.fromEntries(Object.entries(dimensions).map(([k, v]) => [k, round(v)])), material: r.m, connected: [...r.link],
     teeth: r.teeth ?? (r.gear ? teethOf(r.gear) : null),
     function: r.what, order: r.order, side: r.side ?? -1, arbor: r.arbor ?? null,
-    confidence: { identity: GRADE[identity], position: GRADE[position], shape: GRADE[shape] }, sources: [...(r.src ?? ['tnw', 'count'])],
+    confidence: confidenceOf(r.k ?? 'VVR'), sources: [...(r.src ?? ['tnw', 'count'])],
     ...(r.jewels ? { jewels: r.jewels } : {}), ...(r.explode ? { explode: r.explode } : {}),
   };
 }
 
-const t = (en: string, it: string): LocalizedText => ({ en, it });
 
 const frame: Row[] = [
   { id: 'mainPlate', sub: 'frame', en: 'Main plate', it: 'Platina', fig: '84, 85', m: 'darkSteel', order: 80, link: ['dialBridge', 'cageBridge', 'largeWheelBridge', 'secondWheelBridge', 'windingBridge', 'keylessBridge', 'fixedWheel', 'cageSafetyLever'],
@@ -277,17 +271,11 @@ const motion: Row[] = [
     what: t('One turn in twelve hours. It carries the hour hand of the off-centre dial.', 'Un giro in dodici ore. Porta la lancetta delle ore del quadrante decentrato.') },
 ];
 
-const display: Row[] = [
-  { id: 'dial', sub: 'hands', en: 'Off-centre dial', it: 'Quadrante decentrato', fig: '19', m: 'dialSilver', order: 3, side: 1, k: 'EVE', link: ['dialBridge', 'hourHand', 'minuteHand'],
-    what: t('Original dial of the model, with the Horologium logo. Only place and size follow the real watch.', 'Quadrante originale del modello, con il logo Horologium. Solo posto e misura seguono l’orologio reale.') },
-  { id: 'hourHand', sub: 'hands', en: 'Hour hand', it: 'Lancetta delle ore', fig: '19', m: 'handBlue', order: 2, side: 1, arbor: 'hour', k: 'EVE', link: ['hourWheel'],
-    what: t('One turn in twelve hours. Its shape is original.', 'Un giro in dodici ore. La sua forma è originale.') },
-  { id: 'minuteHand', sub: 'hands', en: 'Minute hand', it: 'Lancetta dei minuti', fig: '19', m: 'handBlue', order: 1, side: 1, arbor: 'cannon', k: 'EVE', link: ['cannonPinion'],
-    what: t('One turn an hour. Its shape is original.', 'Un giro all’ora. La sua forma è originale.') },
-];
+/** The dial belongs to a watch; this is what the three screws that hold it on the bridge say of it. */
+const DIAL: Row = { id: 'dial', sub: 'hands', en: 'Off-centre dial', it: 'Quadrante decentrato', fig: '19', m: 'dialSilver', order: 3, side: 1, link: [], what: t('', '') };
 
-const own: readonly Row[] = [...frame, ...cage, ...energy, ...train, ...keyless, ...motion, ...display];
-const byId: ReadonlyMap<string, Row> = new Map(own.map((r) => [r.id, r]));
+const own: readonly Row[] = [...frame, ...cage, ...energy, ...train, ...keyless, ...motion];
+const byId: ReadonlyMap<string, Row> = new Map([...own, DIAL].map((r) => [r.id, r]));
 function host(id: string, guest: string): Row {
   const r = byId.get(id);
   if (!r) throw new Error(`${guest} belongs to ${id}, which is not in the register`);
@@ -356,10 +344,11 @@ const screws = SCREWS.map((s): ComponentDef => {
   }, p(s.at, [s.depth, s.depth], { headDiameter: headRadius * 2, headHeight, shankDiameter: shankRadius * 2, shankLength }));
 });
 
-export const components: readonly ComponentDef[] = [
+/** The whole register: the entries of dial and hands stand between the parts of the movement and its jewels and screws. */
+export const register = (display: readonly ComponentDef[]): readonly ComponentDef[] => [
   ...own.map((r) => {
     const place = PLACES[r.id];
     if (!place) throw new Error(`${r.id} has no place`);
     return component(r, place);
-  }), ...jewels, ...screws,
+  }), ...display, ...jewels, ...screws,
 ];
