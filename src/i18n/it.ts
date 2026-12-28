@@ -132,6 +132,10 @@ const it = {
   'material.handBlue': 'Acciaio azzurrato a caldo',
   'material.dialPearl': 'Madreperla invecchiata',
   'material.handGold': 'Oro bruno brunito',
+  'material.dialSoleil': 'Quadrante soleil petrolio',
+  'material.indexSatin': 'Acciaio spazzolato degli indici',
+  'material.handSatin': 'Metallo spazzolato delle sfere',
+  'material.lumeSoft': 'Materiale luminescente caldo',
   'material.note': 'Resa visiva del modello, non una specifica {maker}.',
 
   'dim.diameter': 'Diametro',
