@@ -17,9 +17,19 @@ export interface SurfaceOptions {
 
 const LOD_DISTANCE = 95;
 
+/** Frame that turns between the place of a part and its own pose. */
+interface Carrier {
+  readonly frame: THREE.Group;
+  /** Axis of the carrier relative to the home of the part. */
+  readonly x: number;
+  readonly y: number;
+  readonly arbor: string;
+}
+
 /**
  * One selectable component. `root` carries the documented position plus the exploded offset,
  * `body` carries the kinematic pose. Geometry is authored in absolute Z levels and in local XY.
+ * A part that rides on a carrier has one more frame between the two.
  */
 export class MovementPart {
   readonly root = new THREE.Group();
@@ -29,6 +39,7 @@ export class MovementPart {
   private readonly surfaces: Surface[] = [];
   private readonly nodes = new Map<string, THREE.Group>();
   private poser: ((s: MovementState) => void) | null = null;
+  private carrier: Carrier | null = null;
   private look: Look = 'base';
 
   constructor(readonly def: ComponentDef, private readonly library: IMaterialLibrary) {
@@ -86,8 +97,33 @@ export class MovementPart {
     return this;
   }
 
+  /**
+   * Mounts the part on a carrier, such as the cage of a tourbillon, which turns about `axis` (X, Y of the movement) with
+   * its arbor. Home, pose and geometry stay those of the carrier at angle zero. The exploded offset is applied outside the
+   * carrier, so a part that is taken away goes on circling the axis of the carrier, in line with the others.
+   */
+  ride(axis: readonly [number, number], arbor = 'cage'): this {
+    const frame = this.carrier?.frame ?? new THREE.Group();
+    frame.add(this.body);
+    this.root.add(frame);
+    this.carrier = { frame, x: axis[0] - this.home.x, y: axis[1] - this.home.y, arbor };
+    return this;
+  }
+
+  /** True for a part that a carrier takes round. */
+  get rides(): boolean {
+    return this.carrier !== null;
+  }
+
+  /** Where the home of the part stands now, exploded offset and carrier included. */
+  place(out: THREE.Vector3): THREE.Vector3 {
+    out.copy(this.root.position);
+    return this.carrier ? out.add(this.carrier.frame.position) : out;
+  }
+
   update(s: MovementState): void {
     this.poser?.(s);
+    if (this.carrier) this.turnCarrier(this.carrier, s.angles[this.carrier.arbor]);
   }
 
   setLook(look: Look): void {
@@ -101,6 +137,12 @@ export class MovementPart {
 
   get meshes(): readonly THREE.Mesh[] {
     return this.surfaces.map((s) => s.mesh);
+  }
+
+  private turnCarrier({ frame, x, y }: Carrier, angle: number): void {
+    const [c, s] = [Math.cos(angle), Math.sin(angle)];
+    frame.rotation.z = angle;
+    frame.position.set(x - (x * c - y * s), y - (x * s + y * c), 0);
   }
 
   private surface(geometry: THREE.BufferGeometry, material: MaterialName | THREE.Material): THREE.Mesh {

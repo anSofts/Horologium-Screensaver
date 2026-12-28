@@ -96,6 +96,13 @@ const FINISHES: Record<MaterialName, Finish> = {
     grain: { texture: 'satin', pattern: 'straight', scale: [0.2, 0.5], slope: 0.1, rough: 0.12 },
     cut: { color: 0x4c5661, direction: 1, spacing: 5 },
   },
+  // Titanium blasted with fine beads: warm grey, no strokes, soft highlights.
+  titanium: {
+    color: 0x72706d, metalness: 1, roughness: 0.44,
+    grain: { texture: 'blasted', pattern: 'straight', scale: [0.5, 0.5], slope: 0.12, rough: 0.14 },
+    cut: { color: 0x8a857c, direction: 1, spacing: 5 },
+  },
+  gold: { color: 0xe6bd62, metalness: 1, roughness: 0.16, cut: { color: 0xe0b04c, direction: 1, spacing: 5 } },
   balanceAlloy: { color: 0xd6bd84, metalness: 1, roughness: 0.2, cut: { color: 0xd2b878, direction: 1, spacing: 5 } },
   // Glossy lacquer over a metallic blue: light enough to stand out from the background.
   dial: { color: 0x0a4f7a, metalness: 0.35, roughness: 0.32, clearcoat: 1, cut: { color: 0x3f83b5, direction: -1, spacing: 6 } },

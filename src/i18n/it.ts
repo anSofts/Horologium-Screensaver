@@ -115,6 +115,8 @@ const it = {
   'material.spring': 'Lega elastica',
   'material.weight': 'Lega pesante',
   'material.darkSteel': 'Acciaio scuro',
+  'material.titanium': 'Titanio sabbiato',
+  'material.gold': 'Oro',
   'material.balanceAlloy': 'Lega del bilanciere',
   'material.dial': 'Lacca azzurra',
   'material.lume': 'Materiale luminescente',

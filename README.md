@@ -21,6 +21,7 @@ The site opens on a page with the four calibres, in English (default) and Italia
 | **ETA 2824-2** | Automatic with centre seconds and date | `calibres/2824-2/` | Version 2.1.0 |
 | **ETA/Unitas 6497-1** | Hand-wound with small seconds | `calibres/6497-1/` | Next version, not on the site yet |
 | **Miyota 9075** | Automatic flyer GMT with date | `calibres/9075/` | In development, not on the site yet |
+| **Breguet 569** | Hand-wound tourbillon with fusee and chain | `calibres/569/` | In development, not on the site yet |
 
 Links of version 2.0, such as `?calibre=eta7750`, keep working. `?lang=it` opens any page in Italian.
 
@@ -28,7 +29,7 @@ Links of version 2.0, such as `?calibre=eta7750`, keep working. `?lang=it` opens
 
 ## Contents
 
-[Screenshots](#screenshots) · [Goals](#educational-goals) · [Features](#features) · [NH35A](#nh35a-specifications) · [Valjoux 7750](#eta-valjoux-7750) · [ETA 2824-2](#eta-2824-2) · [ETA/Unitas 6497-1](#etaunitas-6497-1) · [Miyota 9075](#miyota-9075) · [Architecture](#architecture) · [Kinematic engine](#kinematic-engine) · [Getting started](#getting-started) · [Privacy](#privacy) · [Compatibility](#compatibility) · [Sources](#sources) · [Limitations](#limitations) · [Roadmap](#roadmap) · [Contributing](#contributing) · [License](#license)
+[Screenshots](#screenshots) · [Goals](#educational-goals) · [Features](#features) · [NH35A](#nh35a-specifications) · [Valjoux 7750](#eta-valjoux-7750) · [ETA 2824-2](#eta-2824-2) · [ETA/Unitas 6497-1](#etaunitas-6497-1) · [Miyota 9075](#miyota-9075) · [Breguet 569](#breguet-569) · [Architecture](#architecture) · [Kinematic engine](#kinematic-engine) · [Getting started](#getting-started) · [Privacy](#privacy) · [Compatibility](#compatibility) · [Sources](#sources) · [Limitations](#limitations) · [Roadmap](#roadmap) · [Contributing](#contributing) · [License](#license)
 
 ## Screenshots
 
@@ -47,6 +48,7 @@ Links of version 2.0, such as `?calibre=eta7750`, keep working. `?lang=it` opens
 - Connect each visible movement to a gear ratio that can be checked.
 - State which data are documented and which are reconstructed or estimated.
 - 9075: inner heights, travel of the stem, screws and coils of the hairspring are estimated; the direction of the crown in B and C is deduced.
+- 569: everything is measured on photographs. Inner heights, the inside of drum and fusee, several pinions, lift angle and amplitude are reconstructed or estimated. Gravity is not simulated.
 
 ## Features
 
@@ -205,6 +207,33 @@ Values from Miyota's specification, drawings and instruction manual.
 - Only the flyer is simulated. The [shared core](docs/CALIBRE_BEHAVIOURS.md) leaves room for a caller, which does not exist yet.
 
 The [technical notes](docs/calibres/miyota-9075/) list specifications, reconstruction and kinematics.
+## Breguet 569
+
+| Characteristic | Value |
+| --- | --- |
+| Type | Hand-wound tourbillon with fusee and chain, seen from the dial side; no stop seconds |
+| Diameter | 36 mm (16 lignes) |
+| Height | 10.9 mm |
+| Jewels | 43 |
+| Frequency | 18,000 vibrations per hour (2.5 Hz) |
+| Power reserve | 50 hours (55 on the maker's product page) |
+| Cage | One turn a minute, 16.7 mm across as measured |
+
+There is no published drawing: the model is a reconstruction from photographs, scaled by the plate. It has no connection with Breguet or the Swatch Group.
+
+| Dial | Tourbillon |
+| --- | --- |
+| ![Off-centre dial, tourbillon, drum and fusee](docs/screenshots/breguet-569/dial.webp) | ![Cage with balance, lever and escape wheel over the fixed wheel](docs/screenshots/breguet-569/tourbillon.webp) |
+| **Fusee and chain** | **Inside the fusee** |
+| ![Chain between the grooved cone and the drum](docs/screenshots/breguet-569/fusee.webp) | ![Planet wheel between winding arbor and great wheel](docs/screenshots/breguet-569/differential.webp) |
+
+- **177 components**, 17 display modes and 18 lessons with sources and declared approximations.
+- **The minute of the cage is not programmed.** It comes from the fixed wheel of 120, the escape pinion of 16 and the 18,000 vibrations.
+- **Every link of the chain keeps its place** on cone and drum. The angle of the cone follows from the gears and from the chain, and the two agree.
+- **The watch runs while it is wound**, thanks to the planet wheel inside the cone. A star stops the crown after six turns.
+- **Original dial** with the Horologium logo.
+
+The [technical notes](docs/calibres/breguet-569/) list specifications, reconstruction and kinematics. The [tourbillon core](docs/TOURBILLON_MODULE.md) is shared and belongs to no calibre.
 
 ## Architecture
 
@@ -319,6 +348,7 @@ For the 6497-1:
 - [Complete list](docs/calibres/eta-6497-1/specifications.md#sources)
 
 For the 9075: [complete list](docs/calibres/miyota-9075/specifications.md#sources).
+For the 569: [complete list](docs/calibres/breguet-569/specifications.md).
 
 The documents are linked, not redistributed. Detailed technical notes:
 
@@ -332,6 +362,7 @@ The documents are linked, not redistributed. Detailed technical notes:
 - 2824-2: [specifications](docs/calibres/eta-2824-2/specifications.md), [geometry](docs/calibres/eta-2824-2/geometry-reconstruction.md), [kinematics](docs/calibres/eta-2824-2/kinematic-analysis.md), [assumptions and validation](docs/calibres/eta-2824-2/assumptions-and-validation.md)
 - 6497-1: [specifications](docs/calibres/eta-6497-1/specifications.md), [geometry](docs/calibres/eta-6497-1/geometry-reconstruction.md), [kinematics](docs/calibres/eta-6497-1/kinematic-analysis.md)
 - 9075: [specifications](docs/calibres/miyota-9075/specifications.md), [geometry](docs/calibres/miyota-9075/geometry-reconstruction.md), [kinematics](docs/calibres/miyota-9075/kinematic-analysis.md)
+- 569: [specifications](docs/calibres/breguet-569/specifications.md), [geometry](docs/calibres/breguet-569/geometry-reconstruction.md), [kinematics](docs/calibres/breguet-569/kinematic-analysis.md)
 
 ## Limitations
 

@@ -13,6 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - A mode for the small seconds, and a notice when a hooked spring stops the crown at full wind.
 - Miyota 9075, a flyer GMT: 24-hour hand for home time, hour hand and date moved by whole hours while the movement runs, dial with an inner scale of 24 hours. 126 components, 15 modes, 18 lessons.
 - A panel for the second time zone, for calibres that have one. The hour of the local time and that of the GMT time are chosen separately, and the system time button keeps them.
+- Breguet 569, a hand-wound tourbillon with fusee and chain: cage of one turn a minute, planetary fusee that keeps the watch running while it is wound, 152 links, stop star, reserve indicator. 177 components, 17 modes, 18 lessons. Hairspring with overcoil, collet and foot, bent as one elastic strip. Cage, stud holder and regulating screws follow photographs of the real tourbillon.
 
 ### Changed
 

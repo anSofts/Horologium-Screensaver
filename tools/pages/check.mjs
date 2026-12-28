@@ -70,7 +70,7 @@ await send('Page.addScriptToEvaluateOnNewDocument', { source: `{
 const size = (width, height, mobile = false) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
 const go = (path) => send('Page.navigate', { url: SITE + path });
 // Address, id, whether it has a rotor, last crown position and whether that position stops the balance.
-const CALIBRES = [['nh35', 'nh35a', true, 2, true], ['7750', 'eta7750', true, 2, true], ['2824-2', 'eta2824', true, 2, true], ['6497-1', 'eta6497', false, 1, false], ['9075', 'miyota9075', true, 2, true]];
+const CALIBRES = [['nh35', 'nh35a', true, 2, true], ['7750', 'eta7750', true, 2, true], ['2824-2', 'eta2824', true, 2, true], ['6497-1', 'eta6497', false, 1, false], ['9075', 'miyota9075', true, 2, true], ['569', 'breguet569', false, 1, false]];
 const LANDING = `document.querySelectorAll('.calibre').length === ${CALIBRES.length} && [...document.images].every((i) => i.complete && i.naturalWidth > 0)`;
 const ready = (calibre) => `window.__horologium?.state.calibre === '${calibre}' && window.__horologium.state.switching === null && !document.getElementById('app').inert`;
 const here = () => js(`location.pathname.slice(${FOLDER.length}) + location.search`);
