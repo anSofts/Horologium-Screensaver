@@ -14,11 +14,18 @@
 @property(nonatomic) NSTimeInterval sampledAt;
 // Pictures asked of WebKit and not yet received.
 @property(nonatomic) NSInteger pending;
-// macOS keeps views alive, and animating, after the screen saver has ended: see isWatched.
+// macOS keeps views alive, and animating, after the screen saver has ended: see wantedPace.
 @property(nonatomic) BOOL ended;
 @property(nonatomic) NSTimeInterval startedAt;
+@property(nonatomic) double lastWanted;
 @property(nonatomic) NSTimeInterval askedAt;
 @property(nonatomic) NSTimeInterval watchedSince;
+// The region that moves fast, newer than frameImage.
+@property(nonatomic,strong) NSImage *partImage;
+@property(nonatomic) NSRect partRect;
+@property(nonatomic) BOOL whole;
+@property(nonatomic) NSTimeInterval wholeAt;
+@property(nonatomic) NSInteger pictures;
 @property(nonatomic) NSInteger counted;
 @property(nonatomic) NSTimeInterval countedFrom;
 @end
@@ -69,16 +76,20 @@ static NSHashTable<HorologiumView *> *views;
     return NO;
 }
 
-// Whether somebody may be looking at this view. The host shows its window through another process: here it counts as out of
-// sight even while the screen saver is on, so only proof of the contrary slows the clock down. The proof is somebody at work:
-// any input ends a screen saver, and a view that goes on through mouse and keyboard is one that macOS has forgotten.
-- (BOOL)isWatched {
-    if (saverRunning || self.isPreview) return YES;
+- (BOOL)settingsInFront {
+    return [NSWorkspace.sharedWorkspace.frontmostApplication.bundleIdentifier isEqual:@"com.apple.systempreferences"];
+}
+
+// Pictures a second that make sense now. The host shows its window through another process: here it counts as out of sight
+// even while the screen saver is on, so that sign alone proves nothing. macOS also keeps a view alive, and animating, all the
+// time that the screen saver is off: with somebody at work it is certainly that one, as any input ends a screen saver.
+- (double)wantedPace {
+    if (saverRunning || self.isPreview) return self.pace;
     NSWindow *window = self.window;
-    if (window && (window.occlusionState & NSWindowOcclusionStateVisible)) return YES;
-    if (NSDate.timeIntervalSinceReferenceDate - self.startedAt < 20) return YES;
-    if ([NSWorkspace.sharedWorkspace.frontmostApplication.bundleIdentifier isEqual:@"com.apple.systempreferences"]) return YES;
-    return CGEventSourceSecondsSinceLastEventType(kCGEventSourceStateCombinedSessionState, kCGAnyInputEventType) > 10;
+    if (window && (window.occlusionState & NSWindowOcclusionStateVisible)) return self.pace;
+    if (NSDate.timeIntervalSinceReferenceDate - self.startedAt < 20 || self.settingsInFront) return self.pace;
+    BOOL quiet = CGEventSourceSecondsSinceLastEventType(kCGEventSourceStateCombinedSessionState, kCGAnyInputEventType) > 10;
+    return quiet ? MIN(6, self.pace) : 1;
 }
 
 - (NSUserDefaults *)preferences {
@@ -122,7 +133,9 @@ static NSHashTable<HorologiumView *> *views;
     [self.dial stopLoading];
     [self.dial removeFromSuperview];
     self.dial = nil;
-    self.frameImage = nil;
+    self.frameImage = self.partImage = nil;
+    self.whole = NO;
+    self.wholeAt = 0;
     self.ready = NO;
     self.pending = 0;
     self.needsDisplay = YES;
@@ -179,58 +192,81 @@ static NSHashTable<HorologiumView *> *views;
 }
 
 - (void)animateOneFrame {
-    if (self.ended) return;
     if (self.isReplaced) {
-        os_log(OS_LOG_DEFAULT, "Horologium view replaced by a later one");
+        if (!self.ended) os_log(OS_LOG_DEFAULT, "Horologium view replaced by a later one");
         self.ended = YES;
-        [self releaseDial];
+        if (self.dial) [self releaseDial];
         return;
     }
-    NSTimeInterval moment = NSDate.timeIntervalSinceReferenceDate;
-    if (self.isWatched) {
-        if (!self.watchedSince) {
-            self.watchedSince = moment;
-            os_log(OS_LOG_DEFAULT, "Horologium watched running=%{public}d occlusion=%{public}lu preview=%{public}d pace=%{public}.0f", saverRunning, (unsigned long)self.window.occlusionState, self.isPreview, self.pace);
-        }
-    } else {
-        if (self.watchedSince) os_log(OS_LOG_DEFAULT, "Horologium not watched: one picture a second");
-        self.watchedSince = 0;
-        if (moment - self.askedAt < 1) return;
+    if (self.ended) {
+        // System Settings shows this same view as its preview.
+        if (!self.settingsInFront) return;
+        self.ended = NO;
+        self.startedAt = NSDate.timeIntervalSinceReferenceDate;
+        [self reloadDial];
     }
-    if (self.watchedSince && moment - MAX(self.sampledAt, self.watchedSince) > .65) {
+    NSTimeInterval moment = NSDate.timeIntervalSinceReferenceDate;
+    double wanted = self.wantedPace;
+    if (wanted != self.lastWanted) {
+        os_log(OS_LOG_DEFAULT, "Horologium pace=%{public}.0f running=%{public}d preview=%{public}d", wanted, saverRunning, self.isPreview);
+        self.lastWanted = wanted;
+        self.watchedSince = moment;
+    }
+    if (wanted < self.pace && moment - self.askedAt < 1 / wanted - .01) return;
+    if (wanted > 1 && moment - MAX(self.sampledAt, self.watchedSince) > .65) {
         self.ready = NO;
         self.needsDisplay = YES;
     }
-    // A copy takes about as long as a frame at 60 Hz: a second one starts before the first has arrived.
-    if (!self.dial || self.pending > (self.pace > 30 ? 1 : 0) || self.dial.loading) return;
+    if (!self.dial || self.dial.loading || self.whole || self.pending > 1) return;
+    // The whole picture six times a second, alone, as it changes the page; in between only the part that moves fast.
+    BOOL whole = moment - self.wholeAt > .16 || !self.ready;
+    if (whole && self.pending) return;
+    if (whole) {
+        self.whole = YES;
+        self.wholeAt = moment;
+    }
     self.pending++;
     self.askedAt = moment;
     __weak HorologiumView *owner = self;
     __weak WKWebView *web = self.dial;
-    NSTimeInterval now = NSDate.timeIntervalSinceReferenceDate;
-    [self.dial evaluateJavaScript:@"window.horoTick?.()" completionHandler:^(id mode, NSError *error) {
+    [self.dial evaluateJavaScript:whole ? @"window.horoTick?.(false)" : @"window.horoTick?.(true)" completionHandler:^(id mode, NSError *error) {
         if (!web || web != owner.dial) return;
-        if (![mode isKindOfClass:NSDictionary.class]) { owner.pending--; return; }
+        void (^over)(void) = ^{
+            owner.pending--;
+            if (whole) owner.whole = NO;
+        };
+        if (![mode isKindOfClass:NSDictionary.class]) { over(); return; }
         WKSnapshotConfiguration *options = [WKSnapshotConfiguration new];
         // Preserve the backing scale. Copy only the painted region, excluding black margins.
         NSRect area = NSIntersectionRect(web.bounds, NSIntegralRect(NSMakeRect(
             [mode[@"x"] doubleValue], [mode[@"y"] doubleValue],
             [mode[@"w"] doubleValue], [mode[@"h"] doubleValue])));
-        if (NSIsEmptyRect(area)) { owner.pending--; return; }
+        if (NSIsEmptyRect(area)) { over(); return; }
         options.rect = area;
+        BOOL part = [mode[@"part"] boolValue];
         NSSize original = web.bounds.size;
         [web takeSnapshotWithConfiguration:options completionHandler:^(NSImage *image, NSError *failure) {
             if (!web || web != owner.dial) return;
-            owner.pending--;
-            if (!image || failure || !NSEqualSizes(original, web.bounds.size) || NSDate.timeIntervalSinceReferenceDate-now > .65 || now < owner.sampledAt) return;
+            over();
+            if (!image || failure || !NSEqualSizes(original, web.bounds.size) || NSDate.timeIntervalSinceReferenceDate-moment > .65 || moment < owner.sampledAt) return;
             if (!owner.ready) NSLog(@"Horologium AppKit frame %@ preview=%d",mode[@"renderer"],owner.isPreview);
-            owner.frameImage = image;
-            owner.frameRect = NSMakeRect(area.origin.x, owner.isFlipped ? area.origin.y : original.height - NSMaxY(area),
-                                         area.size.width, area.size.height);
-            owner.sampledAt = now;
+            NSRect place = NSMakeRect(area.origin.x, owner.isFlipped ? area.origin.y : original.height - NSMaxY(area),
+                                      area.size.width, area.size.height);
+            owner.sampledAt = moment;
+            owner.pictures++;
             [owner countPicture];
-            owner.ready = YES;
-            owner.needsDisplay = YES;
+            if (part) {
+                if (!owner.frameImage) return;
+                owner.partImage = image;
+                owner.partRect = place;
+                [owner setNeedsDisplayInRect:place];
+            } else {
+                owner.frameImage = image;
+                owner.frameRect = place;
+                owner.partImage = nil;
+                owner.ready = YES;
+                owner.needsDisplay = YES;
+            }
         }];
     }];
 }
@@ -250,7 +286,9 @@ static NSHashTable<HorologiumView *> *views;
     NSRectFill(rect);
     if (self.secondary && [self.config[@"monitors"] isEqual:@"primary"]) return;
     if (self.ready && self.frameImage) {
-        [self.frameImage drawInRect:self.frameRect fromRect:NSZeroRect operation:NSCompositingOperationCopy fraction:1 respectFlipped:YES hints:nil];
+        if (!self.partImage || !NSContainsRect(self.partRect, rect))
+            [self.frameImage drawInRect:self.frameRect fromRect:NSZeroRect operation:NSCompositingOperationCopy fraction:1 respectFlipped:YES hints:nil];
+        [self.partImage drawInRect:self.partRect fromRect:NSZeroRect operation:NSCompositingOperationCopy fraction:1 respectFlipped:YES hints:nil];
         return;
     }
     // A cold or terminated WebKit process must not leave the screen blank.

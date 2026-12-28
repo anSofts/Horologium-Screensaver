@@ -1,3 +1,4 @@
+import { AXES, CAGE_RADII } from '../calibres/breguet569/data/layout';
 import { Breguet569Engine } from '../calibres/breguet569/simulation/Breguet569Engine';
 import { Breguet569Movement } from '../calibres/breguet569/movement/Breguet569Movement';
 import { SharedCivilDrive } from './civil-clock';
@@ -21,13 +22,22 @@ export const COVERED: readonly string[] = `
   setting1Screw1 setting1Screw2 windingWheelScrew windingIntermediateScrew
 `.trim().split(/\s+/);
 
+/** Half the side of the picture, mm. */
+const HALF = 18.2;
+/** Square round the cage of the tourbillon, 0.15 mm wider than its ring. */
+const LIVELY = {
+  x: (HALF + AXES.cage[0] - CAGE_RADII.ring - 0.15) / (2 * HALF),
+  y: (HALF - AXES.cage[1] - CAGE_RADII.ring - 0.15) / (2 * HALF),
+  size: (2 * (CAGE_RADII.ring + 0.15)) / (2 * HALF),
+};
+
 /** Everything is on show on the dial side: small dial, fusee and chain, and the cage that turns once a minute. */
 export const breguet569Saver: Calibre = {
-  id: 'Breguet 569', calendar: false, modes: ['classic'], rightExtension: 0.2,
+  id: 'Breguet 569', calendar: false, modes: ['classic'], rightExtension: 0.2, lively: LIVELY,
   create(c, canvas) {
     const drive = new SharedCivilDrive(new Breguet569Engine());
     return frontModel(c, canvas, {
-      radius: 18.2, aspect: 1.2,
+      radius: HALF, aspect: 1.2,
       build: (library) => Breguet569Movement.create(drive.engine, library),
       sample: (now, ms) => drive.sample(now, ms),
       covered: new Set(COVERED),

@@ -146,6 +146,27 @@ function start(c: Config) {
       resume();
     });
   }
+  // Reading the whole WebGL surface back is what a copy costs most: the region goes into a small surface of its own, inside the
+  // same box, so that it moves, shrinks and fades with the rest; the large one is out of the picture meanwhile.
+  const patch = document.createElement('canvas');
+  patch.hidden = true;
+  patch.style.position = 'absolute';
+  main.append(patch);
+  const pen = patch.getContext('2d', { alpha: false })!;
+  function cutPiece({ x, y, size }: NonNullable<typeof cal.lively>) {
+    const h = canvas.height;
+    const [left, top, side] = [Math.floor(x * h), Math.floor(y * h), Math.ceil(size * h)];
+    if (patch.width !== side) patch.width = patch.height = side;
+    pen.drawImage(canvas, left, top, side, side, 0, 0, side, side);
+    const scale = canvas.clientHeight / h;
+    Object.assign(patch.style, { left: canvas.offsetLeft + left * scale + 'px', top: canvas.offsetTop + top * scale + 'px', width: side * scale + 'px', height: side * scale + 'px' });
+    patch.hidden = false;
+    canvas.style.visibility = 'hidden';
+    // Whole points inside the region: its edge must not carry the black around it.
+    const r = patch.getBoundingClientRect();
+    const [a, b] = [Math.ceil(r.left), Math.ceil(r.top)];
+    return { renderer: 'three', part: true, x: a, y: b, w: Math.floor(r.right) - a, h: Math.floor(r.bottom) - b };
+  }
   // ScreenSaverView can be visible while WebKit reports a hidden document.
   Object.assign(window, {
     horoPress: (button: string) => {
@@ -153,9 +174,14 @@ function start(c: Config) {
       model.press(button);
       return true;
     },
-    horoTick: () => {
+    /** Draws, and tells the host which rectangle to copy. `part`: only the region that moves fast, where there is one. */
+    horoTick: (part = false) => {
       nativeFrame = ready = true;
       draw(performance.now());
+      const piece = part && model && cal.lively ? cutPiece(cal.lively) : null;
+      if (piece) return piece;
+      patch.hidden = true;
+      canvas.style.visibility = '';
       // WKSnapshotConfiguration takes logical view coordinates, including CSS transforms.
       const bounds = [face, canvas, aux, extra, signature]
         .filter(el => !el.hidden && (el instanceof HTMLCanvasElement || el.textContent))

@@ -15,6 +15,8 @@ export interface Calibre {
   modes: readonly string[];
   calendar: boolean;
   rightExtension?: number;
+  /** The only region that moves fast, in shares of the height of the model from its upper left corner: a host that copies pictures copies this one more often. */
+  lively?: { x: number; y: number; size: number };
   create: (options: Config, canvas: HTMLCanvasElement, aux: HTMLCanvasElement) => Model;
 }
 export const registry: Calibre[] = [nh35, eta7750Saver, eta2824Saver, eta6497Saver, miyota9075Saver, breguet569Saver];

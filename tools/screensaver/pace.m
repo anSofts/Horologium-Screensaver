@@ -12,14 +12,16 @@ int main(int c,const char**v){ @autoreleasepool {
  m.data=[NSJSONSerialization dataWithJSONObject:@{@"calibre":@(v[2]),@"fps":@(atoi(v[3])),@"digital":@YES,@"shift":@(getenv("NOSHIFT")==NULL),@"dim":@(getenv("NODIM")==NULL)} options:0 error:nil];
  Class t=objc_allocateClassPair(k,"PaceView",0);
  class_addMethod(t,NSSelectorFromString(@"preferences"),imp_implementationWithBlock(^id(id o){return m;}),"@@:");
- class_addMethod(t,NSSelectorFromString(@"isWatched"),imp_implementationWithBlock(^BOOL(id o){return getenv("REAL")?((BOOL(*)(id,SEL))class_getMethodImplementation(k,NSSelectorFromString(@"isWatched")))(o,NSSelectorFromString(@"isWatched")):YES;}),"B@:");
+ class_addMethod(t,NSSelectorFromString(@"wantedPace"),imp_implementationWithBlock(^double(id o){return [[o valueForKey:@"pace"] doubleValue];}),"d@:");
  IMP sup=class_getMethodImplementation(k,@selector(drawRect:));
- class_addMethod(t,@selector(drawRect:),imp_implementationWithBlock(^(id o,NSRect r){ ((void(*)(id,SEL,NSRect))sup)(o,@selector(drawRect:),r); id i=[o valueForKey:@"frameImage"]; if(i&&i!=lastI){ double n=CACurrentMediaTime(); if(lastT)[gaps addObject:@((n-lastT)*1000)]; lastT=n; lastI=i; drawn++; } }),"v@:{CGRect={CGPoint=dd}{CGSize=dd}}");
+ class_addMethod(t,@selector(drawRect:),imp_implementationWithBlock(^(id o,NSRect r){ ((void(*)(id,SEL,NSRect))sup)(o,@selector(drawRect:),r); id i=[o valueForKey:@"partImage"]?:[o valueForKey:@"frameImage"]; if(i&&i!=lastI){ double n=CACurrentMediaTime(); if(lastT)[gaps addObject:@((n-lastT)*1000)]; lastT=n; lastI=i; drawn++; } }),"v@:{CGRect={CGPoint=dd}{CGSize=dd}}");
  objc_registerClassPair(t);
  NSRect r=NSScreen.mainScreen.frame; NSWindow *w=[[NSWindow alloc] initWithContentRect:r styleMask:NSWindowStyleMaskBorderless backing:NSBackingStoreBuffered defer:NO];
  ScreenSaverView *s=[[t alloc] initWithFrame:r isPreview:NO]; w.contentView=s; [w orderBack:nil]; [s startAnimation]; pump(1); { char *a=getenv("ALPHA"); if(a) [[s valueForKey:@"dial"] setAlphaValue:atof(a)]; char *h=getenv("HZ"); if(h) s.animationTimeInterval=1/atof(h); char *q=getenv("JS"); pump(2); if(q)[(WKWebView*)[s valueForKey:@"dial"] evaluateJavaScript:@(q) completionHandler:^(id v,NSError*e){ if(v)printf("  js %s\n",[v description].UTF8String); }]; } pump(3);
  drawn=0; [gaps removeAllObjects]; double cpu=clock(); double sec=atof(v[4]);
- FILE *f=popen("sleep 3; ps -Axo %cpu,rss,comm | grep -E 'WebKit.(WebContent|GPU)' | sort -rn | head -3 | cut -c1-14","r"); pump(sec);
+ int gpu=0,a=0,b=0; double c0=0,c1=0; FILE *f=popen("pgrep -n -f com.apple.WebKit.GPU","r"); fscanf(f,"%d",&gpu); pclose(f); char q[80]; sprintf(q,"ps -o time= -p %d",gpu);
+ f=popen(q,"r"); fscanf(f,"%d:%lf",&a,&c0); pclose(f); pump(sec); f=popen(q,"r"); fscanf(f,"%d:%lf",&b,&c1); pclose(f); double gp=(b*60+c1-a*60-c0)/sec*100;
+ if(getenv("SHOT")){ NSBitmapImageRep *z=[s bitmapImageRepForCachingDisplayInRect:s.bounds]; [s cacheDisplayInRect:s.bounds toBitmapImageRep:z]; [[z representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:@(getenv("SHOT")) atomically:YES]; }
  NSArray *g=[gaps sortedArrayUsingSelector:@selector(compare:)];
  printf("%s asked %s: %.1f a second, gap median %.1f ms, 95%% %.1f, worst %.1f, own cpu %.0f%%\n",v[2],v[3],drawn/sec,[g[g.count/2] doubleValue],[g[g.count*95/100] doubleValue],[g.lastObject doubleValue],(clock()-cpu)/CLOCKS_PER_SEC/sec*100);
- char b[300]; while(fgets(b,300,f)) printf("  %s",b); [s stopAnimation]; } }
+ printf("  WebKit graphics process %.0f%% of a core, %.1f ms a picture\n",gp,gp*10/(drawn/sec)); [s stopAnimation]; } }

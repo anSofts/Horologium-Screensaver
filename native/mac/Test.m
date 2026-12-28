@@ -79,7 +79,7 @@ int main(int argc, const char **argv) {
         check(class_addMethod(isolated, NSSelectorFromString(@"preferences"), imp_implementationWithBlock(^id(id owner){ return memory; }), "@@:"), @"isolate preferences");
         // The test window lies behind the others: the pace is that of a view in sight, unless the test says otherwise.
         static BOOL watched = YES;
-        check(class_addMethod(isolated, NSSelectorFromString(@"isWatched"), imp_implementationWithBlock(^BOOL(id owner){ return watched; }), "B@:"), @"visible for the test");
+        check(class_addMethod(isolated, NSSelectorFromString(@"wantedPace"), imp_implementationWithBlock(^double(id owner){ return watched ? [[owner valueForKey:@"pace"] doubleValue] : 1; }), "d@:"), @"visible for the test");
         objc_registerClassPair(isolated);
         NSWindow *window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0,0,1800,1169) styleMask:NSWindowStyleMaskBorderless backing:NSBackingStoreBuffered defer:NO];
         [window center];
@@ -183,18 +183,17 @@ int main(int argc, const char **argv) {
             pump(1.5);
             check([js(web, @"document.body.dataset.renderer") isEqual:@"three"], calibre);
             // Pictures that really reach the view in three seconds.
-            int shown = 0;
-            id lastFrame = nil;
-            NSDate *until = [NSDate dateWithTimeIntervalSinceNow:3];
-            while (until.timeIntervalSinceNow > 0) { pump(.01); id f = [clock valueForKey:@"frameImage"]; if (f != lastFrame) { shown++; lastFrame = f; } }
+            int shown = [[clock valueForKey:@"pictures"] intValue];
+            pump(3);
+            shown = [[clock valueForKey:@"pictures"] intValue] - shown;
             NSLog(@"%@: %.1f pictures a second", calibre, shown / 3.);
             if ([calibre isEqual:@"Breguet 569"]) {
                 check(shown / 3. > 20, @"balance in sight at the chosen pace");
                 watched = NO;
                 pump(.5);
-                shown = 0; lastFrame = [clock valueForKey:@"frameImage"];
-                until = [NSDate dateWithTimeIntervalSinceNow:4];
-                while (until.timeIntervalSinceNow > 0) { pump(.01); id f = [clock valueForKey:@"frameImage"]; if (f != lastFrame) { shown++; lastFrame = f; } }
+                shown = [[clock valueForKey:@"pictures"] intValue];
+                pump(4);
+                shown = [[clock valueForKey:@"pictures"] intValue] - shown;
                 NSLog(@"out of sight: %.2f pictures a second", shown / 4.);
                 check(shown >= 2 && shown <= 5, @"slow when nobody sees it");
                 watched = YES;
@@ -213,7 +212,7 @@ int main(int argc, const char **argv) {
         inspect(full);
         // As macOS does: a second view a moment after the start. It must run at full pace and the first must stop.
         watched = NO;
-        class_replaceMethod(isolated, NSSelectorFromString(@"isWatched"), class_getMethodImplementation(view, NSSelectorFromString(@"isWatched")), "B@:");
+        class_replaceMethod(isolated, NSSelectorFromString(@"wantedPace"), class_getMethodImplementation(view, NSSelectorFromString(@"wantedPace")), "d@:");
         ScreenSaverView *late = [[isolated alloc] initWithFrame:NSMakeRect(0,0,900,600) isPreview:NO];
         [window.contentView addSubview:late];
         [late startAnimation];
@@ -221,10 +220,9 @@ int main(int argc, const char **argv) {
         [late setValue:@0 forKey:@"startedAt"];
         [full setValue:@(-1) forKey:@"startedAt"];
         pump(1);
-        int pictures = 0;
-        id previous = nil;
-        NSDate *end = [NSDate dateWithTimeIntervalSinceNow:3];
-        while (end.timeIntervalSinceNow > 0) { pump(.01); id f = [late valueForKey:@"frameImage"]; if (f != previous) { pictures++; previous = f; } }
+        int pictures = [[late valueForKey:@"pictures"] intValue];
+        pump(3);
+        pictures = [[late valueForKey:@"pictures"] intValue] - pictures;
         NSLog(@"late view: %.1f pictures a second", pictures / 3.);
         check(pictures / 3. > 20, @"the view made after the start is at full pace");
         check(![full valueForKey:@"dial"], @"the view before it has stopped");
