@@ -126,10 +126,12 @@ try {
   await js(`window.pick = (n, v) => { const s = document.querySelectorAll('.zone-time select')[n]; s.value = String(v).padStart(2, '0'); s.dispatchEvent(new Event('change')); };
     window.system = () => document.querySelector('.system-time').click();
     window.hour = (s) => Math.floor((s % 86400) / 3600);
-    window.times = () => new Promise((ok) => setTimeout(() => { const t = __horologium.telemetry, d = new Date(); ok([hour(t.handTime), hour(t.homeTime), Math.floor(t.handTime / 60) % 60 === d.getMinutes(), __horologium.state.systemTime]); }, 500)); 0`);
+    // Seconds between the hands and the device, whatever the hour: comparing the minutes would fail as they change.
+    window.behind = (t, d) => { const g = (t - d.getMinutes() * 60 - d.getSeconds() - d.getMilliseconds() / 1000) % 3600; return Math.min(Math.abs(g), 3600 - Math.abs(g)); };
+    window.times = () => new Promise((ok) => setTimeout(() => { const t = __horologium.telemetry, d = new Date(); ok([hour(t.handTime), hour(t.homeTime), behind(t.handTime, d) < 2, __horologium.state.systemTime]); }, 500)); 0`);
   const [LOCAL, GMT] = [0, 1];
   await js(`pick(${LOCAL}, 15); pick(${GMT}, 13)`);
-  check('GMT-1', 'local and GMT hour chosen on the system time: local, GMT, minutes of the device, linked', [15, 13, true, true], await js('times()'));
+  check('GMT-1', 'local and GMT hour chosen on the system time: local, GMT, within 2 seconds of the device, linked', [15, 13, true, true], await js('times()'));
   await js('system()');
   await js('system()');
   check('GMT-2', 'system time off and on again', [15, 13, true, true], await js('times()'));
