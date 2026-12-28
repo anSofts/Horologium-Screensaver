@@ -83,6 +83,12 @@ static NSHashTable<HorologiumView *> *views;
     return [NSWorkspace.sharedWorkspace.frontmostApplication.bundleIdentifier isEqual:@"com.apple.systempreferences"];
 }
 
+// A process made for this very start is born after macOS has announced it, and never hears of it. But any input ends a screen
+// saver: with none since the view appeared, it is still on. The first seconds are left to the key or click that started it.
++ (BOOL)untouched:(double)still since:(double)shown {
+    return still > shown - 3;
+}
+
 // Pictures a second that make sense now. The host shows its window through another process: here it counts as out of sight
 // even while the screen saver is on, so that sign alone proves nothing. macOS also keeps a view alive, and animating, all the
 // time that the screen saver is off: with somebody at work it is certainly that one, as any input ends a screen saver.
@@ -90,9 +96,10 @@ static NSHashTable<HorologiumView *> *views;
     if (saverRunning || self.isPreview) return self.pace;
     NSWindow *window = self.window;
     if (window && (window.occlusionState & NSWindowOcclusionStateVisible)) return self.pace;
-    if (NSDate.timeIntervalSinceReferenceDate - self.startedAt < 20 || self.settingsInFront) return self.pace;
-    BOOL quiet = CGEventSourceSecondsSinceLastEventType(kCGEventSourceStateCombinedSessionState, kCGAnyInputEventType) > 10;
-    return quiet ? MIN(6, self.pace) : 1;
+    NSTimeInterval shown = NSDate.timeIntervalSinceReferenceDate - self.startedAt;
+    double still = CGEventSourceSecondsSinceLastEventType(kCGEventSourceStateCombinedSessionState, kCGAnyInputEventType);
+    if (shown < 20 || self.settingsInFront || [HorologiumView untouched:still since:shown]) return self.pace;
+    return still > 10 ? MIN(6, self.pace) : 1;
 }
 
 - (NSUserDefaults *)preferences {
