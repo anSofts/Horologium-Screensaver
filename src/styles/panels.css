@@ -42,6 +42,8 @@
 .row:first-child { border-top: 0; }
 .row dt { color: var(--dim); }
 .row dd { text-align: end; overflow-wrap: anywhere; }
+.zone-time { align-items: center; }
+.zone-time dd { display: flex; align-items: center; gap: 4px; flex: none; }
 
 .sel-name { font-size: 17px; line-height: 1.25; }
 .sel-other { color: var(--dim); }
