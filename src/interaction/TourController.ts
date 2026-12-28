@@ -78,7 +78,8 @@ export class TourController {
     api.setMode(l.mode);
     api.select(l.select ?? null);
     if (l.reserve !== undefined) this.stage.setReserve(l.reserve);
-    if (l.zone !== undefined) this.stage.setZone(l.zone);
+    // A lesson that names no zone starts at home, whatever the one before did.
+    this.stage.setZone(l.zone ?? 0);
     if (l.crown !== undefined) api.setCrownPosition(l.crown);
     if (l.openBarrel) api.setOption('barrelLid', false);
     if (l.turnCrown) api.turnCrown(l.turnCrown);

@@ -54,10 +54,10 @@ export function dial(): DialGeometry {
   const marks = (hours: readonly number[]): THREE.BufferGeometry => merge(hours.map((h) => slab(h % 2 ? bar(g0 + 0.5, g1 - 0.5, 0.045, hour24(h)) : bar(g1 - 0.24, g1, 0.04, hour24(h)), [TOP - 0.022, TOP - 0.008], 0)));
   const hours = Array.from({ length: 24 }, (_, i) => i + 1);
   return {
-    plate, feet, markers: merge([slab(join(markers), [TOP - 0.24, TOP + 0.02], 0.09), slab(frame, [TOP - 0.12, TOP + 0.02], 0.07)]),
+    plate, feet, markers: merge([slab(join(markers), [TOP - 0.24, TOP + 0.02], 0.09), slab(frame, [TOP - 0.12, TOP + 0.02], 0.07), ...[6, 18].map((h) => pin(polar((g0 + g1) / 2, hour24(h)), 0.24, [TOP - 0.1, TOP + 0.02], 28, 0.05))]),
     track: merge(ticks.map((r) => slab(r, [TOP - 0.01, TOP + 0.004], 0))),
     day: slab(half(180, 360), [TOP - 0.012, TOP + 0.004], 0), night: slab(half(0, 180), [TOP - 0.012, TOP + 0.004], 0),
-    dayMarks: marks(hours.filter((h) => h > 6 && h < 18)), nightMarks: marks(hours.filter((h) => h <= 6 || h >= 18)),
+    dayMarks: marks(hours.filter((h) => h > 6 && h < 18)), nightMarks: marks(hours.filter((h) => h < 6 || h > 18)),
     logo: raisedLogo({ width: 5.9, foot: 2.75, face: DIAL_SEAT - TOP }),
   };
 }
@@ -77,7 +77,7 @@ export function dialPrint(): Decal | null {
   const font = '"Helvetica Neue", Helvetica, Arial, sans-serif';
   const r = SCALE.gmt[0] + 0.24;
   g.font = `600 ${0.86 * k}px ${font}`;
-  // 6 and 18 stand across the border of the halves: every figure is drawn light above it and dark below.
+  // Light figures on the night half, dark ones on the day half. Two applied studs take the place of 6 and 18, on the border.
   for (const [ink, side] of [['#eef2ef', -1], ['#15242a', 1]] as const) {
     g.save();
     g.beginPath();
@@ -85,6 +85,7 @@ export function dialPrint(): Decal | null {
     g.clip();
     g.fillStyle = ink;
     for (let h = 2; h <= 24; h += 2) {
+      if (h === 6 || h === 18) continue;
       // On the lower half the figures stand the other way up, so that they can be read.
       const turned = h > 6 && h < 18;
       g.save();

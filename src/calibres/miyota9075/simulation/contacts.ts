@@ -100,18 +100,48 @@ export const DATE_STEEP: number = ((): number => {
 export const dateJumperAngle = table(-1, 1, 120, (f) => dateAt(DATE_STEEP + f * PITCH));
 export { PITCH as DATE_PITCH };
 
-/** Hour of local time at which the finger meets the tooth: the calendar model lets the ring move from there on. */
-const MEETS = 22.5;
-/** Turn of the finger, in the frame of the date wheel at local midnight, that makes it meet the flank of a tooth just then. */
-export const FINGER_TURN: number = ((): number => {
-  const [cx, cy] = AXES.dateWheel;
-  const steep = DATE_STEEP - Math.round((DATE_STEEP - degOf(AXES.dateWheel)) / PITCH) * PITCH;
-  const [a, b, c, d] = ringTeeth(steep, 1);
-  const tooth = [a, b, c, d];
-  const finger = OUTLINES.dateFinger;
-  const tip = degOf(finger.reduce((p, q) => (Math.hypot(...q) > Math.hypot(...p) ? q : p)));
-  // The finger comes anticlockwise, from below: go back from a place inside the tooth to the first free one.
-  const inside = ((steep + 6 - tip) * Math.PI) / 180;
-  const placed = (turn: number): Pt[] => finger.map((p) => { const [x, y] = rotate(p, turn); return [x + cx, y + cy]; });
-  return inside + clear((v) => collide(placed(inside + v), tooth), -1.2, 300) - (MEETS / 12) * Math.PI;
+/** Part of the step at which the tip of a tooth stands under the nose: beyond it the jumper drives the ring. */
+export const CREST: number = ((): number => {
+  const at = Array.from({ length: 101 }, (_, i) => 0.3 + i * 0.005);
+  return at.reduce((a, b) => (dateJumperAngle(b) > dateJumperAngle(a) + 1e-6 ? b : a)) + 0.01;
 })();
+/** Part of the step to which a finger at an angle drives the ring, which it had already brought to `from`. */
+const drivenFrom = (turn: number, from: number): number => {
+  const [cx, cy] = AXES.dateWheel;
+  const finger = OUTLINES.dateFinger.map((p): Pt => { const [x, y] = rotate(p, turn); return [x + cx, y + cy]; });
+  const first = Math.floor((degOf(AXES.dateWheel) - DATE_STEEP) / PITCH) - 1;
+  return from + clear((f) => [0, 1, 2].some((k) => collide(finger, ringTeeth(DATE_STEEP + (first + k + from + f) * PITCH, 1))), 1, 60);
+};
+/** The jumper throws the ring over in the last part of the evening, as in the shared model of the calendar. */
+const HANDOVER = 86400 - 80;
+const [START, STEP] = [-30, 0.5];
+/** Way of the ring while the finger comes round, by half degrees from 30 before the line of centres, followed step by step up to the crest. */
+const WAY: readonly number[] = ((): number[] => {
+  const tip = degOf(OUTLINES.dateFinger.reduce((p, q) => (Math.hypot(...q) > Math.hypot(...p) ? q : p)));
+  const way = [0];
+  while (way[way.length - 1] < CREST) {
+    if (way.length > 160) throw new Error('The finger loses the tooth before the jumper takes over');
+    way.push(drivenFrom(((START + way.length * STEP - tip) * Math.PI) / 180, way[way.length - 1]));
+  }
+  return way;
+})();
+/** Steps of the finger after which the tooth stands at the crest. */
+const REACHED = WAY.length - 2 + (CREST - WAY[WAY.length - 2]) / (WAY[WAY.length - 1] - WAY[WAY.length - 2]);
+/** Turn of the finger, in the frame of the date wheel at local midnight, with which it brings the tooth to the crest just before midnight. */
+export const FINGER_TURN: number = ((): number => {
+  const tip = degOf(OUTLINES.dateFinger.reduce((p, q) => (Math.hypot(...q) > Math.hypot(...p) ? q : p)));
+  return ((START + REACHED * STEP - tip) * Math.PI) / 180 - (HANDOVER / 43200) * Math.PI;
+})();
+/** The date wheel turns by half a degree in two minutes. */
+const driven = (second: number): number => {
+  const u = REACHED - (HANDOVER - second) / 120;
+  if (u <= 0) return 0;
+  const i = Math.min(WAY.length - 2, Math.floor(u));
+  return Math.min(CREST, WAY[i] + (WAY[i + 1] - WAY[i]) * (u - i));
+};
+/** Part of the step made by the ring at a second of the day: driven by the finger, then thrown over by the jumper. */
+export function dateRamp(second: number): number {
+  if (second < HANDOVER) return driven(second);
+  const v = (second - HANDOVER) / (86400 - HANDOVER);
+  return CREST + (1 - CREST) * v * v * (3 - 2 * v);
+}

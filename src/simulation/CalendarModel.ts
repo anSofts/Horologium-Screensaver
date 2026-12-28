@@ -16,8 +16,9 @@ export class CalendarModel {
   /**
    * `returnsAt`: a stiff finger takes the ring back when the hands go back past midnight. It meets the tooth from the other side
    * and needs a longer way: the date returns when the hands are back at this hour. null = a finger that yields, and no return.
+   * `ramp`: part of the step made at a second of the day, where the shapes of finger and teeth are known; 0 up to the evening, 1 at midnight.
    */
-  constructor(readonly days: number, readonly returnsAt: number | null = null) {}
+  constructor(readonly days: number, readonly returnsAt: number | null = null, private readonly ramp: (secondOfDay: number) => number = midnightRamp) {}
 
   /** 0-based date index: 0 shows 1, 30 shows 31. */
   index = 0;
@@ -56,7 +57,7 @@ export class CalendarModel {
     if (n > 0) {
       this.advance(n);
       this.skipped = false;
-    } else if (this.skipped && midnightRamp(handTime - day * DAY) === 0) {
+    } else if (this.skipped && this.ramp(handTime - day * DAY) === 0) {
       this.skipped = false;
     }
     this.highWater = day;
@@ -83,7 +84,7 @@ export class CalendarModel {
     // On its way back the finger draws the ring with it, until the jumper throws it into the day before.
     if (this.returnsAt !== null && Math.floor(handTime / DAY) < this.highWater) return -0.55 * Math.min(1, (DAY - s) / (DAY - this.returnsAt * 3600));
     const q = this.quick < 0.75 ? this.quick * 0.73 : 0.5475 + (this.quick - 0.75) * 1.81;
-    return Math.max(this.skipped ? 0 : midnightRamp(s), q);
+    return Math.max(this.skipped ? 0 : this.ramp(s), q);
   }
 
   get date(): number {

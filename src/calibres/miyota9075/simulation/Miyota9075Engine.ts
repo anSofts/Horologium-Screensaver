@@ -13,6 +13,7 @@ import type { CalibreEngine } from '../../types';
 import { BEHAVIOUR } from '../data/behaviour';
 import { AXES, DOCUMENTED, ESCAPEMENT, GEARS, HOUR_JUMPER, KEYLESS, MESHES, STEM_TRAVEL, type AxisId } from '../data/layout';
 import { REGULATOR } from '../data/regulator';
+import { dateRamp } from './contacts';
 import { Hairspring } from './Hairspring';
 import type { Miyota9075State } from './state';
 
@@ -36,7 +37,7 @@ export class Miyota9075Engine extends WatchEngine implements CalibreEngine {
   readonly escapement = new EscapementStateMachine({ ...ESCAPEMENT, vph: DOCUMENTED.vph, escape: AXES.escape, pallet: AXES.pallet, balance: AXES.balance });
   readonly energy: EnergyModel;
   override readonly rotor = new RotorModel();
-  override readonly calendar = new CalendarModel(31, DOCUMENTED.dateReturnsAt);
+  override readonly calendar = new CalendarModel(31, DOCUMENTED.dateReturnsAt, dateRamp);
   readonly state: Miyota9075State = { ...createState(), hourLift: 0, index: 0, ratchetSlide: 0 };
   readonly hairspring = new Hairspring();
   /** The plus sign lies clockwise of the scale: that way the pins leave the stud and shorten the strip. */
