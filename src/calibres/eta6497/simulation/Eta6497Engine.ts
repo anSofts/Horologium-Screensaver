@@ -111,16 +111,10 @@ export class Eta6497Engine extends WatchEngine implements CalibreEngine {
     a.stem = this.crownAngle;
     a.slidingPinion = this.slidingAngle;
 
-    s.crownPosition = this.position;
-    s.stemShift = this.pose.stem;
-    s.clutchShift = this.pose.slide;
     s.settingLever = this.pose.stem / TRAVELS[1];
     s.yoke = s.settingLever;
     s.index = this.regulator.index;
-    s.energy = this.energy.energy;
-    s.woundFraction = this.energy.woundFraction;
     // The click works on the teeth of the ratchet wheel.
-    const tooth = (this.ratchet * this.graph.gear('ratchet').teeth) / TAU;
-    s.clickLift = tooth - Math.floor(tooth);
+    this.writeWinding((this.ratchet * this.graph.gear('ratchet').teeth) / TAU, { stem: this.pose.stem, clutch: this.pose.slide });
   }
 }

@@ -1,5 +1,4 @@
 import { createJewel } from '../../../geometry/JewelFactory';
-import { components } from '../data/components';
 import { DIAL_SEAT } from '../data/layout';
 import { SCREWS } from '../data/screws';
 import { dialFastener } from '../geometry/calendarParts';
@@ -31,7 +30,7 @@ export function buildBridges(ctx: Eta7750Context): void {
   ctx.part('autoBridge').add(autoBridge());
   ctx.part('balanceBridge').add(balanceBridge());
   ctx.part('palletBridge').add(palletBridge());
-  for (const c of components.filter((v) => v.id.startsWith('jewel'))) {
+  for (const c of [...ctx.register.values()].filter((v) => v.id.startsWith('jewel'))) {
     const h = c.dimensions.thickness / 2;
     ctx.part(c.id).add(createJewel(c.dimensions.outerDiameter / 2, HOLES[c.id] ?? 0.1, c.position[2] - h, c.position[2] + h));
   }

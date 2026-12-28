@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { assembly, components, dims, gearTrain, sources, TRAIN_DATA } from '../src/calibres/nh35a/data';
+import { nh35a } from '../src/calibres/nh35a';
+import { assembly, dims, gearTrain, sources, TRAIN_DATA } from '../src/calibres/nh35a/data';
 import { NH35Movement } from '../src/calibres/nh35a/movement/NH35Movement';
 import { GearGraph } from '../src/simulation/GearGraph';
 import { KinematicEngine } from '../src/calibres/nh35a/simulation/KinematicEngine';
@@ -8,6 +9,7 @@ import { overlap, rasterize, sweep, touches, unite, type Dexel } from './helpers
 import { stubLibrary } from './helpers/stubLibrary';
 import { HEAVY } from './helpers/limits';
 
+const { components } = nh35a;
 const pair = (a: string, b: string) => [a, b].sort().join('|');
 
 /** Contacts that exist in the real mechanism; everything else must stay clear. */

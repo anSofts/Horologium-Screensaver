@@ -1,4 +1,7 @@
-import { assembly, components, dims, gearTrain, sources } from './data';
+import { dress } from '../common/dress';
+import { assembly, dims, gearTrain, register, sources } from './data';
+import { CASE_MOUNT, DIAL_MOUNT } from './data/mount';
+import { DISPLAYS } from './display';
 import { DRIVES, ENERGY_FLOW, MODE_SPECS } from './data/kinematic-paths';
 import { correctionInterval } from '../common/behaviour';
 import { BEHAVIOUR } from './data/behaviour';
@@ -6,10 +9,9 @@ import type { LocalizedText } from '../../data/types';
 import type { I18nKey } from '../../i18n';
 import en from '../../i18n/en';
 import it from '../../i18n/it';
-import { PART_OPTIONS } from '../../interaction/VisibilityManager';
 import { NH35Movement } from './movement/NH35Movement';
 import { KinematicEngine } from './simulation/KinematicEngine';
-import type { CalibreDefinition, CalibreMode, LessonSpec } from '../types';
+import type { CalibreMode, LessonSpec } from '../types';
 import { nh35aMeta } from './meta';
 
 /** Texts of this calibre live in the shared dictionaries. */
@@ -38,17 +40,18 @@ const lessons: readonly LessonSpec[] = [
 ];
 
 /** TMI NH35A: automatic movement with date, manual winding and stop seconds, wound in both directions by the Magic Lever. */
-export const nh35a: CalibreDefinition = {
+export const nh35a = dress(DISPLAYS, (display) => ({
   meta: nh35aMeta,
   behaviour: BEHAVIOUR,
   capabilities: { chronograph: false, dayDisplay: false, automaticWinding: 'both', quickCorrection: 'anticlockwise', assembly: true },
-  components,
+  components: register(display.register),
   sources,
   assembly,
   envelope: { radius: dims.overall.casingDiameter / 2, dialSeatZ: dims.overall.dialSeatZ, casebackZ: dims.overall.casebackZ },
+  mounts: { dial: DIAL_MOUNT, casing: CASE_MOUNT },
   modes,
   lessons,
-  partOptions: PART_OPTIONS,
+  partOptions: { dial: ['dial'], hands: Object.keys(DIAL_MOUNT.hands), crown: ['crown'], barrelLid: ['barrelLid'] },
   energyFlow: ENERGY_FLOW,
   drives: DRIVES,
   defaultAmplitudeDeg: dims.escapement.defaultAmplitudeDeg,
@@ -75,6 +78,6 @@ export const nh35a: CalibreDefinition = {
   createEngine: () => new KinematicEngine(),
   build(engine, library) {
     if (!(engine instanceof KinematicEngine)) throw new Error('The NH35A needs its own engine');
-    return NH35Movement.build(engine, library);
+    return NH35Movement.build(engine, library, display);
   },
-};
+}));

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { components } from '../../src/calibres/eta6497/data/components';
+import { eta6497 } from '../../src/calibres/eta6497';
 import { AXES, CASEBACK, CASING_RADIUS, DEPTHS, DIAL_SEAT, DOCUMENTED, ESCAPEMENT, FLANGE_RADIUS, GEARS, HAND_HEIGHTS, HEIGHT, KEYLESS, MESHES, type LevelId } from '../../src/calibres/eta6497/data/layout';
 import { SCREWS } from '../../src/calibres/eta6497/data/screws';
 import { Eta6497Movement } from '../../src/calibres/eta6497/movement/Eta6497Movement';
@@ -8,6 +8,7 @@ import { Eta6497Engine } from '../../src/calibres/eta6497/simulation/Eta6497Engi
 import { CELL, cellCentre, overlap, rasterize, sweep, touches, unite, type Dexel } from '../helpers/dexel';
 import { stubLibrary } from '../helpers/stubLibrary';
 
+const { components } = eta6497;
 const pair = (a: string, b: string): string => [a, b].sort().join('|');
 /** Contacts that exist in the real mechanism; everything else must stay clear in both positions of the crown. */
 const FUNCTIONAL = new Set([

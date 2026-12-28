@@ -166,10 +166,9 @@ export function rotor(): { web: THREE.BufferGeometry; weight: THREE.BufferGeomet
 }
 
 export const BEARING = { balls: 7, ballRadius: 0.24, pitchRadius: 1.86, depth: 7.24 } as const;
-export function ballBearing(gear: THREE.BufferGeometry): { gear: THREE.BufferGeometry; outer: THREE.BufferGeometry; inner: THREE.BufferGeometry } {
+export function ballBearing(): { outer: THREE.BufferGeometry; inner: THREE.BufferGeometry } {
   const b = BEARING;
   return {
-    gear,
     outer: turned([[2.05, 7.52], [2.58, 7.52], [2.62, 7.48], [2.62, 6.74], [2.05, 6.74], [2.05, 7.1], [2.12, b.depth], [2.05, 7.38], [2.05, 7.52]], 72),
     inner: turned([[0.54, 7.6], [1.3, 7.6], [1.66, 7.52], [1.66, 7.38], [1.58, b.depth], [1.66, 7.1], [1.66, 6.96], [0.54, 6.96], [0.54, 7.6]], 72),
   };

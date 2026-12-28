@@ -8,14 +8,13 @@ import { RotorModel } from '../../../simulation/RotorModel';
 import type { WallTime } from '../../../simulation/SimulationClock';
 import { TAU, WatchEngine } from '../../common/WatchEngine';
 import { BEHAVIOUR } from '../data/behaviour';
-import { AXES, DOCUMENTED, ESCAPEMENT, GEARS, MESHES, SWITCHED, type AxisId } from '../data/layout';
+import { AXES, DOCUMENTED, ESCAPEMENT, GEARS, MESHES, STEM_TRAVEL, SWITCHED, type AxisId } from '../data/layout';
 import { Chronograph } from './Chronograph';
 import { Regulator } from './Regulator';
 import type { Eta7750State } from './state';
 
-/** Declared estimates: ETA publishes neither the total number of winding turns nor the stem travel. */
+/** Declared estimate: ETA does not publish the total number of winding turns. */
 const REST_TURNS = 2;
-const STEM_STROKE = 0.4;
 /** Teeth of the sliding pinion that set the hands and steps of the corrector per crown turn (estimates). */
 const SLIDING_TEETH = 16;
 const CORRECTIONS_PER_TURN = 4;
@@ -157,7 +156,7 @@ export class Eta7750Engine extends WatchEngine implements CalibreEngine {
 
   protected easeLevers(k: number): void {
     const p = this.position;
-    const target = { stem: p * STEM_STROKE, clutch: p === 0 ? 0 : p === 1 ? -0.45 : -0.6, lever: p / 2, stop: p === 2 ? 1 : 0, bar: p === 0 ? 0 : p === 1 ? -1 : 1 };
+    const target = { stem: STEM_TRAVEL[p], clutch: p === 0 ? 0 : p === 1 ? -0.45 : -0.6, lever: p / 2, stop: p === 2 ? 1 : 0, bar: p === 0 ? 0 : p === 1 ? -1 : 1 };
     for (const key of ['stem', 'clutch', 'lever', 'stop', 'bar'] as const) this.pose[key] += (target[key] - this.pose[key]) * k;
   }
 
@@ -197,9 +196,6 @@ export class Eta7750Engine extends WatchEngine implements CalibreEngine {
     a.minuteDriver = -c.minuteAngle * 1.5;
     a.hourCounter = c.hourAngle;
 
-    s.crownPosition = this.position;
-    s.stemShift = this.pose.stem;
-    s.clutchShift = this.pose.clutch;
     s.settingLever = this.pose.lever;
     s.yoke = this.pose.lever;
     s.stopLever = this.pose.stop;
@@ -207,10 +203,6 @@ export class Eta7750Engine extends WatchEngine implements CalibreEngine {
     s.corrector = this.correctorAngle;
     s.indexLever = (this.regulator.readout.turnDeg * Math.PI) / 180;
     s.index = this.regulator.index;
-    s.energy = this.energy.energy;
-    s.woundFraction = this.energy.woundFraction;
-    s.slipping = this.slipTimer > 0;
-    const tooth = (this.ratchet * this.graph.gear('ratchet').teeth) / TAU;
-    s.clickLift = tooth - Math.floor(tooth);
+    this.writeWinding((this.ratchet * this.graph.gear('ratchet').teeth) / TAU, this.pose);
   }
 }

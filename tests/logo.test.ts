@@ -1,15 +1,18 @@
 import * as THREE from 'three';
 import { expect, it } from 'vitest';
 import { DIAL_SEAT } from '../src/calibres/eta7750/data/layout';
-import { COUNTERS, dial, DIAL, HAND_LEVELS, LOGO_BOX } from '../src/calibres/eta7750/geometry/dialParts';
-import { components as unitas } from '../src/calibres/eta6497/data/components';
+import { COUNTERS, dial, DIAL, HAND_LEVELS, LOGO_BOX } from '../src/calibres/eta7750/display/dialParts';
+import { eta6497 } from '../src/calibres/eta6497';
 import { AXES } from '../src/calibres/eta6497/data/layout';
-import { COUNTER, dial as unitasDial, HAND_LEVELS as UNITAS_LEVELS } from '../src/calibres/eta6497/geometry/dialParts';
-import { components as data, dims } from '../src/calibres/nh35a/data';
-import { createDial } from '../src/calibres/nh35a/geometry/DialFactory';
+import { COUNTER, dial as unitasDial, HAND_LEVELS as UNITAS_LEVELS } from '../src/calibres/eta6497/display/dialParts';
+import { nh35a } from '../src/calibres/nh35a';
+import { dims } from '../src/calibres/nh35a/data';
+import { createDial } from '../src/calibres/nh35a/display/dialParts';
 import { raisedLogo } from '../src/geometry/LogoFactory';
 import { LOGO_FINISHES, logoFinish, type LogoFinish } from '../src/materials/LogoFinish';
 
+const { components: unitas } = eta6497;
+const { components: data } = nh35a;
 it('places the same logo at any size on any dial', () => {
   const box = (width: number, foot: number, face: number, x?: number): THREE.Box3 => {
     const g = raisedLogo({ width, foot, face, x });

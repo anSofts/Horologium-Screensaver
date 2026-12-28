@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { dims, level } from '../data';
+import { DIAL_MOUNT as MOUNT, DRAWN } from '../data/mount';
 import { raisedLogo } from '../../../geometry/LogoFactory';
-import { circle, difference, extrude, merge, polygon, rect, union, type Pt, type Region } from '../../../geometry/PlanGeometry';
+import { circle, difference, extrude, merge, polygon, rect, tube, union, type Pt, type Region } from '../../../geometry/PlanGeometry';
 
 /** Sports dial after the reference photograph, scaled to 28.5 mm: +Y is 12 o'clock, +X the date window. */
 export interface DialParts {
@@ -55,9 +55,9 @@ function windowBevel(cx: number, hw: number, hh: number, border: number, z0: num
 }
 
 export function createDial(): DialParts {
-  const d = dims.dial;
-  const [z0, z1] = level('dial');
-  const [m0, m1] = level('dialMarkers');
+  const d = DRAWN.dial;
+  const [z0, z1] = DRAWN.levels.dial;
+  const [m0, m1] = DRAWN.levels.markers;
   const R = d.diameter / 2;
   const w = d.window;
   const cx = (w.from + w.to) / 2;
@@ -98,4 +98,31 @@ export function createDial(): DialParts {
     track: extrude(all(ticks), z1 - 0.005, z1 + 0.012, { crease: 0 }),
     logo: raisedLogo({ width: 7.6, foot: 3.35, face: z1 }),
   };
+}
+
+/** Straight bar closed by a short triangular point, like a sharpened pencil. */
+const pencil = (halfWidth: number, from: number, to: number, point: number): Region =>
+  polygon([[-halfWidth, from], [halfWidth, from], [halfWidth, to - point], [0, to], [-halfWidth, to - point]]);
+
+/** Pencil hands pointing to 12 o'clock: constant width, triangular point, luminous inlay on hours and minutes. */
+export function createHand(kind: 'hour' | 'minute' | 'second'): { body: THREE.BufferGeometry; lume: THREE.BufferGeometry | null } {
+  const h = DRAWN.hands;
+  if (kind === 'second') {
+    const z1 = h.secondTopZ;
+    const z0 = z1 - h.secondThk;
+    const plan = union(pencil(0.1, -0.2, h.secondLength, 0.55), rect(-0.17, -3.3, 0.17, 0), circle(0, 0, 0.42, 40));
+    return { body: merge([extrude(difference(plan, circle(0, 0, 0.1, 20)), z0, z1, { bevel: 0.02 }), tube(0.1, 0.24, z0 - 0.2, z0 + 0.02, 24)]), lume: null };
+  }
+  const hour = kind === 'hour';
+  const length = hour ? h.hourLength : h.minuteLength;
+  const w = hour ? h.hourHalfWidth : h.minuteHalfWidth;
+  const z1 = hour ? h.hourTopZ : h.minuteTopZ;
+  const z0 = z1 - (hour ? h.hourThk : h.minuteThk);
+  const bore = (hour ? MOUNT.hands.hourHand : MOUNT.hands.minuteHand).fit;
+  const hub = bore + 0.42;
+  const point = w * 2.1;
+  const border = 0.17;
+  const plan = union(pencil(w, 0, length, point), circle(0, 0, hub, 56));
+  const inlay = pencil(w - border, hub + 0.55, length - border * 2.4, (w - border) * 2.1);
+  return { body: extrude(difference(plan, circle(0, 0, bore, 40), inlay), z0, z1, { bevel: 0.03 }), lume: extrude(inlay, z0 + 0.03, z1 - 0.04) };
 }

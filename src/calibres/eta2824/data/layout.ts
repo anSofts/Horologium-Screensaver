@@ -147,3 +147,6 @@ export const ESCAPEMENT = {
   liftAngleDeg: DOCUMENTED.liftAngleDeg, defaultAmplitudeDeg: 290, stoneImpulseDeg: 5.5, stoneWheelDeg: 4.7, stoneLength: 0.8, entryDrawDeg: 14, exitDrawDeg: 12,
 } as const;
 export const BALANCE = { outerRadius: 5.22, innerRadius: 4.7, arms: 3 } as const;
+
+/** Feet of the dial, drawing Z0091446. */
+export const DIAL_FEET: readonly Pt[] = [[11.6, 3.78], [-11.6, -3.78]];

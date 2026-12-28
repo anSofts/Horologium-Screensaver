@@ -1,10 +1,10 @@
-import * as THREE from 'three';
 import { axis, dims, level } from '../data';
 import { createBarrelArbor, createBarrelDrum, createBarrelLid } from '../geometry/ComponentFactory';
 import { createClick } from '../geometry/KeylessFactory';
 import { createMainspring } from '../../../geometry/SpringFactory';
 import { circle, difference, extrude, rect, rod } from '../../../geometry/PlanGeometry';
 import type { BuildContext } from '../../common/BuildContext';
+import { mainspring } from '../../common/parts/springs';
 
 /** Energy storage: barrel, mainspring, ratchet wheel and click. */
 export function buildBarrel(ctx: BuildContext): void {
@@ -16,19 +16,7 @@ export function buildBarrel(ctx: BuildContext): void {
   ctx.part('barrelArbor').add(createBarrelArbor()).spin();
 
   const [z0, z1] = level('mainspring');
-  const spring = createMainspring({ arborRadius: b.arborRadius, drumRadius: b.innerRadius, pitch: b.pitch, thickness: b.springThickness, z0, z1, segments: 1500 });
-  const mesh = new THREE.Mesh(spring.ribbon.geometry);
-  mesh.frustumCulled = false;
-  let shown = -1;
-  const part = ctx.part('mainspring').addMesh(mesh, 'spring');
-  part.pose((s) => {
-    part.body.rotation.z = s.angles.barrelArbor;
-    // One update every 0.05 % of wind is below one pixel of coil motion.
-    if (Math.abs(s.woundFraction - shown) > 5e-4) {
-      shown = s.woundFraction;
-      spring.set(shown);
-    }
-  });
+  mainspring(ctx, createMainspring({ arborRadius: b.arborRadius, drumRadius: b.innerRadius, pitch: b.pitch, thickness: b.springThickness, z0, z1, segments: 1500 }));
 
   const [r0, r1] = level('ratchetWheel');
   const ratchet = ctx.part('ratchetWheel');

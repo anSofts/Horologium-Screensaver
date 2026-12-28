@@ -1,8 +1,6 @@
 import { createJewel } from '../../../geometry/JewelFactory';
-import { logoFinish } from '../../../materials/LogoFinish';
 import { JEWELS, KEYLESS, PLATE_FACE, STEM_TRAVEL, zOf } from '../data/layout';
 import { SCREWS } from '../data/screws';
-import { dial, hourHand, minuteHand } from '../geometry/dialParts';
 import { cageBridge, cageBridgeSetting, dialBridge, keylessBridge, largeWheelBridge, mainPlate, motionCover, secondWheelBridge, windingBridge } from '../geometry/plates';
 import {
   arborBetween, cannonArbor, cannonPipe, crown, hourPipe, largeWindows, PIPES, secondWindows, settingLever, settingLeverJumper, settingPillar, slidingPinion, stem, windingPinion, yoke, yokeSpring,
@@ -102,12 +100,4 @@ export function buildKeyless(ctx: Breguet569Context): void {
   ctx.layered(pillar, 'settingPillarUpper', 'settingPillarUpper', { bore: 0.41 });
   ctx.layered(pillar, 'settingPillarLower', 'settingPillarLower', { bore: 0.41 }, 'steel');
   pillar.add(settingPillar(), 'steel').spin();
-}
-
-/** Original dial and hands of the model. */
-export function buildDisplay(ctx: Breguet569Context): void {
-  const d = dial();
-  ctx.part('dial').add(d.plate).add(d.ring, 'satin').add(d.markers, 'handBlue').add(d.track, 'handBlue').add(d.logo, logoFinish('blue'));
-  ctx.part('hourHand').add(hourHand()).spin();
-  ctx.part('minuteHand').add(minuteHand()).spin();
 }

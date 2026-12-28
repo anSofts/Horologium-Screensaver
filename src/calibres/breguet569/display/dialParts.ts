@@ -1,12 +1,12 @@
 import type * as THREE from 'three';
 import { raisedLogo } from '../../../geometry/LogoFactory';
 import { circle, difference, merge, polygon, union, type Pt, type Region } from '../../../geometry/PlanGeometry';
-import { AXES, DEPTHS, DIAL, HAND_HEIGHTS } from '../data/layout';
-import { disc, from, polar, ring, slab } from './kit';
+import { DIAL_MOUNT as MOUNT, DRAWN_DIAL as DIAL } from '../data/mount';
+import { disc, from, polar, ring, slab } from '../geometry/kit';
 
 /** Original off-centre dial and hands of the model, with the logo of Horologium: nothing of the maker's dial is copied. */
 const O: Pt = [0, 0];
-const [TOP, FOOT] = DEPTHS.dial;
+const [TOP, FOOT] = DIAL.depths.dial;
 const bar = (r0: number, r1: number, half: number, deg: number, shift = 0): Region => {
   const [c, s] = polar(1, deg);
   return polygon(([[r0, -half], [r1, -half * 0.7], [r1, half * 0.7], [r0, half]] as Pt[]).map(([x, y]) => [x * c - (y + shift) * s, x * s + (y + shift) * c] as Pt));
@@ -20,7 +20,7 @@ export interface DialGeometry {
   logo: THREE.BufferGeometry;
 }
 export function dial(): DialGeometry {
-  const holes = [circle(0, 0, DIAL.centreHole, 44), ...DIAL.screws.map((p) => disc(from(p as Pt, AXES.cannon), DIAL.screwRadius + 0.06, 26))];
+  const holes = [circle(0, 0, DIAL.centreHole, 44), ...DIAL.screws.map((p) => disc(from(p as Pt, MOUNT.pipe.at), DIAL.screwRadius + 0.06, 26))];
   const R = DIAL.radius;
   const markers: Region[] = [];
   for (let h = 1; h <= 12; h++) {
@@ -44,5 +44,5 @@ function leaf(length: number, half: number, bore: number, hub: number, [d0, d1]:
   return merge([slab(difference(union(plan, circle(0, 0, hub, 44)), circle(0, 0, bore, 32)), [d0, d1], 0.04)]);
 }
 export const HAND_LENGTHS = { hour: 5, minute: 7.75 } as const;
-export const hourHand = (): THREE.BufferGeometry => leaf(HAND_LENGTHS.hour, 0.36, HAND_HEIGHTS.hourFit / 2, 0.85, DEPTHS.hourHand);
-export const minuteHand = (): THREE.BufferGeometry => merge([leaf(HAND_LENGTHS.minute, 0.28, HAND_HEIGHTS.minuteFit / 2, 0.62, DEPTHS.minuteHand), ring(O, HAND_HEIGHTS.minuteFit / 2, 0.45, [DEPTHS.minuteHand[0] - 0.05, DEPTHS.minuteHand[1]], 32)]);
+export const hourHand = (): THREE.BufferGeometry => leaf(HAND_LENGTHS.hour, 0.36, MOUNT.hands.hourHand.fit, 0.85, DIAL.depths.hourHand);
+export const minuteHand = (): THREE.BufferGeometry => merge([leaf(HAND_LENGTHS.minute, 0.28, MOUNT.hands.minuteHand.fit, 0.62, DIAL.depths.minuteHand), ring(O, MOUNT.hands.minuteHand.fit, 0.45, [DIAL.depths.minuteHand[0] - 0.05, DIAL.depths.minuteHand[1]], 32)]);

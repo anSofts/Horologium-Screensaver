@@ -30,6 +30,11 @@ export const TRAIN_DATA: TrainData = { gears: gearTrain.gears, meshes: gearTrain
 export const ESCAPEMENT: EscapementLayout = {
   ...dims.escapement, stoneHalfAngleDeg: 30, vph: documented.vph, escape: axis('escape'), pallet: axis('pallet'), balance: axis('balance'),
 };
-export const components = componentsJson as unknown as ComponentDef[];
+const movement = componentsJson as unknown as ComponentDef[];
+/** The whole register: the entries of dial and hands stand between the hour wheel, which carries them, and the parts after it. */
+export function register(display: readonly ComponentDef[]): readonly ComponentDef[] {
+  const after = movement.findIndex((c) => c.id === 'hourWheel') + 1;
+  return [...movement.slice(0, after), ...display, ...movement.slice(after)];
+}
 export const assembly = assemblyJson as unknown as AssemblyStage[];
 export const sources = sourcesJson as unknown as SourceDef[];

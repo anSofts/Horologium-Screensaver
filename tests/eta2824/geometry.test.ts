@@ -1,16 +1,17 @@
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { LOGO } from '../../src/data/logo';
-import { components } from '../../src/calibres/eta2824/data/components';
+import { eta2824 } from '../../src/calibres/eta2824';
 import { AXES, CASEBACK, DEPTHS, DIAL_SEAT, FLANGE_RADIUS, GEARS, HAND_HEIGHTS, HEIGHT, MESHES, type LevelId } from '../../src/calibres/eta2824/data/layout';
 import { SCREWS } from '../../src/calibres/eta2824/data/screws';
-import { dial, HAND_LEVELS } from '../../src/calibres/eta2824/geometry/dialParts';
+import { dial, HAND_LEVELS } from '../../src/calibres/eta2824/display/dialParts';
 import { JUMPER_GAP } from '../../src/calibres/eta2824/geometry/calendarParts';
 import { Eta2824Movement } from '../../src/calibres/eta2824/movement/Eta2824Movement';
 import { Eta2824Engine } from '../../src/calibres/eta2824/simulation/Eta2824Engine';
 import { CELL, cellCentre, overlap, rasterize, sweep, touches, unite, type Dexel } from '../helpers/dexel';
 import { stubLibrary } from '../helpers/stubLibrary';
 
+const { components } = eta2824;
 const pair = (a: string, b: string): string => [a, b].sort().join('|');
 /** Contacts that exist in the real mechanism; everything else must stay clear in the three positions of the crown. */
 const FUNCTIONAL = new Set([

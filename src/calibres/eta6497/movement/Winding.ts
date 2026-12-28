@@ -1,5 +1,5 @@
-import * as THREE from 'three';
 import { createMainspring } from '../../../geometry/SpringFactory';
+import { mainspring } from '../../common/parts/springs';
 import { DIAL_SEAT, level, TIP_RADII } from '../data/layout';
 import { BARREL, barrelArbor, barrelDrum, barrelHook, barrelLid, click, clickPose, clickSpring, crownWheel, crownWheelRing, ratchetWheel } from '../geometry/windingParts';
 import type { Eta6497Context } from './Context';
@@ -20,18 +20,7 @@ export function buildEnergy(ctx: Eta6497Context): void {
     body.rotation.z = s.angles.barrelDrum;
     drum.node('hook').rotation.z = s.angles.barrelArbor - spring.span(s.woundFraction) - s.angles.barrelDrum;
   });
-  const mesh = new THREE.Mesh(spring.ribbon.geometry);
-  mesh.frustumCulled = false;
-  let shown = -1;
-  ctx.part('mainspring').addMesh(mesh, 'spring');
-  ctx.pose('mainspring', (s, body) => {
-    // One update every 0.05 % of wind is below one pixel of coil motion; the ends still follow arbor and stud.
-    if (Math.abs(s.woundFraction - shown) > 5e-4) {
-      shown = s.woundFraction;
-      spring.set(shown);
-    }
-    body.rotation.z = s.angles.barrelArbor;
-  });
+  mainspring(ctx, spring);
 
   // ETA finishes both winding wheels with circular strokes.
   const ratchet = ctx.graph.gear('ratchet').phase;
