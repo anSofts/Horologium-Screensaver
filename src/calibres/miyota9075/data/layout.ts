@@ -122,7 +122,7 @@ export const JEWELS = {
   centreLower: { depth: [1.2, 1.43], radius: 0.38, hole: 0.12 }, centreUpper: { depth: [2.66, 2.82], radius: 0.38, hole: 0.12 },
   thirdLower: { depth: [1.2, 1.32], radius: 0.32, hole: 0.09 }, thirdUpper: { depth: [3.66, 3.83], radius: 0.32, hole: 0.09 },
   fourthUpper: { depth: [3.86, 4.1], radius: 0.32, hole: 0.09 },
-  escapeLower: { depth: [1.85, 2.05], radius: 0.42, hole: 0.08 }, escapeUpper: { depth: [3.84, 4.02], radius: 0.42, hole: 0.08 },
+  escapeLower: { depth: [1.98, 2.12], radius: 0.42, hole: 0.08 }, escapeUpper: { depth: [3.84, 4.02], radius: 0.42, hole: 0.08 },
   palletLower: { depth: [1.5, 1.68], radius: 0.37, hole: 0.08 }, palletUpper: { depth: [2.62, 2.83], radius: 0.42, hole: 0.08 },
   reverserLower: { depth: [1.65, 1.87], radius: 0.37, hole: 0.1 }, reverserUpper: { depth: [3.78, 3.92], radius: 0.38, hole: 0.1 },
   reduction2Lower: { depth: [2.66, 2.82], radius: 0.36, hole: 0.1 }, reduction2Upper: { depth: [4.05, 4.31], radius: 0.36, hole: 0.1 },

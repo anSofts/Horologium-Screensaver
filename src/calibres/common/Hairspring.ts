@@ -26,9 +26,12 @@ export const STATIONS = 840;
 const TOLERANCE = 1e-10;
 const smooth = (u: number): number => u * u * u * (u * (6 * u - 15) + 10);
 
+/** Angle, radians, by which a place of the outer end lies inwards of the stud, along the strip. */
+const inwards = (h: HairspringSpec, deg: number): number => (h.stud - deg) * h.winding * DEG;
+
 /** Radius of the strip at rest for a polar angle, both measured along the winding: `a` grows from the stud inwards. */
 function radiusAt(h: HairspringSpec, a: number): number {
-  const [end, begin] = [(h.bendTo - h.stud) * DEG, (h.bendFrom - h.stud) * DEG];
+  const [end, begin] = [inwards(h, h.bendTo), inwards(h, h.bendFrom)];
   if (a <= end) return h.terminalRadius;
   const spiral = h.outerRadius - ((h.outerRadius - h.innerRadius) * Math.max(0, a - begin)) / (h.turns * 2 * Math.PI);
   return a >= begin ? spiral : h.terminalRadius + (h.outerRadius - h.terminalRadius) * smooth((a - end) / (begin - end));
@@ -64,7 +67,7 @@ export class Hairspring {
   constructor(readonly spec: HairspringSpec) {
     // The shape at rest, sampled by angle and then resampled at equal lengths.
     const h = spec;
-    const total = (h.bendFrom - h.stud) * DEG + h.turns * 2 * Math.PI;
+    const total = inwards(h, h.bendFrom) + h.turns * 2 * Math.PI;
     const n = DENSE * 2;
     const at = (i: number): [number, number] => {
       const a = (total * i) / n;
@@ -101,9 +104,9 @@ export class Hairspring {
     this.solve(0);
   }
 
-  /** Length of strip between stud and pins for a rotation of the index, + = away from the stud. */
+  /** Length of strip between stud and pins for a rotation of the index, + = anticlockwise from the dial. */
   heldLength(index: number): number {
-    return this.spec.terminalRadius * ((this.spec.pins - this.spec.stud) * DEG + index);
+    return this.spec.terminalRadius * (inwards(this.spec, this.spec.pins) - this.spec.winding * index);
   }
   /** Length that bends, from the pins to the collet. */
   activeLength(index = 0): number {
@@ -198,14 +201,14 @@ export const STRIP_SEGMENTS = TAIL + HELD + STATIONS;
 
 /** Draws the strip in the shape last solved for a rotation of the index. */
 export function traceStrip(model: Hairspring, ribbon: RibbonSpring, index: number): void {
-  const { stud, tail, terminalRadius: r } = model.spec;
+  const { stud, tail, terminalRadius: r, winding } = model.spec;
   const held = model.heldLength(index);
   ribbon.trace((i, out) => {
     if (i < TAIL) {
-      const a = (stud - tail * (1 - i / TAIL)) * DEG;
+      const a = (stud + winding * tail * (1 - i / TAIL)) * DEG;
       out[0] = r * Math.cos(a);
       out[1] = r * Math.sin(a);
-      out[2] = a + Math.PI / 2;
+      out[2] = a - (winding * Math.PI) / 2;
     } else if (i < TAIL + HELD) {
       model.rest((held * (i - TAIL)) / HELD, out);
     } else {

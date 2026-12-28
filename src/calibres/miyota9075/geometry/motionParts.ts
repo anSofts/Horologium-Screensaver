@@ -78,7 +78,7 @@ export function indexSpring(): { geometry: THREE.BufferGeometry; bend: (jumper: 
 
 export const gmtPipe = (): THREE.BufferGeometry => ring(O, PIPES.gmtBore, H.gmtFit / 2, [-H.gmtAbove, DEPTHS.gmtWheel[1]], 56);
 /** Dished washer that keeps the 24-hour wheel down, drawn at its mean height. */
-export const dialWasher = (): THREE.BufferGeometry => ring(O, 1.03, 1.66, depth('dialWasher'), 56);
+export const dialWasher = (): THREE.BufferGeometry => ring(O, 1.09, 1.66, depth('dialWasher'), 56);
 
 // ---- date -------------------------------------------------------------------------------------
 

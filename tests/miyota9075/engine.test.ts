@@ -132,6 +132,29 @@ describe('two times on one train', () => {
     expect(Math.sign(turned('dateDial'))).toBe(-Math.sign(turned('index')));
     expect(turned('dateDial')).toBeCloseTo(TAU / 31, 6);
   });
+  it('gains when the index moves towards the plus sign, away from the stud', () => {
+    const e = new Miyota9075Engine();
+    const { spring } = e.regulator;
+    const at0 = spring.activeLength(0);
+    e.regulator.set(4);
+    expect(e.regulator.index).toBeLessThan(0);
+    expect(spring.activeLength(e.regulator.index)).toBeLessThan(at0);
+    expect(e.regulator.readout.ratePerDay).toBeGreaterThan(10);
+    e.regulator.set(-4);
+    expect(e.regulator.readout.ratePerDay).toBeLessThan(-10);
+  });
+  it('winds the hairspring round the balance axis and keeps its coils apart over the whole swing', () => {
+    const { hairspring: h } = new Miyota9075Engine();
+    for (const deg of [-290, -150, 0, 150, 290]) {
+      h.solve((deg * Math.PI) / 180);
+      let least = Infinity;
+      for (let i = 0; i < h.x.length; i += 3) {
+        expect(Math.hypot(h.x[i], h.y[i]), `${deg}`).toBeLessThan(3);
+        for (let j = i + 45; j < h.x.length; j++) least = Math.min(least, Math.hypot(h.x[i] - h.x[j], h.y[i] - h.y[j]));
+      }
+      expect(least, `${deg}`).toBeGreaterThan(0.05);
+    }
+  });
   it('stops the seconds in position C and moves all four hands together', () => {
     const e = at(10, 15);
     jump(e, 2);

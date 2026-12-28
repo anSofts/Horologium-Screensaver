@@ -15,7 +15,16 @@ export interface Machining {
   back?: readonly (readonly [Region, number])[];
   holes?: readonly Region[];
   bevel?: number;
+  /** Drops outline points closer than this to the one before: where many pockets meet, they leave steps too small to be closed cleanly. */
+  tidy?: number;
 }
+
+const tidied = (region: Region, least: number): Region =>
+  region.map((poly) => poly.map((ring) => {
+    const kept = ring.slice(0, 1);
+    for (const p of ring.slice(1, -1)) if (Math.hypot(p[0] - kept[kept.length - 1][0], p[1] - kept[kept.length - 1][1]) >= least) kept.push(p);
+    return [...kept, ring[0]];
+  }).filter((ring) => ring.length > 3)).filter((poly) => poly.length > 0);
 
 /** Floors closer than this are milled at one level, always the deeper one, so that a plate has few slices. */
 const SAME_FLOOR = 0.075;
@@ -169,7 +178,8 @@ export function createKit(seat: number): Kit {
     const plans = cuts.slice(0, -1).map((a, i) => {
       const b = cuts[i + 1];
       const open = [...dial.filter((c) => c[1] > a + 1e-9), ...back.filter((c) => c[1] < b - 1e-9)].map((c) => c[0]);
-      return open.length ? difference(body, ...open) : body;
+      const plan = open.length ? difference(body, ...open) : body;
+      return m.tidy ? tidied(plan, m.tidy) : plan;
     });
     // Only the two outer slices have broken edges: they are closed solids, so their neighbours close too.
     const bevelled = plans.map((_, i) => (i === 0 || i + 1 === plans.length) && cuts[i + 1] - cuts[i] > 0.08);

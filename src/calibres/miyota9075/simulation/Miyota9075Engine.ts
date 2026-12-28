@@ -39,7 +39,8 @@ export class Miyota9075Engine extends WatchEngine implements CalibreEngine {
   override readonly calendar = new CalendarModel(31, DOCUMENTED.dateReturnsAt);
   readonly state: Miyota9075State = { ...createState(), hourLift: 0, index: 0, ratchetSlide: 0 };
   readonly hairspring = new Hairspring();
-  override readonly regulator = new Regulator(this.hairspring, DOCUMENTED.vph / 7200, REGULATOR.maxTurnDeg, (turn) => turn);
+  /** The plus sign lies clockwise of the scale: that way the pins leave the stud and shorten the strip. */
+  override readonly regulator = new Regulator(this.hairspring, DOCUMENTED.vph / 7200, REGULATOR.maxTurnDeg, (turn) => -turn);
   override readonly secondZone = new FlyerZone(new HourJumper(HOUR_JUMPER), () => this.home);
 
   readonly ratchetPerCrown: number;
