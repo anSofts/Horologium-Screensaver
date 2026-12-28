@@ -15,6 +15,8 @@ export interface Front {
   sample(now: Date, ms: number): MovementState;
   /** Parts to draw; without a list, all of them. */
   visible?: ReadonlySet<string>;
+  /** Parts that never show from this side and need no drawing. */
+  covered?: ReadonlySet<string>;
 }
 
 /** The movement seen square from the dial side, on black. */
@@ -33,7 +35,7 @@ export function frontModel(c: Config, canvas: HTMLCanvasElement, f: Front): Mode
   const camera = new T.OrthographicCamera(-f.radius, f.radius * (2 * f.aspect - 1), f.radius, -f.radius, 0.1, 200);
   camera.position.z = 75;
   const movement = f.build(library);
-  for (const p of movement.all) if (f.visible && !f.visible.has(p.id)) p.root.visible = false;
+  for (const p of movement.all) if ((f.visible && !f.visible.has(p.id)) || f.covered?.has(p.id)) p.root.visible = false;
   scene.add(movement.group);
   let last = -1;
   return {

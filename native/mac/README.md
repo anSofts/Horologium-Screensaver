@@ -48,6 +48,10 @@ La build Horologium-macOS-AppKit usa un WKWebView trasparente, esegue esplicitam
 
 Il test AppKit ha rilevato Three.js anche in stato hidden. In Impostazioni di Sistema il quadrante blu è comparso e la lancetta dei secondi è avanzata. Alle 14:43:48 macOS ha avviato il modulo dopo un minuto e il processo ha ricevuto immagini. Attività JS ancora osservata dopo 38 secondi. Da verificare visivamente il display bloccato e il funzionamento del pannello Opzioni nell'host reale.
 
-## Calibri 6497-1, 9075 e 569
+## Calibri 6497-1, 9075 e 569, frequenza e consumo
 
-Build 9, versione 1.2.0. Con il Breguet 569, o con l'alternanza dei calibri, il modulo chiede 20 immagini al secondo invece di 6: il bilanciere è in vista e fa cinque alternanze al secondo. Nel test AppKit, in una finestra di 900 × 600 punti su Apple Silicon, ne arrivano 20. Il consumo prolungato non è stato misurato.
+Build 10, versione 1.2.1. Con il Breguet 569, o con l'alternanza dei calibri, il modulo segue i fotogrammi al secondo scelti nelle opzioni (15, 30 o 60; 15 con Risparmio energetico), perché il bilanciere è in vista. Gli altri quadranti restano a 6 immagini al secondo.
+
+Misure del 28 dicembre 2026 su Mac con Apple Silicon, vista di 1800 × 1169 punti a densità 2, con `tools/screensaver/pace.m`: 59 immagini al secondo su 60 richieste, intervallo mediano 16,7 ms, 95% entro 20 ms. Il processo grafico di WebKit usa circa il 140% di un core. Sono misure in un programma di prova, non nell'host di sistema. Oltre i 60 il metodo della copia non arriva.
+
+macOS può lasciare in vita, e in movimento, una vista del modulo dopo la fine del salvaschermo. Se nessuno può vederla il modulo scende a un'immagine al secondo; alla fine del salvaschermo libera WebKit.

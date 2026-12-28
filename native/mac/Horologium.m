@@ -12,15 +12,51 @@
 @property(nonatomic,strong) NSImage *frameImage;
 @property(nonatomic) NSRect frameRect;
 @property(nonatomic) NSTimeInterval sampledAt;
-@property(nonatomic) BOOL checking;
+// Pictures asked of WebKit and not yet received.
+@property(nonatomic) NSInteger pending;
+// macOS keeps views alive, and animating, after the screen saver has ended: see isWatched.
+@property(nonatomic) BOOL running;
+@property(nonatomic) BOOL ended;
+@property(nonatomic) NSTimeInterval askedAt;
+@property(nonatomic) NSTimeInterval watchedSince;
 @end
 
 @implementation HorologiumView
 - (instancetype)initWithFrame:(NSRect)frame isPreview:(BOOL)preview {
     if ((self = [super initWithFrame:frame isPreview:preview])) {
         self.animationTimeInterval = 1.0 / 6; // also drive the clock if WebKit considers the view hidden
+        NSDistributedNotificationCenter *center = NSDistributedNotificationCenter.defaultCenter;
+        [center addObserver:self selector:@selector(saverStarted:) name:@"com.apple.screensaver.didstart" object:nil];
+        [center addObserver:self selector:@selector(saverStopped:) name:@"com.apple.screensaver.didstop" object:nil];
     }
     return self;
+}
+
+- (void)dealloc {
+    [NSDistributedNotificationCenter.defaultCenter removeObserver:self];
+}
+
+- (void)saverStarted:(NSNotification *)note {
+    self.running = YES;
+    BOOL again = self.ended;
+    self.ended = NO;
+    if (again && self.isAnimating && !self.isPreview) [self reloadDial];
+}
+- (void)saverStopped:(NSNotification *)note {
+    self.running = NO;
+    if (self.isPreview) return;
+    // The host may never call stopAnimation: give WebKit back at once.
+    self.ended = YES;
+    [self releaseDial];
+    os_log(OS_LOG_DEFAULT, "Horologium released after the screen saver animating=%{public}d", self.isAnimating);
+}
+
+// Whether somebody can see this view. Any one sign is enough, as the host does not document which of them it gives.
+- (BOOL)isWatched {
+    if (self.running) return YES;
+    NSWindow *window = self.window;
+    if (window && (window.occlusionState & NSWindowOcclusionStateVisible)) return YES;
+    return [NSRunningApplication runningApplicationsWithBundleIdentifier:@"com.apple.ScreenSaver.Engine"].count > 0;
 }
 
 - (NSUserDefaults *)preferences {
@@ -65,14 +101,23 @@
     [self.dial removeFromSuperview];
     self.dial = nil;
     self.frameImage = nil;
-    self.ready = self.checking = NO;
+    self.ready = NO;
+    self.pending = 0;
     self.needsDisplay = YES;
 }
 
+// Pictures a second. A balance in sight turns by more than 4000 degrees a second at its fastest: it gets the pace chosen
+// in the options. The dials of the other calibres move in small steps, for which 6 are enough.
+- (double)pace {
+    NSDictionary *config = self.config;
+    if (![config[@"calibre"] isEqual:@"Breguet 569"] && ![config[@"rotation"] boolValue]) return 6;
+    double chosen = [config[@"fps"] doubleValue] ?: 30;
+    return [config[@"quality"] isEqual:@"eco"] ? 15 : MIN(60, MAX(15, chosen));
+}
+
 - (void)startAnimation {
-    // A balance in sight makes five beats a second: at the usual pace its swing would be lost between two pictures.
-    BOOL balance = [self.config[@"calibre"] isEqual:@"Breguet 569"] || [self.config[@"rotation"] boolValue];
-    self.animationTimeInterval = 1.0 / (balance ? 20 : 6);
+    self.ended = NO;
+    self.animationTimeInterval = 1.0 / self.pace;
     if (!self.isAnimating) [super startAnimation];
     [self reloadDial];
     if (!self.isPreview && self.window) [self.window makeFirstResponder:self];
@@ -111,30 +156,44 @@
 }
 
 - (void)animateOneFrame {
-    if (NSDate.timeIntervalSinceReferenceDate - self.sampledAt > .65) {
+    if (self.ended) return;
+    NSTimeInterval moment = NSDate.timeIntervalSinceReferenceDate;
+    if (self.isWatched) {
+        if (!self.watchedSince) {
+            self.watchedSince = moment;
+            os_log(OS_LOG_DEFAULT, "Horologium watched running=%{public}d occlusion=%{public}lu preview=%{public}d pace=%{public}.0f", self.running, (unsigned long)self.window.occlusionState, self.isPreview, self.pace);
+        }
+    } else {
+        if (self.watchedSince) os_log(OS_LOG_DEFAULT, "Horologium not watched: one picture a second");
+        self.watchedSince = 0;
+        if (moment - self.askedAt < 1) return;
+    }
+    if (self.watchedSince && moment - MAX(self.sampledAt, self.watchedSince) > .65) {
         self.ready = NO;
         self.needsDisplay = YES;
     }
-    if (!self.dial || self.checking || self.dial.loading) return;
-    self.checking = YES;
+    // A copy takes about as long as a frame at 60 Hz: a second one starts before the first has arrived.
+    if (!self.dial || self.pending > (self.pace > 30 ? 1 : 0) || self.dial.loading) return;
+    self.pending++;
+    self.askedAt = moment;
     __weak HorologiumView *owner = self;
     __weak WKWebView *web = self.dial;
     NSTimeInterval now = NSDate.timeIntervalSinceReferenceDate;
     [self.dial evaluateJavaScript:@"window.horoTick?.()" completionHandler:^(id mode, NSError *error) {
         if (!web || web != owner.dial) return;
-        if (![mode isKindOfClass:NSDictionary.class]) { owner.checking = NO; return; }
+        if (![mode isKindOfClass:NSDictionary.class]) { owner.pending--; return; }
         WKSnapshotConfiguration *options = [WKSnapshotConfiguration new];
         // Preserve the backing scale. Copy only the painted region, excluding black margins.
         NSRect area = NSIntersectionRect(web.bounds, NSIntegralRect(NSMakeRect(
             [mode[@"x"] doubleValue], [mode[@"y"] doubleValue],
             [mode[@"w"] doubleValue], [mode[@"h"] doubleValue])));
-        if (NSIsEmptyRect(area)) { owner.checking = NO; return; }
+        if (NSIsEmptyRect(area)) { owner.pending--; return; }
         options.rect = area;
         NSSize original = web.bounds.size;
         [web takeSnapshotWithConfiguration:options completionHandler:^(NSImage *image, NSError *failure) {
             if (!web || web != owner.dial) return;
-            owner.checking = NO;
-            if (!image || failure || !NSEqualSizes(original, web.bounds.size) || NSDate.timeIntervalSinceReferenceDate-now > .65) return;
+            owner.pending--;
+            if (!image || failure || !NSEqualSizes(original, web.bounds.size) || NSDate.timeIntervalSinceReferenceDate-now > .65 || now < owner.sampledAt) return;
             if (!owner.ready) NSLog(@"Horologium AppKit frame %@ preview=%d",mode[@"renderer"],owner.isPreview);
             owner.frameImage = image;
             owner.frameRect = NSMakeRect(area.origin.x, owner.isFlipped ? area.origin.y : original.height - NSMaxY(area),
@@ -334,6 +393,9 @@
     [preferences setObject:data forKey:@"settings"];
     [preferences synchronize];
     [self dismiss:NSModalResponseOK];
-    if (self.isAnimating) [self reloadDial];
+    if (self.isAnimating) {
+        self.animationTimeInterval = 1.0 / self.pace;
+        [self reloadDial];
+    }
 }
 @end

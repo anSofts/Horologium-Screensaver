@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { Breguet569Engine } from '../src/calibres/breguet569/simulation/Breguet569Engine';
 import { Eta6497Engine } from '../src/calibres/eta6497/simulation/Eta6497Engine';
 import { Miyota9075Engine } from '../src/calibres/miyota9075/simulation/Miyota9075Engine';
+import { components } from '../src/calibres/breguet569/data/components';
+import { COVERED } from '../src/saver/breguet569';
 import { SharedCivilDrive } from '../src/saver/civil-clock';
 import { readSystemCalendar } from '../src/simulation/SimulationClock';
 
@@ -37,4 +39,13 @@ describe.each([
     expect(turned - Math.round(turned) + (turned - Math.round(turned) > 0 ? -1 : 0)).toBeCloseTo(-0.25, 1);
     expect(Math.abs(s.handTime - (10 * 3600 + 9 * 60 + 15))).toBeLessThan(1);
   });
+});
+
+it('leaves out only parts of the 569 that exist and do not ride on the cage', () => {
+  const onCage = ['cage', 'escape', 'fork', 'balance'];
+  for (const id of COVERED) {
+    const part = components.find((c) => c.id === id);
+    expect(part, id).toBeDefined();
+    expect(onCage, id).not.toContain(part?.arbor);
+  }
 });

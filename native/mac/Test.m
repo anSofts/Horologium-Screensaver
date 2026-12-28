@@ -77,6 +77,9 @@ int main(int argc, const char **argv) {
         MemoryDefaults *memory = [MemoryDefaults new];
         Class isolated = objc_allocateClassPair(view, "HoroTestView", 0);
         check(class_addMethod(isolated, NSSelectorFromString(@"preferences"), imp_implementationWithBlock(^id(id owner){ return memory; }), "@@:"), @"isolate preferences");
+        // The test window lies behind the others: the pace is that of a view in sight, unless the test says otherwise.
+        static BOOL watched = YES;
+        check(class_addMethod(isolated, NSSelectorFromString(@"isWatched"), imp_implementationWithBlock(^BOOL(id owner){ return watched; }), "B@:"), @"visible for the test");
         objc_registerClassPair(isolated);
         NSWindow *window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0,0,1800,1169) styleMask:NSWindowStyleMaskBorderless backing:NSBackingStoreBuffered defer:NO];
         [window center];
@@ -185,9 +188,31 @@ int main(int argc, const char **argv) {
             NSDate *until = [NSDate dateWithTimeIntervalSinceNow:3];
             while (until.timeIntervalSinceNow > 0) { pump(.01); id f = [clock valueForKey:@"frameImage"]; if (f != lastFrame) { shown++; lastFrame = f; } }
             NSLog(@"%@: %.1f pictures a second", calibre, shown / 3.);
+            if ([calibre isEqual:@"Breguet 569"]) {
+                check(shown / 3. > 20, @"balance in sight at the chosen pace");
+                watched = NO;
+                pump(.5);
+                shown = 0; lastFrame = [clock valueForKey:@"frameImage"];
+                until = [NSDate dateWithTimeIntervalSinceNow:4];
+                while (until.timeIntervalSinceNow > 0) { pump(.01); id f = [clock valueForKey:@"frameImage"]; if (f != lastFrame) { shown++; lastFrame = f; } }
+                NSLog(@"out of sight: %.2f pictures a second", shown / 4.);
+                check(shown >= 2 && shown <= 5, @"slow when nobody sees it");
+                watched = YES;
+            }
             snapshot(web, [NSString stringWithFormat:@"mac-runtime-%@.png", [calibre componentsSeparatedByString:@" "].lastObject]);
             if (![calibre isEqual:@"Breguet 569"]) [clock stopAnimation];
         }
+        ScreenSaverView *full = [[isolated alloc] initWithFrame:NSMakeRect(0,0,900,600) isPreview:NO];
+        [window.contentView addSubview:full];
+        [full startAnimation];
+        inspect(full);
+        [full performSelector:NSSelectorFromString(@"saverStopped:") withObject:nil];
+        pump(1);
+        check(![full valueForKey:@"dial"] && ![full valueForKey:@"frameImage"], @"WebKit given back when the screen saver ends");
+        [full performSelector:NSSelectorFromString(@"saverStarted:") withObject:nil];
+        inspect(full);
+        [full stopAnimation];
+        [full removeFromSuperview];
         [web.navigationDelegate webViewWebContentProcessDidTerminate:web];
         check(!web.superview && ![clock valueForKey:@"dial"], @"defensive clock on WebKit termination callback");
         [clock stopAnimation];
