@@ -1,6 +1,6 @@
 # Horologium Screensaver
 
-**Versione 2.3.0, la stessa di Horologium, di cui segue la numerazione.** Per leggere l'ora basta avviare Classic Clock. Il quadrante blu è frontale, su fondo nero. La lancetta corta color oro indica le ore, quella lunga bianca i minuti e quella sottile arancione i secondi. Il riquadro a destra mostra il giorno del mese. L'ora segue il computer, anche se il suo orologio è regolato male.
+**Versione 2.3.0, la stessa di Horologium, di cui segue la numerazione.** Per leggere l'ora basta avviare Classic Clock: il quadrante del calibro scelto è frontale, su fondo nero. L'ora segue il computer, anche se il suo orologio è regolato male. Per una presentazione breve vedi il [README](README.it.md).
 
 ## Scegli il pacchetto
 
