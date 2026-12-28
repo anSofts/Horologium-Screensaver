@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { Breguet569Engine } from '../src/calibres/breguet569/simulation/Breguet569Engine';
 import { Eta6497Engine } from '../src/calibres/eta6497/simulation/Eta6497Engine';
 import { Miyota9075Engine } from '../src/calibres/miyota9075/simulation/Miyota9075Engine';
-import { components } from '../src/calibres/breguet569/data/components';
+import { breguet569 } from '../src/calibres/breguet569';
 import { COVERED } from '../src/saver/breguet569';
 import { SharedCivilDrive } from '../src/saver/civil-clock';
 import { readSystemCalendar } from '../src/simulation/SimulationClock';
 
+const { components } = breguet569;
 const TAU = 2 * Math.PI;
 const DATES = ['2024-02-28T23:59:59.2', '2024-02-29T00:00:00.2', '2024-03-01T00:00:00.2', '2025-04-30T23:59:59.2', '2025-05-01T00:00:00.2', '2025-10-26T02:00:00.2', '2025-10-26T01:00:00.2'];
 
