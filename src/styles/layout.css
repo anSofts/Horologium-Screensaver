@@ -42,6 +42,10 @@
 .bar { display: flex; flex-wrap: wrap; align-items: center; padding: 0 10px env(safe-area-inset-bottom); }
 .bar-sheet { display: contents; }
 .bar .group { display: flex; align-items: center; gap: 6px; height: 40px; min-width: 0; }
+.warp { order: 0; flex: 0 0 calc(100% + 20px); display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; margin: 0 -10px; padding: 4px 10px; border-bottom: 1px solid var(--line); }
+.warp-state { color: var(--brass); font-weight: 600; }
+.warp.is-demonstration .warp-state { color: var(--warn); }
+.warp .read .num { min-width: 13ch; }
 .transport { order: 1; }
 .clock { order: 2; margin-inline-start: 18px; gap: 10px; }
 .time-set { order: 3; margin-inline-start: 18px; }
