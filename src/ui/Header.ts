@@ -16,7 +16,7 @@ const LANG_NAMES: Record<Lang, string> = { it: 'Italiano', en: 'English' };
 type Status = 'running' | 'paused' | 'hacked' | 'empty' | 'aliased';
 
 function status({ telemetry, state }: AppApi): Status {
-  if (telemetry.energy <= 0) return 'empty';
+  if (telemetry.energy <= 0 && state.supply === 'spring') return 'empty';
   if (telemetry.hacked) return 'hacked';
   if (!state.playing) return 'paused';
   return telemetry.aliased ? 'aliased' : 'running';

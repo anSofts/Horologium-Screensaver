@@ -1,5 +1,6 @@
 import type { CalibreDefinition, CalibreId, CalibreMetadata, ChronographReadout, PusherId, RegulatorReadout } from '../calibres/types';
 import type { ComponentDef, Confidence, GearDef, Subsystem } from '../data/types';
+import type { EnergySupply } from '../simulation/EnergyModel';
 import type { EscapementPhase } from '../simulation/EscapementStateMachine';
 import type { CrownPosition, RotorMode } from '../simulation/MovementState';
 import type { Speed } from '../simulation/SimulationClock';
@@ -84,6 +85,8 @@ export interface AppState {
   exposure: number;
   shadows: boolean;
   speed: Speed;
+  /** 'demonstration' = the movement runs without using its spring. */
+  supply: EnergySupply;
   /** The hands follow the clock of the device whenever the movement runs at normal speed. */
   systemTime: boolean;
   playing: boolean;
@@ -105,6 +108,8 @@ export interface AppState {
 export interface Telemetry {
   /** Seconds since midnight of day 0. */
   handTime: number;
+  /** Simulated seconds that the movement has run since the time was accelerated; 0 at normal speed and below. */
+  accelerated: number;
   /** Home time of a GMT movement, on its 24-hour hand, seconds from midnight; null without a second time zone. */
   homeTime: number | null;
   /** Hours of the hour hand over home time, -11..12. */
@@ -212,6 +217,8 @@ export interface AppApi {
 
   setPlaying(on: boolean): void;
   setSpeed(s: Speed): void;
+  /** Continuous power for demonstration, or the spring as in the real watch. */
+  setSupply(s: EnergySupply): void;
   /** Links the hands and the date to the clock of the device. Setting the time by hand or running faster unlinks them. */
   setSystemTime(on: boolean): void;
   /** Pauses and plays one escapement phase in slow motion. A movement that cannot run stays as it is and a notice says why. */

@@ -5,7 +5,7 @@ import { EscapementStateMachine } from '../../../simulation/EscapementStateMachi
 import { GearGraph } from '../../../simulation/GearGraph';
 import { createState } from '../../../simulation/MovementState';
 import { RotorModel } from '../../../simulation/RotorModel';
-import type { WallTime } from '../../../simulation/SimulationClock';
+import { isAccelerated, type WallTime } from '../../../simulation/SimulationClock';
 import { TAU, WatchEngine } from '../../common/WatchEngine';
 import { BEHAVIOUR } from '../data/behaviour';
 import { AXES, DOCUMENTED, ESCAPEMENT, GEARS, MESHES, STEM_TRAVEL, SWITCHED, type AxisId } from '../data/layout';
@@ -107,7 +107,7 @@ export class Eta7750Engine extends WatchEngine implements CalibreEngine {
     return this.clock.running ? real * Math.min(1, this.clock.speed) * this.chronograph.leverSpeed : 0;
   }
   protected override ranFor(seconds: number, leverTime: number): void {
-    this.chronograph.advance(leverTime, seconds);
+    this.chronograph.advance(leverTime, seconds, isAccelerated(this.clock.speed));
   }
 
   protected windByCrown(d: number): void {
