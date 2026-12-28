@@ -7,13 +7,23 @@ import { createState } from '../../../simulation/MovementState';
 import { RotorModel } from '../../../simulation/RotorModel';
 import { TAU, WatchEngine } from '../../common/WatchEngine';
 import type { CalibreBehaviour } from '../../common/behaviour';
-import { AXES, DOCUMENTED, ESCAPEMENT, GEARS, MESHES, STEM_TRAVEL, SWITCHED, type AxisId } from '../data/layout';
+import type { GearDef, MeshDef } from '../../../data/types';
+import type { Pt } from '../../../geometry/PlanGeometry';
+import { AXES, DOCUMENTED, ESCAPEMENT, STEM_TRAVEL, SWITCHED } from '../data/layout';
 import { Chronograph } from './Chronograph';
 import { Regulator } from './Regulator';
 import type { ChronographState } from './state';
 
 /** Declared estimate: ETA does not publish the total number of winding turns. */
 const REST_TURNS = 2;
+/** What a movement built on the 7750 declares: its behaviour, its reserve and all its wheels. */
+export interface ChronographSpec {
+  readonly behaviour: CalibreBehaviour;
+  readonly powerReserveHours: number;
+  readonly gears: readonly GearDef[];
+  readonly meshes: readonly MeshDef[];
+  readonly axes: Readonly<Record<string, Pt>>;
+}
 /** Teeth of the sliding pinion that set the hands and steps of the corrector per crown turn (estimates). */
 const SLIDING_TEETH = 16;
 const CORRECTIONS_PER_TURN = 4;
@@ -30,7 +40,7 @@ const WINDING = ['ratchetDriver', 'reduction', 'reverserPinion', 'crownWheel', '
  * the device or correcting the calendar never reach it.
  */
 export abstract class ChronographEngine extends WatchEngine implements CalibreEngine {
-  readonly graph = new GearGraph({ gears: GEARS, meshes: MESHES, axis: (n) => AXES[n as AxisId] });
+  readonly graph: GearGraph;
   readonly escapement = new EscapementStateMachine({
     ...ESCAPEMENT, vph: DOCUMENTED.vph, escape: AXES.escape, pallet: AXES.pallet, balance: AXES.balance,
   });
@@ -52,8 +62,9 @@ export abstract class ChronographEngine extends WatchEngine implements CalibreEn
   private readonly rotorToReverser: number;
   private readonly cannonToDriving: number;
 
-  constructor(behaviour: CalibreBehaviour, powerReserveHours: number) {
+  constructor({ behaviour, powerReserveHours, gears, meshes, axes }: ChronographSpec) {
     super(behaviour);
+    this.graph = new GearGraph({ gears, meshes: [...meshes], axis: (n) => axes[n] });
     const { barrelHoursPerTurn } = DOCUMENTED;
     this.energy = new EnergyModel({ powerReserveHours, barrelHoursPerTurn, ratchetTurnsToFull: powerReserveHours / barrelHoursPerTurn + REST_TURNS });
     const g = this.graph;

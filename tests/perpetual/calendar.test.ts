@@ -3,7 +3,7 @@ import { PerpetualCalendar, type PerpetualReadout, type PerpetualSpec } from '..
 
 /** Notches in the order of the 48 months, first year = leap year: the only thing that this block knows of the calendar. */
 const MISSING = [0, 1, 2, 3].flatMap((y) => [0, y === 0 ? 2 : 3, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0]);
-const SPEC: PerpetualSpec = { steps: MISSING.map((n) => 3.31 - n * 0.315), full: 3.31, perTooth: 0.315, moonRatio: 8.4375, centuries: [19, 20, 21] };
+const SPEC: PerpetualSpec = { steps: MISSING.map((n) => 3.31 - n * 0.315), full: 3.31, perTooth: 0.315, moonRatio: 8.4375, moonTeeth: 96, centuries: [19, 20, 21] };
 
 /** The calendar of the computer, used only here, as an independent reference. */
 const civil = (y: number, m: number, d: number): Omit<PerpetualReadout, 'moonAge'> => {
@@ -88,15 +88,18 @@ describe('perpetual calendar block', () => {
   });
 
   it('keeps the moon within a day in 122 years', () => {
+    // The disc is set by whole teeth, of 0.615 days each.
     const c = start(2000, 0, 6);
+    const set = c.readout.moonAge;
+    expect(Math.min(set, 29.53125 - set)).toBeLessThan(0.31);
     expect(c.lunation).toBe(29.53125);
     const real = 29.530588;
     const lunations = Math.round((122 * 365.2425) / real);
     expect((c.lunation - real) * lunations).toBeCloseTo(1, 0);
     c.follow(29);
-    expect(c.readout.moonAge).toBe(29);
+    expect(c.readout.moonAge).toBeCloseTo((set + 29) % 29.53125, 9);
     c.follow(30);
-    expect(c.readout.moonAge).toBeCloseTo(0.46875, 9);
+    expect(c.readout.moonAge).toBeCloseTo((set + 0.46875) % 29.53125, 9);
   });
 
   it('moves nothing backwards, and advances again when the ring comes again', () => {

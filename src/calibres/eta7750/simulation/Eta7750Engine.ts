@@ -2,7 +2,7 @@ import { CalendarModel } from '../../../simulation/CalendarModel';
 import type { WallTime } from '../../../simulation/SimulationClock';
 import { TAU } from '../../common/WatchEngine';
 import { BEHAVIOUR } from '../data/behaviour';
-import { DOCUMENTED } from '../data/layout';
+import { AXES, DOCUMENTED, GEARS, MESHES } from '../data/layout';
 import { ChronographEngine } from './ChronographEngine';
 import type { Eta7750State } from './state';
 
@@ -14,7 +14,7 @@ export class Eta7750Engine extends ChronographEngine {
   private readonly dayRatio = this.graph.requireRatio('cannon', 'dayWheel');
 
   constructor() {
-    super(BEHAVIOUR, DOCUMENTED.powerReserveHours);
+    super({ behaviour: BEHAVIOUR, powerReserveHours: DOCUMENTED.powerReserveHours, gears: GEARS, meshes: MESHES, axes: AXES });
     this.reset();
   }
 

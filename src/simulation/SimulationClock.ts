@@ -9,6 +9,9 @@ export interface WallTime {
   date: number;
   /** 0 = Monday … 6 = Sunday, for calibres that show the day. */
   weekday?: number;
+  /** 0 = January, and the year: a perpetual calendar is set to them, and never reads them afterwards. */
+  month?: number;
+  year?: number;
   /** The moment itself, seconds: it tells how long a page was suspended, whatever happened meanwhile to the local time. */
   instant?: number;
 }
@@ -23,7 +26,7 @@ export function readSystemCalendar(now = new Date(), hours = 0): WallTime {
   const days = Math.floor(ahead / 86400);
   // Noon exists on every day, also on those when the clocks change.
   const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + days, 12);
-  return { seconds: ahead - days * 86400, date: day.getDate(), weekday: (day.getDay() + 6) % 7, instant: now.getTime() / 1000 };
+  return { seconds: ahead - days * 86400, date: day.getDate(), weekday: (day.getDay() + 6) % 7, month: day.getMonth(), year: day.getFullYear(), instant: now.getTime() / 1000 };
 }
 
 /** Simulation clock decoupled from the frame rate: every tick converts real elapsed time to simulated time. */

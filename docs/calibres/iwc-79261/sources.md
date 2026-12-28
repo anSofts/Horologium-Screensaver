@@ -6,11 +6,11 @@ Nothing below is redistributed: the documents are linked. Values were read or me
 
 | Id | Document | Applies to the 79261? |
 |---|---|---|
-| `patent` | [US 4,674,889](https://patents.google.com/patent/US4674889A/en), K. Klaus, 1987; same drawings and text as [EP 0 191 921 B1](https://patents.google.com/patent/EP0191921B1/en), German original included | Yes: the calendar of the Da Vinci of 1985, which the 79261 keeps |
+| `klaus` | [US 4,674,889](https://patents.google.com/patent/US4674889A/en), K. Klaus, 1987; same drawings and text as [EP 0 191 921 B1](https://patents.google.com/patent/EP0191921B1/en), German original included | Yes: the calendar of the Da Vinci of 1985, which the 79261 keeps |
 | `manual` | IWC, operating instructions of the Da Vinci Ref. 3758, status November 2003, linked from the [product page](https://www.iwc.com/us-en/past-collections/da-vinci/iw375811-da-vinci-perpetual-calendar) | Yes: Ref. IW3758 has the calibre 79261 |
 | `sheet` | [IWC product page IW375811](https://www.iwc.com/us-en/past-collections/da-vinci/iw375811-da-vinci-perpetual-calendar) | Yes, names the calibre |
 | `journal` | [IWC, Putting eternity on your wrist](https://www.iwc.com/gb-en/journal/putting-eternity-on-your-wrist) | Yes, on the module of 1985 |
-| `odets` | [W. Odets, The IWC Perpetual Calendar Mechanism, 2002](https://www.timezone.com/2002/09/24/the-iwc-perpetual-calendar-mechanism/), with an IWC authorised service centre | Yes: photographs of the calendar block of the Da Vinci, described on the 79061 |
+| `odetsIwc` | [W. Odets, The IWC Perpetual Calendar Mechanism, 2002](https://www.timezone.com/2002/09/24/the-iwc-perpetual-calendar-mechanism/), with an IWC authorised service centre | Yes: photographs of the calendar block of the Da Vinci, described on the 79061 |
 | `ct19`, `ct09`, … | ETA documents of the [7750](../eta-7750/specifications.md) | Base movement only |
 
 **Left out.** The [assembly video](https://www.youtube.com/watch?v=XGZ8BCeUqyw) shows the Ingenieur IW344903 of 2025: a later calendar on another movement, without the year in four digits. The photographs of the [Watch Repair Talk thread](https://www.watchrepairtalk.com/topic/2540-servicing-iwc-da-vinci-perpetual-calendar-caliber-3750/) are no longer online; its text only tells that three screws hold the calendar block. Answers written by a machine on a site of manuals speak of correctors in the case: patent, IWC and Odets say that there are none. In 2003 IWC introduced a second moon gearing (one day in 577.5 years, according to [SJX](https://watchesbysjx.com/2026/07/iwc-proset-perpetual-calendar.html)): it is not the one of the patent and is not modelled. Whether late examples of the 79261 received it is not known.
@@ -18,13 +18,13 @@ Nothing below is redistributed: the documents are linked. Values were read or me
 ## Documented
 
 - 28,800 vibrations an hour, 39 jewels, 44 hours, stop seconds (`sheet`). A database that gives 21,600 is wrong.
-- 81 parts in the calendar (`journal`); block between two plates held by four screws (`odets`).
-- Date wheel of 31 saw teeth, one longer; step disc of 48 months on a wheel of 48 teeth; month wheel of 12; finger on it; two-part intermediate wheel, ten teeth and one tooth; year and decade wheels of ten; day star of 7; ratio 8.4375 from the star to the moon disc with two moons (`patent`).
-- Senses of rotation: date clockwise, step disc anticlockwise, month clockwise (`patent`, `odets`).
-- The century slide moves 1.2 mm every hundred years (`journal`); it carries 19, 20 and 21 (`patent`, `odets`).
+- 81 parts in the calendar (`journal`); block between two plates held by four screws (`odetsIwc`).
+- Date wheel of 31 saw teeth, one longer; step disc of 48 months on a wheel of 48 teeth; month wheel of 12; finger on it; two-part intermediate wheel, ten teeth and one tooth; year and decade wheels of ten; day star of 7; ratio 8.4375 from the star to the moon disc with two moons (`klaus`).
+- Senses of rotation: date clockwise, step disc anticlockwise, month clockwise (`klaus`, `odetsIwc`).
+- The century slide moves 1.2 mm every hundred years (`journal`); it carries 19, 20 and 21 (`klaus`, `odetsIwc`).
 - Crown: 0 winds, 1 advances the calendar one day at a time, clockwise only, 2 sets the hands and stops the balance. No correction from 20:00 to 2:00. The calendar cannot go back (`manual`).
 - Day and seconds at 9, moon and minute counter at 12, date at 3, month and hour counter at 6, year between 7 and 8 (`manual`).
-- The calendar needs a correction on 1 March 2100 (`patent`, `journal`, `odets`).
+- The calendar needs a correction on 1 March 2100 (`klaus`, `journal`, `odetsIwc`).
 
 ## Measured on Fig. 1 of the patent
 
@@ -47,7 +47,7 @@ The day, moon and month axes must stand over the counters of the 7750, which are
 
 ## Estimated
 
-- Thickness of the block, 1.3 mm: the hand-wound Portofino is 3.15 mm thick with a base of 1.85 (`odets`). The heights inside it are a choice of the model.
+- Thickness of the block, 1.3 mm: the hand-wound Portofino is 3.15 mm thick with a base of 1.85 (`odetsIwc`). The heights inside it are a choice of the model.
 - Shares of the stroke at which each tooth passes; shapes hidden in the figure; how IWC lengthened the pipes and arbors of the 7750.
 
 ## Not verified

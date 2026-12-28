@@ -17,6 +17,8 @@ export interface PerpetualSpec {
   readonly perTooth: number;
   /** Turns of the day star for one turn of the moon disc. */
   readonly moonRatio: number;
+  /** Teeth of the wheel of the moon disc: it can be set only by whole teeth. */
+  readonly moonTeeth: number;
   /** Numbers printed on the century slide, in order. */
   readonly centuries: readonly number[];
 }
@@ -44,7 +46,7 @@ const PLAY = 0.1;
 /** Part of a tooth that a pawl pushes before the detent throws the wheel over. */
 const THROW = 0.6;
 /** Place of the stroke at which the day star passes: the same lever moves it, just before the last tooth. */
-const STAR = 0.5;
+const STAR = 0.42;
 /** Part of the step of the driving ring at which the lever is let go. */
 const RELEASE = 0.985;
 
@@ -58,6 +60,9 @@ const STEPS: readonly Step[] = [
   ...[3, 2, 1].map((tooth): Step => ({ kind: 'extra', at: ringAt(tooth + 1 - THROW), tooth })),
   { kind: 'star', at: ringAt(STAR), tooth: 0 }, { kind: 'date', at: ringAt(1 - THROW), tooth: 0 }, { kind: 'release', at: RELEASE, tooth: 0 },
 ];
+
+/** Place of the drive, in the same measure: let go, it springs back to its start. */
+const driveAt = (part: number): number => (part >= RELEASE ? -STROKE : -STROKE + (STROKE * part) / RELEASE);
 
 /** Slow push up the slope of a detent, 0..0.5 of a tooth, between two places of the stroke. */
 const push = (u: number, from: number, to: number): number => (u <= from || u >= to ? 0 : (0.5 * (u - from)) / (to - from));
@@ -100,8 +105,7 @@ export class PerpetualCalendar implements EventSource {
   }
   /** Place of the lever before the end of its stroke, in teeth, for a part of the step of the ring. */
   private leverAt(part: number): number {
-    const rest = -(1 + PLAY + this.depth);
-    return part >= RELEASE ? rest : Math.max(rest, -STROKE + (STROKE * part) / RELEASE);
+    return Math.max(-(1 + PLAY + this.depth), driveAt(part));
   }
   /** The additional pawl has fallen behind the stop of the cam: it will take the wheel along for its tooth. */
   private catches(tooth: number): boolean {
@@ -166,7 +170,8 @@ export class PerpetualCalendar implements EventSource {
     this.decadeWheel = Math.floor((((to.year % 100) + 100) % 100) / 10);
     this.slide = Math.min(centuries.length - 1, Math.max(0, centuries.indexOf(Math.floor(to.year / 100))));
     this.star = ((to.weekday % 7) + 7) % 7;
-    this.moonStart = to.moonAge - this.star;
+    const tooth = (7 * this.spec.moonRatio) / this.spec.moonTeeth;
+    this.moonStart = Math.round((to.moonAge - this.star) / tooth) * tooth;
     this.ring = ring;
     this.passed = 0;
   }
@@ -194,7 +199,8 @@ export class PerpetualCalendar implements EventSource {
 
   /** Places of the parts for the present place of the ring. Angles in radians, + = anticlockwise from the dial. */
   get pose(): PerpetualPose {
-    const u = this.leverAt(this.ring - Math.floor(this.ring));
+    const part = this.ring - Math.floor(this.ring);
+    const u = this.leverAt(part);
     // While a pawl pushes, its wheel climbs the detent; past the top the detent throws it over and the pawl follows idle.
     let climb = push(u, -1, -1 + THROW);
     for (const tooth of [1, 2, 3]) if (this.catches(tooth)) climb = Math.max(climb, push(u, -(tooth + 1), -(tooth + 1) + THROW));
@@ -204,7 +210,8 @@ export class PerpetualCalendar implements EventSource {
     const decades = this.yearWheel === 9 ? years : 0;
     const days = this.star + push(u, -1, -STAR);
     return {
-      lever: u, climb,
+      drive: driveAt(part), lever: u,
+      climb: { date: climb, program: months, year: years, decade: decades, day: days - this.star },
       date: (-TAU * dates) / DATES, program: (TAU * (this.program + months)) / PROGRAM, month: (-TAU * (this.month + months)) / 12,
       yearIntermediate: (TAU * (this.yearWheel + years)) / 10, year: (-TAU * (this.yearWheel + years)) / 10, decade: (-TAU * (this.decadeWheel + decades)) / 10,
       century: this.slide + (this.decadeWheel === 9 && this.slide < this.spec.centuries.length - 1 ? decades : 0),
@@ -216,8 +223,10 @@ export class PerpetualCalendar implements EventSource {
 export interface PerpetualPose {
   /** Place of the lever before the end of its stroke, in teeth of the date wheel, never above 0. */
   readonly lever: number;
-  /** Part of a tooth by which the date wheel climbs its detent, 0..0.5. */
-  readonly climb: number;
+  /** Place of the drive, in the same measure: it always makes the whole stroke. */
+  readonly drive: number;
+  /** Part of a tooth by which each wheel climbs its detent, 0..0.5. */
+  readonly climb: { readonly date: number; readonly program: number; readonly year: number; readonly decade: number; readonly day: number };
   readonly date: number;
   readonly program: number;
   readonly month: number;

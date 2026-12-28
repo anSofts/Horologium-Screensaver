@@ -4,7 +4,7 @@ import { calendarFinger, dateDisc, dateJumper, dayDisc, dayJumper, doubleCorrect
 import { ring } from '../geometry/kit';
 import { weekdays } from '../geometry/lettering';
 import { DATE_RING } from '../geometry/places';
-import type { Eta7750Context } from './Context';
+import type { DayDateContext, Eta7750Context } from './Context';
 
 const TAU = Math.PI * 2;
 /** Middle of the push of the calendar fingers, hours. */
@@ -31,37 +31,24 @@ export function buildMotion(ctx: Eta7750Context): void {
   hour.add(ring(O, 0.66, HAND_HEIGHTS.hourFit / 2, [-HAND_HEIGHTS.hourAbove, 1.42], 48)).spin();
 }
 
-/** Day and date. */
-export function buildCalendar(ctx: Eta7750Context): void {
+// Each beak climbs the flank of a tooth and falls behind its tip.
+const climb = (f: number): number => (f < 0.55 ? Math.sin((Math.PI * f) / 1.1) : Math.max(0, Math.cos((Math.PI * (f - 0.55)) / 0.9)));
+/** Both wheels turn clockwise once a day; each finger points at its disc half way through the push. */
+function dayWheel(ctx: Eta7750Context, id: string, gear: 'dateWheel' | 'dayWheel', towards: number, length: number): void {
+  const part = ctx.part(id);
+  ctx.layered(part, gear, 'dayDateWheels', { bore: 0.25 });
+  part.add(calendarFinger(length).rotateZ(towards + (TAU * PUSH) / 24), 'steel').spin();
+}
+
+/** Everything that moves the ring of 31 teeth, by night and from the crown. The ring itself is not built here. */
+export function buildDateWork(ctx: Eta7750Context): void {
   const inter = ctx.part('interDateWheel');
   ctx.layered(inter, 'interDateWheel', 'interDateWheel', { bore: 0.25 });
   ctx.layered(inter, 'interDatePinion', 'interDatePinion', { bore: 0.25 }, 'steel');
   inter.spin();
-
-  // Both wheels turn clockwise once a day; each finger points at its disc half way through the push.
-  const wheel = (id: string, gear: 'dateWheel' | 'dayWheel', towards: number, length: number): void => {
-    const part = ctx.part(id);
-    ctx.layered(part, gear, 'dayDateWheels', { bore: 0.25 });
-    part.add(calendarFinger(length).rotateZ(towards + (TAU * PUSH) / 24), 'steel').spin();
-  };
-  wheel('dateDriveWheel', 'dateWheel', Math.atan2(AXES.dateWheel[1], AXES.dateWheel[0]), 1.98);
-  wheel('dayDriveWheel', 'dayWheel', Math.atan2(-AXES.dayWheel[1], -AXES.dayWheel[0]), 1.98);
-
-  const date = ctx.part('dateDisc').add(dateDisc()).spin();
-  const numerals = dateNumerals(DATE_RING.inner + 0.05, DATE_RING.outer, DATE_RING.numerals, DIAL_SEAT - 0.34);
-  if (numerals) date.addMesh(numerals.mesh, numerals.material);
-
-  const { disc, star } = dayDisc();
-  const day = ctx.part('dayDisc').add(disc).add(star, 'steel').spin();
-  const words = weekdays();
-  if (words) day.addMesh(words.mesh, words.material);
-
-  // Each beak climbs the flank of a tooth and falls behind its tip.
-  const climb = (f: number): number => (f < 0.55 ? Math.sin((Math.PI * f) / 1.1) : Math.max(0, Math.cos((Math.PI * (f - 0.55)) / 0.9)));
+  dayWheel(ctx, 'dateDriveWheel', 'dateWheel', Math.atan2(AXES.dateWheel[1], AXES.dateWheel[0]), 1.98);
   ctx.part('dateJumper').add(dateJumper());
   ctx.pose('dateJumper', (s, body) => { body.rotation.z = -0.1 * climb(s.dateFraction); });
-  ctx.part('dayJumper').add(dayJumper());
-  ctx.pose('dayJumper', (s, body) => { body.rotation.z = 0.14 * climb(s.dayFraction); });
   ctx.part('jumperSpring').add(jumperSpring());
 
   const corrector = doubleCorrector();
@@ -77,4 +64,21 @@ export function buildCalendar(ctx: Eta7750Context): void {
     body.rotation.z = 0.12 * lean;
     part.node('star').rotation.z = s.corrector;
   });
+}
+
+/** Day and date. */
+export function buildCalendar(ctx: DayDateContext): void {
+  buildDateWork(ctx);
+  dayWheel(ctx, 'dayDriveWheel', 'dayWheel', Math.atan2(-AXES.dayWheel[1], -AXES.dayWheel[0]), 1.98);
+
+  const date = ctx.part('dateDisc').add(dateDisc()).spin();
+  const numerals = dateNumerals(DATE_RING.inner + 0.05, DATE_RING.outer, DATE_RING.numerals, DIAL_SEAT - 0.34);
+  if (numerals) date.addMesh(numerals.mesh, numerals.material);
+
+  const { disc, star } = dayDisc();
+  const day = ctx.part('dayDisc').add(disc).add(star, 'steel').spin();
+  const words = weekdays();
+  if (words) day.addMesh(words.mesh, words.material);
+  ctx.part('dayJumper').add(dayJumper());
+  ctx.pose('dayJumper', (s, body) => { body.rotation.z = 0.14 * climb(s.dayFraction); });
 }
