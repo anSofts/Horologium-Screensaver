@@ -15,16 +15,24 @@
 // Pictures asked of WebKit and not yet received.
 @property(nonatomic) NSInteger pending;
 // macOS keeps views alive, and animating, after the screen saver has ended: see isWatched.
-@property(nonatomic) BOOL running;
 @property(nonatomic) BOOL ended;
+@property(nonatomic) NSTimeInterval startedAt;
 @property(nonatomic) NSTimeInterval askedAt;
 @property(nonatomic) NSTimeInterval watchedSince;
+@property(nonatomic) NSInteger counted;
+@property(nonatomic) NSTimeInterval countedFrom;
 @end
+
+// Shared by the views of the process: macOS makes the view that it shows just after it has announced the start.
+static BOOL saverRunning = NO;
+static NSHashTable<HorologiumView *> *views;
 
 @implementation HorologiumView
 - (instancetype)initWithFrame:(NSRect)frame isPreview:(BOOL)preview {
     if ((self = [super initWithFrame:frame isPreview:preview])) {
         self.animationTimeInterval = 1.0 / 6; // also drive the clock if WebKit considers the view hidden
+        if (!views) views = [NSHashTable weakObjectsHashTable];
+        [views addObject:self];
         NSDistributedNotificationCenter *center = NSDistributedNotificationCenter.defaultCenter;
         [center addObserver:self selector:@selector(saverStarted:) name:@"com.apple.screensaver.didstart" object:nil];
         [center addObserver:self selector:@selector(saverStopped:) name:@"com.apple.screensaver.didstop" object:nil];
@@ -37,13 +45,15 @@
 }
 
 - (void)saverStarted:(NSNotification *)note {
-    self.running = YES;
-    BOOL again = self.ended;
+    os_log(OS_LOG_DEFAULT, "Horologium screen saver started preview=%{public}d animating=%{public}d", self.isPreview, self.isAnimating);
+    saverRunning = YES;
+    // A view that waits since the last time wakes up, unless a later one has taken its place.
+    if (!self.ended || self.isPreview || self.isReplaced) return;
     self.ended = NO;
-    if (again && self.isAnimating && !self.isPreview) [self reloadDial];
+    if (self.isAnimating) [self reloadDial];
 }
 - (void)saverStopped:(NSNotification *)note {
-    self.running = NO;
+    saverRunning = NO;
     if (self.isPreview) return;
     // The host may never call stopAnimation: give WebKit back at once.
     self.ended = YES;
@@ -51,12 +61,24 @@
     os_log(OS_LOG_DEFAULT, "Horologium released after the screen saver animating=%{public}d", self.isAnimating);
 }
 
-// Whether somebody can see this view. Any one sign is enough, as the host does not document which of them it gives.
+// On a single screen only the latest view is shown; the ones before it stay alive, and would draw for nobody.
+- (BOOL)isReplaced {
+    if (self.isPreview || NSScreen.screens.count != 1) return NO;
+    for (HorologiumView *other in views)
+        if (other != self && !other.isPreview && other.isAnimating && other.startedAt > self.startedAt) return YES;
+    return NO;
+}
+
+// Whether somebody may be looking at this view. The host shows its window through another process: here it counts as out of
+// sight even while the screen saver is on, so only proof of the contrary slows the clock down. The proof is somebody at work:
+// any input ends a screen saver, and a view that goes on through mouse and keyboard is one that macOS has forgotten.
 - (BOOL)isWatched {
-    if (self.running) return YES;
+    if (saverRunning || self.isPreview) return YES;
     NSWindow *window = self.window;
     if (window && (window.occlusionState & NSWindowOcclusionStateVisible)) return YES;
-    return [NSRunningApplication runningApplicationsWithBundleIdentifier:@"com.apple.ScreenSaver.Engine"].count > 0;
+    if (NSDate.timeIntervalSinceReferenceDate - self.startedAt < 20) return YES;
+    if ([NSWorkspace.sharedWorkspace.frontmostApplication.bundleIdentifier isEqual:@"com.apple.systempreferences"]) return YES;
+    return CGEventSourceSecondsSinceLastEventType(kCGEventSourceStateCombinedSessionState, kCGAnyInputEventType) > 10;
 }
 
 - (NSUserDefaults *)preferences {
@@ -117,6 +139,7 @@
 
 - (void)startAnimation {
     self.ended = NO;
+    self.startedAt = NSDate.timeIntervalSinceReferenceDate;
     self.animationTimeInterval = 1.0 / self.pace;
     if (!self.isAnimating) [super startAnimation];
     [self reloadDial];
@@ -157,11 +180,17 @@
 
 - (void)animateOneFrame {
     if (self.ended) return;
+    if (self.isReplaced) {
+        os_log(OS_LOG_DEFAULT, "Horologium view replaced by a later one");
+        self.ended = YES;
+        [self releaseDial];
+        return;
+    }
     NSTimeInterval moment = NSDate.timeIntervalSinceReferenceDate;
     if (self.isWatched) {
         if (!self.watchedSince) {
             self.watchedSince = moment;
-            os_log(OS_LOG_DEFAULT, "Horologium watched running=%{public}d occlusion=%{public}lu preview=%{public}d pace=%{public}.0f", self.running, (unsigned long)self.window.occlusionState, self.isPreview, self.pace);
+            os_log(OS_LOG_DEFAULT, "Horologium watched running=%{public}d occlusion=%{public}lu preview=%{public}d pace=%{public}.0f", saverRunning, (unsigned long)self.window.occlusionState, self.isPreview, self.pace);
         }
     } else {
         if (self.watchedSince) os_log(OS_LOG_DEFAULT, "Horologium not watched: one picture a second");
@@ -199,10 +228,21 @@
             owner.frameRect = NSMakeRect(area.origin.x, owner.isFlipped ? area.origin.y : original.height - NSMaxY(area),
                                          area.size.width, area.size.height);
             owner.sampledAt = now;
+            [owner countPicture];
             owner.ready = YES;
             owner.needsDisplay = YES;
         }];
     }];
+}
+
+// The pace that is really reached, for `log show`, every ten seconds.
+- (void)countPicture {
+    NSTimeInterval now = NSDate.timeIntervalSinceReferenceDate;
+    self.counted++;
+    if (now - self.countedFrom < 10) return;
+    if (self.countedFrom) os_log(OS_LOG_DEFAULT, "Horologium pictures=%{public}.1f a second preview=%{public}d running=%{public}d", self.counted / (now - self.countedFrom), self.isPreview, saverRunning);
+    self.counted = 0;
+    self.countedFrom = now;
 }
 
 - (void)drawRect:(NSRect)rect {

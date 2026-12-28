@@ -50,8 +50,8 @@ Il test AppKit ha rilevato Three.js anche in stato hidden. In Impostazioni di Si
 
 ## Calibri 6497-1, 9075 e 569, frequenza e consumo
 
-Build 10, versione 1.2.1. Con il Breguet 569, o con l'alternanza dei calibri, il modulo segue i fotogrammi al secondo scelti nelle opzioni (15, 30 o 60; 15 con Risparmio energetico), perché il bilanciere è in vista. Gli altri quadranti restano a 6 immagini al secondo.
+Build 11, versione 1.2.2. Con il Breguet 569, o con l'alternanza dei calibri, il modulo segue i fotogrammi al secondo scelti nelle opzioni (15, 30 o 60; 15 con Risparmio energetico), perché il bilanciere è in vista. Gli altri quadranti restano a 6 immagini al secondo.
 
 Misure del 28 dicembre 2026 su Mac con Apple Silicon, vista di 1800 × 1169 punti a densità 2, con `tools/screensaver/pace.m`: 59 immagini al secondo su 60 richieste, intervallo mediano 16,7 ms, 95% entro 20 ms. Il processo grafico di WebKit usa circa il 140% di un core. Sono misure in un programma di prova, non nell'host di sistema. Oltre i 60 il metodo della copia non arriva.
 
-macOS può lasciare in vita, e in movimento, una vista del modulo dopo la fine del salvaschermo. Se nessuno può vederla il modulo scende a un'immagine al secondo; alla fine del salvaschermo libera WebKit.
+macOS può lasciare in vita, e in movimento, una vista del modulo dopo la fine del salvaschermo. La finestra dell'host risulta coperta anche quando macOS la mostra, quindi quel segnale non basta. Il modulo scende a un'immagine al secondo solo se qualcuno sta usando il computer, perché qualsiasi input chiude un salvaschermo vero; alla fine del salvaschermo libera WebKit. macOS crea la vista che mostra poco dopo l'avviso di avvio, quindi l'avviso è condiviso fra le viste del processo e, con un solo schermo, resta attiva solo la più recente. La frequenza raggiunta si legge con `log show --last 5m --predicate 'eventMessage CONTAINS "Horologium pictures"'`.

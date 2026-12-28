@@ -33,8 +33,8 @@ for kind in saver app; do
 <key>CFBundleIdentifier</key><string>it.ansofts.horologium.$kind</string>
 <key>CFBundlePackageType</key><string>$type</string>
 <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-<key>CFBundleVersion</key><string>10</string>
-<key>CFBundleShortVersionString</key><string>1.2.1</string>
+<key>CFBundleVersion</key><string>11</string>
+<key>CFBundleShortVersionString</key><string>1.2.2</string>
 <key>NSPrincipalClass</key><string>$principal</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>LSMinimumSystemVersion</key><string>12.0</string>

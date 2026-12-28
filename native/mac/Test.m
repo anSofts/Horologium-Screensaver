@@ -211,6 +211,25 @@ int main(int argc, const char **argv) {
         check(![full valueForKey:@"dial"] && ![full valueForKey:@"frameImage"], @"WebKit given back when the screen saver ends");
         [full performSelector:NSSelectorFromString(@"saverStarted:") withObject:nil];
         inspect(full);
+        // As macOS does: a second view a moment after the start. It must run at full pace and the first must stop.
+        watched = NO;
+        class_replaceMethod(isolated, NSSelectorFromString(@"isWatched"), class_getMethodImplementation(view, NSSelectorFromString(@"isWatched")), "B@:");
+        ScreenSaverView *late = [[isolated alloc] initWithFrame:NSMakeRect(0,0,900,600) isPreview:NO];
+        [window.contentView addSubview:late];
+        [late startAnimation];
+        inspect(late);
+        [late setValue:@0 forKey:@"startedAt"];
+        [full setValue:@(-1) forKey:@"startedAt"];
+        pump(1);
+        int pictures = 0;
+        id previous = nil;
+        NSDate *end = [NSDate dateWithTimeIntervalSinceNow:3];
+        while (end.timeIntervalSinceNow > 0) { pump(.01); id f = [late valueForKey:@"frameImage"]; if (f != previous) { pictures++; previous = f; } }
+        NSLog(@"late view: %.1f pictures a second", pictures / 3.);
+        check(pictures / 3. > 20, @"the view made after the start is at full pace");
+        check(![full valueForKey:@"dial"], @"the view before it has stopped");
+        [late stopAnimation];
+        [late removeFromSuperview];
         [full stopAnimation];
         [full removeFromSuperview];
         [web.navigationDelegate webViewWebContentProcessDidTerminate:web];
