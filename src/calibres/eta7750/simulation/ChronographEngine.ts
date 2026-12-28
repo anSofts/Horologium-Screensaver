@@ -5,6 +5,7 @@ import { EscapementStateMachine } from '../../../simulation/EscapementStateMachi
 import { GearGraph } from '../../../simulation/GearGraph';
 import { createState } from '../../../simulation/MovementState';
 import { RotorModel } from '../../../simulation/RotorModel';
+import { isAccelerated } from '../../../simulation/SimulationClock';
 import { TAU, WatchEngine } from '../../common/WatchEngine';
 import type { CalibreBehaviour } from '../../common/behaviour';
 import type { GearDef, MeshDef } from '../../../data/types';
@@ -93,7 +94,7 @@ export abstract class ChronographEngine extends WatchEngine implements CalibreEn
     return this.clock.running ? real * Math.min(1, this.clock.speed) * this.chronograph.leverSpeed : 0;
   }
   protected override ranFor(seconds: number, leverTime: number): void {
-    this.chronograph.advance(leverTime, seconds);
+    this.chronograph.advance(leverTime, seconds, isAccelerated(this.clock.speed));
   }
 
   protected windByCrown(d: number): void {

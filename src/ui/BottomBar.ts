@@ -1,9 +1,9 @@
 import type { Subsystem } from '../data/types';
 import { t, tx, type I18nKey } from '../i18n';
-import { SPEEDS, type Speed } from '../simulation/SimulationClock';
+import { isAccelerated, SPEED_GROUPS, type Speed, type SpeedGroup } from '../simulation/SimulationClock';
 import type { CalibreDefinition } from '../calibres/types';
 import { SUBSYSTEMS } from './ComponentTree';
-import { iconButton, select, slider, textButton } from './controls';
+import { iconButton, select, slider, textButton, toggle } from './controls';
 import { touches, type Keys, type Panel, type UiContext } from './context';
 import { h, setText } from './dom';
 import { clock, num, weekday } from './format';
@@ -18,6 +18,8 @@ function toSeconds(hhmm: string): number | null {
   return m ? Number(m[1]) * 3600 + Number(m[2]) * 60 : null;
 }
 
+const groupNames: Readonly<Record<SpeedGroup, I18nKey>> = { slow: 'transport.slow', normal: 'transport.normal', accelerated: 'transport.accelerated' };
+
 export interface BarActions { tree(): void; details(): void; more(): void }
 
 /** Transport, simulated time, explode and camera views. On phones everything but the first group moves to a sheet. */
@@ -30,6 +32,13 @@ export class BottomBar implements Panel {
   readonly detailsButton: HTMLButtonElement;
   private readonly play = h('button', { type: 'button', class: 'btn icon-btn play' });
   private readonly speed: HTMLSelectElement;
+  /** Shown while the time is accelerated or the power is continuous. */
+  private readonly warp: HTMLElement;
+  private readonly warpState = h('span', { class: 'warp-state', role: 'status' });
+  private readonly warpTime = h('span', { class: 'num' });
+  private readonly warpRead: HTMLElement;
+  private readonly supply;
+  private readonly normal: HTMLButtonElement;
   private readonly time = h('span', { class: 'num time' });
   private readonly date = h('span', { class: 'num date' });
   private readonly home = h('span', { class: 'num date' });
@@ -48,12 +57,19 @@ export class BottomBar implements Panel {
   constructor(private readonly ctx: UiContext, actions: BarActions) {
     const { api } = ctx;
     this.play.addEventListener('click', () => api.setPlaying(!api.state.playing));
-    this.speed = select(ctx, 'transport.speed', SPEEDS.map((s) => ({ value: String(s), text: () => `${num(s)}×` })), (v) => api.setSpeed(Number(v) as Speed));
+    this.speed = select(ctx, 'transport.speed', (Object.keys(SPEED_GROUPS) as SpeedGroup[]).flatMap((g) => SPEED_GROUPS[g].map((s) => ({ value: String(s), text: () => `${num(s)}×`, group: groupNames[g] }))),
+      (v) => api.setSpeed(Number(v) as Speed));
     this.speed.classList.add('num');
     const transport = ctx.label(h('div', { class: 'group transport', role: 'group' }, this.play,
       iconButton(ctx, 'step', 'transport.step', () => api.step()),
       iconButton(ctx, 'reset', 'transport.reset', () => api.resetSimulation()), this.speed), 'transport.group');
     const shown = ctx.tooltip(h('div', { class: 'group clock' }, ctx.text(h('span', { class: 'sr-only' }), 'time.shown'), this.time, this.date, this.home), 'time.shown');
+
+    this.warpRead = ctx.tooltip(this.read('transport.elapsed', this.warpTime), 'transport.elapsedTip');
+    this.supply = toggle(ctx, 'transport.supply', (on) => api.setSupply(on ? 'demonstration' : 'spring'));
+    ctx.tooltip(this.supply.el, 'transport.supplyTip');
+    this.normal = textButton(ctx, 'transport.toNormal', () => api.setSpeed(1), undefined, 'transport.toNormalTip');
+    this.warp = ctx.label(h('div', { class: 'warp', role: 'group' }, this.warpState, this.warpRead, this.supply.el, this.normal), 'transport.warp');
 
     this.explode = slider(ctx, { key: 'explode.label', min: 0, max: 100, step: 1, format: (v) => `${num(v, 0)} %`, onInput: (v) => api.setExplode(v / 100) });
     this.subsystem = select(ctx, 'explode.subsystem',
@@ -72,7 +88,7 @@ export class BottomBar implements Panel {
     this.treeButton = textButton(ctx, 'action.tree', actions.tree, 'list');
     this.moreButton = textButton(ctx, 'action.more', actions.more, 'settings', 'action.toggleMore');
     this.detailsButton = textButton(ctx, 'action.details', actions.details, 'info');
-    this.el = h('footer', { class: 'bar' }, transport, shown, this.sheet,
+    this.el = h('footer', { class: 'bar' }, this.warp, transport, shown, this.sheet,
       h('div', { class: 'phone-tabs' }, this.treeButton, this.moreButton, this.detailsButton));
   }
 
@@ -86,6 +102,7 @@ export class BottomBar implements Panel {
       this.play.title = text;
     }
     if (touches(keys, 'speed')) this.speed.value = String(state.speed);
+    if (touches(keys, 'speed', 'supply')) this.showWarp();
     if (touches(keys, 'systemTime')) this.system.setAttribute('aria-pressed', String(state.systemTime));
     if (touches(keys, 'explode')) {
       this.explode.set(Math.round(state.explode * 100));
@@ -98,12 +115,27 @@ export class BottomBar implements Panel {
   tick(): void {
     const m = this.ctx.api.telemetry;
     setText(this.time, clock(m.handTime));
+    if (isAccelerated(this.ctx.api.state.speed)) setText(this.warpTime, t('transport.elapsedValue', { days: num(Math.floor(m.accelerated / 86400), 0), time: clock(m.accelerated) }));
     this.date.hidden = m.date === null;
     if (m.date !== null) setText(this.date, m.weekday === null ? t('time.date', { n: m.date }) : t('time.dayDate', { day: weekday(m.weekday), n: m.date }));
     this.home.hidden = m.homeTime === null;
     if (m.homeTime !== null) setText(this.home, t('time.home', { time: clock(m.homeTime).slice(0, 5) }));
     setText(this.frequency, `${num(m.frequency, 1)} ${t('unit.hz')}`);
     setText(this.fps, `${num(m.fps, 0)} ${t('unit.fps')}`);
+  }
+
+  private showWarp(): void {
+    const { speed, supply } = this.ctx.api.state;
+    const accelerated = isAccelerated(speed);
+    const demonstration = supply === 'demonstration';
+    // The focus must not be lost with the button that is taken away.
+    if (!accelerated && document.activeElement === this.normal) this.speed.focus();
+    this.warp.hidden = !accelerated && !demonstration;
+    this.warpRead.hidden = this.normal.hidden = !accelerated;
+    this.supply.set(demonstration);
+    setText(this.warpState, [accelerated && t('transport.warpState', { n: num(speed) }), demonstration && t('transport.supplyState')].filter(Boolean).join(' · '));
+    this.warp.classList.toggle('is-demonstration', demonstration);
+    if (accelerated) this.tick();
   }
 
   /** Views and subsystems of the calibre on screen. */

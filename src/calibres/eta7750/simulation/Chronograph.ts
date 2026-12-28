@@ -1,5 +1,5 @@
 import type { ChronoLogicalState, ChronographControl, ChronographReadout, PusherId } from '../../types';
-import { AXES } from '../data/layout';
+import { AXES, DOCUMENTED } from '../data/layout';
 import { CAM_ANGLE, CAM_NOTCH, CAM_STEP, HEARTS, LEVERS, LINKAGE, SWING_JOINT } from '../data/levers';
 import { DETENT_RESET_ANGLE, HAMMER_RESET_ANGLE, HOUR_FACE, HOUR_HAMMER_RESET_ANGLE, JOINT_RESET, SWING_FACES, hourHammerPivot, rotate } from '../geometry/hammers';
 import { heartOutline } from '../geometry/heart';
@@ -20,12 +20,15 @@ export type CamPosition = 'reset' | 'stopped' | 'running';
 
 /** Pusher stroke at normal speed, seconds. Declared estimates: no source gives them. */
 const STROKE = { press: 0.11, hold: 0.05, release: 0.13 };
+const PUSH_TIME = STROKE.press + STROKE.hold + STROKE.release;
 /** Fall of the hammer under its spring, seconds. */
 const HAMMER_FALL = 0.028;
 /** Fall of the brake under its spring, seconds: long enough not to reach the wheel when the cam only passes by. */
 const BRAKE_FALL = 0.04;
 /** Longest internal step, seconds: the levers and the train advance together in these slices. */
 const SLICE = 1 / 500;
+/** One vibration of the balance, seconds: the train cannot stop at a finer place. */
+const VIBRATION = 3600 / DOCUMENTED.vph;
 const INHIBITED_FOR = 1.6;
 /** Rotation of the clutch lever against the cam angle, degrees: the lever leans on the nose of the middle level. */
 const CLUTCH: readonly (readonly [number, number])[] = [[-13.5, 0.25], [-10.5, 0.45], [-7.5, 0.62], [-4.5, 0.42], [-1.5, 0.05], [0, 0], [1.5, -0.58], [4.5, -1.27], [7.5, -2.08], [10.5, -2.9], [12, -3.3], [13.5, -4]];
@@ -50,6 +53,32 @@ function along(table: readonly (readonly [number, number])[], v: number): number
     if (v <= a1) return b0 + ((b1 - b0) * (v - a0)) / (a1 - a0);
   }
   return table[table.length - 1][1];
+}
+
+const engagementAt = (cam: number): number => -along(CLUTCH, cam / DEG) / 4;
+const coupledAt = (cam: number): boolean => engagementAt(cam) > 0.8;
+const hourFreeAt = (cam: number): boolean => ramp(cam / CAM_STEP, 0.3, 0.95) > 0.8;
+
+const known = new Map<string, readonly number[]>();
+/** Moments of a push on the start button, in lever time, at which the seconds and the hours are coupled or let go. */
+function changes(from: CamPosition, to: CamPosition): readonly number[] {
+  const key = `${from} ${to}`;
+  let times = known.get(key);
+  if (!times) {
+    const cam = (t: number): number => pushCam(CAM_ANGLE[from], to === 'running' ? 'running' : 'stopped', ramp(t, 0, STROKE.press)).cam;
+    times = [coupledAt, hourFreeAt].map((test) => {
+      let [lo, hi] = [0, STROKE.press];
+      const after = test(cam(hi));
+      for (let i = 0; i < 50; i++) {
+        const mid = (lo + hi) / 2;
+        if (test(cam(mid)) === after) hi = mid;
+        else lo = mid;
+      }
+      return hi;
+    });
+    known.set(key, times);
+  }
+  return times;
 }
 
 interface Push {
@@ -121,7 +150,7 @@ export class Chronograph implements ChronographControl {
   }
 
   get coupled(): boolean {
-    return this.engagement() > 0.8;
+    return coupledAt(this.camAngle);
   }
 
   get braked(): boolean {
@@ -130,7 +159,7 @@ export class Chronograph implements ChronographControl {
 
   /** True while the hour-counter disc is free of its lock. */
   get hourFree(): boolean {
-    return ramp(this.cam, 0.3, 0.95) > 0.8;
+    return hourFreeAt(this.camAngle);
   }
 
   get readout(): ChronographReadout {
@@ -173,14 +202,17 @@ export class Chronograph implements ChronographControl {
 
   /**
    * Advances the levers by `leverTime` while the seconds train runs `trainSeconds`. Both are shared out
-   * in short slices, so the moment at which the pinion meshes does not depend on the frame rate.
+   * in short slices, so the moment at which the pinion meshes does not depend on the frame rate. With the time
+   * `accelerated` a slice of the levers can hold minutes of the train: where it holds more than a vibration, it ends at the
+   * moment at which a counter is coupled or let go.
    */
-  advance(leverTime: number, trainSeconds: number): void {
+  advance(leverTime: number, trainSeconds: number, accelerated = false): void {
+    const exact = accelerated && trainSeconds * SLICE > leverTime * VIBRATION;
     this.inhibitedTimer = Math.max(0, this.inhibitedTimer - leverTime);
     let left = Math.max(0, leverTime);
     let train = Math.max(0, trainSeconds);
     while (left > 1e-12 && this.active) {
-      const dt = Math.min(SLICE, left);
+      const dt = Math.min(SLICE, left, exact ? this.untilChange() : Infinity);
       const part = train * (dt / left);
       this.drive(part);
       this.moveLevers(dt);
@@ -200,7 +232,7 @@ export class Chronograph implements ChronographControl {
 
   /** Middle level: its nose lets the clutch lever come in as the cam turns; 1 = meshed. */
   private engagement(): number {
-    return -along(CLUTCH, this.camAngle / DEG) / 4;
+    return engagementAt(this.camAngle);
   }
 
   /** Bottom level: the nose of the brake falls into its slot only around the middle position. */
@@ -236,6 +268,15 @@ export class Chronograph implements ChronographControl {
     return this.drop < 1 - 1e-6 || !Number.isNaN(this.chronoHeart) || !Number.isNaN(this.hourHeart) || (p !== null && p.from !== p.to) ? 'RESET_TRANSITION' : 'RESET_IDLE';
   }
 
+  /** Lever time to the next moment at which the current push couples or lets go a counter, or ends. */
+  private untilChange(): number {
+    const p = this.push;
+    if (!p) return Infinity;
+    let first = PUSH_TIME;
+    if (p.id === 'startStop') for (const t of changes(p.from, p.to)) if (t > p.time && t < first) first = t;
+    return first > p.time ? first - p.time : Infinity;
+  }
+
   // ---- motion ------------------------------------------------------------------------------
 
   private begin(id: PusherId): void {
@@ -260,7 +301,7 @@ export class Chronograph implements ChronographControl {
         // The jumper has dropped into the new notch: from here on the cam stays, whatever the lever does.
         if (u >= 1) this.position = 'reset';
       }
-      if (p.time >= STROKE.press + STROKE.hold + STROKE.release) {
+      if (p.time >= PUSH_TIME) {
         this.push = null;
         if (this.queued) {
           const next = this.queued;

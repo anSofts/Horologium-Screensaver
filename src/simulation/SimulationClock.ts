@@ -1,5 +1,16 @@
-export const SPEEDS = [0.01, 0.1, 0.25, 0.5, 1, 2, 10, 60, 3600] as const;
-export type Speed = (typeof SPEEDS)[number];
+/** Simulated seconds in one real second, in the groups that the interface shows. */
+export const SPEED_GROUPS = { slow: [0.01, 0.1, 0.25, 0.5], normal: [1], accelerated: [2, 10, 60, 600, 3600, 86400] } as const;
+export type SpeedGroup = keyof typeof SPEED_GROUPS;
+export type Speed = (typeof SPEED_GROUPS)[SpeedGroup][number];
+export const SPEEDS: readonly Speed[] = [...SPEED_GROUPS.slow, ...SPEED_GROUPS.normal, ...SPEED_GROUPS.accelerated];
+export const isAccelerated = (speed: number): boolean => speed > 1;
+
+/** Real time that one frame can stand for, seconds: beyond it the page was suspended, and the rest is not simulated. */
+const MAX_FRAME = 0.25;
+/** The same up to normal speed: hands that follow the device make up for the rest from its clock. */
+const MAX_CALM_FRAME = 0.1;
+/** Real seconds of a frame that the engine receives. */
+export const frameTime = (seconds: number, speed: number): number => Math.min(Math.max(seconds, 0), isAccelerated(speed) ? MAX_FRAME : MAX_CALM_FRAME);
 
 /** Local civil time as the hands and the date ring show it. */
 export interface WallTime {
@@ -34,7 +45,7 @@ export class SimulationClock {
   speed: Speed = 1;
   running = true;
   /** Real-time clamp that prevents a jump after the tab was suspended. */
-  readonly maxFrame = 0.25;
+  readonly maxFrame = MAX_FRAME;
 
   tick(realSeconds: number): number {
     if (!this.running) return 0;
