@@ -82,5 +82,5 @@ export const LESSONS: readonly LessonSpec[] = [
   lesson('history', 'complete', ['7 Messidor, year 9', '7 messidoro, anno 9'], [
     'Abraham-Louis Breguet’s patent for the tourbillon bears the date of 26 June 1801, 7 Messidor of the year 9 in the calendar of the French Republic. The old date is engraved on a bridge of the real movement. The overcoil of the hairspring goes back to him too, to 1795; the fusee does not, it is centuries older. The 7047, with this calibre, was presented in 2010 and joins the three ideas in a modern movement of titanium and silicon.',
     'Il brevetto del tourbillon di Abraham-Louis Breguet porta la data del 26 giugno 1801, 7 messidoro dell’anno 9 nel calendario della Repubblica francese. L’antica data è incisa su un ponte del movimento reale. Risale a lui, al 1795, anche la curva superiore della spirale; il conoide no, è più antico di secoli. Il 7047, con questo calibro, è stato presentato nel 2010 e riunisce le tre idee in un movimento moderno di titanio e silicio.'],
-  { view: 'iso', parts: ['cageBase', 'fusee', 'chain', 'hairspring'], reserve: 0.8, sources: ['swatch', 'monochrome', 'tnw'] }),
+  { view: 'dial', parts: ['cageBase', 'fusee', 'chain', 'hairspring'], reserve: 0.8, sources: ['swatch', 'monochrome', 'tnw'] }),
 ];

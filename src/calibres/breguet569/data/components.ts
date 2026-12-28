@@ -169,9 +169,9 @@ const cage: Row[] = [
 ];
 
 const energy: Row[] = [
-  { id: 'drum', sub: 'energy', en: 'Drum', it: 'Tamburo', fig: '69–72', m: 'satin', order: 55, side: 1, arbor: 'drum', link: ['chain', 'mainspringUpper', 'mainspringLower', 'drumLid', 'springDivider', 'reservePlanets'],
+  { id: 'drum', sub: 'energy', en: 'Drum', it: 'Tamburo', fig: '69–72', m: 'steel', order: 55, side: 1, arbor: 'drum', link: ['chain', 'mainspringUpper', 'mainspringLower', 'drumLid', 'springDivider', 'reservePlanets'],
     what: t('Drum without teeth: two springs turn it clockwise and it pulls the chain. It works no wheel of the train.', 'Tamburo senza denti: due molle lo girano in senso orario e lui tira la catena. Non muove nessuna ruota del ruotismo.') },
-  { id: 'drumLid', sub: 'energy', en: 'Cover of the drum', it: 'Coperchio del tamburo', fig: '70, 72', m: 'satin', order: 53, side: 1, arbor: 'drum', link: ['drum', 'drumArbor', 'reservePlanets'],
+  { id: 'drumLid', sub: 'energy', en: 'Cover of the drum', it: 'Coperchio del tamburo', fig: '70, 72', m: 'steel', order: 53, side: 1, arbor: 'drum', link: ['drum', 'drumArbor', 'reservePlanets'],
     what: t('Closes the drum on the dial side with three screws and carries the small wheels of the reserve indicator.', 'Chiude il tamburo dal lato quadrante con tre viti e porta le piccole ruote dell’indicatore della riserva.') },
   { id: 'drumArbor', sub: 'energy', en: 'Drum arbor', it: 'Albero del tamburo', fig: '72', m: 'steel', order: 57, side: 1, arbor: 'drumArbor', k: 'VVR', link: ['mainspringUpper', 'mainspringLower', 'drumRatchet', 'drum'],
     what: t('Two hooks hold the inner ends of the springs. It stands still: its ratchet is turned only when the watch is assembled, to give the springs their first tension.', 'Due ganci tengono le estremità interne delle molle. Sta fermo: la sua ruota a cricco si gira solo al montaggio, per dare alle molle la prima tensione.') },
@@ -181,7 +181,7 @@ const energy: Row[] = [
     what: t('Openwork floor between the two springs. In the real watch it is one piece with the wall of the drum.', 'Fondo traforato fra le due molle. Nell’orologio reale è un solo pezzo con la parete del tamburo.') },
   { id: 'chain', sub: 'energy', en: 'Chain', it: 'Catena', fig: '63, 73', m: 'steel', order: 51, side: 1, k: 'VVR', link: ['drum', 'fusee'],
     what: t('Riveted links with a hook at each end. It passes from drum to fusee crossing over, so the two turn opposite ways. Winding puts it on the fusee, running puts it back on the drum.', 'Maglie rivettate con un gancio a ogni capo. Passa dal tamburo al conoide incrociando, perciò i due girano in versi opposti. La carica la mette sul conoide, la marcia la riporta sul tamburo.') },
-  { id: 'fusee', sub: 'energy', en: 'Fusee', it: 'Conoide', fig: '75, 76', m: 'satin', order: 61, side: 1, arbor: 'fuseeCone', gear: 'coneGear', link: ['chain', 'fuseePlanet', 'fuseeRing', 'fuseeArbor', 'stopStar'],
+  { id: 'fusee', sub: 'energy', en: 'Fusee', it: 'Conoide', fig: '75, 76', m: 'steel', order: 61, side: 1, arbor: 'fuseeCone', gear: 'coneGear', link: ['chain', 'fuseePlanet', 'fuseeRing', 'fuseeArbor', 'stopStar'],
     what: t('Cone with a spiral groove for the chain: short arm for the strong spring, long arm for the weak one. Inside it has a gear of 36 teeth. One turn in about nine and a half hours.', 'Cono con una gola a spirale per la catena: braccio corto per la molla forte, braccio lungo per quella debole. All’interno ha una ruota di 36 denti. Un giro in circa nove ore e mezza.') },
   { id: 'fuseeCarrier', sub: 'energy', en: 'Planet carrier', it: 'Portasatellite', fig: '77, 78', m: 'handGold', order: 63, side: 1, arbor: 'greatWheel', link: ['fuseeGreatWheel', 'fuseePlanet', 'fusee'],
     what: t('Gold-coloured plate screwed on the great wheel. It holds one pivot of the planet and carries three ruby pads on which the cone turns.', 'Piastra dorata avvitata sulla grande ruota. Regge un perno del satellite e porta tre appoggi di rubino su cui gira il cono.') },

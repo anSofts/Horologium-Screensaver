@@ -40,6 +40,8 @@ export const TEXTS: NonNullable<CalibreDefinition['texts']> = {
   'kin.ratioNote': t(
     'The period refers to the second gear named. The maker publishes no tooth table: the teeth were counted on photographs, some pinions were reconstructed from the ratios. The fixed wheel stands still: with the escape pinion the period is that seen from the cage. The gears inside the fusee are not listed.',
     'Il periodo si riferisce al secondo ingranaggio nominato. Il costruttore non pubblica una tabella dei denti: sono stati contati su fotografie, alcuni pignoni sono ricostruiti dai rapporti. La ruota fissa sta ferma: con il pignone di scappamento il periodo è quello visto dalla gabbia. Gli ingranaggi dentro il conoide non sono elencati.'),
+  // Five wheels and a pillar stand between crown and minute wheel, so the hands go against the crown. Deduced from the layout.
+  'crown.running.note': t('Crown pulled out. Clockwise from outside moves the hands back, anticlockwise forward. The tourbillon keeps turning.', 'Corona estratta. Oraria da fuori porta indietro le lancette, antioraria le porta avanti. Il tourbillon continua a girare.'),
   'notice.crownStopped': t('Fully wound: the star beside the fusee stops the crown.', 'Carica completa: la stella accanto al conoide ferma la corona.'),
   // No rotor and no date.
   'status.empty.hint': t('The chain has run back to the drum. Wind the fusee with the crown.', 'La catena è tornata sul tamburo. Carica il conoide con la corona.'),
