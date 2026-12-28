@@ -63,9 +63,9 @@ Durante il caricamento compare un orologio semplice, che resta se il 3D non è d
 
 ## Provato su
 
-- macOS 26.7.3, Apple silicon
-- Windows 11, 64 bit
-- Parrot Security 7.4, ARM64, Plasma su Wayland, in una macchina virtuale
+- macOS 26.7.3, Apple silicon: versione 2.4.0
+- Parrot Security 7.4, ARM64, Plasma su Wayland, in una macchina virtuale: versione 2.4.0
+- Windows 11, 64 bit: ultima beta prima della 2.3.0. Il pacchetto della 2.4.0 non è ancora stato eseguito su Windows
 
 Non ancora provato: Mac Intel, Windows 10, Windows su ARM, altri sistemi Linux. Su Windows resta da confermare l'avvio automatico dopo il tempo di inattività. [Dettagli](docs/screensaver/PIATTAFORME.md).
 
