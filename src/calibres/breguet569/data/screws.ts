@@ -53,7 +53,7 @@ export const SCREWS: readonly ScrewDef[] = [
   // Cage: photographs 43, 45 and 53.
   ...set('cageUpper', inCage([6.87, -3.78], [-6.72, -4.14], [-0.25, 7.84]), -4.02, 1, head(0.48, 0.25, 0.22, 0.7), { rides: 'cage' }),
   ...set('cageCapUpper', inCage([0.8, -1.21], [-0.79, 1.16]), -5.32, 1, head(0.36, 0.2, 0.18, 0.6), { rides: 'cage' }),
-  ...set('studHolder', inCage([3.58, 0.87], [2.83, 2.39]), -4.92, 1, head(0.36, 0.2, 0.16, 0.5), { rides: 'cage' }),
+  ...set('studHolder', inCage([3.58, 0.87], [2.83, 2.39]), -5.06, 1, head(0.36, 0.14, 0.16, 0.5), { rides: 'cage' }),
   ...set('escapeBridge', inCage([-1.72, -1.4], [1.95, 0.94]), -2.02, 1, head(0.46, 0.25, 0.22, 0.9), { rides: 'cage' }),
   ...set('cagePinion', inCage([-1.4, 0], [1.38, 0]), 1.05, -1, head(0.36, 0.2, 0.18, 0.7), { rides: 'cage' }),
 

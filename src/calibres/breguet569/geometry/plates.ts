@@ -108,16 +108,26 @@ export function keylessBridge(): THREE.BufferGeometry {
   ]), AXES.setting3);
 }
 
-/** Bridge of the cage: a steel arm with a window, on a tall foot. */
+/** Radii at the head of the cage bridge, photographs 19 and 30: head, countersink, gilt setting of the jewel. */
+const CAGE_BRIDGE_HEAD = { radius: 1.955, sink: 1.14, setting: 0.92 } as const;
+/** Bridge of the cage: a steel arm with a round head and a window, on a tall foot. */
 export function cageBridge(): THREE.BufferGeometry {
   const s = screwCuts(['cageBridge']);
   const foot = shape('cageBridgeFoot');
+  const { radius, sink, setting } = CAGE_BRIDGE_HEAD;
+  const head = at('cage', radius, 120);
+  const arm = union(shape('cageBridgeArm'), head);
   const joint = difference(intersection(grown(OUTLINES.cageBridgeFoot, 0.55), shape('cageBridgeArm')), at('cage', CAGE_RADII.ring + 0.25, 160), ...threads(['cageBridge'], 0.62));
+  // Foot and wall are one piece: a strip closes the hairline between their outlines.
+  const seam = difference(intersection(grown(OUTLINES.cageBridgeFoot, 0.12), grown(OUTLINES.cageBridgeArm, 0.12)), ...threads(['cageBridge'], 0.62));
+  const [b0, b1] = DEPTHS.cageBridge;
   return around(merge([
-    machined(shape('cageBridgeArm'), depth('cageBridge'), { holes: [polygon(OUTLINES.cageBridgeWindow), at('cage', JEWELS.cageUpper.radius, 36)], bevel: 0.05 }),
-    machined(foot, depth('cageBridgeFoot'), { dial: s.dial, bevel: 0.03 }), slab(joint, [DEPTHS.cageBridge[0] + 0.05, 0], 0), slab(difference(intersection(foot, grown(OUTLINES.cageBridgeArm, 0.45)), ...threads(['cageBridge'], 0.62)), [DEPTHS.cageBridge[0] + 0.05, DEPTHS.cageBridgeFoot[0] + 0.02], 0),
+    machined(arm, [b0, b1], { dial: [[at('cage', sink, 56), b0 + 0.14]], holes: [difference(polygon(OUTLINES.cageBridgeWindow), head), at('cage', setting, 48)], bevel: 0.07 }),
+    machined(foot, depth('cageBridgeFoot'), { dial: s.dial, bevel: 0.03 }), slab(joint, [b0 + 0.08, 0], 0), slab(seam, [DEPTHS.cageBridgeFoot[0] + 0.02, -0.02], 0),
   ]), AXES.cage);
 }
+/** Gilt setting of the jewel in the head of the bridge. */
+export const cageBridgeSetting = (): THREE.BufferGeometry => ring(O, JEWELS.cageUpper.radius, CAGE_BRIDGE_HEAD.setting, [DEPTHS.cageBridge[0] + 0.12, DEPTHS.cageBridge[1]], 48);
 
 /** Disc under the dial with its wall, and the two arms that hold drum and fusee. */
 export function dialBridge(): THREE.BufferGeometry {

@@ -57,4 +57,8 @@ export const STUD_PIN = { radius: 3.87, angle: STUD, size: 0.245 } as const;
 export const STRIP = { thickness: 0.035, height: 0.12 } as const;
 
 /** Rate is set by turning the four gold screws in or out: there is no index and no travel. */
-export const REGULATION = { index: false, screws: 4, screwRadius: 6.35, screwHead: 0.32, screwLength: 0.75, gold: true } as const;
+export const REGULATION = {
+  index: false, screws: 4, gold: true,
+  /** Photograph 43: outer face and size of the square heads, radius of the thread, radius that its point reaches. */
+  headRadius: 6.65, head: { across: 0.46, long: 0.3, high: 0.3 }, thread: 0.1, tip: 5.42,
+} as const;

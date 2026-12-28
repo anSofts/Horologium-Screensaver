@@ -127,6 +127,8 @@ Le leve dell’ancora abbracciano 61° attorno all’asse di scappamento, tre pa
 
 **La curva Breguet nel modello.** Curva Breguet e spire piane sono un'unica lamina elastica con la forma misurata, 15,8 mm su 176, trattenuta dal piedino nel pitone e dalla virola. Conserva la lunghezza e si flette in pianta; le due altezze sono solo disegnate. La piastrina di giunzione, lunga 0,55 mm, si flette come la lamina. Una curva terminale che mantiene le spire esattamente concentriche ha il baricentro in un punto dato dalla condizione di Phillips. La curva misurata non la rispetta: la spirale è stata fotografata fuori dall'orologio. Nel modello le spire si spostano quindi ancora di lato, fino a 0,3 mm.
 
+**Gabbia e porta-pitone.** Fotografie 43, 44 e 48. I piedini della gabbia superiore si assottigliano sull'anello e sono tenuti in linea da due spinette d'acciaio ciascuno. Il porta-pitone è un anello aperto attorno al collare della gabbia, allargato in un settore; sopra vi è una piastrina lucida con due viti incassate. Le sue altezze sono stimate. Le viti di regolazione hanno la testa squadrata. Il rubino del ponte della gabbia è montato in un castone dorato, fotografia 30.
+
 **Estremità della spirale.** Si vedono nelle fotografie 44 e 47. All'interno, una virola di silicio con tre lobi aperti, in un solo pezzo con le spire. All'esterno, un piedino di silicio a T, il cui collo entra in una fessura del pitone di ottone. Anello e fori della virola sono stimati.
 
 ## Leva accanto alla ruota fissa, e arresto

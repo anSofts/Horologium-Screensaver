@@ -11,7 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - ETA/Unitas 6497-1, the fourth calibre: hand-wound, small seconds at 9 o'clock, 18,000 vibrations an hour, no stop seconds. 74 components, 13 modes, 14 lessons and the disassembly in ETA's order.
 - Its dial is aged mother-of-pearl, with leaf hands and the Horologium logo in brown gold.
 - A mode for the small seconds, and a notice when a hooked spring stops the crown at full wind.
-- Breguet 569, a hand-wound tourbillon with fusee and chain: cage of one turn a minute, planetary fusee that keeps the watch running while it is wound, 152 links, stop star, reserve indicator. 177 components, 17 modes, 18 lessons. Hairspring with overcoil, collet and foot, bent as one elastic strip.
+- Breguet 569, a hand-wound tourbillon with fusee and chain: cage of one turn a minute, planetary fusee that keeps the watch running while it is wound, 152 links, stop star, reserve indicator. 177 components, 17 modes, 18 lessons. Hairspring with overcoil, collet and foot, bent as one elastic strip. Cage, stud holder and regulating screws follow photographs of the real tourbillon.
 
 ### Changed
 

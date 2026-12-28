@@ -7,7 +7,7 @@ import { AXES, DEPTHS, JEWELS, level } from '../data/layout';
 import { OUTLINES } from '../data/outlines';
 import { STRIP } from '../data/regulator';
 import {
-  balanceScrews, balanceStaff, balanceWheel, BEARINGS, cageBase, cagePinionBody, cageUpper, collet, escapeArbor, escapeBridge, escapeWheel, fixedWheelBody, impulseJewel, joiningPlate, palletFork, palletStone, rollerTable, springFoot, stud, studHolder,
+  balanceScrews, balanceStaff, balanceWheel, BEARINGS, cageBase, cagePinionBody, cagePins, cageUpper, collet, escapeArbor, escapeBridge, escapeWheel, fixedWheelBody, impulseJewel, joiningPlate, palletFork, palletStone, rollerTable, springFoot, stud, studClamp, studHolder,
 } from '../geometry/cageParts';
 import { Hairspring } from '../simulation/Hairspring';
 import { from, grown } from '../geometry/kit';
@@ -22,13 +22,13 @@ export function buildCage(ctx: Breguet569Context, { cage, escapement }: Breguet5
   ctx.layered(fixed, 'fixedWheel', 'fixedTeeth', { bore: 4.45 });
   fixed.add(fixedWheelBody(from(AXES.second, AXES.cage), grown(OUTLINES.cageSafetyLever.map((p) => from(p, AXES.cage)), 0.12)));
   ctx.part('cageSafetyLever').add(cageSafetyLever());
-  ctx.carried('cageBase').add(cageBase());
+  ctx.carried('cageBase').add(cageBase()).add(cagePins(), 'polished');
   const pinion = ctx.carried('cagePinion');
   ctx.layered(pinion, 'cagePinion', 'cagePinion', { bore: 0.2 });
   pinion.add(cagePinionBody());
   ctx.carried('cageUpper').add(cageUpper());
   ctx.carried('escapeBridge').add(escapeBridge());
-  ctx.carried('studHolder').add(studHolder());
+  ctx.carried('studHolder').add(studHolder()).add(studClamp(), 'polished');
   ctx.carried('stud').add(stud());
 
   // The shared escapement is turned over: its solids are built upside down and given half a turn about X.

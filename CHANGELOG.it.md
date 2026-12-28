@@ -11,7 +11,7 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e l
 - ETA/Unitas 6497-1, il quarto calibro: carica manuale, piccoli secondi a ore 9, 18.000 alternanze all'ora, senza fermo dei secondi. 74 componenti, 13 modalità, 14 lezioni e lo smontaggio nell'ordine di ETA.
 - Il suo quadrante è di madreperla invecchiata, con lancette a foglia e logo Horologium in oro bruno.
 - Una modalità per i piccoli secondi, e un avviso quando una molla agganciata ferma la corona a carica completa.
-- Breguet 569, un tourbillon a carica manuale con conoide e catena: gabbia da un giro al minuto, conoide epicicloidale che mantiene la marcia durante la carica, 152 maglie, stella d'arresto, indicatore di riserva. 177 componenti, 17 modalità, 18 lezioni. Spirale con curva Breguet, virola e piedino, flessa come un’unica lamina elastica.
+- Breguet 569, un tourbillon a carica manuale con conoide e catena: gabbia da un giro al minuto, conoide epicicloidale che mantiene la marcia durante la carica, 152 maglie, stella d'arresto, indicatore di riserva. 177 componenti, 17 modalità, 18 lezioni. Spirale con curva Breguet, virola e piedino, flessa come un’unica lamina elastica. Gabbia, porta-pitone e viti di regolazione seguono le fotografie del tourbillon reale.
 
 ### Modificato
 
