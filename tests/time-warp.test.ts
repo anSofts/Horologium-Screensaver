@@ -234,7 +234,8 @@ describe.each(CALIBRES.map((c) => [c.meta.id, c] as const))('accelerated time on
       const e = await open((x) => { demonstration(x); x.energy.energy = 0.1; });
       const { turns } = e.energy;
       e.turnCrown(-Math.PI * 2);
-      play(e, speed, regular(60)(2));
+      // Too short for the whole turn: the pace of the hand counts.
+      play(e, speed, regular(60)(0.3));
       return e.energy.turns - turns;
     };
     const ordinary = await wound(1);
