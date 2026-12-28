@@ -27,12 +27,18 @@ function stageFile(src, dst) {
   mkdirSync(dirname(target), { recursive: true });
   copyFileSync(src, target);
 }
+// The exact definitions of .NET Framework 4.8. Without them the compiler reads the libraries of the computer it runs on: those of
+// Mono have methods that Windows lacks, and the program then stops there at its first call (MissingMethodException).
+const api = process.env.NETFX_API ?? (windows
+  ? join(process.env['ProgramFiles(x86)'], 'Reference Assemblies/Microsoft/Framework/.NETFramework/v4.8')
+  : '/Library/Frameworks/Mono.framework/Versions/Current/lib/mono/4.8-api');
+const framework = ['-noconfig', '-nostdlib+', ...['mscorlib', 'System', 'System.Core', 'System.Xml', 'System.Xml.Linq', 'System.Runtime.Serialization',
+  'System.IO.Compression', 'System.Drawing', 'System.Windows.Forms'].map((name) => '-r:' + join(api, name + '.dll'))];
 // The options and their texts, from the registry that the page uses too.
 run(process.execPath, '../mac/schema.mjs', resolve(stage, 'options.json'));
-const flags = ['-nologo', '-optimize+', '-deterministic', '-warnaserror+',
-  '-r:System.Runtime.Serialization.dll', '-r:System.Xml.dll', '-r:System.Core.dll', '-r:System.Xml.Linq.dll', 'Contract.cs', 'Options.cs'];
+const flags = [...framework, '-nologo', '-optimize+', '-deterministic', '-warnaserror+', 'Contract.cs', 'Options.cs'];
 const test = '.build/tests.exe';
-run('csc', ...flags, '-r:System.IO.Compression.dll', '-out:' + test, 'Tests.cs', 'Install.cs', 'Dismissal.cs');
+run('csc', ...flags, '-out:' + test, 'Tests.cs', 'Install.cs', 'Dismissal.cs');
 if (windows) run(resolve(test), resolve(stage, 'options.json'));
 else run('mono', test, resolve(stage, 'options.json'));
 
@@ -43,7 +49,7 @@ const references = ['Core', 'WinForms'].map(name => {
 });
 // Twice: .scr for Windows, .exe for the Start menu, as some computers have no association for .scr files.
 for (const name of ['Horologium.scr', 'Horologium.exe']) {
-  run('csc', ...flags, ...references, '-r:System.Drawing.dll', '-r:System.Windows.Forms.dll',
+  run('csc', ...flags, ...references,
     '-target:winexe', '-platform:anycpu', '-win32manifest:host.manifest',
     '-out:' + stage + '/' + name, 'Host.cs', 'SettingsForm.cs', 'Dismissal.cs', 'Journal.cs');
   stageFile('Horologium.scr.config', name + '.config');
@@ -63,8 +69,8 @@ if (windows) run('powershell.exe', '-NoProfile', '-Command',
   'Compress-Archive -Force Horologium Horologium-Windows.zip');
 else run('zip', '-q', '-FS', '-r', 'Horologium-Windows.zip', 'Horologium');
 process.chdir('..');
-run('csc', '-nologo', '-optimize+', '-deterministic', '-warnaserror+', '-target:winexe',
-  '-platform:anycpu', '-win32manifest:host.manifest', '-r:System.Windows.Forms.dll',
-  '-r:System.IO.Compression.dll', '-resource:.build/Horologium-Windows.zip,Payload',
+run('csc', ...framework, '-nologo', '-optimize+', '-deterministic', '-warnaserror+', '-target:winexe',
+  '-platform:anycpu', '-win32manifest:host.manifest',
+  '-resource:.build/Horologium-Windows.zip,Payload',
   '-out:.build/Horologium-Setup.exe', 'Setup.cs', 'Install.cs');
 console.log(resolve('.build/Horologium-Windows.zip'), resolve('.build/Horologium-Setup.exe'));
