@@ -50,7 +50,7 @@ Gli assi di giorno, luna e mese devono stare sopra i contatori del 7750, che dis
 
 ## Stimato
 
-- **La fase della notte.** Che tutti gli scatti cadano fra le 0:00 e l'1:00 è documentato; i minuti no. Il ritardo di 58 minuti sul 7750 è una ricostruzione, vedi [cinematica](kinematic-analysis.md#quando-cambia).
+- **L'istante del cambio.** Fra le 0:00 e l'1:00 è documentato; le 0:00:01 sono una scelta del modello, vedi [cinematica](kinematic-analysis.md#quando-cambia).
 - Spessore del blocco, 1,3 mm: il Portofino a carica manuale è spesso 3,15 mm con una base di 1,85 (`odetsIwc`). Le quote al suo interno sono una scelta del modello.
 - Parti della corsa a cui passa ogni dente; forme nascoste nella figura; piedi e forma degli scatti e delle molle; linea su cui si leggono le cifre dell'anno; come IWC abbia allungato i tubi e gli alberi del 7750.
 - I 31 denti della data sono disegnati simmetrici, perché lo scatto possa completare il passo; l'asola nel braccio della leva è disegnata aperta.

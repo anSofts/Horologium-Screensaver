@@ -53,6 +53,9 @@ const RELEASE = 0.985;
 /** Part of a step of the driving ring at which the drive stands `teeth` before the end of the stroke. */
 const ringAt = (teeth: number): number => ((STROKE - teeth) / STROKE) * RELEASE;
 
+/** Part of the step of the driving ring at which the last tooth of a night passes: the new date is there. */
+export const LAST_TOOTH = ringAt(1 - THROW);
+
 type EventKind = 'extra' | 'star' | 'date' | 'release';
 interface Step { readonly kind: EventKind; readonly at: number; readonly tooth: number }
 /** What the lever meets on its way, in order. An extra tooth passes only when the stop of the snail cam lies in front of its pawl. */

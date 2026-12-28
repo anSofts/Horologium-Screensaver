@@ -13,7 +13,7 @@ import { buildKeyless } from '../../eta7750/movement/Keyless';
 import { buildPushers } from '../../eta7750/movement/Pushers';
 import { buildEscapement, buildRegulator, buildTrain } from '../../eta7750/movement/Train';
 import { register } from '../data/components';
-import { HAND_HEIGHTS as H, LATER, LONGER, RING_TEETH } from '../data/layout';
+import { HAND_HEIGHTS as H, LONGER, RING_TEETH } from '../data/layout';
 import { DISPLAYS } from '../display';
 import { KIT, ring } from '../geometry/kit';
 import { drivingRing, NOSE } from '../geometry/ring';
@@ -34,7 +34,7 @@ function lengthen(ctx: Context): void {
 }
 
 function buildDrivingRing(ctx: Context): void {
-  buildDateWork(ctx, LATER);
+  buildDateWork(ctx);
   ctx.part('dateDisc').add(drivingRing()).spin();
 }
 

@@ -52,21 +52,18 @@ A pawl lifts the detent for three quarters of a tooth, then the detent finishes 
 
 ## When it changes
 
-The phase of the night is **reconstructed, not measured on a watch and not published by IWC**. The only document is the manual of the Ref. 3758: when the date changes, the hands stand between 0:00 and 1:00. The model puts every step inside that hour and does not aim at midnight.
+**The moment is a choice of the model.** It is not measured on a watch and IWC does not publish it: the manual of the Ref. 3758 only says that, when the date changes, the hands stand between 0:00 and 1:00. Here the new date is there at **0:00:01**, by decision of the owner of the project, because a change late in that hour looked like a fault.
 
-| | Ordinary night | End of a February of 28 days |
-| --- | --- | --- |
-| The finger meets the ring, the slow push begins | 23:28 | 23:28 |
-| Lever joins the drive, detent of the date slowly lifted | 0:57 | from 23:30 |
-| First, second, third extra tooth | none | 0:02, 0:41, 0:57:09 |
-| Day | 0:57:33 | 0:57:33 |
-| Last tooth, with month, year and century when it is their turn | 0:57:39 | 0:57:39 |
-| Lever let go | before 0:58 | before 0:58 |
+| | What happens |
+| --- | --- |
+| 22:30 to 0:00:00 | The ring is loaded slowly, over the first fifth of its step. The driving lever follows it; before the end of a short month the main lever joins it and the date wheel climbs its detent |
+| 0:00:00 | The ring is let go |
+| 0:00:00 to 0:00:01 | Extra teeth, day, last tooth, in this order and at even pace: at the end of February the hand runs over 29, 30 and 31 in one second |
+| 0:00:01 | The last tooth has passed, with month, year and century when it is their turn. Then the lever falls back |
 
-- **How.** Finger, ring of 31 teeth and jumper keep the motion that they have in the [7750](../eta-7750/kinematic-analysis.md): ninety minutes of slow push, then the throw. In the 79261 the finger is mounted 14.5° further back on its 24-hour wheel, so everything comes 58 minutes later. The 7750 is not touched and still changes at midnight.
-- **Why 58 minutes.** Between the first of four teeth and the last, the slow push takes 55 minutes. Only delays from 56 to 60 minutes keep all of them inside the documented hour.
-- **What follows from it.** On an ordinary night the date changes near the end of the hour. After midnight on 1 March the hand passes 29, 30 and 31 before it reaches 1. Whether a real 79261 does it in the same minutes is not known.
-- **Set to the time of the device** between 0:00 and 0:58, the watch shows the day before, as it would on the wrist.
+- **What is imposed and what is not.** Only the motion of the ring in time is written in the program (`CHANGE` in `data/layout.ts`). Which teeth pass, how many and in what order still comes from notch, cam and levers.
+- **What it costs.** In the [7750](../eta-7750/kinematic-analysis.md) ring and jumper follow another law, a longer push and a throw that ends at midnight. The 7750 is not touched. A version with the law of the 7750, only later, was tried: it kept every step inside the hour, but the ordinary change came at 0:57:39.
+- The hands stand on the vibrations of the balance, so the moment can be read to an eighth of a second.
 
 ## The moon
 
@@ -81,8 +78,8 @@ The disc is set from an almanac: the mean new moon of 6 January 2000, 18:14 UTC,
 | Nights with 1, 2, 3 and 4 teeth, tooth by tooth | in order |
 | Change of year, decade and century; end of the slide | right |
 | The same time in one step, in thousands, at 3600× and at 86400× with four lengths of frame | same state |
-| Moments of each step on six nights, in steps of 0.5 s | all between 0:00 and 1:00, in the order above |
-| The same night at 1×, 3600× and 86400×, compared every 150 s | same displays; wheels and levers within 1e-6 |
+| Moments of each step on six nights | all after 0:00:00, the last at 0:00:01 within a vibration |
+| The same night at 1×, 3600× and 86400×, compared every 150 s and, during the change, every 0.05 s | same displays; wheels and levers within 1e-6 |
 | Four years through the whole movement, from the escapement | 1,461 of 1,461 days |
 | Crown: whole days, forward only, through the end of February | right |
 | Chronograph running or not | no effect on the calendar, nor of the calendar on it |

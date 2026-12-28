@@ -50,7 +50,7 @@ The day, moon and month axes must stand over the counters of the 7750, which are
 
 ## Estimated
 
-- **The phase of the night.** That all steps fall between 0:00 and 1:00 is documented; the minutes are not. The delay of 58 minutes on the 7750 is a reconstruction, see [kinematics](kinematic-analysis.md#when-it-changes).
+- **The moment of the change.** Between 0:00 and 1:00 is documented; 0:00:01 is a choice of the model, see [kinematics](kinematic-analysis.md#when-it-changes).
 - Thickness of the block, 1.3 mm: the hand-wound Portofino is 3.15 mm thick with a base of 1.85 (`odetsIwc`). The heights inside it are a choice of the model.
 - Shares of the stroke at which each tooth passes; shapes hidden in the figure; feet and shape of detents and springs; the line on which the figures of the year are read; how IWC lengthened the pipes and arbors of the 7750.
 - The 31 teeth of the date are drawn symmetrical, so that the detent can finish the step; the slot in the arm of the lever is drawn open.

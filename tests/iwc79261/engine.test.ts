@@ -117,17 +117,15 @@ describe('79261: movement and calendar', () => {
   });
 
   it('shows the day of the device, also when it is asked in the middle of the night', () => {
-    for (const now of [new Date(2026, 11, 28, 15, 3), new Date(2027, 1, 28, 23, 30), new Date(2028, 1, 29, 23, 59, 30), new Date(2099, 11, 31, 0, 0, 5), new Date(2100, 0, 1, 0, 40), new Date(2028, 2, 1, 0, 50)]) {
+    for (const now of [new Date(2026, 11, 28, 15, 3), new Date(2027, 1, 28, 23, 30), new Date(2028, 1, 29, 23, 59, 30), new Date(2099, 11, 31, 0, 0, 5), new Date(2100, 0, 1, 0, 40), new Date(2028, 2, 1, 0, 0, 3)]) {
       const e = new Iwc79261Engine();
       e.energy.energy = 1;
       for (let i = 0; i < 90; i++) e.update(1 / 60, readSystemCalendar(new Date(now.getTime() + (i * 1000) / 60)));
-      // The change is complete by one o'clock: until then the watch is still at work on the day before.
-      const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getHours() === 0 ? 1 : 0));
       const s = e.perpetual.settled;
-      expect([s.year, s.month, s.date]).toEqual([day.getFullYear(), day.getMonth(), day.getDate()]);
-      const after = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);
-      const next = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1, 1);
-      e.advance((next.getTime() - now.getTime()) / 1000);
+      expect([s.year, s.month, s.date]).toEqual([now.getFullYear(), now.getMonth(), now.getDate()]);
+      // Midnight comes: next day, whatever had been prepared.
+      const after = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      e.advance((after.getTime() - now.getTime()) / 1000 + 2);
       const r = e.perpetual.readout;
       expect([r.year, r.month, r.date]).toEqual([after.getFullYear(), after.getMonth(), after.getDate()]);
     }

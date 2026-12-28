@@ -52,21 +52,18 @@ Un cricchetto solleva lo scatto per tre quarti di dente, poi lo scatto completa 
 
 ## Quando cambia
 
-La fase della notte è **ricostruita: non è misurata su un orologio e IWC non la pubblica**. L'unico documento è il manuale della Ref. 3758: quando la data cambia, le lancette stanno fra le 0:00 e l'1:00. Il modello colloca ogni scatto dentro quell'ora e non punta alla mezzanotte.
+**L'istante è una scelta del modello.** Non è misurato su un orologio e IWC non lo pubblica: il manuale della Ref. 3758 dice solo che, quando la data cambia, le lancette stanno fra le 0:00 e l'1:00. Qui la data nuova c'è alle **0:00:01**, per decisione del proprietario del progetto, perché un cambio verso la fine di quell'ora sembrava un difetto.
 
-| | Notte normale | Fine di un febbraio di 28 giorni |
-| --- | --- | --- |
-| Il dito incontra l'anello, comincia la spinta lenta | 23:28 | 23:28 |
-| La leva si unisce al comando, lo scatto della data si solleva piano | 0:57 | dalle 23:30 |
-| Primo, secondo, terzo dente supplementare | nessuno | 0:02, 0:41, 0:57:09 |
-| Giorno | 0:57:33 | 0:57:33 |
-| Ultimo dente, con mese, anno e secolo quando tocca a loro | 0:57:39 | 0:57:39 |
-| Rilascio della leva | prima delle 0:58 | prima delle 0:58 |
+| | Che cosa succede |
+| --- | --- |
+| Dalle 22:30 alle 0:00:00 | L'anello è caricato piano, per il primo quinto del suo passo. La leva motrice lo segue; prima della fine di un mese corto vi si unisce la leva principale e la ruota della data risale il suo scatto |
+| 0:00:00 | L'anello è lasciato andare |
+| Dalle 0:00:00 alle 0:00:01 | Denti supplementari, giorno, ultimo dente, in quest'ordine e a ritmo uniforme: a fine febbraio la lancetta percorre 29, 30 e 31 in un secondo |
+| 0:00:01 | L'ultimo dente è passato, con mese, anno e secolo quando tocca a loro. Poi la leva ricade |
 
-- **Come.** Dito, anello di 31 denti e saltarello conservano il moto che hanno nel [7750](../eta-7750/kinematic-analysis.md): novanta minuti di spinta lenta, poi lo scatto. Nel 79261 il dito è montato 14,5° più indietro sulla sua ruota delle 24 ore, quindi tutto arriva 58 minuti dopo. Il 7750 non è toccato e cambia ancora a mezzanotte.
-- **Perché 58 minuti.** Fra il primo di quattro denti e l'ultimo la spinta lenta impiega 55 minuti. Solo ritardi da 56 a 60 minuti li tengono tutti dentro l'ora documentata.
-- **Che cosa ne segue.** In una notte normale la data cambia verso la fine dell'ora. Dopo la mezzanotte del 1° marzo la lancetta passa per 29, 30 e 31 prima di arrivare a 1. Non si sa se un 79261 reale lo faccia negli stessi minuti.
-- **Regolato sull'ora del dispositivo** fra le 0:00 e le 0:58, l'orologio mostra il giorno prima, come farebbe al polso.
+- **Che cosa è imposto e che cosa no.** Nel programma è scritto solo il moto dell'anello nel tempo (`CHANGE` in `data/layout.ts`). Quali denti passano, quanti e in che ordine viene ancora da tacca, camma e leve.
+- **Che cosa costa.** Nel [7750](../eta-7750/kinematic-analysis.md) anello e saltarello seguono un'altra legge, una spinta più lunga e uno scatto che finisce a mezzanotte. Il 7750 non è toccato. È stata provata una versione con la legge del 7750, solo più tardi: teneva ogni scatto dentro l'ora, ma il cambio normale arrivava alle 0:57:39.
+- Le lancette stanno sulle alternanze del bilanciere, quindi l'istante si legge a un ottavo di secondo.
 
 ## La luna
 
@@ -81,8 +78,8 @@ Il disco si regola con un almanacco: la luna nuova media del 6 gennaio 2000, 18:
 | Notti con 1, 2, 3 e 4 denti, dente per dente | in ordine |
 | Cambio di anno, decina e secolo; fine del cursore | giusto |
 | Lo stesso tempo in un passo, in migliaia, a 3600× e a 86400× con quattro durate di fotogramma | stesso stato |
-| Istanti di ogni scatto in sei notti, a passi di 0,5 s | tutti fra le 0:00 e l'1:00, nell'ordine indicato |
-| La stessa notte a 1×, 3600× e 86400×, confrontata ogni 150 s | stesse indicazioni; ruote e leve entro 1e-6 |
+| Istanti di ogni scatto in sei notti | tutti dopo le 0:00:00, l'ultimo alle 0:00:01 entro un'alternanza |
+| La stessa notte a 1×, 3600× e 86400×, confrontata ogni 150 s e, durante il cambio, ogni 0,05 s | stesse indicazioni; ruote e leve entro 1e-6 |
 | Quattro anni attraverso l'intero movimento, dallo scappamento | 1.461 giorni su 1.461 |
 | Corona: giorni interi, solo in avanti, attraverso la fine di febbraio | giusto |
 | Cronografo in marcia o no | nessun effetto sul calendario, né del calendario su di esso |

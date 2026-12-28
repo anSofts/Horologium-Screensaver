@@ -1,24 +1,31 @@
-import { CalendarModel } from '../../../simulation/CalendarModel';
+import { CalendarModel, DAY } from '../../../simulation/CalendarModel';
 import type { WallTime } from '../../../simulation/SimulationClock';
 import { PERPETUAL } from '../../common/perpetual/layout';
 import { almanacMoonAge } from '../../common/perpetual/moon';
-import { PerpetualCalendar } from '../../common/perpetual/PerpetualCalendar';
+import { LAST_TOOTH, PerpetualCalendar } from '../../common/perpetual/PerpetualCalendar';
 import { ChronographEngine } from '../../eta7750/simulation/ChronographEngine';
 import { BEHAVIOUR } from '../data/behaviour';
-import { AXES, DOCUMENTED, GEARS, LATER, MESHES } from '../data/layout';
+import { AXES, CHANGE, DOCUMENTED, GEARS, MESHES } from '../data/layout';
 import type { Iwc79261State } from './state';
 
 /** Day on which the simulation starts: Monday, 1 January 2024. */
 const START = { year: 2024, month: 0, date: 1, weekday: 0 } as const;
 const DAYS_A_YEAR = 365.25;
-/** The finger is mounted later on its wheel: the ring goes by hands that are this much behind, seconds. */
-const BEHIND = LATER * 3600;
+/** Time from midnight to the end of the step, seconds: such that the last tooth passes at the chosen moment. */
+const BEHIND = (CHANGE.at * (1 - CHANGE.loaded)) / (LAST_TOOTH - CHANGE.loaded);
+/** Part of its step that the ring has made, on a clock that is `BEHIND` the hands: slow load, then one even stroke. */
+function change(second: number): number {
+  const midnight = DAY - BEHIND;
+  if (second <= CHANGE.from) return 0;
+  if (second < midnight) return (CHANGE.loaded * (second - CHANGE.from)) / (midnight - CHANGE.from);
+  return CHANGE.loaded + ((1 - CHANGE.loaded) * (second - midnight)) / BEHIND;
+}
 
 /** Date ring of the 7750, used as driving wheel: it counts its steps, and has no numbers. The date is read on the block. */
 class DrivingRing extends CalendarModel {
   steps = 0;
   constructor(private readonly block: PerpetualCalendar) {
-    super(31);
+    super(31, null, change);
   }
   override advance(n: number): void {
     super.advance(n);

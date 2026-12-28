@@ -15,11 +15,11 @@ export const AXES = { ...BASE_AXES, ...BLOCK_AXES } as const;
 export const DOCUMENTED = { vph: 28800, jewels: 39, powerReserveHours: 44, noQuickSetFrom: 20, noQuickSetTo: 2, dateChangesFrom: 0, dateChangesBy: 1 } as const;
 
 /**
- * Hours by which the finger of the date wheel comes later than in the 7750. RECONSTRUCTED, not measured on a watch: IWC only says
- * that the date changes between 0:00 and 1:00. Finger, ring and jumper keep their motion; the finger is just mounted further back
- * on its wheel. With this phase even the first tooth of a night that passes four falls after midnight, and the last before one.
+ * When the calendar changes: a CHOICE of the model, not a measure and not a value of IWC, whose manual only says between 0:00 and
+ * 1:00. The ring is loaded slowly from `from`, seconds of the day, up to the part `loaded` of its step, just before the first tooth
+ * of the longest night. At midnight it is let go: every step follows in its order, and the last tooth passes at `at`, seconds.
  */
-export const LATER = 58 / 60;
+export const CHANGE = { from: 22.5 * 3600, loaded: 0.2, at: 1 } as const;
 
 /** Of the day and date work of the 7750 only what moves the ring of 31 teeth is left. */
 export const REMOVED = ['dayDriveWheel', 'dayDisc', 'dayJumper'] as const;

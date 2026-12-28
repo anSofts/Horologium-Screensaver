@@ -56,6 +56,21 @@ describe('perpetual calendar block', () => {
     }
   });
 
+  it('moves the day after the extra teeth and before the last one', () => {
+    const c = start(2023, 1, 28);
+    const seen: string[] = [];
+    let last = c.readout;
+    for (let p = 0; p <= 1; p += 1 / 4096) {
+      c.follow(p);
+      const now = c.readout;
+      expect(now.date !== last.date && now.weekday !== last.weekday).toBe(false);
+      if (now.date !== last.date) seen.push('date');
+      if (now.weekday !== last.weekday) seen.push('day');
+      last = now;
+    }
+    expect(seen).toEqual(['date', 'date', 'date', 'day', 'date']);
+  });
+
   it('does not take an extra tooth on the other days of a short month', () => {
     for (const d of [1, 15, 26, 27]) {
       const c = start(2023, 1, d);

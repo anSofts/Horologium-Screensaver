@@ -33,7 +33,7 @@ The calendar never goes back. From 20:00 to 02:00 IWC forbids the correction, an
 
 - **1 March 2100.** The step disc has a notch for 29 February every four years. 2100 is not a leap year, and the model, like the watch, shows a day that does not exist. It then stays a day late until someone turns the crown.
 - **After 2199.** The slide carries 19, 20 and 21. IWC supplied another one, with 22, 23 and 24, which the model does not have: in 2200 it shows 2100.
-- **Minutes of the night.** The date changes between 0:00 and 1:00, as the manual says. The minutes inside that hour are reconstructed.
+- **Moment of the change.** 0:00:01 is a choice of the model. The manual only says between 0:00 and 1:00.
 - **Moon.** One day in 122 years, from the ratio of the wheels.
 
 ## What the model does not have

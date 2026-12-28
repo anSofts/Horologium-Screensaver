@@ -34,22 +34,19 @@ export function buildMotion(ctx: Eta7750Context): void {
 // Each beak climbs the flank of a tooth and falls behind its tip.
 const climb = (f: number): number => (f < 0.55 ? Math.sin((Math.PI * f) / 1.1) : Math.max(0, Math.cos((Math.PI * (f - 0.55)) / 0.9)));
 /** Both wheels turn clockwise once a day; each finger points at its disc half way through the push. */
-function dayWheel(ctx: Eta7750Context, id: string, gear: 'dateWheel' | 'dayWheel', towards: number, length: number, later = 0): void {
+function dayWheel(ctx: Eta7750Context, id: string, gear: 'dateWheel' | 'dayWheel', towards: number, length: number): void {
   const part = ctx.part(id);
   ctx.layered(part, gear, 'dayDateWheels', { bore: 0.25 });
-  part.add(calendarFinger(length).rotateZ(towards + (TAU * (PUSH + later)) / 24), 'steel').spin();
+  part.add(calendarFinger(length).rotateZ(towards + (TAU * PUSH) / 24), 'steel').spin();
 }
 
-/**
- * Everything that moves the ring of 31 teeth, by night and from the crown. The ring itself is not built here.
- * `later`: hours by which the finger is mounted behind its place in the 7750.
- */
-export function buildDateWork(ctx: Eta7750Context, later = 0): void {
+/** Everything that moves the ring of 31 teeth, by night and from the crown. The ring itself is not built here. */
+export function buildDateWork(ctx: Eta7750Context): void {
   const inter = ctx.part('interDateWheel');
   ctx.layered(inter, 'interDateWheel', 'interDateWheel', { bore: 0.25 });
   ctx.layered(inter, 'interDatePinion', 'interDatePinion', { bore: 0.25 }, 'steel');
   inter.spin();
-  dayWheel(ctx, 'dateDriveWheel', 'dateWheel', Math.atan2(AXES.dateWheel[1], AXES.dateWheel[0]), 1.98, later);
+  dayWheel(ctx, 'dateDriveWheel', 'dateWheel', Math.atan2(AXES.dateWheel[1], AXES.dateWheel[0]), 1.98);
   ctx.part('dateJumper').add(dateJumper());
   ctx.pose('dateJumper', (s, body) => { body.rotation.z = -0.1 * climb(s.dateFraction); });
   ctx.part('jumperSpring').add(jumperSpring());

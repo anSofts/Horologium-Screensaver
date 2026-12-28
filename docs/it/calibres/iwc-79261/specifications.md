@@ -33,7 +33,7 @@ Il calendario non torna mai indietro. Dalle 20:00 alle 02:00 IWC vieta la correz
 
 - **1° marzo 2100.** Il disco a gradini ha una tacca per il 29 febbraio ogni quattro anni. Il 2100 non è bisestile e il modello, come l'orologio, mostra un giorno che non esiste. Resta poi indietro di un giorno finché qualcuno gira la corona.
 - **Dopo il 2199.** Il cursore porta 19, 20 e 21. IWC ne ha previsto un altro, con 22, 23 e 24, che il modello non ha: nel 2200 mostra 2100.
-- **Minuti della notte.** La data cambia fra le 0:00 e l'1:00, come dice il manuale. I minuti dentro quell'ora sono ricostruiti.
+- **Istante del cambio.** Le 0:00:01 sono una scelta del modello. Il manuale dice solo fra le 0:00 e l'1:00.
 - **Luna.** Un giorno in 122 anni, per il rapporto delle ruote.
 
 ## Che cosa non c'è nel modello
