@@ -15,7 +15,7 @@ import { HEAVY } from './helpers/limits';
 
 describe('registry', () => {
   it('lists every calibre once, with a card in both languages', () => {
-    expect(CALIBRES.map((c) => c.meta.id)).toEqual(['nh35a', 'eta7750', 'eta2824', 'eta6497']);
+    expect(CALIBRES.map((c) => c.meta.id)).toEqual(['nh35a', 'eta7750', 'eta2824', 'eta6497', 'breguet569']);
     for (const { meta } of CALIBRES) {
       expect(meta.maker && meta.name, meta.id).toBeTruthy();
       for (const x of [meta.kind, ...meta.specs.flatMap((s) => [s.label, s.value])]) {

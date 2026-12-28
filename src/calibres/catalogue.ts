@@ -1,3 +1,4 @@
+import { breguet569Meta } from './breguet569/meta.ts';
 import { eta2824Meta } from './eta2824/meta.ts';
 import { eta6497Meta } from './eta6497/meta.ts';
 import { eta7750Meta } from './eta7750/meta.ts';
@@ -17,6 +18,7 @@ export const CATALOGUE: readonly CatalogueEntry[] = [
   { slug: '7750', meta: eta7750Meta },
   { slug: '2824-2', meta: eta2824Meta },
   { slug: '6497-1', meta: eta6497Meta },
+  { slug: '569', meta: breguet569Meta },
 ];
 
 export function slugOf(id: CalibreId): string {

@@ -68,7 +68,7 @@ export const SCREWS: readonly ScrewDef[] = [
   ...set('greatWheel', round(AXES.fusee, 3.45, [60, 180]), 1.22, -1, head(0.9, 0.25, 0.38, 0.45), { rides: 'greatWheel', place: RECONSTRUCTED }),
 
   // Caseback side: photographs 57 and 58.
-  ...set('secondWheelBridge', [[5.87, 11.84]], 3.75, -1, head(0.85, 0.42, 0.38, 1.1)),
+  ...set('secondWheelBridge', [[5.87, 11.84]], 3.75, -1, head(0.85, 0.42, 0.38, 0.65)),
   ...set('largeWheelBridge', [[-7.04, 9.07]], 3.75, -1, head(0.95, 0.42, 0.42, 1.1)),
   ...set('settingBridge', [[-7.15, -9.28]], 3.85, -1, head(0.97, 0.3, 0.42, 1.2)),
   ...set('keylessBridge', [[9.49, 6.12], [8.58, -14.24]], 4.35, -1, head(0.97, 0.5, 0.45, 1.8)),

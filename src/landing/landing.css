@@ -15,10 +15,10 @@ main { flex: 1; }
 .choice button:hover { color: var(--text); }
 .choice button[aria-pressed='true'] { color: var(--text); border-bottom-color: var(--brass); }
 
-/* One, two or four in a row: no card is left alone on the last one. */
+/* One, two or three in a row. */
 .catalogue { display: grid; gap: 56px clamp(24px, 3vw, 48px); }
 @media (min-width: 720px) { .catalogue { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 1280px) { .catalogue { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 1280px) { .catalogue { grid-template-columns: repeat(3, 1fr); } }
 .calibre { position: relative; display: flex; flex-direction: column; }
 .picture { position: relative; aspect-ratio: 1; margin-bottom: 20px; }
 .picture img { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 0.45s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }

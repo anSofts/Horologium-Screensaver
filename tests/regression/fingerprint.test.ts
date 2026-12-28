@@ -7,7 +7,7 @@ import { record, type Fingerprint, type Shape, type Table } from './record';
  * Proves that a refactoring changes nothing: geometry, poses and state of these calibres are compared with a
  * reference taken before it. Write the reference again (npm run fingerprint:update) only for a wanted change.
  */
-const CALIBRES: readonly CalibreId[] = ['nh35a', 'eta7750', 'eta2824', 'eta6497'];
+const CALIBRES: readonly CalibreId[] = ['nh35a', 'eta7750', 'eta2824', 'eta6497', 'breguet569'];
 const FILE = 'tests/regression/reference.json';
 /** Largest accepted difference of a number of the state. */
 const TOLERANCE = 1e-9;

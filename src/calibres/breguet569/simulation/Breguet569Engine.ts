@@ -164,9 +164,9 @@ export class Breguet569Engine extends WatchEngine implements CalibreEngine {
 const RESERVE_SHARE = 1 - (RESERVE.fixedTeeth / RESERVE.ringTeeth) * RESERVE.planetRatio;
 /** Part of a turn of the cone during which the flange moves the star. */
 const STEP = 1 / 6;
-/** Places by which the star has moved with so many turns of the cone wound: one each turn, in its last sixth. */
+/** Places by which the star has moved with so many turns of the cone wound: one each turn, while the notch of the flange passes it. */
 export function starPlace(turns: number): number {
   const whole = Math.floor(turns + 1e-9);
-  const u = Math.max(0, (turns - whole - (1 - STEP)) / STEP);
+  const u = Math.min(1, Math.max(0, (turns - whole) / STEP));
   return whole + u * u * (3 - 2 * u);
 }
