@@ -1,6 +1,6 @@
 # Horologium
 
-> **Questo è Horologium Screensaver**, il salvaschermo nativo costruito su [Horologium](https://github.com/anSofts/horologium), il simulatore interattivo di orologeria. [Scarica i pacchetti](https://github.com/anSofts/Horologium-Screensaver/releases) (sperimentali: è stato provato solo macOS su Apple Silicon) · [installazione e prove](SCREENSAVER.md). Il resto della pagina descrive il simulatore su cui si basa.
+> **Questo è Horologium Screensaver**, il salvaschermo nativo costruito su [Horologium](https://github.com/anSofts/horologium), il simulatore interattivo di orologeria. [Scaricalo per macOS, Windows e Linux](https://github.com/anSofts/Horologium-Screensaver/releases) · [installazione e prove](SCREENSAVER.md). Il resto della pagina descrive il simulatore su cui si basa.
 
 **Laboratorio interattivo di orologeria**
 

@@ -1,16 +1,16 @@
 # Horologium Screensaver
 
-**Edizione nativa sperimentale, basata su Horologium 2.3.0.** Per leggere l'ora basta avviare Classic Clock. Il quadrante blu è frontale, su fondo nero. La lancetta corta color oro indica le ore, quella lunga bianca i minuti e quella sottile arancione i secondi. Il riquadro a destra mostra il giorno del mese. L'ora segue il computer, anche se il suo orologio è regolato male.
+**Versione 2.3.0, la stessa di Horologium, di cui segue la numerazione.** Per leggere l'ora basta avviare Classic Clock. Il quadrante blu è frontale, su fondo nero. La lancetta corta color oro indica le ore, quella lunga bianca i minuti e quella sottile arancione i secondi. Il riquadro a destra mostra il giorno del mese. L'ora segue il computer, anche se il suo orologio è regolato male.
 
 ## Scegli il pacchetto
 
-| Sistema | Cosa aprire | Stato |
+| Sistema | Cosa aprire | Provato su |
 | --- | --- | --- |
-| [Mac](native/mac/README.md) | Estrai lo ZIP. Per una prova manuale usa Horologium Preview.app. Per il modulo apri Horologium.saver. | Modulo provato in AppKit su Apple Silicon. Integrazione nelle Impostazioni di Sistema da confermare. |
-| [Windows](native/windows/README.md) | Horologium-Setup.exe oppure estrai tutto lo ZIP e scegli Installa sul file .scr. | Compilato, da provare su Windows. Richiede .NET Framework e WebView2 Runtime. |
-| [Linux](native/linux/README.md) | Estrai l'archivio e avvia `./horologium --fullscreen`. | Archivio con programma Python per GTK e WebKitGTK. Collegamento a XScreenSaver sperimentale su Xorg. |
+| [Mac](native/mac/README.md) | Dallo ZIP apri Horologium.saver. Per le opzioni usa Horologium Settings.app. | macOS 26.7.3, Apple Silicon |
+| [Windows](native/windows/README.md) | Dallo ZIP avvia Horologium-Setup.exe. Richiede .NET Framework 4.8 e WebView2 Runtime. | Windows 11 a 64 bit |
+| [Linux](native/linux/README.md) | Estrai lo ZIP e avvia `./horologium --fullscreen`. Richiede GTK 3 e WebKitGTK 4.1. | Parrot Security 7.4 ARM64, Plasma su Wayland |
 
-I pacchetti sono destinati al collaudo locale. Windows è senza firma e il Mac ha una firma di sviluppo ad hoc, senza notarizzazione. Se il sistema blocca l'apertura, fermati e attendi un pacchetto con credenziali valide. Non occorre disattivare protezioni, cambiare il blocco schermo o aprire il browser. Le modalità manuali non proteggono la sessione. Le dipendenze di sistema vanno predisposte prima dell'uso offline.
+I pacchetti non hanno firme commerciali. Windows è senza firma e il Mac ha una firma di sviluppo ad hoc, senza notarizzazione. Se il sistema blocca l'apertura, fermati e attendi un pacchetto con credenziali valide. Non occorre disattivare protezioni, cambiare il blocco schermo o aprire il browser. Le modalità manuali non proteggono la sessione. Le dipendenze di sistema vanno predisposte prima dell'uso offline.
 
 ## Personalizzare l'orologio
 

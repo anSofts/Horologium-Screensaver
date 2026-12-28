@@ -1,11 +1,11 @@
 # Horologium Screensaver per Linux
 
-**Stato sperimentale.** L'archivio contiene un eseguibile Python con la pagina web incorporata. Le finestre e la vista web utilizzano le librerie native GTK e WebKitGTK della distribuzione. L'applicazione a schermo intero non blocca la sessione. Conserva il blocco automatico del tuo ambiente desktop.
+L'archivio contiene un eseguibile Python con la pagina web incorporata. Le finestre e la vista web utilizzano le librerie native GTK e WebKitGTK della distribuzione. L'applicazione a schermo intero non blocca la sessione. Conserva il blocco automatico del tuo ambiente desktop.
 
 ## Avvio
 
 1. Attraverso il gestore software della distribuzione verifica la presenza di Python 3.9 o più recente in `/usr/bin/python3`, PyGObject, GTK 3.24 e WebKitGTK API 4.1 con i relativi file di introspezione. Su Debian e Ubuntu cerca `python3-gi`, `gir1.2-gtk-3.0`, `gir1.2-webkit2-4.1`. I pacchetti di sistema vanno installati una volta, anche da un supporto offline. Non serve Node per l'esecuzione.
-2. Estrai `Horologium-Linux.tar.gz` in una cartella personale. Apri un terminale nella sottocartella estratta `Horologium-Linux`.
+2. Estrai `Horologium-Screensaver-2.3.0-Linux.zip` in una cartella personale. Apri un terminale nella sottocartella estratta `Horologium-Linux`. Se il programma non risulta eseguibile digita `chmod +x horologium`.
 3. Digita `./horologium --fullscreen`. Premi Esc, muovi il mouse o fai clic per uscire. Nessun programma di blocco viene installato.
 4. Per cambiare aspetto digita `./horologium --settings`, scegli le opzioni e premi **Salva**. Le modifiche valgono dal prossimo avvio. Chiudi la finestra senza salvare per annullare.
 

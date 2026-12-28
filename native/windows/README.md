@@ -1,6 +1,6 @@
 # Horologium Screensaver per Windows
 
-**Build di prova senza firma, compilata da macOS. Collaudo Windows ancora necessario.**
+**Programmi senza firma, compilati da macOS. Provati su Windows 11 a 64 bit.**
 
 ## Installazione per l'utente
 
@@ -28,7 +28,7 @@ Il documento locale è l'unica navigazione ammessa. Il filtro blocca richieste e
 
 ## Verifiche
 
-Compilazione incrociata e 47 verifiche della logica C#, comprese estrazione, aggiornamento e ripristino dell'installatore, con Mono su macOS. Test di /s, /p, /c, HWND non validi, preferenze mancanti o danneggiate, dimensione e tipo del JSON, aggiornamento atomico e codifica del messaggio. Mono carica i riferimenti gestiti per riflessione. La verifica IL rigorosa di pedump si ferma sui metadati RtSpecialName della libreria ufficiale WebView2.Core. Nessuna esecuzione dell'interfaccia Win32 o del programma di installazione su Windows. Compatibilità Windows 10/11, ARM64 e x64 da confermare.
+Compilazione incrociata e 47 verifiche della logica C#, comprese estrazione, aggiornamento e ripristino dell'installatore, con Mono su macOS. Test di /s, /p, /c, HWND non validi, preferenze mancanti o danneggiate, dimensione e tipo del JSON, aggiornamento atomico e codifica del messaggio. Mono carica i riferimenti gestiti per riflessione. La verifica IL rigorosa di pedump si ferma sui metadati RtSpecialName della libreria ufficiale WebView2.Core. Su Windows 11 a 64 bit sono stati provati installazione, impostazioni, schermo intero dal pulsante "Salva e prova" e passaggio dall'orologio provvisorio al modello, in circa 5 secondi. Windows 10 e ARM64 non sono stati provati; l'avvio dopo l'attesa e la presenza in elenco dopo un riavvio non sono ancora stati confermati.
 
 Collaudo richiesto su Windows con account standard, in assenza di rete.
 

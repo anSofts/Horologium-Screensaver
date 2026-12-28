@@ -1,6 +1,6 @@
 # Stato di validazione delle piattaforme
 
-Verifiche del 26 dicembre 2026 sulla base Horologium 2.1.1, su un Mac Apple Silicon. Compilare non significa aver provato.
+Verifiche del 26 e 28 dicembre 2026, fino alla versione 2.3.0. Compilare non significa aver provato.
 
 ## Validato
 
@@ -15,10 +15,12 @@ Verifiche del 26 dicembre 2026 sulla base Horologium 2.1.1, su un Mac Apple Sili
 - Mac Intel (la slice x86_64 è solo compilata) e versioni di macOS diverse da quella di sviluppo.
 - Firma Developer ID e notarizzazione.
 
-## Non validato: Windows
+## Windows
 
-Compilato in modo incrociato con Mono, 20 controlli della logica C# superati. Interfaccia Win32, WebView2, installazione, DPI, anteprima e schermo intero mai eseguiti su Windows.
+Provato il 28 dicembre 2026 su Windows 11 a 64 bit: installatore con autorizzazione di amministratore, finestra delle impostazioni, "Salva e prova" a schermo intero, orologio provvisorio e passaggio al modello. Restano da confermare l'avvio dopo l'attesa con accesso richiesto, la presenza in elenco dopo un riavvio, più monitor, Windows 10 e ARM64.
 
-## Non validato: Linux
+Le versioni fino alla 1.3.0 beta 2 non si avviavano: erano compilate con le librerie di Mono (`MissingMethodException`). `build.mjs` usa ora le definizioni di .NET Framework 4.8.
 
-Archivio prodotto e 5 test portabili del protocollo superati. GTK, WebKitGTK, XScreenSaver, X11 e Wayland mai eseguiti su Linux.
+## Linux
+
+Provato il 28 dicembre 2026 su Parrot Security 7.4 ARM64 in UTM, Plasma su Wayland, WebKitGTK 2.52: schermo intero, rendering software automatico, impostazioni e salvataggio, uscita con tastiera e mouse, finestra figlia X11 sotto XWayland. Restano da provare XScreenSaver vero, x86-64, una scheda video reale e altri desktop.

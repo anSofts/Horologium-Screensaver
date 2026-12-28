@@ -10,7 +10,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Horologium Screensaver Setup")]
 [assembly: AssemblyProduct("Horologium Screensaver")]
-[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyVersion("2.3.0.0")]
 
 class Setup
 {
