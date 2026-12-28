@@ -19,7 +19,7 @@ Only documents that were actually consulted. No source file or image is included
 | [Movement Bench, NH35](https://movementbench.com/movements/nh35) | cross-check of the disassembly sequence |
 | [Caliber Corner, NH35A](https://calibercorner.com/seiko-caliber-nh35a/) | observation of finishes in two caseback photographs |
 
-The pencil hands (parallel sides and triangular point) follow a search on hand-style guides, including [Crown & Caliber](https://www.crownandcaliber.com/p/the-nicknames-of-watch-hands-part-2) and [Windup Watch Shop](https://windupwatchshop.com/blogs/chronicle/what-are-the-different-types-of-watch-hands). Only the result summaries were read, not the full pages.
+The pencil hands of the first dial, kept beside the present one (parallel sides and triangular point) follow a search on hand-style guides, including [Crown & Caliber](https://www.crownandcaliber.com/p/the-nicknames-of-watch-hands-part-2) and [Windup Watch Shop](https://windupwatchshop.com/blogs/chronicle/what-are-the-different-types-of-watch-hands). Only the result summaries were read, not the full pages.
 
 The dial follows a reference photograph, used only for proportions and marker layout. It is not included in the project.
 

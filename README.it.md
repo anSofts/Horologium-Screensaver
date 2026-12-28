@@ -61,7 +61,7 @@ L'elenco descrive l'NH35A; il cronografo è descritto [più avanti](#eta-valjoux
 - **Smontaggio e rimontaggio** in 14 fasi, nell'ordine delle figure TMI.
 - **Piano di sezione** su tre assi, con posizione e rotazione.
 - **Visita guidata** di dieci lezioni.
-- **Quadrante e sfere a matita dimostrativi**, che si possono nascondere.
+- **Quadrante e sfere dimostrativi**, che si possono nascondere.
 - Ogni parte si può isolare, nascondere, rendere trasparente e inquadrare, e se ne può seguire la catena di trasmissione.
 
 ## Specifiche dell'NH35A

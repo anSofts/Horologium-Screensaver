@@ -19,7 +19,7 @@ Solo documenti effettivamente consultati. Nessun file o immagine delle fonti è 
 | [Movement Bench, NH35](https://movementbench.com/movements/nh35) | confronto della sequenza di smontaggio |
 | [Caliber Corner, NH35A](https://calibercorner.com/seiko-caliber-nh35a/) | osservazione delle finiture in due fotografie del fondello |
 
-Per le sfere a matita (lati paralleli e punta triangolare) ho usato una ricerca sulle guide agli stili di lancette, fra cui [Crown & Caliber](https://www.crownandcaliber.com/p/the-nicknames-of-watch-hands-part-2) e [Windup Watch Shop](https://windupwatchshop.com/blogs/chronicle/what-are-the-different-types-of-watch-hands): letti i riassunti dei risultati, non le pagine intere.
+Per le sfere a matita del primo quadrante, conservato accanto a quello attuale (lati paralleli e punta triangolare) ho usato una ricerca sulle guide agli stili di lancette, fra cui [Crown & Caliber](https://www.crownandcaliber.com/p/the-nicknames-of-watch-hands-part-2) e [Windup Watch Shop](https://windupwatchshop.com/blogs/chronicle/what-are-the-different-types-of-watch-hands): letti i riassunti dei risultati, non le pagine intere.
 
 Per il quadrante: una fotografia di riferimento, usata solo per proporzioni e disposizione degli indici. Non è inclusa nel progetto.
 

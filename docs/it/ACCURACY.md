@@ -36,7 +36,7 @@ Diametro 27,40 mm (29,36 con distanziale), altezza 5,32 mm, rotore Ø26,80, asse
 - Molla motrice, coperchio e albero del bariletto, eccentrico.
 - Profilo dei denti della ruota di scappamento e ripartizione dell'impulso fra dente e rubino.
 - Quadrante: proporzioni ricavate da una fotografia di riferimento, con diametro scelto di 28,5 mm. Colore, spessore e rilievi sono liberi.
-- Corona e sfere a matita: dimostrative, non fanno parte del movimento fornito.
+- Corona, quadrante e sfere: dimostrativi, non fanno parte del movimento fornito.
 
 ## Semplificazioni note
 
