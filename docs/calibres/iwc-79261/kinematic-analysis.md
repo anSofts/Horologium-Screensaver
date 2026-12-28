@@ -69,7 +69,7 @@ The disc is set from an almanac: the mean new moon of 6 January 2000, 18:14 UTC,
 | Crown: whole days, forward only, through the end of February | right |
 | Chronograph running or not | no effect on the calendar, nor of the calendar on it |
 | Meshes against their teeth, over 41 days | below 1e-7 rad |
-| Interference in nine moments of three nights, grid of 0.08 mm | none above 0.005 mm³ outside the contacts, 0.01 in them |
+| Interference in ten moments of some nights, grid of 0.08 mm | none above 0.005 mm³ outside the contacts, 0.01 in them |
 | Feeler on the step of each of the 48 months | within 0.08 mm |
 
 What contacts do between the moments examined was looked at on screen, not measured.

@@ -22,9 +22,9 @@ const FUNCTIONAL = new Set([
   ...[1, 2, 3, 4].map((i) => [`calBlockScrew${i}`, 'calBasePlate']),
 ].map(([a, b]) => pair(a, b)));
 
-/** Moments of three nights: an ordinary one, the end of a February of 28 days, the end of a century. */
+/** Moments of some nights: an ordinary one, the end of a February of 28 days, the end of a century. */
 const MOMENTS = [
-  ['rest', [2024, 0, 10], 0], ['notch of three', [2023, 1, 10], 0], ['push', [2024, 0, 10], 0.55], ['February, first tooth', [2023, 1, 28], 0.1], ['February, second tooth', [2023, 1, 28], 0.35], ['February, last tooth', [2023, 1, 28], 0.86], ['end of the stroke', [2024, 2, 30], 0.97], ['end of the century', [2099, 11, 31], 0.88], ['after it', [2099, 11, 31], 1],
+  ['rest', [2024, 0, 10], 0], ['last day', [2024, 0, 31], 0], ['notch of three', [2023, 1, 10], 0], ['push', [2024, 0, 10], 0.55], ['February, first tooth', [2023, 1, 28], 0.1], ['February, second tooth', [2023, 1, 28], 0.35], ['February, last tooth', [2023, 1, 28], 0.86], ['end of the stroke', [2024, 2, 30], 0.97], ['end of the century', [2099, 11, 31], 0.88], ['after it', [2099, 11, 31], 1],
 ] as const;
 
 describe('calendar block of the 79261', () => {
@@ -83,7 +83,9 @@ describe('calendar block of the 79261', () => {
       const [a, b] = key.split('|');
       const o = overlap(map.get(a) as Dexel, map.get(b) as Dexel);
       // The jumper of the driving ring is posed by the engine of the movement, not by this test.
-      if (o.volume > (key.includes('dateJumper') ? 0.03 : 0.01) && !/Spring|Screw/.test(key)) bad.push(`${name}: ${key}: ${o.volume.toFixed(3)} mm3, depth ${o.depth.toFixed(2)} at ${o.at.map((v) => v.toFixed(2)).join(', ')}`);
+      // At rest detents and fingers stand in the gaps; while a detent is lifted its corner may graze the slope.
+      const limit = key.includes('dateJumper') ? 0.03 : ['rest', 'last day', 'after it'].includes(name) && !key.includes('calExtraPawl') ? 0.002 : 0.01;
+      if (o.volume > limit && !/Spring|Screw/.test(key)) bad.push(`${name}: ${key}: ${o.volume.toFixed(3)} mm3, depth ${o.depth.toFixed(2)} at ${o.at.map((v) => v.toFixed(2)).join(', ')}`);
     }
     expect(bad).toEqual([]);
   }, HEAVY);
