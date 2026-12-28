@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { PART_OPTIONS, VisibilityManager } from '../src/interaction/VisibilityManager';
+import { nh35a } from '../src/calibres/nh35a';
+import { VisibilityManager } from '../src/interaction/VisibilityManager';
 import { NH35Movement } from '../src/calibres/nh35a/movement/NH35Movement';
 import { KinematicEngine } from '../src/calibres/nh35a/simulation/KinematicEngine';
 import type { AppState } from '../src/state/AppApi';
@@ -13,7 +14,7 @@ describe('dial and hands visibility', () => {
     return movement.part(id).root.visible;
   };
   it('are parts of the tree that can be hidden one by one and shown again', () => {
-    for (const id of [...PART_OPTIONS.dial, ...PART_OPTIONS.hands]) {
+    for (const id of [...nh35a.partOptions.dial, ...nh35a.partOptions.hands]) {
       expect(shown(id), id).toBe(true);
       v.set([id], 'hidden');
       expect(shown(id), id).toBe(false);

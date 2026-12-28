@@ -4,15 +4,10 @@ import type { ModeSpec } from '../data/types';
 import type { AppState, VisibilityState } from '../state/AppApi';
 import { drivePath } from './drivePath';
 
-/** Options of the settings panel that show or hide parts: the same switch as the eye in the tree. Part ids of the NH35A. */
-export const PART_OPTIONS = {
-  dial: ['dial'],
-  hands: ['hourHand', 'minuteHand', 'secondHand'],
-  crown: ['crown'],
-  barrelLid: ['barrelLid'],
-} as const;
-export type PartOption = keyof typeof PART_OPTIONS;
-export const isPartOption = (key: string): key is PartOption => key in PART_OPTIONS;
+/** Options of the settings panel that show or hide parts: the same switch as the eye in the tree. The parts are in the definition of each calibre. */
+const PART_OPTIONS = ['dial', 'hands', 'crown', 'barrelLid'] as const;
+export type PartOption = (typeof PART_OPTIONS)[number];
+export const isPartOption = (key: string): key is PartOption => (PART_OPTIONS as readonly string[]).includes(key);
 
 /**
  * Decides what each part looks like. User choices, options, mode presets and highlights are kept

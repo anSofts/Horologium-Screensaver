@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { components } from '../../src/calibres/breguet569/data/components';
+import { breguet569 } from '../../src/calibres/breguet569';
 import { AXES, CASEBACK, DEPTHS, GEARS, HEIGHT, HIGHEST, MESHES, PLATE_RADIUS, type LevelId } from '../../src/calibres/breguet569/data/layout';
 import { SCREWS } from '../../src/calibres/breguet569/data/screws';
 import { Breguet569Movement } from '../../src/calibres/breguet569/movement/Breguet569Movement';
@@ -8,6 +8,7 @@ import { Breguet569Engine } from '../../src/calibres/breguet569/simulation/Bregu
 import { overlap, rasterize, sweep, touches, unite, type Dexel } from '../helpers/dexel';
 import { stubLibrary } from '../helpers/stubLibrary';
 
+const { components } = breguet569;
 const pair = (a: string, b: string): string => [a, b].sort().join('|');
 /** Contacts that exist in the real mechanism; everything else must stay clear. */
 const FUNCTIONAL = new Set([

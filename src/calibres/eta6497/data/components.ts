@@ -1,6 +1,6 @@
-import type { ComponentDef, Confidence, LocalizedText, MaterialName, Subsystem } from '../../../data/types';
+import type { ComponentDef } from '../../../data/types';
 import type { Pt } from '../../../geometry/PlanGeometry';
-import { COUNTER, HAND_LENGTHS, HAND_LEVELS } from '../geometry/dialParts';
+import { OF_A_WATCH, registrar, text as t, type Row as SharedRow } from '../../common/register';
 import { AXES, BALANCE, CASING_RADIUS, DEPTHS, DIAL, DIAL_SEAT, ESCAPEMENT, FLANGE_RADIUS, GEARS, HAND_HEIGHTS, JEWELS, KEYLESS, STEM_DEPTH, STEM_TRAVEL, TIP_RADII, type AxisId, type LevelId } from './layout';
 import { HAIRSPRING } from './regulator';
 import { SCREWS, type ScrewDef } from './screws';
@@ -10,53 +10,8 @@ import { SCREWS, type ScrewDef } from './screws';
  * of assembly, both from the technical communication FDE 482160 rev. 13. Parts that ETA lists only inside an assembly
  * have no code. `order` runs through the stages of assembly.ts. Positions are the pivot or axis of each part in millimetres.
  */
-type Grade = 'V' | 'R' | 'E';
-const GRADE: Record<Grade, Confidence> = { V: 'VERIFIED', R: 'RECONSTRUCTED', E: 'ESTIMATED' };
-
-interface Row {
-  id: string;
-  sub: Subsystem;
-  en: string;
-  it: string;
-  code?: string;
-  plate: string;
-  at: Pt;
-  /** Depth range below the dial seat, or the layer that defines it. */
-  depth: LevelId | readonly [number, number];
-  m: MaterialName;
-  dim?: Record<string, number>;
-  /** Gear of the layout whose tooth count is shown, and the pinion on the same arbor. */
-  gear?: string;
-  pinion?: string;
-  teeth?: number;
-  order: number;
-  side?: 1 | -1;
-  arbor?: string;
-  /** Confidence of identity, position and shape. */
-  k?: `${Grade}${Grade}${Grade}`;
-  src?: readonly string[];
-  jewels?: number;
-  explode?: [number, number, number];
-  link: readonly string[];
-  what: LocalizedText;
-}
-const round = (v: number): number => Math.round(v * 1000) / 1000;
-const teethOf = (id: string): number | null => GEARS.find((g) => g.id === id)?.teeth ?? null;
-
-function component(r: Row): ComponentDef {
-  const [d0, d1] = typeof r.depth === 'string' ? DEPTHS[r.depth] : r.depth;
-  const [identity, position, shape] = [...(r.k ?? 'VVR')] as Grade[];
-  const pinionTeeth = r.pinion ? teethOf(r.pinion) : null;
-  return {
-    id: r.id, name: { en: r.en, it: r.it }, code: r.code ?? null, plate: r.plate, subsystem: r.sub,
-    position: [round(r.at[0]), round(r.at[1]), round(DIAL_SEAT - (d0 + d1) / 2)], orientation: [0, 0, 0],
-    dimensions: { ...(r.dim?.headDiameter ? {} : { thickness: round(d1 - d0) }), ...(pinionTeeth === null ? {} : { pinionTeeth }), ...r.dim }, material: r.m, connected: [...r.link],
-    teeth: r.teeth ?? (r.gear ? teethOf(r.gear) : null),
-    function: r.what, order: r.order, side: r.side ?? -1, arbor: r.arbor ?? null,
-    confidence: { identity: GRADE[identity], position: GRADE[position], shape: GRADE[shape] }, sources: [...(r.src ?? ['ct', 'ih'])],
-    ...(r.jewels ? { jewels: r.jewels } : {}), ...(r.explode ? { explode: r.explode } : {}),
-  };
-}
+type Row = SharedRow<LevelId>;
+const component = registrar<LevelId>({ seat: DIAL_SEAT, depths: DEPTHS, gears: GEARS, k: 'VVR', src: ['ct', 'ih'] });
 
 const O: Pt = [0, 0];
 /** The click turns on its screw. */
@@ -67,7 +22,6 @@ const between = (lower: keyof typeof JEWELS, upper: keyof typeof JEWELS): [numbe
 const around = (radius: number): [number, number] => [STEM_DEPTH - radius, STEM_DEPTH + radius];
 const middle = ([a, b]: Pt): Pt => [(a + b) / 2, 0];
 const A = (id: AxisId): Pt => AXES[id];
-const t = (en: string, it: string): LocalizedText => ({ en, it });
 const page = (n: number): string => `CT FDE p. ${n}`;
 const ALONG: [number, number, number] = [1, 0, 0];
 
@@ -180,23 +134,16 @@ const motion: Row[] = [
   { id: 'hourWheel', sub: 'motion', en: 'Hour wheel', it: 'Ruota delle ore', code: '29', plate: `${page(22)}; IH p. 10`, at: O, depth: [-HAND_HEIGHTS.hourAbove, HAND_HEIGHTS.hourLength - HAND_HEIGHTS.hourAbove], m: 'nickelBrass', gear: 'hourWheel', dim: { length: HAND_HEIGHTS.hourLength, tubeDiameter: HAND_HEIGHTS.hourFit }, order: 5, side: 1, arbor: 'hour', k: 'VVV', link: ['minuteWheel', 'cannonPinion', 'hourHand'], what: t('One turn in twelve hours. It turns freely on the cannon pinion and carries the hour hand.', 'Un giro in dodici ore. Gira libera sul pignone calzante e porta la lancetta delle ore.') },
 ];
 
-const DEMO = t(' It belongs to a watch, not to the movement.', ' Appartiene a un orologio, non al movimento.');
-const hand = (id: string, en: string, it: string, axis: AxisId, d: number, thickness: number, order: number, arbor: string, link: string, length: number, whatEn: string, whatIt: string): Row =>
-  ({ id, sub: 'hands', en, it, plate: 'Demonstration', at: A(axis), depth: [d - thickness, d], m: 'handGold', dim: { length }, order, side: 1, arbor, k: 'EVE', src: ['ih'], link: [link], what: t(whatEn + DEMO.en, whatIt + DEMO.it) });
-const hands: Row[] = [
-  { id: 'dial', sub: 'hands', en: 'Dial', it: 'Quadrante', plate: 'Demonstration; IH p. 8', at: O, depth: [-HAND_HEIGHTS.dialThickness, 0], m: 'dialPearl', dim: { diameter: DIAL.radius * 2 }, order: 4, side: 1, k: 'EVE', src: ['ih'], link: ['mainPlate', 'dialFastener1', 'dialFastener2'],
-    what: t(`Original dial of this model, in aged mother-of-pearl, with a counter of ${(COUNTER.radius * 2).toFixed(1)} mm for the seconds at 9 o’clock. Holes and feet follow ETA’s drawing.${DEMO.en}`, `Quadrante originale di questo modello, in madreperla invecchiata, con un contatore di ${(COUNTER.radius * 2).toFixed(1).replace('.', ',')} mm per i secondi a ore 9. Fori e piedini seguono il disegno ETA.${DEMO.it}`) },
-  hand('hourHand', 'Hour hand', 'Lancetta delle ore', 'centre', HAND_LEVELS.hour, 0.26, 3, 'hour', 'hourWheel', HAND_LENGTHS.hour, 'Shows the hours.', 'Indica le ore.'),
-  hand('minuteHand', 'Minute hand', 'Lancetta dei minuti', 'centre', HAND_LEVELS.minute, 0.24, 2, 'cannon', 'cannonPinion', HAND_LENGTHS.minute, 'Shows the minutes.', 'Indica i minuti.'),
-  hand('secondHand', 'Small seconds hand', 'Lancetta dei piccoli secondi', 'seconds', HAND_LEVELS.seconds, 0.1, 1, 'seconds', 'secondsWheel', HAND_LENGTHS.seconds, 'Five small steps a second, one for each vibration.', 'Cinque piccoli passi al secondo, uno per alternanza.'),
-  { id: 'crown', sub: 'hands', en: 'Crown', it: 'Corona', plate: 'Demonstration', at: [21.5, 0], depth: around(3), m: 'polished', order: 47, arbor: 'stem', k: 'EVE', src: ['ih'], explode: ALONG, link: ['stem'], what: t(`Winds the watch and sets the time.${DEMO.en}`, `Carica l’orologio e regola l’ora.${DEMO.it}`) },
+const outside: Row[] = [
+  { id: 'crown', sub: 'hands', en: 'Crown', it: 'Corona', plate: 'Demonstration', at: [21.5, 0], depth: around(3), m: 'polished', order: 47, arbor: 'stem', k: 'EVE', src: ['ih'], explode: ALONG, link: ['stem'], what: t(`Winds the watch and sets the time.${OF_A_WATCH.en}`, `Carica l’orologio e regola l’ora.${OF_A_WATCH.it}`) },
 ];
 
 /** Removal order of the screws, just before the part they fix. */
 const SCREW_ORDER: Record<string, number> = {
   balanceBridgeScrew: 6, palletBridgeScrew: 14, ratchetScrew: 19, clickScrew: 21, crownWheelScrew: 24, barrelBridgeScrew: 27, trainBridgeScrew: 33, settingLeverJumperScrew: 40, settingLeverScrew: 46,
 };
-const all: Row[] = [...frame, ...jewels, ...energy, ...train, ...escapement, ...regulator, ...keyless, ...motion, ...hands];
+const inside: Row[] = [...frame, ...jewels, ...energy, ...train, ...escapement, ...regulator, ...keyless, ...motion];
+const all: Row[] = [...inside, ...outside];
 const byId = new Map(all.map((r) => [r.id, r]));
 const lower = (s: string): string => s.charAt(0).toLowerCase() + s.slice(1);
 const LEFT_HAND = t(' It has a left-hand thread: it opens clockwise.', ' Ha filettatura sinistra: si svita in senso orario.');
@@ -213,4 +160,5 @@ const screws: Row[] = SCREWS.map((s): Row => {
   };
 });
 
-export const components: readonly ComponentDef[] = [...all, ...screws].map(component);
+/** The whole register: the entries of dial and hands stand between the parts inside the watch and the crown. */
+export const register = (display: readonly ComponentDef[]): readonly ComponentDef[] => [...inside.map(component), ...display, ...[...outside, ...screws].map(component)];

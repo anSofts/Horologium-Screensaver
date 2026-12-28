@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { components } from '../../src/calibres/eta7750/data/components';
+import { eta7750 } from '../../src/calibres/eta7750';
 import { AXES, CASEBACK, DIAL_SEAT, GEARS, HAND_HEIGHTS, HEIGHT, level, MESHES, SWITCHED, type LevelId } from '../../src/calibres/eta7750/data/layout';
 import { HEARTS, LEVERS, SWING_JOINT } from '../../src/calibres/eta7750/data/levers';
 import { SCREWS } from '../../src/calibres/eta7750/data/screws';
@@ -13,6 +13,7 @@ import { Eta7750Engine } from '../../src/calibres/eta7750/simulation/Eta7750Engi
 import { CELL, cellCentre, overlap, rasterize, sweep, touches, unite, type Dexel } from '../helpers/dexel';
 import { stubLibrary } from '../helpers/stubLibrary';
 
+const { components } = eta7750;
 const pair = (a: string, b: string): string => [a, b].sort().join('|');
 
 /** Contacts that exist in the real mechanism; everything else must stay clear in all three positions of the cam. */

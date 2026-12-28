@@ -2,16 +2,16 @@ import * as THREE from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { circle, difference, merge, polygon, type Pt, type Region } from '../../../geometry/PlanGeometry';
 import { raisedLogo } from '../../../geometry/LogoFactory';
-import { AXES, DEPTHS, DIAL, DIAL_SEAT, HAND_HEIGHTS } from '../data/layout';
-import { disc, machined, pin, polar, ring, slab, turned, type Depth } from './kit';
+import { DIAL_MOUNT as MOUNT, DRAWN_DIAL as DIAL, MINUTE_SEAT } from '../data/mount';
+import { disc, machined, pin, polar, ring, slab, turned, type Depth } from '../geometry/kit';
 
 /**
- * Motion works after ETA's section Z0028408, and an original dial with its hands: mother-of-pearl, applied logo, numerals and leaf hands in
+ * Original dial with its hands: mother-of-pearl, applied logo, numerals and leaf hands in
  * the manner of a pocket watch, sunk small seconds on the axis of the seconds wheel. Feet and holes follow ETA's drawing of the dial.
  */
 const O: Pt = [0, 0];
-const H = HAND_HEIGHTS;
-const TOP = -H.dialThickness;
+const DIAL_SEAT = MOUNT.seatZ;
+const TOP = -MOUNT.thickness;
 
 /** Sunk counter of the seconds: radius, depth of its floor, radii of its scale. */
 export const COUNTER = { radius: 5.35, floor: -0.2, rail: [4.5, 4.88], numerals: 3.5 } as const;
@@ -124,7 +124,7 @@ function railway(c: Pt, [r0, r1]: readonly [number, number], line: number, face:
 }
 
 export function dial(): DialGeometry {
-  const c = AXES.seconds;
+  const c = MOUNT.hands.secondHand.axis;
   const { radius: R, floor } = COUNTER;
   const plate = machined(circle(0, 0, DIAL.radius, 300), [TOP, 0], { dial: [[disc(c, R, 160), floor]], holes: [disc(O, DIAL.centreHole, 64), disc(c, DIAL.secondsHole, 40)], bevel: 0.05 });
   const feet = merge(DIAL.feet.map((p) => pin(p, DIAL.footRadius, [-0.05, DIAL.footLength], 32, 0.08)));
@@ -149,7 +149,7 @@ export function dial(): DialGeometry {
 // ---- hands ---------------------------------------------------------------------------------------
 
 /** Depths of the lower faces. The seconds hand turns inside its counter, the hour hand passes over it. */
-export const HAND_LEVELS = { seconds: -0.5, hour: -0.92, minute: -(H.cannonAbove - H.minuteSeatBelowTip) - 0.005 } as const;
+export const HAND_LEVELS = { seconds: -0.5, hour: -0.92, minute: MINUTE_SEAT - 0.005 } as const;
 export const HAND_LENGTHS = { hour: 11.4, minute: 17.5, seconds: 4.8 } as const;
 
 /** Leaf hand pointing to 12: a slim neck, the widest point before the middle, a long tip. Two facets meet in a ridge, so that one of them always answers to the light. */
@@ -165,10 +165,10 @@ function leaf(length: number, half: number, neck: number, bore: number, hub: num
   const z = DIAL_SEAT - d;
   return merge([loft(line, [[-1, z], [-1, z + 0.04], [0, z + 0.15], [1, z + 0.04], [1, z]]), ring(O, bore, hub, [d - hubThickness, d], 56)]);
 }
-export const hourHand = (): THREE.BufferGeometry => leaf(HAND_LENGTHS.hour, 0.74, 0.2, H.hourFit / 2, 1.36, HAND_LEVELS.hour, 0.26);
-export const minuteHand = (): THREE.BufferGeometry => leaf(HAND_LENGTHS.minute, 0.6, 0.17, H.minuteFit / 2, 0.92, HAND_LEVELS.minute, 0.24);
+export const hourHand = (): THREE.BufferGeometry => leaf(HAND_LENGTHS.hour, 0.74, 0.2, MOUNT.hands.hourHand.fit, 1.36, HAND_LEVELS.hour, 0.26);
+export const minuteHand = (): THREE.BufferGeometry => leaf(HAND_LENGTHS.minute, 0.6, 0.17, MOUNT.hands.minuteHand.fit, 0.92, HAND_LEVELS.minute, 0.24);
 export const secondHand = (): THREE.BufferGeometry => {
-  const [b, d] = [H.secondsFit / 2, HAND_LEVELS.seconds];
+  const [b, d] = [MOUNT.hands.secondHand.fit, HAND_LEVELS.seconds];
   const z = DIAL_SEAT - d;
   const flat: readonly Pt[] = [[-1, z], [-1, z + 0.05], [0, z + 0.075], [1, z + 0.05], [1, z]];
   return merge([
@@ -178,28 +178,3 @@ export const secondHand = (): THREE.BufferGeometry => {
     ring(O, b, 0.53, [d - 0.1, d], 44), ring(O, b, 0.24, [d - 0.25, d + 0.04], 32),
   ]);
 };
-
-// ---- motion works --------------------------------------------------------------------------------
-
-/** Radii read on the section: the pipe of the hour wheel turns on the body of the cannon pinion, this one on the centre arbor. */
-export const PIPES = { hourBore: 0.71, body: 0.695, arborBore: 0.38, dent: 0.02, dentDepth: -0.55, minuteBore: 0.31 } as const;
-
-/** Cannon pinion above its leaves: closed at the top, a thin waist, pinched so that it grips the centre arbor and slips when the hands are set. */
-export function cannonBody(): THREE.BufferGeometry {
-  const { body, arborBore: b, dent, dentDepth: w } = PIPES;
-  const seat = -(H.cannonAbove - H.minuteSeatBelowTip);
-  const fit = H.minuteFit / 2;
-  return turned([
-    [b, DEPTHS.cannonPinion[1]], [0.93, DEPTHS.cannonPinion[1]], [0.93, DEPTHS.cannonPinion[0]], [body, DEPTHS.cannonPinion[0]], [body, -0.12], [0.575, -0.23], [0.575, w + 0.06], [0.545, w], [0.575, w - 0.06], [0.575, -0.83], [body, -0.95],
-    [body, seat], [fit, seat], [fit - 0.012, -H.cannonAbove + 0.06], [0, -H.cannonAbove],
-    [0, -1.4], [0.1, -1.4], [b, -1.23], [b, w - 0.07], [b - dent, w], [b, w + 0.07], [b, DEPTHS.cannonPinion[1]],
-  ], 48);
-}
-/** Pipe of the hour wheel, with the seat of the hour hand and a relief under it. */
-export const hourPipe = (): THREE.BufferGeometry => {
-  const [r, b] = [H.hourFit / 2, PIPES.hourBore];
-  const foot = H.hourLength - H.hourAbove;
-  return turned([[b + 0.07, foot], [r - 0.055, foot], [r - 0.055, -0.26], [r, -0.35], [r, -H.hourAbove + 0.1], [r - 0.05, -H.hourAbove], [b + 0.05, -H.hourAbove], [b, -H.hourAbove + 0.05], [b, foot - 0.07], [b + 0.07, foot]], 56);
-};
-/** Lightening holes of the minute wheel, CT 6497-1, p. 11. */
-export const minuteHoles = (): Region[] => [0, 1, 2].map((i) => disc(polar(2.1, 90 + i * 120), 0.7, 40));

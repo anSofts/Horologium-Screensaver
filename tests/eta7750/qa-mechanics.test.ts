@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { AXES, level, type LevelId } from '../../src/calibres/eta7750/data/layout';
-import { components } from '../../src/calibres/eta7750/data/components';
+import { eta7750 } from '../../src/calibres/eta7750';
 import { Eta7750Engine } from '../../src/calibres/eta7750/simulation/Eta7750Engine';
 import { escapeWheelPlan } from '../../src/geometry/GearFactory';
 import { intersection, polygon, type Region } from '../../src/geometry/PlanGeometry';
 import { HEAVY } from '../helpers/limits';
 
+const { components } = eta7750;
 const TAU = Math.PI * 2;
 const DEG = Math.PI / 180;
 type V3 = readonly [number, number, number];

@@ -2,8 +2,6 @@ import { circle, difference } from '../../../geometry/PlanGeometry';
 import { dateNumerals } from '../../../materials/Decals';
 import { AXES, DATE_RING, DIAL_SEAT, HAND_HEIGHTS } from '../data/layout';
 import { dateFinger, dateJumper, dateRing, JUMPER_ROOT } from '../geometry/calendarParts';
-import { logoFinish } from '../../../materials/LogoFinish';
-import { dial, dialPrint, hourHand, minuteHand, secondHand } from '../geometry/dialParts';
 import { ring } from '../geometry/kit';
 import { corrector } from '../geometry/windingParts';
 import type { Eta2824Context } from './Context';
@@ -57,15 +55,4 @@ export function buildCalendar(ctx: Eta2824Context): void {
   ctx.pose('dateJumper', (s, _body, part) => { part.node('blade').rotation.z = -0.1 * climb(s.dateFraction); });
 
   ctx.part('corrector').add(corrector()).spin();
-}
-
-/** Demonstration dial and hands: they belong to a watch, not to the movement. */
-export function buildDisplay(ctx: Eta2824Context): void {
-  const d = dial();
-  const face = ctx.part('dial').add(d.plate).add(d.markers, 'hand').add(d.track, 'darkSteel').add(d.logo, logoFinish('blue'));
-  const print = dialPrint();
-  if (print) face.addMesh(print.mesh, print.material);
-  ctx.part('hourHand').add(hourHand()).spin();
-  ctx.part('minuteHand').add(minuteHand()).spin();
-  ctx.part('secondHand').add(secondHand()).spin();
 }

@@ -1,5 +1,4 @@
 import { createJewel } from '../../../geometry/JewelFactory';
-import { components } from '../data/components';
 import { DIAL_SEAT } from '../data/layout';
 import { SCREWS } from '../data/screws';
 import { autoFramework, autoLowerBridge, balanceBridge, barrelBridge, centreTube, dialFastener, dialSupport, jumperPlate, mainPlate, minuteBridge, palletBridge, regulatorMarks, trainBridge } from '../geometry/plates';
@@ -26,7 +25,7 @@ export function buildBridges(ctx: Eta2824Context): void {
   ctx.part('jumperPlate').add(jumperPlate());
   ctx.part('autoFramework').add(autoFramework());
   ctx.part('autoLowerBridge').add(autoLowerBridge());
-  for (const c of components.filter((v) => v.id.startsWith('jewel'))) {
+  for (const c of [...ctx.register.values()].filter((v) => v.id.startsWith('jewel'))) {
     const h = c.dimensions.thickness / 2;
     ctx.part(c.id).add(createJewel(c.dimensions.outerDiameter / 2, HOLES[c.id] ?? 0.092, c.position[2] - h, c.position[2] + h));
   }

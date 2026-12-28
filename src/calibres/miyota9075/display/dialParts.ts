@@ -1,17 +1,18 @@
 import * as THREE from 'three';
 import { raisedLogo } from '../../../geometry/LogoFactory';
 import { circle, difference, merge, polygon, rect, sector, union, type Pt, type Region } from '../../../geometry/PlanGeometry';
-import type { Decal } from '../../../materials/Decals';
-import { HAND_LENGTHS, HAND_LEVELS, HAND_THICKNESS, SCALE } from '../data/display';
-import { DIAL, DIAL_SEAT, HAND_HEIGHTS } from '../data/layout';
-import { pin, polar, ring, slab } from './kit';
+import { printed, type Decal } from '../../../materials/Decals';
+import { DIAL_MOUNT as MOUNT, DRAWN_DIAL as DIAL } from '../data/mount';
+import { pin, polar, ring, slab } from '../geometry/kit';
+import { HAND_LENGTHS, HAND_LEVELS, HAND_THICKNESS, SCALE } from './scales';
 
 /**
  * Original dial and hands of the model, with the logo of Horologium. The inner scale of 24 hours belongs to the fourth hand:
  * its light half is the day of the home place. Outline, feet and window follow Miyota's drawing 907500D0.
  */
 const O: Pt = [0, 0];
-const TOP = -HAND_HEIGHTS.dialThickness;
+const DIAL_SEAT = MOUNT.seatZ;
+const TOP = -MOUNT.thickness;
 const bar = (r0: number, r1: number, half: number, deg: number, shift = 0): Region => {
   const [c, s] = polar(1, deg);
   return polygon(([[r0, -half], [r1, -half], [r1, half], [r0, half]] as Pt[]).map(([x, y]) => [x * c - (y + shift) * s, x * s + (y + shift) * c] as Pt));
@@ -106,10 +107,7 @@ export function dialPrint(): Decal | null {
   };
   write('AUTOMATIC', -3.9, 0.46, 3.1);
   write('GMT', -4.75, 0.5, 1.15);
-  const map = new THREE.CanvasTexture(el);
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.anisotropy = 8;
-  return { mesh: new THREE.Mesh(new THREE.RingGeometry(DIAL.centreHole + 0.05, R, 96, 1).translate(0, 0, DIAL_SEAT - TOP + 0.026)), material: new THREE.MeshStandardMaterial({ map, transparent: true, depthWrite: false, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }) };
+  return printed(el, new THREE.RingGeometry(DIAL.centreHole + 0.05, R, 96, 1).translate(0, 0, DIAL_SEAT - TOP + 0.026));
 }
 
 // ---- hands ------------------------------------------------------------------------------------------
@@ -127,17 +125,17 @@ function baton(id: 'hour' | 'minute', half: number, bore: number, width: number)
   const [a, b] = extent(id);
   return { frame: merge([slab(difference(plan, strip, circle(0, 0, bore + 0.02, 40)), [a, b], 0.035), hub(id, bore, width)]), lume: slab(strip, [a + 0.03, b - 0.02], 0) };
 }
-export const hourHand = (): ReturnType<typeof baton> => baton('hour', 0.46, HAND_HEIGHTS.hourFit / 2, 0.36);
-export const minuteHand = (): ReturnType<typeof baton> => baton('minute', 0.36, HAND_HEIGHTS.minuteFit / 2, 0.36);
+export const hourHand = (): ReturnType<typeof baton> => baton('hour', 0.46, MOUNT.hands.hourHand.fit, 0.36);
+export const minuteHand = (): ReturnType<typeof baton> => baton('minute', 0.36, MOUNT.hands.minuteHand.fit, 0.36);
 /** Slender hand with an arrow, whose tip reaches the inner edge of the marks of the 24-hour scale. */
 export const gmtHand = (): THREE.BufferGeometry => {
   const L = HAND_LENGTHS.gmt;
-  const bore = HAND_HEIGHTS.gmtFit / 2;
+  const bore = MOUNT.hands.gmtHand.fit;
   const plan = difference(polygon([[-0.12, bore + 0.15], [-0.12, L - 1.35], [-0.62, L - 1.35], [0, L], [0.62, L - 1.35], [0.12, L - 1.35], [0.12, bore + 0.15]]), circle(0, 0, bore + 0.02, 40));
   return merge([slab(plan, extent('gmt'), 0.03), hub('gmt', bore, 0.32)]);
 };
 export const secondHand = (): THREE.BufferGeometry => {
-  const b = HAND_HEIGHTS.secondsFit / 2;
+  const b = MOUNT.hands.secondHand.fit;
   const plan = difference(union(polygon([[-0.09, -3.2], [-0.06, 4], [-0.03, HAND_LENGTHS.seconds], [0.03, HAND_LENGTHS.seconds], [0.06, 4], [0.09, -3.2]]), circle(0, 0, 0.36, 36), circle(0, -2.9, 0.34, 28)), circle(0, 0, b, 24), circle(0, -2.9, 0.18, 20));
   return merge([slab(plan, extent('seconds'), 0.02), ring(O, b, 0.25, [HAND_LEVELS.seconds - 0.12, HAND_LEVELS.seconds + 0.15], 28)]);
 };
