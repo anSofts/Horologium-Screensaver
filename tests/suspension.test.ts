@@ -23,7 +23,7 @@ describe.each(CALIBRES.map((c) => [c.meta.id, c] as const))('suspended page with
   };
   const shows = (e: CalibreEngine, w: WallTime): void => {
     // With a second time zone the device gives home time; hour hand and date keep the chosen distance from it.
-    const away = e.secondZone?.seconds ?? 0;
+    const away = (e.secondZone?.offset ?? 0) * HOUR;
     const gap = e.state.handTime - away - w.seconds;
     expect(Math.abs(gap - Math.round(gap / DAY) * DAY)).toBeLessThan(0.3);
     if (e.calendar) expect(e.calendar.date).toBe(w.date + Math.floor((w.seconds + away) / DAY));
