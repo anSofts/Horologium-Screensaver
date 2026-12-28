@@ -102,3 +102,11 @@ I contorni seguono le facce superiori della tavola (VERIFIED nella forma, posti 
 ## Che cosa non si sa
 
 Altezze interne oltre a quelle elencate; interno del bariletto; quale ruota dell'invertitore gira libera (assunta: la superiore) e i denti di quella inferiore (assunti: 37); denti Breguet del pignone scorrevole; suo posto lungo l'albero (± 0,2); angoli di riposo, tiro e caduta; incavi della platina; filettature.
+
+## Correzioni fatte costruendo i solidi
+
+- **Dito della data.** La sua piastrina sta 0,35 mm sopra i denti della ruota, perciò sulla tavola isometrica appare spostata. Tracciato attorno al centro dei denti, il dito sarebbe entrato nel disco della data; attorno al proprio perno la punta sta a 2,17 mm, contro i 2,18 misurati a parte.
+- **Mensola destra del ponte grande.** Il tracciato esce fino a 0,5 mm dal cerchio di incassatura, cosa impossibile: il modello lo taglia lì. Lo stesso vale per le estremità del ponte del bilanciere e della platina del calendario, di 0,2 mm al massimo.
+- **Rubino inferiore della ruota di scappamento.** Posto 0,1 mm più in profondità della misura, per liberare la ruota conduttrice della calzante.
+- **Bascula e leva di comando.** Ridotte di 0,2 mm al massimo dove passano accanto alla ruota di minuteria e al bariletto.
+- **Razze delle ruote.** Contate sulla pagina 1 della tavola: cinque su ruota di centro, mediana e dei secondi, quattro sulla ruota di scappamento.

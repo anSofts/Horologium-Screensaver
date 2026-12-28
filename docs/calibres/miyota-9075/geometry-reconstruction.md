@@ -102,3 +102,11 @@ Outlines follow the upper faces on the chart (VERIFIED in shape, places ± 0.1 m
 ## Not known
 
 Inner heights beyond those listed; interior of the barrel; which wheel of the reverser runs free (taken: the upper) and the teeth of the lower one (taken: 37); Breguet teeth of the clutch; place of the clutch along the stem (± 0.2); angles of lock, draw and drop; pockets of the main plate; threads.
+
+## Corrections made while building the solids
+
+- **Date finger.** Its plate lies 0.35 mm above the teeth of its wheel, so on the isometric chart it appears shifted. Traced around the centre of the teeth, the finger would have cut into the date ring; around its own pivot its tip lies at 2.17 mm, against 2.18 measured separately.
+- **Right shelf of the large bridge.** The trace stands up to 0.5 mm outside the case fitting circle, which is impossible: the model cuts it there. The same holds for the ends of the balance bridge and of the calendar plate, by 0.2 mm at most.
+- **Lower jewel of the escape wheel.** Set 0.1 mm deeper than measured, to clear the driving wheel of the cannon pinion.
+- **Yoke and operating lever.** Trimmed by 0.2 mm at most where they pass the minute wheel and the barrel.
+- **Arms of the wheels.** Counted on page 1 of the chart: five on centre, third and seconds wheel, four on the escape wheel.

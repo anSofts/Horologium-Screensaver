@@ -11,11 +11,13 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e l
 - ETA/Unitas 6497-1, il quarto calibro: carica manuale, piccoli secondi a ore 9, 18.000 alternanze all'ora, senza fermo dei secondi. 74 componenti, 13 modalità, 14 lezioni e lo smontaggio nell'ordine di ETA.
 - Il suo quadrante è di madreperla invecchiata, con lancette a foglia e logo Horologium in oro bruno.
 - Una modalità per i piccoli secondi, e un avviso quando una molla agganciata ferma la corona a carica completa.
+- Miyota 9075, un flyer GMT: lancetta delle 24 ore per l'ora di casa, lancetta delle ore e data spostate a ore intere mentre il movimento è in marcia, quadrante con scala interna delle 24 ore. 126 componenti, 15 modalità, 18 lezioni.
+- Un pannello per il secondo fuso orario, nei calibri che ne hanno uno.
 
 ### Modificato
 
 - Ogni calibro dichiara che cosa fanno le posizioni della corona, se il bilanciere si ferma durante la messa all'ora e come termina la molla. I tre calibri precedenti si comportano come prima.
-- La pagina iniziale mostra i calibri in una, due o quattro colonne.
+- La pagina iniziale mostra i calibri in una, due o tre colonne.
 
 ### Corretto
 
