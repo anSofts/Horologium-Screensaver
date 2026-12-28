@@ -27,21 +27,33 @@ function stageFile(src, dst) {
   mkdirSync(dirname(target), { recursive: true });
   copyFileSync(src, target);
 }
-const flags = ['-nologo', '-optimize+', '-deterministic', '-warnaserror+',
-  '-r:System.Runtime.Serialization.dll', '-r:System.Xml.Linq.dll', 'Contract.cs'];
+// The exact definitions of .NET Framework 4.8. Without them the compiler reads the libraries of the computer it runs on: those of
+// Mono have methods that Windows lacks, and the program then stops there at its first call (MissingMethodException).
+const api = process.env.NETFX_API ?? (windows
+  ? join(process.env['ProgramFiles(x86)'], 'Reference Assemblies/Microsoft/Framework/.NETFramework/v4.8')
+  : '/Library/Frameworks/Mono.framework/Versions/Current/lib/mono/4.8-api');
+const framework = ['-noconfig', '-nostdlib+', ...['mscorlib', 'System', 'System.Core', 'System.Xml', 'System.Xml.Linq', 'System.Runtime.Serialization',
+  'System.IO.Compression', 'System.Drawing', 'System.Windows.Forms'].map((name) => '-r:' + join(api, name + '.dll'))];
+// The options and their texts, from the registry that the page uses too.
+run(process.execPath, '../mac/schema.mjs', resolve(stage, 'options.json'));
+const flags = [...framework, '-nologo', '-optimize+', '-deterministic', '-warnaserror+', 'Contract.cs', 'Options.cs'];
 const test = '.build/tests.exe';
-run('csc', ...flags, '-out:' + test, 'Tests.cs');
-if (windows) run(resolve(test));
-else run('mono', test);
+run('csc', ...flags, '-out:' + test, 'Tests.cs', 'Install.cs', 'Dismissal.cs');
+if (windows) run(resolve(test), resolve(stage, 'options.json'));
+else run('mono', test, resolve(stage, 'options.json'));
 
 const references = ['Core', 'WinForms'].map(name => {
   const file = 'Microsoft.Web.WebView2.' + name + '.dll';
   stageFile('.build/webview/lib/net462/' + file, file);
   return '-r:' + stage + '/' + file;
 });
-run('csc', ...flags, ...references, '-r:System.Drawing.dll', '-r:System.Windows.Forms.dll',
-  '-target:winexe', '-platform:anycpu', '-win32manifest:host.manifest',
-  '-out:' + stage + '/Horologium.scr', 'Host.cs');
+// Twice: .scr for Windows, .exe for the Start menu, as some computers have no association for .scr files.
+for (const name of ['Horologium.scr', 'Horologium.exe']) {
+  run('csc', ...flags, ...references,
+    '-target:winexe', '-platform:anycpu', '-win32manifest:host.manifest',
+    '-out:' + stage + '/' + name, 'Host.cs', 'SettingsForm.cs', 'Dismissal.cs', 'Journal.cs', 'Placeholder.cs');
+  stageFile('Horologium.scr.config', name + '.config');
+}
 for (const arch of ['x64', 'arm64', 'x86']) {
   const file = 'runtimes/win-' + arch + '/native/WebView2Loader.dll';
   stageFile('.build/webview/' + file, file);
@@ -50,7 +62,6 @@ for (const file of ['LICENSE.txt', 'NOTICE.txt'])
   stageFile('.build/webview/' + file, 'WebView2-' + file);
 for (const file of ['LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md', 'THIRD_PARTY_NOTICES.it.md'])
   stageFile('../../' + file, file);
-stageFile('Horologium.scr.config', 'Horologium.scr.config');
 stageFile('README.md', 'README.txt');
 stageFile('../../dist-saver/index.html', 'index.html');
 process.chdir('.build');
@@ -58,8 +69,8 @@ if (windows) run('powershell.exe', '-NoProfile', '-Command',
   'Compress-Archive -Force Horologium Horologium-Windows.zip');
 else run('zip', '-q', '-FS', '-r', 'Horologium-Windows.zip', 'Horologium');
 process.chdir('..');
-run('csc', '-nologo', '-optimize+', '-deterministic', '-warnaserror+', '-target:winexe',
-  '-platform:anycpu', '-win32manifest:host.manifest', '-r:System.Windows.Forms.dll',
-  '-r:System.IO.Compression.dll', '-resource:.build/Horologium-Windows.zip,Payload',
-  '-out:.build/Horologium-Setup.exe', 'Setup.cs');
+run('csc', ...framework, '-nologo', '-optimize+', '-deterministic', '-warnaserror+', '-target:winexe',
+  '-platform:anycpu', '-win32manifest:host.manifest',
+  '-resource:.build/Horologium-Windows.zip,Payload',
+  '-out:.build/Horologium-Setup.exe', 'Setup.cs', 'Install.cs');
 console.log(resolve('.build/Horologium-Windows.zip'), resolve('.build/Horologium-Setup.exe'));

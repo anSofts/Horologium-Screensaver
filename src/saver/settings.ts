@@ -96,7 +96,7 @@ export function clean(raw: Partial<Config> | null): Config {
 type Bridge = { postMessage: (s: string) => void };
 declare global {
   interface Window {
-    horo?: { config?: Config; settings?: boolean; secondary?: boolean };
+    horo?: { config?: Config; settings?: boolean; secondary?: boolean; plain?: boolean };
     webkit?: { messageHandlers?: { horologium?: Bridge } };
     chrome?: { webview?: Bridge };
   }

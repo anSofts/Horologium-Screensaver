@@ -7,6 +7,8 @@ import { miyota9075Saver } from './miyota9075';
 import { nh35 } from './nh35';
 export interface Model {
   draw(now: Date, ms: number): void;
+  /** Compiles the shaders without holding the page: the first drawing is then immediate. */
+  prepare?(now: Date, ms: number): Promise<unknown>;
   press?(button: 'startStop' | 'reset'): void;
   dispose(): void;
 }

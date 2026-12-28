@@ -8,7 +8,7 @@ import unittest
 import zipfile
 
 from build import build
-from host import arguments, bootstrap, read_config, save_config
+from host import arguments, bootstrap, read_config, save_config, software, sparing
 
 
 class HostTests(unittest.TestCase):
@@ -51,8 +51,20 @@ class HostTests(unittest.TestCase):
         config = {"x": '</script>\u2028");throw(0)//', "__proto__": {"fake": True}}
         js = bootstrap(config, False, True)
         self.assertNotIn("</script>", js)
+        data = json.loads(json.loads(js.removeprefix("window.horo=JSON.parse(").split(");if(!document")[0]))
+        self.assertEqual(data, {"config": config, "secondary": True, "settings": False, "plain": True})
+        js = bootstrap(config, True, False)
         data = json.loads(json.loads(js.removeprefix("window.horo=JSON.parse(").removesuffix(");")))
-        self.assertEqual(data, {"config": config, "secondary": True, "settings": False})
+        self.assertEqual(data, {"config": config, "secondary": False, "settings": True, "plain": False})
+
+    def test_software_rendering_is_tried_once(self):
+        command, env = software(["./horologium", "--fullscreen"], {"HOME": "/x"})
+        self.assertEqual(command[1:], ["-I", "./horologium", "--fullscreen"])
+        self.assertEqual((env["HOME"], env["LIBGL_ALWAYS_SOFTWARE"]), ("/x", "1"))
+        self.assertIsNone(software(["./horologium"], env))
+        self.assertIsNone(software(["./horologium"], {"HOROLOGIUM_SOFTWARE": "0"}))
+        self.assertEqual(sparing({"fps": 60, "size": 80}, env), {"fps": 15, "size": 80, "quality": "eco"})
+        self.assertEqual(sparing({"fps": 60}, {}), {"fps": 60})
 
     def test_archive(self):
         with tempfile.TemporaryDirectory() as tmp:

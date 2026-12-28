@@ -88,6 +88,6 @@ internal static class Contract
         return "(()=>{let config={};try{config=JSON.parse(new TextDecoder().decode(" +
             "Uint8Array.from(atob('" + payload + "'),c=>c.charCodeAt(0))))}catch{}" +
             "window.horo={config,settings:" + (settings ? "true" : "false") +
-            ",secondary:" + (secondary ? "true" : "false") + "}})()";
+            ",secondary:" + (secondary ? "true" : "false") + ",plain:true}})()";
     }
 }

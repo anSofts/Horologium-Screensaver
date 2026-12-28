@@ -39,6 +39,10 @@ export function frontModel(c: Config, canvas: HTMLCanvasElement, f: Front): Mode
   scene.add(movement.group);
   let last = -1;
   return {
+    prepare(now, ms) {
+      movement.update(f.sample(now, ms));
+      return renderer.compileAsync(scene, camera);
+    },
     draw(now, ms) {
       movement.update(f.sample(now, ms));
       const width = Math.max(1, Math.min(3072, Math.round(canvas.clientWidth * Math.min(devicePixelRatio, c.quality === 'eco' ? 1 : 2))));

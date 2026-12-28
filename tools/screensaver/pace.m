@@ -13,6 +13,7 @@ int main(int c,const char**v){ @autoreleasepool {
  Class t=objc_allocateClassPair(k,"PaceView",0);
  class_addMethod(t,NSSelectorFromString(@"preferences"),imp_implementationWithBlock(^id(id o){return m;}),"@@:");
  class_addMethod(t,NSSelectorFromString(@"wantedPace"),imp_implementationWithBlock(^double(id o){return [[o valueForKey:@"pace"] doubleValue];}),"d@:");
+ class_addMethod(t,NSSelectorFromString(@"sharedData"),imp_implementationWithBlock(^NSData*(id o){return nil;}),"@@:");
  IMP sup=class_getMethodImplementation(k,@selector(drawRect:));
  class_addMethod(t,@selector(drawRect:),imp_implementationWithBlock(^(id o,NSRect r){ ((void(*)(id,SEL,NSRect))sup)(o,@selector(drawRect:),r); id i=[o valueForKey:@"partImage"]?:[o valueForKey:@"frameImage"]; if(i&&i!=lastI){ double n=CACurrentMediaTime(); if(lastT)[gaps addObject:@((n-lastT)*1000)]; lastT=n; lastI=i; drawn++; } }),"v@:{CGRect={CGPoint=dd}{CGSize=dd}}");
  objc_registerClassPair(t);
