@@ -52,4 +52,4 @@ Un giro sposta le lancette di 0,73 ore, 44 minuti: 14 / 44 attraverso i rinvii, 
 
 ## Che cosa non è simulato
 
-La gravità, e quindi la ragione stessa del tourbillon: nessuna marcia dipende dalla posizione dell'orologio. Forze, coppia, attrito e urti. Le quattro viti d'oro non si muovono, perciò la marcia non si può cambiare. La curva Breguet è disegnata dalla forma misurata e segue le spire con una regola di disegno; il modello elastico è piano.
+La gravità, e quindi la ragione stessa del tourbillon: nessuna marcia dipende dalla posizione dell'orologio. Forze, coppia, attrito e urti. Le quattro viti d'oro non si muovono, perciò la marcia non si può cambiare. La spirale è un'unica lamina elastica, curva Breguet compresa, che si flette solo in pianta.

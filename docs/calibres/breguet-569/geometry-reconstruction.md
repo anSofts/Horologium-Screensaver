@@ -125,7 +125,9 @@ The stones embrace 61° about the escape axis, three and a half pitches of 20 te
 | Pockets of the plate | caseback side: circles on 85, whose centres fall within 0.3 mm of the wheels; dial side: 34 and 63 | RECONSTRUCTED; depths ± 0.2 |
 | Screws | 62 of them, from 19, 43, 45, 57, 58, 63; those inside drum and fusee from exploded pictures | places VERIFIED or RECONSTRUCTED one by one; shanks ESTIMATED |
 
-**Overcoil in the model.** The shared elastic model of the hairspring is planar. It replaces the overcoil with an arc of the same angle, 17.1 mm long against the 15.8 measured, on a spring of 176. The curve that is drawn is the measured one, raised above the flat coils. The model does not show the purpose of the overcoil, which is to keep the coils concentric.
+**Overcoil in the model.** Overcoil and flat coils are one elastic strip with the measured shape, 15.8 mm of 176, held by the foot at the stud and by the collet. It keeps its length and bends in plan; the two heights are only drawn. The joining plate, 0.55 mm long, bends like the strip. A terminal curve that keeps the coils exactly concentric has its centre of gravity in a place given by Phillips' condition. The measured curve does not meet it: the spring was photographed out of the watch. In the model the coils therefore still shift sideways, by up to 0.3 mm.
+
+**Ends of the spring.** Photographs 44 and 47 show both. Inside, a silicon collet with three open lobes, in one piece with the coils. Outside, a silicon foot in the shape of a T, whose neck enters a slit in the brass stud. Ring and holes of the collet are estimated.
 
 ## Lever beside the fixed wheel, and stop works
 

@@ -4,7 +4,7 @@ import { circle, difference, extrude, intersection, merge, polygon, rect, sector
 import type { StoneSeat } from '../../../simulation/EscapementGeometry';
 import { BALANCE, CAGE_RADII, DEPTHS, ESCAPEMENT, JEWELS, TIP_RADII } from '../data/layout';
 import { BALANCE_RIM, CAGE_ARMS, CAGE_HOLES, CAGE_OUTLINES, CAGE_UPPER, ESCAPE_BRIDGE_OPENING, ESCAPE_FOOT } from '../data/outlines';
-import { HAIRSPRING, OVERCOIL, REGULATION, STRIP } from '../data/regulator';
+import { COLLET, FOOT, OVERCOIL, REGULATION, STUD_PIN } from '../data/regulator';
 import { depth, disc, pin, polar, ring, slab, turned, windows, type Depth } from './kit';
 
 /** Cage with what it carries, about its own axis and at the reference angle: the escapement points to 6 o'clock. */
@@ -89,14 +89,22 @@ export function cageUpper(): THREE.BufferGeometry {
 const STUD_SCREWS: readonly Pt[] = [[3.58, 0.87], [2.83, 2.39]];
 /** Stud holder under the upper cage, and the stud that hangs from it. */
 export const studHolder = (): THREE.BufferGeometry => {
-  const stud = polar(HAIRSPRING.terminalRadius, HAIRSPRING.stud);
+  const stud = polar(STUD_PIN.radius, STUD_PIN.angle);
   return slab(difference(union(slot(STUD_SCREWS[0], STUD_SCREWS[1], 0.42, 16), disc(stud, 0.45, 28)), ...STUD_SCREWS.map((p) => disc(p, 0.17, 18))), depth('studHolder'), 0.02);
 };
+/** Brass stud: a round pin whose lower end is slit towards the axis for the neck of the foot. About its own axis. */
 export const stud = (): THREE.BufferGeometry => {
   const [d0, d1] = DEPTHS.stud;
-  const a = Math.atan2(OVERCOIL.path[1][1] - OVERCOIL.path[0][1], OVERCOIL.path[1][0] - OVERCOIL.path[0][0]);
-  const slit = polygon(([[-1, -0.03], [1, -0.03], [1, 0.03], [-1, 0.03]] as Pt[]).map(([x, y]) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)] as Pt));
-  return merge([pin(O, 0.2, [d0, DEPTHS.overcoil[0] - 0.02], 24, 0.01), slab(difference(circle(0, 0, 0.2, 24), slit), [DEPTHS.overcoil[0] - 0.03, d1], 0)]);
+  const [inside, outside] = [polar(-0.4, STUD_PIN.angle), polar(0.12, STUD_PIN.angle)];
+  const slit = slot(inside, outside, FOOT.neck / 2, 10);
+  return merge([pin(O, STUD_PIN.size, [d0, DEPTHS.overcoil[0] - 0.02], 32, 0.01), slab(difference(circle(0, 0, STUD_PIN.size, 32), slit), [DEPTHS.overcoil[0] - 0.03, d1], 0)]);
+};
+/** Outer end of the hairspring: tongue in line with the strip, neck into the slit of the stud. About the axis of the balance. */
+export const springFoot = (): THREE.BufferGeometry => {
+  const [end, next] = OVERCOIL.path;
+  const away = Math.atan2(end[1] - next[1], end[0] - next[0]);
+  const tip: Pt = [end[0] + Math.cos(away) * (FOOT.length - FOOT.width / 2), end[1] + Math.sin(away) * (FOOT.length - FOOT.width / 2)];
+  return slab(union(slot([...end], tip, FOOT.width / 2, 10), slot([...end], polar(STUD_PIN.radius + 0.1, STUD_PIN.angle), FOOT.neck / 2, 10)), DEPTHS.overcoil, 0.01);
 };
 
 // ---- escapement ---------------------------------------------------------------------------------
@@ -201,8 +209,11 @@ export const balanceStaff = (): THREE.BufferGeometry => {
     [0.42, b1 - 0.02], [0.42, b0 + 0.02], [0.2, b0], [0.2, -4.1], [0.15, -4.3], [0.05, -4.4], [0.05, top + 0.03], [0.045, top], [0, top],
   ], 28);
 };
-export const collet = (): THREE.BufferGeometry =>
-  slab(difference(circle(0, 0, HAIRSPRING.innerRadius - STRIP.thickness / 2, 40), circle(0, 0, 0.195, 24), rect(0, -0.05, 1, 0.05)), [DEPTHS.hairspring[0] - 0.04, DEPTHS.hairspring[1] + 0.02], 0.015);
+/** Inner end of the hairspring: silicon ring on the staff with three open lobes. `root` = direction where the strip is fixed, degrees. */
+export const collet = (root: number): THREE.BufferGeometry => {
+  const lobes = [0, 120, 240].map((a) => polar(COLLET.lobeAt, root - COLLET.lead + a));
+  return slab(difference(union(circle(0, 0, COLLET.ring, 40), ...lobes.map((p) => disc(p, COLLET.lobe, 28))), circle(0, 0, 0.195, 28), ...lobes.map((p) => disc(p, COLLET.hole, 22))), DEPTHS.hairspring, 0.008);
+};
 /** Plate that joins the outermost flat coil to the overcoil, at its place at rest. */
 export const joiningPlate = (): THREE.BufferGeometry => {
   const { angle, radius, length, width } = OVERCOIL.plate;

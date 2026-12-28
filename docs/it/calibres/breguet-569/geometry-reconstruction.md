@@ -125,7 +125,9 @@ Le leve dell’ancora abbracciano 61° attorno all’asse di scappamento, tre pa
 | Cavità della platina | lato fondello: cerchi in 85, con centri entro 0,3 mm da quelli delle ruote; lato quadrante: 34 e 63 | RECONSTRUCTED; profondità ± 0,2 |
 | Viti | 62, da 19, 43, 45, 57, 58, 63; quelle dentro tamburo e conoide dalle viste esplose | posizioni VERIFIED o RECONSTRUCTED una per una; gambi ESTIMATED |
 
-**La curva superiore nel modello.** Il modello elastico comune della spirale è piano. Sostituisce la curva superiore con un arco dello stesso angolo, lungo 17,1 mm contro i 15,8 misurati, su una spirale di 176. La curva disegnata è quella misurata, rialzata sopra le spire piane. Il modello non mostra lo scopo di questa curva, che è mantenere concentriche le spire.
+**La curva Breguet nel modello.** Curva Breguet e spire piane sono un'unica lamina elastica con la forma misurata, 15,8 mm su 176, trattenuta dal piedino nel pitone e dalla virola. Conserva la lunghezza e si flette in pianta; le due altezze sono solo disegnate. La piastrina di giunzione, lunga 0,55 mm, si flette come la lamina. Una curva terminale che mantiene le spire esattamente concentriche ha il baricentro in un punto dato dalla condizione di Phillips. La curva misurata non la rispetta: la spirale è stata fotografata fuori dall'orologio. Nel modello le spire si spostano quindi ancora di lato, fino a 0,3 mm.
+
+**Estremità della spirale.** Si vedono nelle fotografie 44 e 47. All'interno, una virola di silicio con tre lobi aperti, in un solo pezzo con le spire. All'esterno, un piedino di silicio a T, il cui collo entra in una fessura del pitone di ottone. Anello e fori della virola sono stimati.
 
 ## Leva accanto alla ruota fissa, e arresto
 

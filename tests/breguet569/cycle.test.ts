@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { AXES, CHAIN, ESCAPEMENT, FUSEE } from '../../src/calibres/breguet569/data/layout';
+import { HAIRSPRING, OVERCOIL } from '../../src/calibres/breguet569/data/regulator';
 import { Breguet569Movement } from '../../src/calibres/breguet569/movement/Breguet569Movement';
 import { Breguet569Engine } from '../../src/calibres/breguet569/simulation/Breguet569Engine';
 import { CELL, cellCentre, rasterize } from '../helpers/dexel';
@@ -47,6 +48,52 @@ describe('tourbillon, measured on the solids', () => {
     run(20);
     const later = angle(place('stud')) - angle(place('escapeWheel'));
     expect(Math.cos(later - between)).toBeCloseTo(1, 9);
+  });
+  it('holds the hairspring at both ends for the whole swing, as one strip that keeps its length', () => {
+    const part = movement.part('hairspring');
+    const [flat, over] = part.body.children.filter((c): c is THREE.Mesh => c instanceof THREE.Mesh);
+    const [collet, plate] = [part.node('collet'), part.node('plate')];
+    // Middle of the strip at one of its ends: the mean of the outer and inner face.
+    const end = (mesh: THREE.Mesh, last: boolean): THREE.Vector2 => {
+      const p = mesh.geometry.getAttribute('position');
+      const k = last ? p.count - 8 : 0;
+      return new THREE.Vector2((p.getX(k) + p.getX(k + 2)) / 2, (p.getY(k) + p.getY(k + 2)) / 2);
+    };
+    const length = (mesh: THREE.Mesh): number => {
+      const p = mesh.geometry.getAttribute('position');
+      let sum = 0;
+      for (let k = 8; k < p.count; k += 8) sum += Math.hypot((p.getX(k) + p.getX(k + 2) - p.getX(k - 8) - p.getX(k - 6)) / 2, (p.getY(k) + p.getY(k + 2) - p.getY(k - 8) - p.getY(k - 6)) / 2);
+      return sum;
+    };
+    const state = engine.state;
+    const seen: { root: THREE.Vector2; plate: THREE.Vector2; turn: number; over: number; flat: number; foot: THREE.Vector2 }[] = [];
+    const swing = [0, 1, 2.5, 5, 0, -1, -2.5, -5];
+    const kept = state.balance;
+    for (const balance of swing) {
+      state.balance = balance;
+      movement.update(state);
+      const [a, b] = [end(over, true), end(flat, false)];
+      // No gap at the plate, which sits on the strip.
+      expect(a.distanceTo(b)).toBeLessThan(1e-6);
+      expect(a.distanceTo(new THREE.Vector2(plate.position.x, plate.position.y))).toBeLessThan(1e-6);
+      seen.push({ foot: end(over, false), root: end(flat, true).rotateAround(new THREE.Vector2(), -collet.rotation.z), plate: a, turn: plate.rotation.z, over: length(over), flat: length(flat) });
+    }
+    state.balance = kept;
+    movement.update(state);
+    const [rest] = seen;
+    expect(rest.foot.distanceTo(new THREE.Vector2(...OVERCOIL.path[0]))).toBeLessThan(1e-6);
+    expect(rest.root.length()).toBeCloseTo(HAIRSPRING.root?.radius ?? 0, 5);
+    for (const [i, s] of seen.entries()) {
+      expect(collet.rotation.z).toBe(kept);
+      expect(s.foot.distanceTo(rest.foot), 'foot').toBeLessThan(1e-6);
+      expect(s.root.distanceTo(rest.root), 'root on the collet').toBeLessThan(1e-5);
+      expect(Math.abs(s.over - rest.over), 'overcoil length').toBeLessThan(2e-3);
+      expect(Math.abs(s.flat - rest.flat), 'coil length').toBeLessThan(2e-2);
+      // The plate goes round the axis with the balance, by a small part of its angle.
+      if (swing[i] !== 0) expect(s.turn / swing[i]).toBeGreaterThan(0.05);
+      expect(s.plate.length()).toBeGreaterThan(2.9);
+      expect(s.plate.length()).toBeLessThan(3.5);
+    }
   });
   it('has 20 teeth on the escape wheel and 120 on the fixed wheel, counted on the solids', () => {
     const count = (id: string, r: number, n: number, dy = 0): number => {
