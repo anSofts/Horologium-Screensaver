@@ -243,6 +243,10 @@ int main(int argc, const char **argv) {
         NSLog(@"late view: %.1f pictures a second", pictures / 3.);
         check(pictures / 3. > 20, @"the view made after the start is at full pace");
         check(![full valueForKey:@"dial"], @"the view before it has stopped");
+        BOOL (*untouched)(id, SEL, double, double) = (void *)[view methodForSelector:NSSelectorFromString(@"untouched:since:")];
+        SEL since = NSSelectorFromString(@"untouched:since:");
+        check(untouched(view, since, 61, 60) && untouched(view, since, 58, 60), @"start never announced: still on with no input since");
+        check(!untouched(view, since, 30, 60) && !untouched(view, since, 0, 60), @"start never announced: off after an input");
         [late stopAnimation];
         [late removeFromSuperview];
         [full stopAnimation];

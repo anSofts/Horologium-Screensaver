@@ -41,7 +41,7 @@ for kind in saver app settings; do
 <key>CFBundleIdentifier</key><string>it.ansofts.horologium.$kind</string>
 <key>CFBundlePackageType</key><string>$type</string>
 <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-<key>CFBundleVersion</key><string>14</string>
+<key>CFBundleVersion</key><string>15</string>
 <key>CFBundleShortVersionString</key><string>2.3.0</string>
 <key>NSPrincipalClass</key><string>$principal</string>
 <key>NSHighResolutionCapable</key><true/>
