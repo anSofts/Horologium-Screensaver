@@ -7,7 +7,7 @@ import { Iwc79261Engine } from '../../src/calibres/iwc79261/simulation/Iwc79261E
 import { BLOCK_AXES, FIGURE_LEVER, ON_LEVER, PERPETUAL } from '../../src/calibres/common/perpetual/layout';
 import { onLever } from '../../src/calibres/common/perpetual/motion';
 import { HEAVY } from '../helpers/limits';
-import { overlap, rasterize, touches, type Dexel } from '../helpers/dexel';
+import { CELL, cellCentre, overlap, rasterize, touches, type Dexel } from '../helpers/dexel';
 import { stubLibrary } from '../helpers/stubLibrary';
 
 const pair = (a: string, b: string): string => [a, b].sort().join('|');
@@ -31,7 +31,7 @@ describe('calendar block of the 79261', () => {
   const engine = new Iwc79261Engine();
   let movement: Iwc79261Movement;
   const shots = new Map<string, Map<string, Dexel>>();
-  const inBlock = (id: string): boolean => id.startsWith('cal') && id !== 'calendarPlate';
+  const inBlock = (id: string): boolean => /^cal[A-Z]/.test(id);
   const place = (day: readonly [number, number, number], part: number): void => {
     engine.reset();
     engine.setDate(day[0], day[1], day[2], (new Date(Date.UTC(...day)).getUTCDay() + 6) % 7);
@@ -116,6 +116,24 @@ describe('calendar block of the 79261', () => {
     }
     expect([...seen].sort()).toEqual([0, 1, 2, 3]);
     expect(FIGURE_LEVER).toBe(-2.1);
+  });
+
+  it('makes every part of the block in one piece', () => {
+    const map = shots.get('rest') as Map<string, Dexel>;
+    for (const [id, d] of map) {
+      // Wires are thinner than the grid.
+      if (!inBlock(id) || /Spring/.test(id)) continue;
+      const left = new Map([...d.columns].map(([k, s]) => [k, s]));
+      const cells = new Map([...left.keys()].map((k) => [cellCentre(k).map((v) => Math.floor(v / CELL)).join(), k]));
+      const first = [...cells.keys()][0];
+      const queue = [first];
+      const seen = new Set(queue);
+      while (queue.length) {
+        const [x, y] = queue.pop()!.split(',').map(Number);
+        for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const n = `${x + i},${y + j}`; if (cells.has(n) && !seen.has(n)) { seen.add(n); queue.push(n); } }
+      }
+      expect(seen.size / cells.size, id).toBe(1);
+    }
   });
 
   it('is complete', () => {

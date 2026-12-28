@@ -4,7 +4,7 @@ import type { MovementState } from '../../../simulation/MovementState';
 import { FONT, sheet, type Decal } from '../../../materials/Decals';
 import type { BuildContext } from '../BuildContext';
 import type { Depth } from '../kit';
-import { BLOCK_AXES as A, ON_LEVER, PERPETUAL, YEAR_LINE, YEAR_RINGS } from './layout';
+import { BLOCK_AXES as A, LAYERS, ON_LEVER, PERPETUAL, YEAR_LINE, YEAR_RINGS } from './layout';
 import { driveAngle, leverAngle, onLever, pawlAngle, shiftAngle, type PawlId } from './motion';
 import * as parts from './parts';
 import type { Pt } from '../../../geometry/PlanGeometry';
@@ -23,7 +23,7 @@ function yearFigures(kit: parts.BlockSite['kit'], inner: number, outer: number, 
   if (!s) return null;
   const { g, k } = s;
   g.fillStyle = '#0b0b0c';
-  g.font = `600 ${1.02 * k}px ${FONT}`;
+  g.font = `600 ${0.84 * k}px ${FONT}`;
   for (let n = 0; n < 10; n++) {
     g.save();
     // The ring turns clockwise by a tenth for every figure; canvas angles are clockwise.
@@ -31,16 +31,17 @@ function yearFigures(kit: parts.BlockSite['kit'], inner: number, outer: number, 
     g.fillText(String(n), (x - A.calYear[0]) * k, -(YEAR_LINE.y - A.calYear[1]) * k + 0.04 * k);
     g.restore();
   }
-  return s.print(new THREE.RingGeometry(inner, outer, 72, 1).translate(0, 0, kit.seat - 0.02 + 0.003));
+  return s.print(new THREE.RingGeometry(inner, outer, 72, 1).translate(0, 0, kit.seat - LAYERS.print[0] + 0.003));
 }
 function centuryFigures(kit: parts.BlockSite['kit']): Decal | null {
   const s = sheet(1024, 3.2);
   if (!s) return null;
   const { g, k } = s;
   g.fillStyle = '#0b0b0c';
-  g.font = `600 ${1.02 * k}px ${FONT}`;
-  PERPETUAL.centuries.forEach((n, i) => g.fillText(String(n), 0.02 * k, i * YEAR_LINE.pitch * k + 0.04 * k));
-  return s.print(new THREE.PlaneGeometry(1.34, 3.56).translate(-0.05, -1.2, kit.seat - 0.09 + 0.003).toNonIndexed(), 0.65);
+  g.font = `600 ${0.84 * k}px ${FONT}`;
+  // Two figures as far apart as those of the rings.
+  PERPETUAL.centuries.forEach((n, i) => [...String(n)].forEach((c, j) => g.fillText(c, (j ? 0.4 : -0.4) * k, i * YEAR_LINE.pitch * k + 0.04 * k)));
+  return s.print(new THREE.PlaneGeometry(6.4, 6.4).translate(0, 0, kit.seat - LAYERS.web[0] + 0.003));
 }
 
 /** Builds the whole block. Its parts read the state only through the pose of the calendar. */

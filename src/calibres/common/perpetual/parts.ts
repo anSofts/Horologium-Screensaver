@@ -292,7 +292,6 @@ export function dayStar(kit: Kit): { star: THREE.BufferGeometry; pinion: THREE.B
 }
 export function shiftLever(kit: Kit): THREE.BufferGeometry {
   const c = A.calShift;
-  const pin = minus(ON_LEVER.fork, c);
   // At rest its end lies in the valley of the star before the tooth that it will push down.
   const valleyAt = DETENTS.calDayDetent.angle + (2 * TAU) / 7;
   const tip = minus(at(1.0, valleyAt, A.calDay), c);
@@ -301,7 +300,7 @@ export function shiftLever(kit: Kit): THREE.BufferGeometry {
   const drive = onLever(ON_LEVER.fork, -1.1);
   const stud = minus([ON_LEVER.fork[0], drive[1]], c);
   return merge([
-    kit.slab(difference(union(disc(O, 0.42, 32), polygon(rounded([q(0, -0.05), q(1.1, -0.38), q(3.6, -0.3), q(3.6, 0.3), q(1.1, 0.1), q(0, 0.05)], 0.05)), slot(O, pin, 0.24)), disc(O, 0.21, 20)), L.pawls, 0.01),
+    kit.slab(difference(union(disc(O, 0.42, 32), polygon(rounded([q(0, -0.05), q(1.1, -0.38), q(Math.hypot(...tip), -0.3), q(Math.hypot(...tip), 0.3), q(1.1, 0.1), q(0, 0.05)], 0.05)), slot(O, stud, 0.24)), disc(O, 0.21, 20)), L.pawls, 0.01),
     kit.pin(stud, 0.12, [0.36, 0.62], 18, 0.01),
   ]);
 }

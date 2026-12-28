@@ -46,9 +46,9 @@ export const LAYERS = {
 /** Date wheel: valleys and tips of its 31 teeth, snail cam, long tooth. */
 export const DATE_WHEEL = { root: 2.3, tip: 2.68, camLow: 1.22, camHigh: 1.66, finger: 3.25 } as const;
 export const DAY_STAR = { root: 0.75, tip: 1.5 } as const;
-export const YEAR_RINGS = { units: 2.3, tens: 3.17, unitsText: 1.95, tensText: 2.72 } as const;
-/** Line of the four digits, and the places of units, tens and century on it. */
-export const YEAR_LINE = { y: -6.95, units: -5.32, tens: -6.2, century: -7.6, pitch: 1.2 } as const;
+export const YEAR_RINGS = { units: 2.3, tens: 3.17 } as const;
+/** Line of the four digits, and the places of units, tens and century on it: there each figure lies wholly on its own ring. */
+export const YEAR_LINE = { y: -7.4, units: -5.7, tens: -6.65, century: -7.9, pitch: 1.2 } as const;
 /** Moon disc, orbit and size of its two moons. */
 export const MOON = { disc: 4.6, orbit: 1.95, radius: 1.62 } as const;
 

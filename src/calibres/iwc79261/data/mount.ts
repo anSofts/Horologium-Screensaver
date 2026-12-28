@@ -9,7 +9,7 @@ export const DIAL_MOUNT = {
   seatZ: DIAL_SEAT, thickness: BASE.thickness, pipe: BASE.pipe, feet: BASE.feet,
   window: null,
   /** The four figures of the year, and the upper half of the moon disc. */
-  openings: { year: { x0: -8.28, x1: -4.94, y0: YEAR_LINE.y - 0.6, y1: YEAR_LINE.y + 0.6 }, moon: { x0: -3.7, x1: 3.7, y0: 8, y1: 11.7 } },
+  openings: { year: { x0: -8.6, x1: -5.38, y0: YEAR_LINE.y - 0.42, y1: YEAR_LINE.y + 0.42 }, moon: { x0: -3.7, x1: 3.7, y0: 8, y1: 11.7 } },
   hands: {
     ...BASE.hands,
     dayHand: { on: 'calDayStar', arbor: 'calDay', axis: AXES.calDay, fit: PIPE.outer },
