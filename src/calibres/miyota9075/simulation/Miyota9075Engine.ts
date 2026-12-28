@@ -151,7 +151,7 @@ export class Miyota9075Engine extends WatchEngine implements CalibreEngine {
     if (arbor === 'index') return local;
     if ((LOCAL as readonly string[]).includes(arbor)) return local * this.ratio[arbor];
     if (arbor === 'settingWheel') return this.position === 2 ? null : local * this.settingPerIndex;
-    if (arbor === 'dateDial') return -factor / (24 * 31);
+    if (arbor === 'dateDial') return factor / (24 * 31);
     return 0;
   }
 
@@ -186,7 +186,8 @@ export class Miyota9075Engine extends WatchEngine implements CalibreEngine {
     // One notch of the star is one hour, a twelfth of a turn.
     a.index = a.hour - (TAU * this.secondZone.jumper.shown) / HOUR_JUMPER.notches;
     for (const id of LOCAL) a[id] = a.index * this.ratio[id];
-    a.dateDial = (-TAU * (s.dateIndex + s.dateFraction)) / 31;
+    // The date wheel turns anticlockwise inside the ring and pushes it the same way: the steep flanks of its teeth, on the chart, look clockwise.
+    a.dateDial = (TAU * (s.dateIndex + s.dateFraction)) / 31;
     a.settingWheel = this.position === 2 ? (-a.minuteWheel * this.graph.gear('minuteWheel').teeth) / KEYLESS.settingTeeth : a.index * this.settingPerIndex;
 
     a.barrelArbor = this.ratchet;

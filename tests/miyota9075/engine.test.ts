@@ -119,7 +119,18 @@ describe('two times on one train', () => {
     expect(e.calendar.date).toBe(16);
     jump(e, -3);
     expect(e.calendar.date).toBe(15);
-    expect(e.state.angles.dateDial).toBeCloseTo((-TAU * 14) / 31, 6);
+    expect(e.state.angles.dateDial).toBeCloseTo((TAU * 14) / 31, 6);
+  });
+  it('pushes the date ring the way in which its driving wheel turns', () => {
+    const e = at(20, 15);
+    e.update(FRAME);
+    const before = { ...e.state.angles };
+    e.advance(6 * 3600);
+    const turned = (id: string): number => e.state.angles[id] - before[id];
+    // The finger lies inside the ring: wheel and ring turn the same way, and hour hand -> three meshes -> wheel is the opposite of the hand.
+    expect(Math.sign(turned('dateDial'))).toBe(Math.sign(turned('dateWheel')));
+    expect(Math.sign(turned('dateDial'))).toBe(-Math.sign(turned('index')));
+    expect(turned('dateDial')).toBeCloseTo(TAU / 31, 6);
   });
   it('stops the seconds in position C and moves all four hands together', () => {
     const e = at(10, 15);
