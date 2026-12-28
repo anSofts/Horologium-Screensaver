@@ -351,6 +351,7 @@ I documenti sono collegati, non ridistribuiti. Note tecniche dettagliate:
 
 - [Modello meccanico](docs/it/MECHANICAL_MODEL.md)
 - [Che cosa dichiara un calibro](docs/it/CALIBRE_BEHAVIOURS.md)
+- [Quadranti, movimenti e casse](docs/it/DISPLAYS.md)
 - [Interventi successivi sul motore](docs/it/ENGINE_FOLLOW_UPS.md)
 - [Accuratezza e gradi di affidabilità](docs/it/ACCURACY.md)
 - [Fonti](docs/it/SOURCES.md)

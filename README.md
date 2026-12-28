@@ -356,6 +356,7 @@ The documents are linked, not redistributed. Detailed technical notes:
 
 - [Mechanical model](docs/MECHANICAL_MODEL.md)
 - [What a calibre declares](docs/CALIBRE_BEHAVIOURS.md)
+- [Dials, movements and cases](docs/DISPLAYS.md)
 - [Engine follow-ups](docs/ENGINE_FOLLOW_UPS.md)
 - [Accuracy and confidence levels](docs/ACCURACY.md)
 - [Sources](docs/SOURCES.md)

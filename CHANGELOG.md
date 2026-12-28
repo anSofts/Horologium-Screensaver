@@ -4,6 +4,17 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [2.4.0] - 2026-12-28
+
+### Added
+
+- New dial and hands for the NH35A: petrol sunburst that follows the light, applied markers with polished borders and recessed luminous material, faceted hands with one polished and one brushed side, metal frame around the date. The minute hand now reaches the minute track. The movement is unchanged.
+
+### Changed
+
+- Dial and hands are now separate from the movement. Each calibre declares the places that it offers, and a design is mounted on them without touching the mechanics. The earlier blue dial of the NH35A is kept as a second design; the interface has no control to choose it yet. See [DISPLAYS](docs/DISPLAYS.md).
+- Mechanical parts built in the same way on several calibres are written once. Shapes, motion and pictures of the other five calibres are identical to version 2.3.0.
+
 ## [2.3.0] - 2026-12-28
 
 ### Added
@@ -132,6 +143,7 @@ First public release, with the TMI NH35A calibre.
 - Kinematic, geometric and structural tests.
 - Documentation in English and Italian.
 
+[2.4.0]: https://github.com/anSofts/horologium/releases/tag/v2.4.0
 [2.3.0]: https://github.com/anSofts/horologium/releases/tag/v2.3.0
 [2.2.2]: https://github.com/anSofts/horologium/releases/tag/v2.2.2
 [2.2.1]: https://github.com/anSofts/horologium/releases/tag/v2.2.1
