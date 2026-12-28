@@ -156,21 +156,23 @@ export function lever(kit: Kit): THREE.BufferGeometry {
   const { drive, pawl, extraPawl, feeler, fork } = ON_LEVER;
   const [d, p, x, f, k] = [drive, pawl, extraPawl, feeler, fork].map(to);
   const toDate = (q: Pt, r: number): Pt => at(r, angleTo(A.calDate, q), date);
+  // The feeler points at the axis of the step disc; its stud stands clear of the edge even in the deepest notch.
+  const nose = angleTo(feeler, A.calProgram);
+  const tip = (r: number, w: number): Pt => { const q = turn([r, w], nose, O); return [f[0] + q[0], f[1] + q[1]]; };
+  const stud = tip(-0.62, 0);
   const plan = difference(
     union(
       annulus(date[0], date[1], 3.35, 3.95, 96), disc(O, 0.85, 40), slot(O, toDate(c, 3.6), 0.6), slot(toDate(drive, 3.6), d, 0.45), slot(toDate(pawl, 3.6), p, 0.42), band([O, [x[0] - 0.15, 1.4], x], 0.62), disc(x, 0.42, 28),
-      band(curve([O, [-0.45, -1.7], [f[0] - 0.12, f[1] + 0.35]], 20), 0.5), disc([f[0] - 0.1, f[1] + 0.3], 0.27, 24),
+      band(curve([O, [-0.5, -1.6], stud], 20), 0.5), disc(stud, 0.27, 24),
       // The end of the arm is an open slot: its lower edge lifts the pin, its upper side is free for the way back.
       band([O, [-2, -0.62], [k[0] - 0.35, k[1] - 0.72]], 0.5),
     ),
     disc(O, 0.31, 28), disc(d, 0.2, 20), disc(p, 0.13, 16), disc(x, 0.13, 16),
   );
-  const nose = Math.atan2(A.calProgram[1] - feeler[1], A.calProgram[0] - feeler[0]);
-  const tip = (r: number, w: number): Pt => { const q = turn([r, w], nose, O); return [f[0] + q[0], f[1] + q[1]]; };
   return merge([
     kit.slab(plan, L.lever, 0.015),
     // Feeler, two storeys below, and the studs of the two pawls.
-    kit.pin([f[0] - 0.1, f[1] + 0.3], 0.13, [0.46, 0.79], 20, 0.01), kit.slab(union(polygon([tip(0, -0.04), tip(0, 0.04), tip(-0.4, 0.2), tip(-0.4, -0.2)]), disc([f[0] - 0.1, f[1] + 0.3], 0.2, 20)), L.cams, 0.01),
+    kit.pin(stud, 0.13, [0.46, 0.79], 20, 0.01), kit.slab(union(polygon([tip(0, -0.04), tip(0, 0.04), tip(-0.62, 0.12), tip(-0.62, -0.12)]), disc(stud, 0.2, 20)), L.cams, 0.01),
     kit.pin(p, 0.12, [0.36, 0.63], 16, 0.01), kit.pin(x, 0.12, [0.36, 0.79], 16, 0.01),
   ]);
 }

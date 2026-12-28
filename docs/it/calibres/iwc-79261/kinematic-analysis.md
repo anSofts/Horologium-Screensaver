@@ -69,7 +69,7 @@ Il disco si regola con un almanacco: la luna nuova media del 6 gennaio 2000, 18:
 | Corona: giorni interi, solo in avanti, attraverso la fine di febbraio | giusto |
 | Cronografo in marcia o no | nessun effetto sul calendario, né del calendario su di esso |
 | Ingranamenti rispetto ai loro denti, su 41 giorni | sotto 1e-7 rad |
-| Interferenze in nove istanti di tre notti, griglia di 0,08 mm | nessuna oltre 0,005 mm³ fuori dai contatti, 0,03 nei contatti |
+| Interferenze in nove istanti di tre notti, griglia di 0,08 mm | nessuna oltre 0,005 mm³ fuori dai contatti, 0,01 nei contatti |
 | Tastatore sul gradino di ognuno dei 48 mesi | entro 0,08 mm |
 
 Quello che fanno i contatti fra gli istanti esaminati è stato guardato sullo schermo, non misurato.

@@ -93,6 +93,23 @@ describe('79261: movement and calendar', () => {
     expect(shown(e)).toBe(civil(2023, 4, 1));
   });
 
+  it('keeps the calendar when the hands are put elsewhere, even days ahead', () => {
+    const e = at(2023, 1, 28);
+    for (const hour of [300, 5, 21, 10]) { e.setHandTime(hour * 3600); expect(shown(e)).toBe(civil(2023, 1, 28)); }
+    e.advance(DAY);
+    expect(shown(e)).toBe(civil(2023, 1, 29));
+  });
+
+  it('puts the year right too, when day and weekday already agree', () => {
+    // Monday 28 December, 2020 and 2026.
+    const e = at(2020, 11, 28);
+    e.energy.supply = 'spring';
+    e.energy.energy = 1;
+    const now = new Date(2026, 11, 28, 12, 0, 0);
+    for (let i = 0; i < 5; i++) e.update(1 / 60, readSystemCalendar(new Date(now.getTime() + i * 16)));
+    expect(shown(e)).toBe(civil(2026, 11, 28));
+  });
+
   it('forbids the correction from 20:00 to 02:00', () => {
     const e = at(2024, 0, 1);
     const hours = Array.from({ length: 24 }, (_, h) => h).filter((h) => { e.setHandTime(h * 3600); return e.quickSetForbidden(); });

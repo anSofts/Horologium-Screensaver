@@ -82,7 +82,8 @@ describe('calendar block of the 79261', () => {
     for (const [name, map] of shots) for (const key of FUNCTIONAL) {
       const [a, b] = key.split('|');
       const o = overlap(map.get(a) as Dexel, map.get(b) as Dexel);
-      if (o.volume > 0.03 && !/Spring|Screw/.test(key)) bad.push(`${name}: ${key}: ${o.volume.toFixed(3)} mm3, depth ${o.depth.toFixed(2)} at ${o.at.map((v) => v.toFixed(2)).join(', ')}`);
+      // The jumper of the driving ring is posed by the engine of the movement, not by this test.
+      if (o.volume > (key.includes('dateJumper') ? 0.03 : 0.01) && !/Spring|Screw/.test(key)) bad.push(`${name}: ${key}: ${o.volume.toFixed(3)} mm3, depth ${o.depth.toFixed(2)} at ${o.at.map((v) => v.toFixed(2)).join(', ')}`);
     }
     expect(bad).toEqual([]);
   }, HEAVY);
