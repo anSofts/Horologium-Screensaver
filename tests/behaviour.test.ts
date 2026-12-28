@@ -48,7 +48,9 @@ describe('declared behaviour', () => {
     const corrects = def.behaviour.crown.includes('correct');
     expect(def.capabilities.quickCorrection !== null).toBe(corrects);
     expect(def.behaviour.noCorrection !== null).toBe(corrects);
-    expect(e.calendar !== undefined).toBe(corrects);
+    // A flyer GMT has a date and no corrector: the hour hand moves it.
+    expect(e.calendar !== undefined).toBe(corrects || def.behaviour.crown.includes('zone'));
+    expect(e.secondZone !== undefined).toBe(def.behaviour.crown.includes('zone'));
     expect(e.rotor !== undefined).toBe(def.capabilities.automaticWinding !== null);
     // A rotor goes on turning at full wind: only a slipping bridle can bear it.
     if (e.rotor) expect(def.behaviour.mainspring).toBe('slipping');

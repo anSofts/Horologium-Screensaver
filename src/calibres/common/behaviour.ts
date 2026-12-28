@@ -1,7 +1,7 @@
 import type { CrownPosition } from '../../simulation/MovementState';
 
-/** What the crown does in one of its positions: winds the spring, corrects the calendar, sets the hands. */
-export type CrownRole = 'wind' | 'correct' | 'set';
+/** What the crown does in one of its positions: winds the spring, corrects the calendar, moves one hand to another time zone, sets the hands. */
+export type CrownRole = 'wind' | 'correct' | 'zone' | 'set';
 
 /**
  * How a calibre answers its owner. The shared engine, the application and the interface read these rules instead of

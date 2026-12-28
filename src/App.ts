@@ -84,7 +84,7 @@ export class App implements AppApi {
     this.lights = new LightingManager(this.gfx.renderer, this.world.scene);
     this.camera = new CameraManager(this.gfx.renderer.domElement);
     this.telemetry = {
-      handTime: 0, date: 1, weekday: null, chronograph: null, regulator: null, regulatorRange: 0, running: true, hacked: false, aliased: false, slipping: false, phase: 'lockEntry', frequency: 0, balanceDeg: 0, amplitudeDeg: 0,
+      handTime: 0, homeTime: null, zoneOffset: 0, date: 1, weekday: null, chronograph: null, regulator: null, regulatorRange: 0, running: true, hacked: false, aliased: false, slipping: false, phase: 'lockEntry', frequency: 0, balanceDeg: 0, amplitudeDeg: 0,
       energy: 0, remainingHours: 0, springTurns: 0, springTurnsFull: this.engine.energy.fullTurns, quickSetForbidden: false, crownTurns: 0, fps: 60, drawCalls: 0, triangles: 0, selectedTurnsPerHour: null,
     };
     const { quality, pixelRatioCap, exposure, shadows } = this.store.state;
@@ -208,6 +208,7 @@ export class App implements AppApi {
     this.tourCtl = new TourController(this, this.store, definition.lessons, {
       involve: (parts, frame, direction) => this.involve(parts, frame, direction),
       setReserve: (share) => { this.engine.energy.energy = share; },
+      setZone: (hours) => { this.engine.secondZone?.set(hours); },
     });
     this.selection = new SelectionManager(this.gfx.renderer.domElement, this.camera, movement, {
       hover: (id) => this.hover(id),
@@ -394,6 +395,8 @@ export class App implements AppApi {
     showTransport(this.store, this.engine);
     t.handTime = s.handTime;
     t.date = this.engine.calendar?.date ?? null;
+    t.homeTime = this.engine.secondZone?.home ?? null;
+    t.zoneOffset = this.engine.secondZone?.offset ?? 0;
     t.weekday = this.current.capabilities.dayDisplay ? this.engine.weekday ?? null : null;
     t.chronograph = this.engine.chronograph?.readout ?? null;
     t.running = s.running;
@@ -644,6 +647,8 @@ export class App implements AppApi {
   setSystemTime(on: boolean): void {
     this.store.set('systemTime', on);
     if (on) {
+      // Asked for by the user: every hand shows the time of the device, without a second time zone.
+      this.engine.secondZone?.set(0);
       this.setRegulator(0);
       this.setSpeed(1);
       this.setPlaying(true);
@@ -693,6 +698,14 @@ export class App implements AppApi {
     // The engine measures rotation about +X, which points out of the crown: clockwise from outside is negative.
     this.engine.turnCrown(-turns * TAU);
     if (crownTurnsFreely(this.current.capabilities, this.state.crownPosition, turns)) this.store.notice('crownFree');
+  }
+
+  jumpHour(hours: number): void {
+    const { secondZone, behaviour } = this.engine;
+    if (!secondZone) return;
+    const p = behaviour.crown.indexOf('zone') as CrownPosition;
+    if (this.state.crownPosition !== p) this.setCrownPosition(p);
+    this.turnCrown(hours * secondZone.crownTurnsPerHour);
   }
 
   setHandTime(seconds: number): void {

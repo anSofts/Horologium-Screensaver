@@ -5,6 +5,7 @@ import type { GearGraph } from '../../simulation/GearGraph';
 import type { CrownPosition, MovementState } from '../../simulation/MovementState';
 import type { RotorModel } from '../../simulation/RotorModel';
 import { SimulationClock, type WallTime } from '../../simulation/SimulationClock';
+import type { FlyerZone } from './gmt/SecondZone';
 import type { Regulator } from './Regulator';
 import { crownRole, type CalibreBehaviour, type CrownRole } from './behaviour';
 
@@ -15,6 +16,8 @@ export const START_TIME = 10 * 3600 + 8 * 60;
 const VISUAL_LIMIT = 2;
 /** Beyond this lag the hands are set again instead of running to catch up, seconds. */
 const MAX_LAG = 2;
+/** A hand that turns the crown in small steps still holds it between one and the next, seconds. */
+const LET_GO = 0.4;
 export const mod = (v: number, n: number): number => ((v % n) + n) % n;
 const sample = (): EscapementSample => ({ phase: 'lockEntry', balance: 0, fork: 0, wheel: 0, beat: 0 });
 
@@ -33,6 +36,7 @@ export abstract class WatchEngine {
   readonly calendar?: CalendarModel;
   readonly rotor?: RotorModel;
   readonly regulator?: Regulator;
+  readonly secondZone?: FlyerZone;
   readonly clock = new SimulationClock();
 
   /** Escapement time, in vibrations of nominal length: advances only while the balance oscillates. */
@@ -51,6 +55,8 @@ export abstract class WatchEngine {
   protected position: CrownPosition = 0;
   protected slipTimer = 0;
   private stopTimer = 0;
+  /** Time since the crown was last turned, seconds. */
+  private crownIdle = 0;
   /** True when the previous frame already followed the clock of the device. */
   private following = false;
   /** True when the previous frame was given the time of the device, even if the watch could not follow it. */
@@ -71,6 +77,19 @@ export abstract class WatchEngine {
   /** The crown turned while it is geared to the correctors. */
   protected correctByCrown(_d: number): void {
     /* No calendar. */
+  }
+  /** The crown turned while it is geared to the hand of the second time zone. */
+  protected zoneByCrown(d: number): void {
+    const dragged = this.secondZone?.jumper.turn(-d / TAU) ?? 0;
+    this.dragCrown(dragged);
+    // What the spring has turned is no longer to be turned by hand.
+    const left = this.crownQueue + dragged * TAU;
+    this.crownQueue = Math.sign(left) === Math.sign(this.crownQueue) && Math.abs(left) > 1e-9 ? left : 0;
+  }
+  /** The spring of the hour jumper moves the crown by itself; + = clockwise from outside. */
+  private dragCrown(turns: number): void {
+    this.crownAngle -= turns * TAU;
+    this.slidingAngle -= turns * TAU;
   }
   /** Applies a rotor rotation, + = anticlockwise from the dial. */
   moveRotor(_delta: number): void {
@@ -124,6 +143,9 @@ export abstract class WatchEngine {
     this.position = p;
     this.crownQueue = 0;
     this.stepTarget = null;
+    // A corrector that is taken away while it lifts the jumper lets it fall back.
+    if (this.role === 'zone') this.dragCrown(this.secondZone?.jumper.release() ?? 0);
+    else this.secondZone?.jumper.release();
   }
 
   turnCrown(radians: number): void {
@@ -140,6 +162,7 @@ export abstract class WatchEngine {
     if (role === 'wind') {
       if (turn < 0) this.windByCrown(turn);
     } else if (role === 'correct') this.correctByCrown(turn);
+    else if (role === 'zone') this.zoneByCrown(turn);
     else this.setByCrown(turn);
     this.write();
   }
@@ -168,24 +191,26 @@ export abstract class WatchEngine {
     return true;
   }
 
-  /** Sets the hands directly, keeping the calendar. */
+  /** Sets the hands directly, keeping the calendar and the distance between the two time zones. */
   setHandTime(seconds: number): void {
+    this.foldZone();
     this.alignment = 0;
     this.following = false;
     const whole = Math.round(seconds / 60) * 60;
-    this.settingOffset = whole - this.startTime - Math.floor(this.trainSeconds() / 60) * 60;
+    this.settingOffset = whole - this.zoneShift() - this.startTime - Math.floor(this.trainSeconds() / 60) * 60;
     this.write();
     this.setCalendar(this.state.handTime);
     this.write();
   }
 
-  /** Sets hands, seconds and calendar to the civil time. */
+  /** Sets hands, seconds and calendar to the civil time. With two time zones it is home time, and the hour hand keeps its distance. */
   setWallTime(wall: WallTime): void {
+    this.foldZone();
     this.alignment = 0;
     this.stepTarget = null;
     this.time += mod(wall.seconds - mod(this.time, 60), 60);
     this.settingOffset = Math.round((wall.seconds - this.time) / 60) * 60 - this.startTime;
-    this.setCalendar(wall.seconds, wall);
+    this.setCalendar(wall.seconds + this.zoneShift(), this.local(wall));
     // Hands that are right at this moment have nothing to catch up from before it.
     this.instant = wall.instant;
     this.write();
@@ -213,9 +238,9 @@ export abstract class WatchEngine {
       if (this.following && passed > MAX_LAG) {
         // The page was suspended: a real watch would have kept running meanwhile, as long as its reserve lasted.
         this.advance(passed, levers);
-        if (this.energy.energy > 0 && (!this.sameDay(wall) || Math.abs(this.behind(wall)) > MAX_LAG)) this.setWallTime(wall);
+        if (this.energy.energy > 0 && (!this.sameDay(this.local(wall)) || Math.abs(this.behind(wall)) > MAX_LAG)) this.setWallTime(wall);
         simulated = NaN;
-      } else if (Math.abs(this.alignment) > 0 || gap < -0.05 || gap > MAX_LAG || (!this.following && !this.sameDay(wall))) {
+      } else if (Math.abs(this.alignment) > 0 || gap < -0.05 || gap > MAX_LAG || (!this.following && !this.sameDay(this.local(wall)))) {
         // Hands that are right do not say that the day is: it is compared each time the following begins.
         this.setWallTime(wall);
         // The hands were set, but the movement kept running during this frame.
@@ -236,6 +261,9 @@ export abstract class WatchEngine {
     this.ease(1 - Math.exp(-real * 9));
     this.slipTimer = Math.max(0, this.slipTimer - real);
     this.stopTimer = Math.max(0, this.stopTimer - real);
+    // Once the crown is let go, the spring of the jumper brings the star back into its notch.
+    this.crownIdle = this.crownQueue === 0 ? this.crownIdle + real : 0;
+    if (this.role === 'zone' && this.crownIdle > LET_GO) this.dragCrown(this.secondZone?.jumper.release(1 - Math.exp(-real * 9)) ?? 0);
     this.write();
   }
 
@@ -277,6 +305,7 @@ export abstract class WatchEngine {
     this.alignment = 0;
     this.crownAngle = 0;
     this.crownQueue = 0;
+    this.secondZone?.set(0);
     this.slidingAngle = 0;
     this.settingAngle = 0;
     this.ratchet = 0;
@@ -286,6 +315,7 @@ export abstract class WatchEngine {
     this.linked = false;
     this.position = 0;
     this.stopTimer = 0;
+    this.crownIdle = 0;
     if (this.rotor) {
       this.rotor.mode = 'off';
       this.rotor.angle = -Math.PI / 2;
@@ -324,6 +354,27 @@ export abstract class WatchEngine {
     s.angles.balance = s.balance;
     s.angles.fork = s.fork;
     return now.wheel;
+  }
+
+  /** Whole turns of the hour hand, made to change the date, are not a time zone: once hands and date are set they are forgotten. */
+  private foldZone(): void {
+    const { secondZone: zone, calendar } = this;
+    if (!zone) return;
+    const dropped = zone.jumper.notch - zone.offset;
+    zone.set(zone.offset);
+    // The hand stands where it stood: the date must not follow the turns that are taken off the count.
+    if (dropped !== 0) calendar?.reset(calendar.index, this.state.handTime - dropped * 3600);
+  }
+  /** Seconds of the settled hour hand over the time of the train. */
+  private zoneShift(): number {
+    return (this.secondZone?.offset ?? 0) * 3600;
+  }
+  /** The day that the calendar has to show when the clock of the device gives home time. */
+  private local(wall: WallTime): WallTime {
+    const shift = Math.floor((wall.seconds + this.zoneShift()) / DAY);
+    const { calendar } = this;
+    if (shift === 0 || !calendar) return wall;
+    return { ...wall, date: mod(wall.date - 1 + shift, calendar.days) + 1, ...(wall.weekday === undefined ? {} : { weekday: mod(wall.weekday + shift, 7) }) };
   }
 
   /** Whether the calendar, if there is one, shows the day of the device. */

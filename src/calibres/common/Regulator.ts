@@ -12,7 +12,7 @@ const DAY = 86400;
  */
 export class Regulator implements RegulatorControl {
   readonly readout: { -readonly [K in keyof RegulatorReadout]: RegulatorReadout[K] } = { turnDeg: 0, indexDeg: 0, activeLength: 0, frequency: 0, ratePerDay: 0 };
-  /** Rotation of the index about the balance axis, radians, + = away from the stud. */
+  /** Rotation of the index about the balance axis, radians, + = anticlockwise from the dial. */
   index = 0;
   /** Effective frequency over nominal frequency. */
   factor = 1;

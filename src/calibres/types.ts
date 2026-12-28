@@ -12,7 +12,7 @@ import type { CalibreBehaviour } from './common/behaviour';
 
 /** Contracts that every calibre implements. Shared code (App, interaction, ui) knows calibres only through these. */
 
-export type CalibreId = 'nh35a' | 'eta7750' | 'eta2824' | 'eta6497';
+export type CalibreId = 'nh35a' | 'eta7750' | 'eta2824' | 'eta6497' | 'miyota9075';
 
 export interface CalibreCapabilities {
   chronograph: boolean;
@@ -96,6 +96,19 @@ export interface RegulatorControl {
   set(turnDeg: number): void;
 }
 
+/** Second time zone of a GMT movement. The train carries home time; one hand is moved on its own. */
+export interface SecondZoneControl {
+  /** Hand that the crown moves by itself in the position with the role 'zone'. */
+  readonly hand: 'localHour';
+  /** Whole hours by which the hour hand is ahead of home time, -11..12. */
+  readonly offset: number;
+  /** Home time shown by the 24-hour hand, seconds from midnight. */
+  readonly home: number;
+  /** Crown turns for one hour forward, + = clockwise from outside. */
+  readonly crownTurnsPerHour: number;
+  set(hours: number): void;
+}
+
 /** Simulation of a calibre, independent of rendering and of the frame rate. */
 export interface CalibreEngine {
   readonly behaviour: CalibreBehaviour;
@@ -109,6 +122,8 @@ export interface CalibreEngine {
   /** Missing in a movement without a date. */
   readonly calendar?: { readonly date: number };
   readonly chronograph?: ChronographControl;
+  /** Second time zone, for the calibres that have one. */
+  readonly secondZone?: SecondZoneControl;
   /** Working regulator, for the calibres that have one. */
   readonly regulator?: RegulatorControl;
   readonly stepping: boolean;
@@ -164,6 +179,8 @@ export interface LessonSpec {
   turnCrown?: number;
   /** Time shown by the hands at the start of the lesson, seconds from midnight. */
   handTime?: number;
+  /** Hours of the hour hand over home time at the start of the lesson, for a GMT movement. */
+  zone?: number;
   /** Usable reserve at the start of the lesson, 0..1: a hooked spring that is already full would not let the crown turn. */
   reserve?: number;
   /** Hides the barrel cover for the length of the lesson. */

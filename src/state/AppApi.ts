@@ -105,6 +105,10 @@ export interface AppState {
 export interface Telemetry {
   /** Seconds since midnight of day 0. */
   handTime: number;
+  /** Home time of a GMT movement, on its 24-hour hand, seconds from midnight; null without a second time zone. */
+  homeTime: number | null;
+  /** Hours of the hour hand over home time, -11..12. */
+  zoneOffset: number;
   /** 1..31; null without a date. */
   date: number | null;
   /** 0 = Monday … 6 = Sunday; null without a day display. */
@@ -222,6 +226,8 @@ export interface AppApi {
   setCrownPosition(p: CrownPosition): void;
   /** Positive turns = clockwise seen from outside the crown. Queued and animated. */
   turnCrown(turns: number): void;
+  /** Moves the hour hand of a GMT movement by whole hours: pulls the crown to that position and turns it. */
+  jumpHour(hours: number): void;
   /** Sets the shown time, keeping the date. */
   setHandTime(seconds: number): void;
 

@@ -15,7 +15,7 @@ import { HEAVY } from './helpers/limits';
 
 describe('registry', () => {
   it('lists every calibre once, with a card in both languages', () => {
-    expect(CALIBRES.map((c) => c.meta.id)).toEqual(['nh35a', 'eta7750', 'eta2824', 'eta6497']);
+    expect(CALIBRES.map((c) => c.meta.id)).toEqual(['nh35a', 'eta7750', 'eta2824', 'eta6497', 'miyota9075']);
     for (const { meta } of CALIBRES) {
       expect(meta.maker && meta.name, meta.id).toBeTruthy();
       for (const x of [meta.kind, ...meta.specs.flatMap((s) => [s.label, s.value])]) {
@@ -106,7 +106,7 @@ describe('scripted lessons', () => {
         return () => undefined;
       },
     });
-    return { store, log, tour: new TourController(api, store, lessons, { involve: () => undefined, setReserve: () => undefined }) };
+    return { store, log, tour: new TourController(api, store, lessons, { involve: () => undefined, setReserve: () => undefined, setZone: () => undefined }) };
   }
   const text = { en: 'x', it: 'x' };
   const lesson: LessonSpec = { id: 'a', title: text, text, mode: 'complete', sources: [], leverSpeed: 0.05, pushes: [{ at: 1, pusher: 'startStop' }, { at: 3, pusher: 'startStop' }, { at: 4, pusher: 'reset' }], loop: 5 };
@@ -151,7 +151,7 @@ describe('directions of the crown', () => {
       e.energy.energy = 0.3;
       e.setCrown(crown.indexOf(role) as CrownPosition);
       for (let i = 0; i < 120; i++) e.update(1 / 60);
-      const read = (): number => ({ wind: e.energy.turns, correct: e.calendar?.date ?? 0, set: e.state.handTime })[role];
+      const read = (): number => ({ wind: e.energy.turns, correct: e.calendar?.date ?? 0, zone: e.state.handTime, set: e.state.handTime })[role];
       const before = read();
       e.turnCrown((clockwise ? -4 : 4) * 2 * Math.PI);
       for (let i = 0; i < 600; i++) e.update(1 / 60);
