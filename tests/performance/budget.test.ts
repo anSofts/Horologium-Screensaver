@@ -59,6 +59,21 @@ describe.each(CALIBRES.map((c) => [c.meta.id, c] as const))('speed of %s', (id, 
     within(`${id} frames`, BUDGETS[id][0], () => { for (let i = 0; i < 20000; i++) engine.update(1 / 60); });
   }, HEAVY);
 
+  it('a frame at the highest speed costs about as much as one at normal speed', async () => {
+    const open = async (speed: 1 | 86400) => {
+      const engine = (await entry.load()).createEngine();
+      engine.energy.supply = 'demonstration';
+      engine.clock.speed = speed;
+      return engine;
+    };
+    const [normal, fast] = [await open(1), await open(86400)];
+    const frames = (engine: typeof fast) => () => { for (let i = 0; i < 20000; i++) engine.update(1 / 60); };
+    const [one, warp] = [cost(frames(normal)), cost(frames(fast))];
+    if (process.env.SHOW_COST) console.log(`${id} at x86400: ${warp.toFixed(2)}, ${(warp / one).toFixed(2)} times x1`);
+    // The balance has a second sample, for the picture. Work done for every vibration would cost thousands of times more.
+    expect(warp / one).toBeLessThan(2);
+  }, HEAVY);
+
   it('building the movement', async () => {
     const def = await entry.load();
     within(`${id} build`, BUDGETS[id][1], () => {
