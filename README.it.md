@@ -10,6 +10,8 @@ Un simulatore 3D interattivo di orologi meccanici, eseguito nel browser e realiz
 
 **[Apri la demo online](https://ansofts.it/horologium)**, oppure clona il repository ed esegui l'applicazione sul tuo computer.
 
+Gli stessi calibri sono anche un salvaschermo per macOS, Windows e Linux: **[Horologium Screensaver](https://github.com/anSofts/Horologium-Screensaver)**.
+
 ![Pagina iniziale con i sei calibri](docs/screenshots/landing.webp)
 
 Il sito si apre su una pagina con i sei calibri, in inglese (predefinito) e in italiano. Dentro una simulazione, il titolo in alto cambia calibro:
