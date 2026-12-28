@@ -21,7 +21,7 @@ Un salvaschermo nativo per **macOS, Windows e Linux** che trasforma lo schermo i
 | **Miyota 9075** | GMT automatico | Seconda scala di 24 ore con la sua lancetta, data |
 | **Breguet 569** | Tourbillon a carica manuale con conoide e catena | Il movimento a vista: la gabbia fa un giro al minuto |
 
-Scegline uno, oppure falli alternare. Nei pacchetti della versione 2.3.0 l'NH35A ha ancora il precedente quadrante blu.
+Scegline uno, oppure falli alternare.
 
 ## Installazione
 
