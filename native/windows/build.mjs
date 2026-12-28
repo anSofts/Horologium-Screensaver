@@ -51,7 +51,7 @@ const references = ['Core', 'WinForms'].map(name => {
 for (const name of ['Horologium.scr', 'Horologium.exe']) {
   run('csc', ...flags, ...references,
     '-target:winexe', '-platform:anycpu', '-win32manifest:host.manifest',
-    '-out:' + stage + '/' + name, 'Host.cs', 'SettingsForm.cs', 'Dismissal.cs', 'Journal.cs');
+    '-out:' + stage + '/' + name, 'Host.cs', 'SettingsForm.cs', 'Dismissal.cs', 'Journal.cs', 'Placeholder.cs');
   stageFile('Horologium.scr.config', name + '.config');
 }
 for (const arch of ['x64', 'arm64', 'x86']) {

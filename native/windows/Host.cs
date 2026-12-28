@@ -105,10 +105,10 @@ internal class Host : Form
     readonly IntPtr parent;
     readonly bool secondary;
     readonly Timer timer = new Timer { Interval = 200 };
-    readonly Label fallback = new Label { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter,
-        ForeColor = Color.White, BackColor = Color.Black };
+    readonly Placeholder fallback = new Placeholder { Dock = DockStyle.Fill };
+    bool drawn;          // the page has said that the model is there
+    double pageAt = -1; // when the page was loaded; its clock takes a little longer
     WebView2 web;
-    Font clockFont;
     readonly Dismissal mouse = new Dismissal();
     static readonly System.Diagnostics.Stopwatch age = System.Diagnostics.Stopwatch.StartNew();
     static bool stopping;
@@ -216,24 +216,13 @@ internal class Host : Form
             FormClosed += (s,e) => Quit("window closed: " + e.CloseReason);
         }
         timer.Tick += (s,e) => Tick();
-        Resize += (s,e) => ResizeClock();
         Load += (s,e) =>
         {
-            ResizeClock();
             Tick();
             timer.Start();
-            if (!(secondary && primaryOnly)) StartWeb();
+            if (secondary && primaryOnly) fallback.Hide();
+            else StartWeb();
         };
-    }
-
-    void ResizeClock()
-    {
-        if (IsDisposed || Disposing) return;
-        var old = clockFont;
-        clockFont = new Font("Segoe UI", Math.Max(6, Math.Min(ClientSize.Width / 6f,
-            ClientSize.Height / 2f)), GraphicsUnit.Pixel);
-        fallback.Font = clockFont;
-        old?.Dispose();
     }
 
     static void Quit(string reason)
@@ -261,12 +250,23 @@ internal class Host : Form
             bool read = GetCursorPos(out Point now);
             if (mouse.Moved(age.Elapsed.TotalSeconds, read, now.X, now.Y)) { Stop("mouse moved to " + now); return; }
         }
-        if (fallback.Visible && !(secondary && primaryOnly))
-            fallback.Text = DateTime.Now.ToString("HH:mm:ss");
+        if (pageAt >= 0 && age.Elapsed.TotalSeconds - pageAt > 8) Reveal("without waiting for the model");
+        if (fallback.Visible) fallback.Invalidate();
+    }
+
+    // The page takes over from the placeholder, once.
+    void Reveal(string how)
+    {
+        if (pageAt < 0) return;
+        pageAt = -1;
+        Journal.Write("page revealed " + how);
+        fallback.Hide();
     }
 
     void Failed()
     {
+        pageAt = -1;
+        drawn = false;
         if (IsDisposed || Disposing) return;
         fallback.Visible = true;
         Tick();
@@ -281,7 +281,7 @@ internal class Host : Form
             var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Root, "WebView2", mode.ToString()));
             Journal.Write("WebView2 " + env.BrowserVersionString);
             if (IsDisposed || Disposing) return;
-            web = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.Black,
+            web = new WebView2 { Dock = DockStyle.Fill, BackColor = Color.Black, DefaultBackgroundColor = Color.Black,
                 TabStop = false, AllowExternalDrop = false };
             Controls.Add(web);
             fallback.BringToFront();
@@ -310,7 +310,8 @@ internal class Host : Form
             {
                 Journal.Write("page " + (e.IsSuccess ? "shown" : "failed: " + e.WebErrorStatus));
                 if (!e.IsSuccess) { Failed(); return; }
-                fallback.Hide();
+                pageAt = age.Elapsed.TotalSeconds;
+                if (drawn) Reveal("with the model");
             };
             core.ProcessFailed += (s,e) =>
             {
@@ -326,9 +327,13 @@ internal class Host : Form
                 string message;
                 try { message = e.TryGetWebMessageAsString(); }
                 catch (ArgumentException) { return; }
+                if (message == "ready") { drawn = true; Reveal("with the model"); return; }
                 if (mode == Mode.Run && message == "exit" && age.Elapsed.TotalSeconds > Dismissal.Settling) Stop("input on the page");
             };
             string script = Contract.Bootstrap(config, false, secondary);
+            // Tells when the model has been drawn: until then the page shows its own emergency dial.
+            script += ";(()=>{const t=setInterval(()=>{if(document.body&&document.body.dataset.renderer==='three'){clearInterval(t);" +
+                "requestAnimationFrame(()=>requestAnimationFrame(()=>window.chrome.webview.postMessage('ready')))}},40)})();";
             if (mode == Mode.Run)
                 script += ";['keydown','pointerdown','wheel'].forEach(k=>addEventListener(k," +
                     "e=>{if(e.isTrusted)window.chrome.webview.postMessage('exit')},true));";
@@ -356,7 +361,7 @@ internal class Host : Form
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing) { timer.Dispose(); clockFont?.Dispose(); }
+        if (disposing) { timer.Dispose(); }
         base.Dispose(disposing);
     }
 }
