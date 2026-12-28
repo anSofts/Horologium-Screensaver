@@ -32,13 +32,10 @@ export interface ChronoPose {
   resetPusher: number;
 }
 
-/** State of the 7750: the shared movement state plus the chronograph and the day of the week. */
-export interface Eta7750State extends MovementState {
+/** State of the movements built on the 7750: the shared movement state plus the chronograph. */
+export interface ChronographState extends MovementState {
   chrono: ChronoPose;
   readout: ChronographReadout;
-  /** 0 = Monday. */
-  dayIndex: number;
-  dayFraction: number;
   /** Extra angles found in `angles`: chrono, minuteDriver, minuteCounter, hourCounter (arbor), hourClutch, oscillating. */
   angles: Record<string, number>;
   /** Rotation of the rocking bar that carries the intermediate setting wheel. */
@@ -49,4 +46,11 @@ export interface Eta7750State extends MovementState {
   indexLever: number;
   /** Rotation of the regulator about the balance axis, + = away from the stud. */
   index: number;
+}
+
+/** State of the 7750, with the day of the week. */
+export interface Eta7750State extends ChronographState {
+  /** 0 = Monday. */
+  dayIndex: number;
+  dayFraction: number;
 }
