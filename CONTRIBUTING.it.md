@@ -56,4 +56,4 @@ Non aggiungere manuali, disegni, fotografie, modelli 3D, font o loghi se la lice
 
 ## Licenza
 
-Contribuendo, accetti che il tuo contributo sia distribuito con [licenza MIT](LICENSE).
+Contribuendo, accetti che il tuo contributo sia distribuito con [licenza GNU Affero General Public License, versione 3](LICENSE).

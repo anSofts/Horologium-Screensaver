@@ -23,7 +23,7 @@ for kind in saver app; do
     root="$bundle/Contents"
     mkdir -p "$root/MacOS" "$root/Resources"
     xcrun clang "${base[@]}" "${flags[@]}" Horologium.m -o "$root/MacOS/Horologium"
-    cp "$stage/options.json" ../../dist-saver/index.html ../../LICENSE ../../THIRD_PARTY_NOTICES.md "$root/Resources/"
+    cp "$stage/options.json" ../../dist-saver/index.html ../../LICENSE ../../NOTICE ../../THIRD_PARTY_NOTICES.md "$root/Resources/"
     cat > "$root/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

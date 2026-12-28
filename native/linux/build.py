@@ -26,7 +26,7 @@ def build(output, html):
     with archive.open("wb") as file, gzip.GzipFile(
         filename="", mode="wb", fileobj=file, mtime=0
     ) as stream, tarfile.open(fileobj=stream, mode="w") as tar:
-        for path in (executable, HERE / "README.md", ROOT / "LICENSE", ROOT / "THIRD_PARTY_NOTICES.md"):
+        for path in (executable, HERE / "README.md", ROOT / "LICENSE", ROOT / "NOTICE", ROOT / "THIRD_PARTY_NOTICES.md"):
             info = tarfile.TarInfo("Horologium-Linux/" + path.name)
             data = path.read_bytes()
             info.size = len(data)

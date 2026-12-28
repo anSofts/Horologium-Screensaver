@@ -6,28 +6,28 @@
 
 **English** | [Italiano](README.it.md)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 
 An interactive, browser-based 3D mechanical watch simulator built with Three.js, designed to teach the principles of mechanical horology through detailed geometry, real-time kinematics and interactive visualization.
 
 **[Open the live demo](https://ansofts.it/horologium)**, or clone the repository and run it on your computer.
 
-![Landing page with the four calibres](docs/screenshots/landing.webp)
+![Landing page with the six calibres](docs/screenshots/landing.webp)
 
-The site opens on a page with the four calibres, in English (default) and Italian. Inside a simulation, the title in the header changes calibre:
+The site opens on a page with the six calibres, in English (default) and Italian. Inside a simulation, the title in the header changes calibre:
 
 | Calibre | Type | Address | Available since |
 | --- | --- | --- | --- |
 | **TMI NH35A** | Automatic with date | `calibres/nh35/` | Version 1.0.0 |
 | **ETA Valjoux 7750** | Automatic day-date chronograph | `calibres/7750/` | Version 2.0.0 |
 | **ETA 2824-2** | Automatic with centre seconds and date | `calibres/2824-2/` | Version 2.1.0 |
-| **ETA/Unitas 6497-1** | Hand-wound with small seconds | `calibres/6497-1/` | Next version, not on the site yet |
-| **Miyota 9075** | Automatic flyer GMT with date | `calibres/9075/` | In development, not on the site yet |
-| **Breguet 569** | Hand-wound tourbillon with fusee and chain | `calibres/569/` | In development, not on the site yet |
+| **ETA/Unitas 6497-1** | Hand-wound with small seconds | `calibres/6497-1/` | Version 2.3.0 |
+| **Miyota 9075** | Automatic flyer GMT with date | `calibres/9075/` | Version 2.3.0 |
+| **Breguet 569** | Hand-wound tourbillon with fusee and chain | `calibres/569/` | Version 2.3.0 |
 
 Links of version 2.0, such as `?calibre=eta7750`, keep working. `?lang=it` opens any page in Italian.
 
-> Horologium is an independent educational project. It is not affiliated with, endorsed by or sponsored by TMI (Time Module), Seiko, ETA, Unitas, Valjoux, the Swatch Group or any other manufacturer. Product names belong to their owners and are used only to identify the movements.
+> Horologium is an independent educational project. It is not affiliated with, endorsed by or sponsored by TMI (Time Module), Seiko, ETA, Unitas, Valjoux, Breguet, the Swatch Group, Miyota, Citizen or any other manufacturer. Product names belong to their owners and are used only to identify the movements.
 
 ## Contents
 
@@ -383,8 +383,6 @@ The documents are linked, not redistributed. Detailed technical notes:
 The roadmap is indicative, with no dates or commitments.
 
 - Refinement of the 7750: the remaining lever contacts listed in its documentation
-- Miyota 9075, with an independent hour hand and a 24-hour hand (flyer GMT): in development
-- A classic one-minute tourbillon: the calibre is being chosen
 - More educational demonstrations
 - Comparison of different mechanical architectures
 - Gradual improvement of geometric fidelity
@@ -395,4 +393,4 @@ Corrections, measurements, translations and code are welcome. Read [CONTRIBUTING
 
 ## License
 
-The original code is released under the [MIT License](LICENSE). Dependencies and referenced material keep their own terms, described in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Copyright (C) 2026 Anthony Alessio Tralongo. From version 2.3.0 the original code is released under the [GNU Affero General Public License, version 3](LICENSE): you can use, study, change and share it, and whoever distributes a changed version, or lets others use one over a network, must offer its source code under the same license. Code published before this change remains available under the MIT License. Dependencies and referenced material keep their own terms, described in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -2,7 +2,7 @@
 
 **English** | [Italiano](THIRD_PARTY_NOTICES.it.md)
 
-The MIT License of Horologium covers only its original code. The material below keeps its own terms.
+The AGPL 3.0 license of Horologium covers only its original code. The material below keeps its own terms.
 
 ## Packages included in the production build
 
@@ -17,9 +17,9 @@ Development tools are installed by npm and are not redistributed here. According
 
 ## Reference material
 
-- **TMI documents.** They are linked, not included. Dimensions, part codes and the coordinates of some outlines in `src/calibres/nh35a/data/` were derived from them for educational reconstruction. The original documents and drawings belong to their owner, and the MIT License grants no rights over them.
+- **TMI documents.** They are linked, not included. Dimensions, part codes and the coordinates of some outlines in `src/calibres/nh35a/data/` were derived from them for educational reconstruction. The original documents and drawings belong to their owner, and the license of Horologium grants no rights over them.
 - **Dial.** Its proportions follow a reference photograph that is not included.
-- **Trademarks.** NH35, TMI, Seiko, ETA, Unitas and Valjoux belong to their owners. Horologium is independent and not affiliated with them.
+- **Trademarks.** NH35, TMI, Seiko, ETA, Unitas, Valjoux, Miyota, Citizen and Breguet belong to their owners. Horologium is independent and not affiliated with them.
 - **Fonts.** The interface uses fonts already installed on the device. None is distributed.
 - **Screenshots.** The images in `docs/screenshots/` were captured from Horologium itself.
 

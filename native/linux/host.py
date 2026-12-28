@@ -1,4 +1,4 @@
-"""Horologium Screensaver · GTK 3 / WebKitGTK 4.1. SPDX-License-Identifier: MIT"""
+"""Horologium Screensaver · GTK 3 / WebKitGTK 4.1. SPDX-License-Identifier: AGPL-3.0-only"""
 import argparse
 import datetime
 import json

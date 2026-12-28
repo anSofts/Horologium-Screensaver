@@ -1,6 +1,6 @@
 # Horologium Screensaver
 
-**Edizione nativa sperimentale, basata su Horologium 2.2.2 con i calibri 6497-1, 9075 e 569, non ancora pubblicati.** Per leggere l'ora basta avviare Classic Clock. Il quadrante blu è frontale, su fondo nero. La lancetta corta color oro indica le ore, quella lunga bianca i minuti e quella sottile arancione i secondi. Il riquadro a destra mostra il giorno del mese. L'ora segue il computer, anche se il suo orologio è regolato male.
+**Edizione nativa sperimentale, basata su Horologium 2.3.0.** Per leggere l'ora basta avviare Classic Clock. Il quadrante blu è frontale, su fondo nero. La lancetta corta color oro indica le ore, quella lunga bianca i minuti e quella sottile arancione i secondi. Il riquadro a destra mostra il giorno del mese. L'ora segue il computer, anche se il suo orologio è regolato male.
 
 ## Scegli il pacchetto
 
@@ -38,4 +38,4 @@ Se il 3D manca, un quadrante Canvas continua a mostrare l'ora locale. Questo qua
 - [Importare aggiornamenti e calibri da Horologium](docs/screensaver/SYNC.md)
 - [Piattaforme validate e non](docs/screensaver/PIATTAFORME.md)
 - [Matrice, verifiche, prestazioni e limiti](docs/screensaver/VERIFICA.md)
-- [MIT](LICENSE) e [attribuzioni](THIRD_PARTY_NOTICES.it.md). Le guide degli host descrivono anche le dipendenze di sistema e l'SDK Microsoft.
+- [GNU AGPL, versione 3](LICENSE), [avviso di copyright](NOTICE) e [attribuzioni](THIRD_PARTY_NOTICES.it.md). Le guide degli host descrivono anche le dipendenze di sistema e l'SDK Microsoft.

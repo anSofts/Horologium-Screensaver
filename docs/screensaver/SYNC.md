@@ -33,6 +33,7 @@ Il codice dello screensaver vive in `src/saver`, `native`, `tests/saver*`, `docs
 - `package.json`: lo script `build:saver`. Mantieni gli script di entrambe le parti.
 - `README.md` e `README.it.md`: la riga che rimanda a SCREENSAVER.md.
 - `.gitignore`: la riga `dist-saver/`.
+- `NOTICE`: il nome e l'indirizzo dello screensaver.
 - `tests/app-data.test.ts`: la regola sul codice dei singoli calibri salta `src/saver`, che li sceglie per nome.
 
 La logica meccanica (`src/calibres`, `src/movement`, `src/simulation`, `src/geometry`, `src/materials`, `src/data`, `src/core`) resta identica a upstream. Una correzione al motore va fatta in Horologium e poi importata. Controllo:

@@ -4,7 +4,7 @@
 
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e le versioni seguono il [versionamento semantico](https://semver.org/lang/it/).
 
-## [Non rilasciato]
+## [2.3.0] - 2026-12-28
 
 ### Aggiunto
 
@@ -17,6 +17,7 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e l
 
 ### Modificato
 
+- La licenza è ora la GNU AGPL, versione 3, invece di MIT. Il codice pubblicato prima di questo cambio resta disponibile con licenza MIT.
 - Ogni calibro dichiara che cosa fanno le posizioni della corona, se il bilanciere si ferma durante la messa all'ora e come termina la molla. I tre calibri precedenti si comportano come prima.
 - La pagina iniziale mostra i calibri in una, due o tre colonne.
 
@@ -131,6 +132,7 @@ Prima versione pubblica, con il calibro TMI NH35A.
 - Test cinematici, geometrici e strutturali.
 - Documentazione in inglese e italiano.
 
+[2.3.0]: https://github.com/anSofts/horologium/releases/tag/v2.3.0
 [2.2.2]: https://github.com/anSofts/horologium/releases/tag/v2.2.2
 [2.2.1]: https://github.com/anSofts/horologium/releases/tag/v2.2.1
 [2.2.0]: https://github.com/anSofts/horologium/releases/tag/v2.2.0

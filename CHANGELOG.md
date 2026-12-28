@@ -4,7 +4,7 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.3.0] - 2026-12-28
 
 ### Added
 
@@ -17,6 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- The license is now the GNU AGPL, version 3, instead of MIT. Code published before this change remains available under the MIT License.
 - Every calibre declares what its crown positions do, whether the balance stops while the hands are set and how its mainspring ends. The three earlier calibres behave as before.
 - The landing page shows the calibres in one, two or three columns.
 
@@ -131,6 +132,7 @@ First public release, with the TMI NH35A calibre.
 - Kinematic, geometric and structural tests.
 - Documentation in English and Italian.
 
+[2.3.0]: https://github.com/anSofts/horologium/releases/tag/v2.3.0
 [2.2.2]: https://github.com/anSofts/horologium/releases/tag/v2.2.2
 [2.2.1]: https://github.com/anSofts/horologium/releases/tag/v2.2.1
 [2.2.0]: https://github.com/anSofts/horologium/releases/tag/v2.2.0

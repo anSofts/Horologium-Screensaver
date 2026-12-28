@@ -48,7 +48,7 @@ for (const arch of ['x64', 'arm64', 'x86']) {
 }
 for (const file of ['LICENSE.txt', 'NOTICE.txt'])
   stageFile('.build/webview/' + file, 'WebView2-' + file);
-for (const file of ['LICENSE', 'THIRD_PARTY_NOTICES.md', 'THIRD_PARTY_NOTICES.it.md'])
+for (const file of ['LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md', 'THIRD_PARTY_NOTICES.it.md'])
   stageFile('../../' + file, file);
 stageFile('Horologium.scr.config', 'Horologium.scr.config');
 stageFile('README.md', 'README.txt');
