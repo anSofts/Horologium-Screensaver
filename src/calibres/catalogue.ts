@@ -1,6 +1,7 @@
 import { eta2824Meta } from './eta2824/meta.ts';
 import { eta6497Meta } from './eta6497/meta.ts';
 import { eta7750Meta } from './eta7750/meta.ts';
+import { miyota9075Meta } from './miyota9075/meta.ts';
 import { nh35aMeta } from './nh35a/meta.ts';
 import type { CalibreId, CalibreMetadata } from './types';
 
@@ -17,6 +18,7 @@ export const CATALOGUE: readonly CatalogueEntry[] = [
   { slug: '7750', meta: eta7750Meta },
   { slug: '2824-2', meta: eta2824Meta },
   { slug: '6497-1', meta: eta6497Meta },
+  { slug: '9075', meta: miyota9075Meta },
 ];
 
 export function slugOf(id: CalibreId): string {

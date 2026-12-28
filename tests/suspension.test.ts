@@ -22,9 +22,11 @@ describe.each(CALIBRES.map((c) => [c.meta.id, c] as const))('suspended page with
     return e;
   };
   const shows = (e: CalibreEngine, w: WallTime): void => {
-    const gap = e.state.handTime - w.seconds;
+    // With a second time zone the device gives home time; hour hand and date keep the chosen distance from it.
+    const away = e.secondZone?.seconds ?? 0;
+    const gap = e.state.handTime - away - w.seconds;
     expect(Math.abs(gap - Math.round(gap / DAY) * DAY)).toBeLessThan(0.3);
-    if (e.calendar) expect(e.calendar.date).toBe(w.date);
+    if (e.calendar) expect(e.calendar.date).toBe(w.date + Math.floor((w.seconds + away) / DAY));
     if (e.weekday !== undefined) expect(e.weekday).toBe(w.weekday);
   };
 
@@ -111,9 +113,11 @@ describe.each(CALIBRES.map((c) => [c.meta.id, c] as const))('suspended page with
   it('a date changed with the crown is put right when the time of the device is asked for again', async () => {
     const e = await open(START);
     if (!e.calendar) return;
-    for (const direction of [1, -1]) {
+    // Where the crown moves the date through the hour hand, it takes a turn past midnight.
+    const turns = e.secondZone ? [8 * Math.PI] : [5, -5];
+    for (const turn of turns) {
       e.setCrown(1);
-      e.turnCrown(direction * 5);
+      e.turnCrown(turn);
       for (let i = 0; i < 120; i++) e.update(FRAME);
       e.setCrown(0);
       for (let i = 0; i < 60; i++) e.update(FRAME);

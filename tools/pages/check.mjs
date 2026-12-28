@@ -86,12 +86,12 @@ const check = (code, what, want, got) => {
   console.log(`${pass ? 'PASS' : 'FAIL'}  ${code}  ${what}: ${JSON.stringify(got)}${pass ? '' : `, expected ${JSON.stringify(want)}`}`);
 };
 // Address, id, whether it has a rotor, last crown position and whether that position stops the balance.
-const CALIBRES = [['nh35', 'nh35a', true, 2, true], ['7750', 'eta7750', true, 2, true], ['2824-2', 'eta2824', true, 2, true], ['6497-1', 'eta6497', false, 1, false]];
+const CALIBRES = [['nh35', 'nh35a', true, 2, true], ['7750', 'eta7750', true, 2, true], ['2824-2', 'eta2824', true, 2, true], ['6497-1', 'eta6497', false, 1, false], ['9075', 'miyota9075', true, 2, true]];
 
 try {
   await size(1440, 900);
   await go('');
-  check('LND-1', 'four calibres with their pictures', true, await until(LANDING));
+  check('LND-1', 'five calibres with their pictures', true, await until(LANDING));
   await shot('landing');
   check('LND-2', 'graphics contexts and canvases on the landing page', [null, 0], await js("[sessionStorage.getItem('opened'), document.querySelectorAll('canvas').length]"));
   check('LND-3', 'kilobytes of code on the landing page below 40', true, await js("performance.getEntriesByType('resource').filter((r) => r.name.endsWith('.js')).reduce((s, r) => s + r.decodedBodySize, 0) < 40000"));

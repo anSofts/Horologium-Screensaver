@@ -39,7 +39,7 @@ const hourAt = (starDeg: number): number => {
   const star = starOutline().map((p) => rotate(p, (starDeg * Math.PI) / 180));
   const deepest = -0.32;
   // Start well inside the star and open the jumper until it no longer touches.
-  return deepest + clear((v) => collide(OUTLINES.hourJumper.map((p) => rotate(p, deepest + v, HOUR_PIVOT)), star), 0.6, 240);
+  return deepest + clear((v) => collide(OUTLINES.hourJumper.map((p) => rotate(p, deepest + v, HOUR_PIVOT)), star), 0.6, 80);
 };
 /** Angle of the star, degrees, at which the nose reaches deepest: the notch in which the hour hand rests. */
 export const STAR_REST: number = ((): number => {
@@ -71,18 +71,20 @@ export function ringTeeth(steep: number, count: number = DATE_RING.teeth, first 
 }
 /** The arm that carries the nose turns on its screw; the loop behind it is the spring. */
 const DATE_NOSE = minimum(OUTLINES.dateJumper, (p) => -Math.hypot(...p));
+/** The part of the outline that can meet the ring: the arm round its nose. */
+const DATE_ARM = OUTLINES.dateJumper.filter(([x, y]) => x > 4 && y < -5);
 const dateAt = (steep: number): number => {
   // Anticlockwise frees the nose; the spring presses the other way.
   const deepest = -0.12;
   const near = degOf(DATE_NOSE);
-  const nose = (v: number): Pt[] => OUTLINES.dateJumper.map((p) => rotate(p, v, DATE_JUMPER_PIVOT));
+  const nose = (v: number): Pt[] => DATE_ARM.map((p) => rotate(p, v, DATE_JUMPER_PIVOT));
   const teeth = [-2, -1, 0, 1, 2].map((k) => {
     const [a, b, c, d] = ringTeeth(steep + (Math.round((near - steep) / PITCH) + k) * PITCH, 1);
     return [polar(DATE_RING.root + 0.6, degOf(a)), a, b, c, d, polar(DATE_RING.root + 0.6, degOf(d))];
   });
   // The rim itself stops the nose too.
   const rim = [...Array.from({ length: 25 }, (_, i) => polar(DATE_RING.root, near - 18 + i * 1.5)), ...Array.from({ length: 25 }, (_, i) => polar(DATE_RING.root + 1.2, near + 18 - i * 1.5))];
-  return deepest + clear((v) => [rim, ...teeth].some((t) => collide(nose(deepest + v), t)), 0.6, 240);
+  return deepest + clear((v) => [rim, ...teeth].some((t) => collide(nose(deepest + v), t)), 0.6, 60);
 };
 /** Steep flank beside which the nose rests at the end of a jump, degrees. */
 export const DATE_STEEP: number = ((): number => {

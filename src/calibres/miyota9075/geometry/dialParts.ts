@@ -69,7 +69,7 @@ export function dialPrint(): Decal | null {
   el.width = el.height = 4096;
   const g = el.getContext('2d');
   if (!g) return null;
-  const R = 9;
+  const R = 8.55;
   const k = 2048 / R;
   g.translate(2048, 2048);
   g.textAlign = 'center';
@@ -77,13 +77,21 @@ export function dialPrint(): Decal | null {
   const font = '"Helvetica Neue", Helvetica, Arial, sans-serif';
   const r = SCALE.gmt[0] + 0.24;
   g.font = `600 ${0.86 * k}px ${font}`;
-  for (let h = 2; h <= 24; h += 2) {
-    const upright = h > 6 && h < 18;
+  // 6 and 18 stand across the border of the halves: every figure is drawn light above it and dark below.
+  for (const [ink, side] of [['#eef2ef', -1], ['#15242a', 1]] as const) {
     g.save();
-    g.rotate((h * Math.PI) / 12 + (upright ? Math.PI : 0));
-    g.fillStyle = upright ? '#15242a' : '#eef2ef';
-    // On the lower half the figures stand the other way up, so that they can be read.
-    g.fillText(String(h), 0, upright ? (r + 0.62) * k : -r * k);
+    g.beginPath();
+    g.rect(-2048, side < 0 ? -2048 : 0, 4096, 2048);
+    g.clip();
+    g.fillStyle = ink;
+    for (let h = 2; h <= 24; h += 2) {
+      // On the lower half the figures stand the other way up, so that they can be read.
+      const turned = h > 6 && h < 18;
+      g.save();
+      g.rotate((h * Math.PI) / 12 + (turned ? Math.PI : 0));
+      g.fillText(String(h), 0, turned ? (r + 0.62) * k : -r * k);
+      g.restore();
+    }
     g.restore();
   }
   g.fillStyle = '#eef2ef';
@@ -100,7 +108,7 @@ export function dialPrint(): Decal | null {
   const map = new THREE.CanvasTexture(el);
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 8;
-  return { mesh: new THREE.Mesh(new THREE.RingGeometry(DIAL.centreHole + 0.05, 8.55, 96, 1).translate(0, 0, DIAL_SEAT - TOP + 0.026)), material: new THREE.MeshStandardMaterial({ map, transparent: true, depthWrite: false, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }) };
+  return { mesh: new THREE.Mesh(new THREE.RingGeometry(DIAL.centreHole + 0.05, R, 96, 1).translate(0, 0, DIAL_SEAT - TOP + 0.026)), material: new THREE.MeshStandardMaterial({ map, transparent: true, depthWrite: false, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }) };
 }
 
 // ---- hands ------------------------------------------------------------------------------------------
