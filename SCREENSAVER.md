@@ -14,7 +14,7 @@ I pacchetti sono destinati al collaudo locale. Windows è senza firma e il Mac h
 
 ## Personalizzare l'orologio
 
-Apri **Opzioni** sul Mac, **Impostazioni** su Windows o `./horologium --settings` su Linux. Nell'app Mac di anteprima usa ⌘ e virgola. Premi **Salva** e riavvia l'anteprima. **Ripristina** prepara le impostazioni iniziali, poi confermale con **Salva**. Le preferenze sono locali. L'anteprima Mac autonoma ha un archivio distinto da quello del modulo.
+Apri **Horologium Settings.app** sul Mac, **Impostazioni di Horologium** nel menu Start di Windows (oppure i pulsanti Opzioni e Impostazioni del sistema, quando rispondono) o `./horologium --settings` su Linux. Nell'app Mac di anteprima usa ⌘ e virgola. Premi **Salva** e riavvia l'anteprima. **Ripristina** prepara le impostazioni iniziali, poi confermale con **Salva**. Le preferenze sono locali. 
 
 - **Dimensioni e luce.** Il diametro iniziale è il 75% del lato corto. Puoi scegliere dal 40 all'88% e regolare la luminosità tra 35 e 100%. Lo spazio disponibile per testi e movimento può ridurre il diametro. La luminosità regola l'immagine, senza cambiare il monitor.
 - **Lettura.** Se le lancette si confondono, prova alto contrasto, poi ora digitale a 12 o 24 ore. Puoi togliere la data. Il quadrante mostra allora una barretta al suo posto. Lingua automatica, italiano o inglese. Scegli tutti gli schermi o quello principale, nei limiti del sistema.

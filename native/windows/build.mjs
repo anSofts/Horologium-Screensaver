@@ -27,21 +27,27 @@ function stageFile(src, dst) {
   mkdirSync(dirname(target), { recursive: true });
   copyFileSync(src, target);
 }
+// The options and their texts, from the registry that the page uses too.
+run(process.execPath, '../mac/schema.mjs', resolve(stage, 'options.json'));
 const flags = ['-nologo', '-optimize+', '-deterministic', '-warnaserror+',
-  '-r:System.Runtime.Serialization.dll', '-r:System.Xml.Linq.dll', 'Contract.cs'];
+  '-r:System.Runtime.Serialization.dll', '-r:System.Xml.dll', '-r:System.Core.dll', '-r:System.Xml.Linq.dll', 'Contract.cs', 'Options.cs'];
 const test = '.build/tests.exe';
-run('csc', ...flags, '-r:System.IO.Compression.dll', '-out:' + test, 'Tests.cs', 'Install.cs');
-if (windows) run(resolve(test));
-else run('mono', test);
+run('csc', ...flags, '-r:System.IO.Compression.dll', '-out:' + test, 'Tests.cs', 'Install.cs', 'Dismissal.cs');
+if (windows) run(resolve(test), resolve(stage, 'options.json'));
+else run('mono', test, resolve(stage, 'options.json'));
 
 const references = ['Core', 'WinForms'].map(name => {
   const file = 'Microsoft.Web.WebView2.' + name + '.dll';
   stageFile('.build/webview/lib/net462/' + file, file);
   return '-r:' + stage + '/' + file;
 });
-run('csc', ...flags, ...references, '-r:System.Drawing.dll', '-r:System.Windows.Forms.dll',
-  '-target:winexe', '-platform:anycpu', '-win32manifest:host.manifest',
-  '-out:' + stage + '/Horologium.scr', 'Host.cs');
+// Twice: .scr for Windows, .exe for the Start menu, as some computers have no association for .scr files.
+for (const name of ['Horologium.scr', 'Horologium.exe']) {
+  run('csc', ...flags, ...references, '-r:System.Drawing.dll', '-r:System.Windows.Forms.dll',
+    '-target:winexe', '-platform:anycpu', '-win32manifest:host.manifest',
+    '-out:' + stage + '/' + name, 'Host.cs', 'SettingsForm.cs', 'Dismissal.cs', 'Journal.cs');
+  stageFile('Horologium.scr.config', name + '.config');
+}
 for (const arch of ['x64', 'arm64', 'x86']) {
   const file = 'runtimes/win-' + arch + '/native/WebView2Loader.dll';
   stageFile('.build/webview/' + file, file);
@@ -50,7 +56,6 @@ for (const file of ['LICENSE.txt', 'NOTICE.txt'])
   stageFile('.build/webview/' + file, 'WebView2-' + file);
 for (const file of ['LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md', 'THIRD_PARTY_NOTICES.it.md'])
   stageFile('../../' + file, file);
-stageFile('Horologium.scr.config', 'Horologium.scr.config');
 stageFile('README.md', 'README.txt');
 stageFile('../../dist-saver/index.html', 'index.html');
 process.chdir('.build');

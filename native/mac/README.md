@@ -1,6 +1,6 @@
 # Horologium Screensaver per Mac
 
-Questa è una build di sviluppo locale. I due programmi hanno preferenze separate. L'archivio locale ha una firma ad hoc, senza certificato Developer ID né notarizzazione. Se macOS blocca un elemento, interrompi l'installazione e usa una versione firmata e notarizzata. Mantieni attive le protezioni di macOS.
+Questa è una build di sviluppo locale. Modulo e programmi condividono le preferenze. L'archivio locale ha una firma ad hoc, senza certificato Developer ID né notarizzazione. Se macOS blocca un elemento, interrompi l'installazione e usa una versione firmata e notarizzata. Mantieni attive le protezioni di macOS.
 
 ## Installare il modulo
 
@@ -10,6 +10,10 @@ Questa è una build di sviluppo locale. I due programmi hanno preferenze separat
 4. Per rimuoverlo scegli prima un altro salvaschermo, poi rimuovi Horologium.saver dalla cartella dei moduli personali.
 
 Se il sistema non propone il modulo o il pannello, **Horologium Preview.app** offre un orologio a schermo intero avviato manualmente su un solo schermo. Premi **⌘ ,** per configurarlo. Con il Valjoux 7750, Spazio avvia e ferma il cronografo e Backspace lo azzera. Un clic o un altro tasto chiude l'orologio. L'app non si avvia all'inattività e non blocca il Mac.
+
+## Se il pannello Opzioni non si apre
+
+È un difetto di macOS, descritto in `docs/screensaver/FEEDBACK-APPLE.md`. Usa **Horologium Settings.app**: mostra le stesse opzioni in una finestra propria. Le salva in `~/Library/Application Support/Horologium Screensaver/settings.json`, che il modulo può leggere dal suo ambiente protetto. Se scegli anche dal pannello di macOS vale l'ultima scelta. Un salvaschermo già in funzione si aggiorna entro due secondi.
 
 ## Build locale
 
@@ -50,7 +54,7 @@ Il test AppKit ha rilevato Three.js anche in stato hidden. In Impostazioni di Si
 
 ## Calibri 6497-1, 9075 e 569, frequenza e consumo
 
-Build 12, versione 1.2.3. Con il Breguet 569, o con l'alternanza dei calibri, il modulo segue i fotogrammi al secondo scelti nelle opzioni (15, 30 o 60; 15 con Risparmio energetico), perché il bilanciere è in vista. Gli altri quadranti restano a 6 immagini al secondo.
+Build 13, versione 1.3.0. Con il Breguet 569, o con l'alternanza dei calibri, il modulo segue i fotogrammi al secondo scelti nelle opzioni (15, 30 o 60; 15 con Risparmio energetico), perché il bilanciere è in vista. Gli altri quadranti restano a 6 immagini al secondo.
 
 La copia dell'immagine è la parte più costosa. Il modulo copia l'intero orologio 6 volte al secondo e, fra una copia e l'altra, solo il riquadro della gabbia, che la pagina ritaglia in una superficie piccola (`lively` nel registro). Una pagina web mostrata senza copia arriva a 60 aggiornamenti al secondo anche nell'host, ma non appare: provato il 28 dicembre 2026 su macOS 26.7.3.
 

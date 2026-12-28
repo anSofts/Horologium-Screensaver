@@ -6,6 +6,8 @@ using System.IO.Compression;
 internal static class Install
 {
     internal const string Program = "Horologium.scr";
+    // The same program under a name that opens with a double click, for the Start menu.
+    internal const string Settings = "Horologium.exe";
     const string Prefix = "Horologium/";
 
     // Extracts beside the destination and swaps the folders at the end: a failure leaves the earlier version in place.
@@ -32,7 +34,7 @@ internal static class Install
                     using (var output = new FileStream(file, FileMode.CreateNew, FileAccess.Write))
                         input.CopyTo(output);
                 }
-            foreach (string needed in new[] { Program, Program + ".config", "index.html", "Microsoft.Web.WebView2.Core.dll", "Microsoft.Web.WebView2.WinForms.dll" })
+            foreach (string needed in new[] { Program, Program + ".config", Settings, "index.html", "options.json", "Microsoft.Web.WebView2.Core.dll", "Microsoft.Web.WebView2.WinForms.dll" })
                 if (!File.Exists(Path.Combine(fresh, needed))) throw new FileNotFoundException(needed);
             if (Directory.Exists(destination)) Patiently(() => Directory.Move(destination, old));
             try { Patiently(() => Directory.Move(fresh, destination)); }
@@ -54,7 +56,7 @@ internal static class Install
     }
 
     // An antivirus holds new programs for a moment while it reads them, and a folder in use cannot be moved.
-    static void Patiently(Action action)
+    internal static void Patiently(Action action)
     {
         for (int left = 12; ; left--)
         {

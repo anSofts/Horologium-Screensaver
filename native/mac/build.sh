@@ -8,7 +8,7 @@ stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 node schema.mjs "$stage/options.json"
 base=(-fobjc-arc -O2 -Wall -Wextra -Werror -Wno-unused-parameter -mmacosx-version-min=12.0 -arch arm64 -arch x86_64 -framework ScreenSaver -framework WebKit -framework Cocoa)
-for kind in saver app; do
+for kind in saver app settings; do
     name="Horologium"
     type=BNDL
     principal=HorologiumView
@@ -19,7 +19,15 @@ for kind in saver app; do
         principal=NSApplication
         flags=(Preview.m)
     fi
-    bundle="$stage/$name.$kind"
+    extension=$kind
+    if [[ $kind = settings ]]; then
+        name="Horologium Settings"
+        type=APPL
+        principal=NSApplication
+        flags=(Settings.m)
+        extension=app
+    fi
+    bundle="$stage/$name.$extension"
     root="$bundle/Contents"
     mkdir -p "$root/MacOS" "$root/Resources"
     xcrun clang "${base[@]}" "${flags[@]}" Horologium.m -o "$root/MacOS/Horologium"
@@ -33,8 +41,8 @@ for kind in saver app; do
 <key>CFBundleIdentifier</key><string>it.ansofts.horologium.$kind</string>
 <key>CFBundlePackageType</key><string>$type</string>
 <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-<key>CFBundleVersion</key><string>12</string>
-<key>CFBundleShortVersionString</key><string>1.2.3</string>
+<key>CFBundleVersion</key><string>13</string>
+<key>CFBundleShortVersionString</key><string>1.3.0</string>
 <key>NSPrincipalClass</key><string>$principal</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>LSMinimumSystemVersion</key><string>12.0</string>

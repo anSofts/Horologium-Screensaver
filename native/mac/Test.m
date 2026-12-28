@@ -80,6 +80,8 @@ int main(int argc, const char **argv) {
         // The test window lies behind the others: the pace is that of a view in sight, unless the test says otherwise.
         static BOOL watched = YES;
         check(class_addMethod(isolated, NSSelectorFromString(@"wantedPace"), imp_implementationWithBlock(^double(id owner){ return watched ? [[owner valueForKey:@"pace"] doubleValue] : 1; }), "d@:"), @"visible for the test");
+        __block NSData *file = nil;
+        check(class_addMethod(isolated, NSSelectorFromString(@"sharedData"), imp_implementationWithBlock(^NSData *(id owner){ return file; }), "@@:"), @"isolate the shared file");
         objc_registerClassPair(isolated);
         NSWindow *window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0,0,1800,1169) styleMask:NSWindowStyleMaskBorderless backing:NSBackingStoreBuffered defer:NO];
         [window center];
@@ -87,6 +89,21 @@ int main(int argc, const char **argv) {
         ScreenSaverView *clock = [[isolated alloc] initWithFrame:window.contentView.bounds isPreview:NO];
         window.contentView = clock;
         [window orderBack:nil];
+        // The last choice wins, whether it comes from the options of macOS or from the app.
+        NSData *(^choice)(NSString *, double) = ^NSData *(NSString *calibre, double saved) {
+            return [NSJSONSerialization dataWithJSONObject:saved ? @{@"calibre":calibre, @"saved":@(saved)} : @{@"calibre":calibre} options:0 error:nil];
+        };
+        NSString *(^chosen)(void) = ^NSString *{ return [clock valueForKey:@"config"][@"calibre"]; };
+        file = choice(@"Breguet 569", 20);
+        check([chosen() isEqual:@"Breguet 569"], @"options from the app alone");
+        memory.data = choice(@"NH35A", 0);
+        check([chosen() isEqual:@"Breguet 569"], @"the app wins over an earlier choice");
+        memory.data = choice(@"ETA 2824-2", 30);
+        check([chosen() isEqual:@"ETA 2824-2"], @"the options of macOS win when they are later");
+        file = [@"{broken" dataUsingEncoding:NSUTF8StringEncoding];
+        check([chosen() isEqual:@"ETA 2824-2"], @"a damaged file is ignored");
+        file = nil;
+        memory.data = nil;
         [clock startAnimation];
         WKWebView *web = inspect(clock);
         pump(2);

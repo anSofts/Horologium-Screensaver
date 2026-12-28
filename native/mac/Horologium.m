@@ -1,6 +1,7 @@
 #import <ScreenSaver/ScreenSaver.h>
 #import <WebKit/WebKit.h>
 #import <os/log.h>
+#import <pwd.h>
 
 @interface HorologiumView : ScreenSaverView <WKNavigationDelegate>
 @property(nonatomic,strong) WKWebView *dial;
@@ -20,6 +21,8 @@
 @property(nonatomic) double lastWanted;
 @property(nonatomic) NSTimeInterval askedAt;
 @property(nonatomic) NSTimeInterval watchedSince;
+@property(nonatomic) NSTimeInterval lookedAt;
+@property(nonatomic,strong) NSDate *fileDate;
 // The region that moves fast, newer than frameImage.
 @property(nonatomic,strong) NSImage *partImage;
 @property(nonatomic) NSRect partRect;
@@ -96,10 +99,46 @@ static NSHashTable<HorologiumView *> *views;
     return [ScreenSaverDefaults defaultsForModuleWithName:[NSBundle bundleForClass:HorologiumView.class].bundleIdentifier];
 }
 
-- (NSDictionary *)config {
-    NSData *data = [[self preferences] dataForKey:@"settings"];
-    id value = data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
+// The options of the host sometimes never appear, a fault of macOS. The apps of this package write the same options to a file
+// that the module can read from its sandbox but not write. Each side signs its choice with the time: the last one wins.
++ (NSString *)sharedFile {
+    const struct passwd *user = getpwuid(getuid());
+    NSString *home = user && user->pw_dir ? @(user->pw_dir) : NSHomeDirectory();
+    return [home stringByAppendingPathComponent:@"Library/Application Support/Horologium Screensaver/settings.json"];
+}
+
+// Inside an app of this package, not in the host of the screen saver.
+- (BOOL)ownApp {
+    return [NSBundle.mainBundle.bundleIdentifier hasPrefix:@"it.ansofts.horologium."];
+}
+
+- (NSDictionary *)read:(NSData *)data {
+    id value = data.length && data.length <= 16384 ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
     return [value isKindOfClass:NSDictionary.class] ? value : @{};
+}
+
+- (NSData *)sharedData {
+    return [NSData dataWithContentsOfFile:HorologiumView.sharedFile];
+}
+
+- (NSDictionary *)config {
+    NSDictionary *own = [self read:[[self preferences] dataForKey:@"settings"]], *shared = [self read:self.sharedData];
+    double (^time)(NSDictionary *) = ^double(NSDictionary *d) { return [d[@"saved"] isKindOfClass:NSNumber.class] ? [d[@"saved"] doubleValue] : 0; };
+    if (!shared.count) return own;
+    return !own.count || time(shared) >= time(own) ? shared : own;
+}
+
+// Options changed in the app while the clock is running.
+- (void)followFile {
+    NSTimeInterval now = NSDate.timeIntervalSinceReferenceDate;
+    if (now - self.lookedAt < 2) return;
+    self.lookedAt = now;
+    NSDate *date = [NSFileManager.defaultManager attributesOfItemAtPath:HorologiumView.sharedFile error:nil].fileModificationDate;
+    if (self.fileDate && date && ![date isEqualToDate:self.fileDate]) {
+        self.animationTimeInterval = 1.0 / self.pace;
+        [self reloadDial];
+    }
+    self.fileDate = date ?: NSDate.distantPast;
 }
 
 - (WKWebView *)createWebView:(NSRect)rect {
@@ -205,6 +244,7 @@ static NSHashTable<HorologiumView *> *views;
         self.startedAt = NSDate.timeIntervalSinceReferenceDate;
         [self reloadDial];
     }
+    [self followFile];
     NSTimeInterval moment = NSDate.timeIntervalSinceReferenceDate;
     double wanted = self.wantedPace;
     if (wanted != self.lastWanted) {
@@ -465,11 +505,23 @@ static NSHashTable<HorologiumView *> *views;
             config[key] = control.integerValue == NSControlStateValueOn ? @YES : @NO;
         else config[key] = @(control.integerValue);
     }
+    config[@"saved"] = @(NSDate.date.timeIntervalSince1970);
     NSData *data = [NSJSONSerialization dataWithJSONObject:config options:0 error:nil];
     if (!data) { NSBeep(); return; }
-    NSUserDefaults *preferences = self.preferences;
-    [preferences setObject:data forKey:@"settings"];
-    [preferences synchronize];
+    if (self.ownApp) {
+        NSString *file = HorologiumView.sharedFile;
+        [NSFileManager.defaultManager createDirectoryAtPath:file.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
+        NSError *error = nil;
+        if (![data writeToFile:file options:NSDataWritingAtomic error:&error]) {
+            [[NSAlert alertWithError:error] runModal];
+            return;
+        }
+        self.fileDate = [NSFileManager.defaultManager attributesOfItemAtPath:file error:nil].fileModificationDate;
+    } else {
+        NSUserDefaults *preferences = self.preferences;
+        [preferences setObject:data forKey:@"settings"];
+        [preferences synchronize];
+    }
     [self dismiss:NSModalResponseOK];
     if (self.isAnimating) {
         self.animationTimeInterval = 1.0 / self.pace;
