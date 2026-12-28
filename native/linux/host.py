@@ -64,11 +64,30 @@ def save_config(path, message):
         Path(file.name).unlink(missing_ok=True)
 
 
+SOFTWARE = "HOROLOGIUM_SOFTWARE"
+
+
+def software(argv, env):
+    """Command and environment to start again with the graphics computed by the processor; None when that is already so, or refused."""
+    if env.get(SOFTWARE) in ("0", "1") or env.get("LIBGL_ALWAYS_SOFTWARE"):
+        return None
+    return [sys.executable, "-I", *argv], dict(env, **{SOFTWARE: "1", "LIBGL_ALWAYS_SOFTWARE": "1"})
+
+
+def sparing(config, env):
+    """Without a graphics card every picture costs several cores: fewer pictures, one pixel per point."""
+    return dict(config, quality="eco", fps=15) if env.get(SOFTWARE) == "1" else config
+
+
 def bootstrap(config, settings, secondary):
     # Parse data as JSON, even for a hand-edited preferences file.
-    state = {"config": config, "settings": settings, "secondary": secondary}
+    state = {"config": config, "settings": settings, "secondary": secondary, "plain": not settings}
     data = json.dumps(json.dumps(state, allow_nan=False)).replace("<", "\\u003c")
-    return f"window.horo=JSON.parse({data});"
+    script = f"window.horo=JSON.parse({data});"
+    if not settings:
+        script += ("if(!document.createElement('canvas').getContext('webgl2'))"
+                   "window.webkit.messageHandlers.graphics.postMessage('missing');")
+    return script
 
 
 def page():
@@ -105,6 +124,8 @@ def main():
         raise SystemExit("No graphical display")
     path = Path(GLib.get_user_config_dir()) / "horologium" / "settings.json"
     config = read_config(path)
+    if not args.settings:
+        config = sparing(config, os.environ)
     primary = display.get_primary_monitor() or display.get_monitor(0)
     context = WebKit2.WebContext.new_ephemeral()
     windows = []
@@ -125,6 +146,13 @@ def main():
             dialog.destroy()
             return
         quit_app()
+
+    def missing(*_):
+        # The card, or its driver, has no WebGL 2. The page goes on with its plain clock if this does not help either.
+        again = software(sys.argv, os.environ)
+        if again:
+            print("No WebGL 2 on this graphics card: starting again with software rendering", file=sys.stderr, flush=True)
+            os.execve(again[0][0], *again)
 
     def navigation(view, decision, kind):
         if kind == WebKit2.PolicyDecisionType.NEW_WINDOW_ACTION:
@@ -191,6 +219,11 @@ def main():
         window.set_title("Horologium Screensaver")
         window.connect("destroy", quit_app)
         window.set_decorated(args.settings)
+        if not args.settings:
+            # Black from the first moment, whatever the theme.
+            black = Gtk.CssProvider()
+            black.load_from_data(b"window, window * {background: black;}")
+            window.get_style_context().add_provider(black, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)
         if args.settings:
             window.set_default_size(700, 680)
         elif parent:
@@ -203,6 +236,9 @@ def main():
             manager.connect("script-message-received::horologium", save, window)
             if not manager.register_script_message_handler("horologium"):
                 raise SystemExit("Preferences bridge unavailable")
+        else:
+            manager.connect("script-message-received::graphics", missing)
+            manager.register_script_message_handler("graphics")
         monitor = display.get_monitor_at_window(parent) if parent else (
             primary if index is None else display.get_monitor(index))
         manager.add_script(WebKit2.UserScript.new(

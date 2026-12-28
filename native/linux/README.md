@@ -9,6 +9,10 @@
 3. Digita `./horologium --fullscreen`. Premi Esc, muovi il mouse o fai clic per uscire. Nessun programma di blocco viene installato.
 4. Per cambiare aspetto digita `./horologium --settings`, scegli le opzioni e premi **Salva**. Le modifiche valgono dal prossimo avvio. Chiudi la finestra senza salvare per annullare.
 
+L'applicazione non parte da sola dopo un periodo di inattività: Plasma e GNOME su Wayland non offrono questa possibilità ai salvaschermi. Puoi assegnarla a una scorciatoia da tastiera.
+
+**Se la scheda video non ha WebGL 2** (accade in molte macchine virtuali) il programma riparte da solo con il disegno affidato al processore, a 15 immagini al secondo. Nella macchina di prova il Breguet 569 ha usato fra due e tre core su otto: se è troppo, avvia con `HOROLOGIUM_SOFTWARE=0` e resterà un orologio semplice.
+
 La configurazione si trova in `$XDG_CONFIG_HOME/horologium/settings.json` (normalmente `~/.config/horologium/settings.json`). L'applicazione legge solo questa preferenza, usa un contesto WebKit effimero e salva il JSON in modo atomico con permessi privati. Il pannello offre il ripristino delle impostazioni iniziali. Per disinstallare togli l'eventuale voce XScreenSaver, quindi elimina la cartella estratta e, se vuoi, le preferenze.
 
 ## Integrazione facoltativa con XScreenSaver su X11
@@ -27,13 +31,13 @@ L'opzione `-root` richiede l'identificativo X11 fornito dal gestore tramite `XSC
 
 | Sessione | Modalità prevista | Verifica |
 |---|---|---|
-| X11 con XScreenSaver che fornisce XID | Finestra figlia, una istanza per XID | Da collaudare con gestore reale |
+| X11 con XScreenSaver che fornisce XID | Finestra figlia, una istanza per XID | Finestra figlia provata in una finestra X11 (XWayland); da collaudare con XScreenSaver vero |
 | GNOME o Plasma su X11 | Applicazione fullscreen autonoma | Da collaudare |
-| GNOME o Plasma su Wayland | Applicazione fullscreen autonoma GTK Wayland | Da collaudare |
-| Altri compositori Wayland | Fullscreen se consentito dal compositore | Da collaudare |
+| Plasma su Wayland | Applicazione fullscreen autonoma GTK Wayland | Provata su Parrot Security 7.4 ARM64 in UTM, 28 dicembre 2026 |
+| GNOME e altri compositori Wayland | Fullscreen se consentito dal compositore | Da collaudare |
 | XWayland in sessione Wayland | Integrazione XScreenSaver esclusa | Nessuna promessa di blocco |
 
-L'eseguibile è interpretato, utilizzabile in linea di principio sia su x86-64 sia su ARM64 con librerie native corrispondenti. Nessuna delle due architetture è stata verificata su Linux. In modalità autonoma si richiede una finestra per monitor selezionato. Il compositore può scegliere il posizionamento e il primo monitor viene usato se manca un primario. Collegare o scollegare un monitor chiude la modalità autonoma. Il supporto GPU dipende da driver, WebKit e compositore. Il fallback della pagina gestisce l'assenza di WebGL. In caso di uscita del processo web il wrapper prova a mostrare l'ora digitale con GTK.
+L'eseguibile è interpretato, utilizzabile in linea di principio sia su x86-64 sia su ARM64 con librerie native corrispondenti. È stata provata solo su ARM64, in una macchina virtuale: avvio, impostazioni e salvataggio, uscita con tastiera e mouse. In modalità autonoma si richiede una finestra per monitor selezionato. Il compositore può scegliere il posizionamento e il primo monitor viene usato se manca un primario. Collegare o scollegare un monitor chiude la modalità autonoma. Il supporto GPU dipende da driver, WebKit e compositore. Il fallback della pagina gestisce l'assenza di WebGL. In caso di uscita del processo web il wrapper prova a mostrare l'ora digitale con GTK.
 
 ## Build, test e collaudo
 
