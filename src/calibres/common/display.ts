@@ -3,7 +3,6 @@ import type { ComponentDef, LocalizedText, MaterialName } from '../../data/types
 import type { Pt } from '../../geometry/PlanGeometry';
 import type { Decal } from '../../materials/Decals';
 import type { MovementPart } from '../../movement/MovementPart';
-import type { CalibreDefinition } from '../types';
 import type { BuildContext } from './BuildContext';
 
 /**
@@ -53,19 +52,4 @@ export function mountDisplay(ctx: BuildContext, design: DisplayDesign): void {
   const face = put(ctx.part('dial'), dial);
   for (const [node, [x, y]] of Object.entries(places)) face.node(node).position.set(x, y, 0);
   for (const [id, pieces] of Object.entries(hands)) put(ctx.part(id), pieces).spin();
-}
-
-type Undressed = Omit<CalibreDefinition, 'display' | 'displays' | 'dressed'>;
-
-/** Definition of a calibre with its first design; `dressed` gives the same calibre with another one. */
-export function dress(displays: readonly DisplayDesign[], define: (design: DisplayDesign) => Undressed): CalibreDefinition {
-  const wear = (design: DisplayDesign): CalibreDefinition => ({
-    ...define(design), display: design.id, displays,
-    dressed(id) {
-      const other = displays.find((d) => d.id === id);
-      if (!other) throw new Error(`Unknown display ${id}`);
-      return wear(other);
-    },
-  });
-  return wear(displays[0]);
 }

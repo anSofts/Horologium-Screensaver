@@ -232,8 +232,8 @@ export interface CalibreDefinition {
   /** Dial and hands of this definition, and every design that fits the movement. */
   display: string;
   displays: readonly DisplayDesign[];
-  /** The same calibre with another design: only the entries of dial and hands change. */
-  dressed(display: string): CalibreDefinition;
+  /** The same calibre with another design, one of its own by id or a new one: only the entries of dial and hands change. */
+  dressed(display: string | DisplayDesign): CalibreDefinition;
   modes: readonly CalibreMode[];
   lessons: readonly LessonSpec[];
   /** Named part groups behind the display options. */

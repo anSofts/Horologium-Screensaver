@@ -1,4 +1,4 @@
-import { dress } from '../common/display';
+import { dress } from '../common/dress';
 import { correctionInterval } from '../common/behaviour';
 import { BEHAVIOUR } from './data/behaviour';
 import { register } from './data/components';

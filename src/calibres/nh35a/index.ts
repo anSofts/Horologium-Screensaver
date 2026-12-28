@@ -1,4 +1,4 @@
-import { dress } from '../common/display';
+import { dress } from '../common/dress';
 import { assembly, dims, gearTrain, register, sources } from './data';
 import { CASE_MOUNT, DIAL_MOUNT } from './data/mount';
 import { DISPLAYS } from './display';
