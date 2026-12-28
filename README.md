@@ -10,9 +10,9 @@ An interactive, browser-based 3D mechanical watch simulator built with Three.js,
 
 **[Open the live demo](https://ansofts.it/horologium)**, or clone the repository and run it on your computer.
 
-![Landing page with the four calibres](docs/screenshots/landing.webp)
+![Landing page with the six calibres](docs/screenshots/landing.webp)
 
-The site opens on a page with the four calibres, in English (default) and Italian. Inside a simulation, the title in the header changes calibre:
+The site opens on a page with the six calibres, in English (default) and Italian. Inside a simulation, the title in the header changes calibre:
 
 | Calibre | Type | Address | Available since |
 | --- | --- | --- | --- |
@@ -20,8 +20,8 @@ The site opens on a page with the four calibres, in English (default) and Italia
 | **ETA Valjoux 7750** | Automatic day-date chronograph | `calibres/7750/` | Version 2.0.0 |
 | **ETA 2824-2** | Automatic with centre seconds and date | `calibres/2824-2/` | Version 2.1.0 |
 | **ETA/Unitas 6497-1** | Hand-wound with small seconds | `calibres/6497-1/` | Next version, not on the site yet |
-| **Miyota 9075** | Automatic flyer GMT with date | `calibres/9075/` | In development, not on the site yet |
-| **Breguet 569** | Hand-wound tourbillon with fusee and chain | `calibres/569/` | In development, not on the site yet |
+| **Miyota 9075** | Automatic flyer GMT with date | `calibres/9075/` | Next version, not on the site yet |
+| **Breguet 569** | Hand-wound tourbillon with fusee and chain | `calibres/569/` | Next version, not on the site yet |
 
 Links of version 2.0, such as `?calibre=eta7750`, keep working. `?lang=it` opens any page in Italian.
 
@@ -381,8 +381,8 @@ The documents are linked, not redistributed. Detailed technical notes:
 The roadmap is indicative, with no dates or commitments.
 
 - Refinement of the 7750: the remaining lever contacts listed in its documentation
-- Miyota 9075, with an independent hour hand and a 24-hour hand (flyer GMT): in development
-- A classic one-minute tourbillon: the calibre is being chosen
+- Miyota 9075, with an independent hour hand and a 24-hour hand (flyer GMT): merged, in the next version
+- Breguet 569, a one-minute tourbillon with fusee and chain: merged, in the next version
 - More educational demonstrations
 - Comparison of different mechanical architectures
 - Gradual improvement of geometric fidelity

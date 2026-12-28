@@ -10,9 +10,9 @@ Un simulatore 3D interattivo di orologi meccanici, eseguito nel browser e realiz
 
 **[Apri la demo online](https://ansofts.it/horologium)**, oppure clona il repository ed esegui l'applicazione sul tuo computer.
 
-![Pagina iniziale con i quattro calibri](docs/screenshots/landing.webp)
+![Pagina iniziale con i sei calibri](docs/screenshots/landing.webp)
 
-Il sito si apre su una pagina con i quattro calibri, in inglese (predefinito) e in italiano. Dentro una simulazione, il titolo in alto cambia calibro:
+Il sito si apre su una pagina con i sei calibri, in inglese (predefinito) e in italiano. Dentro una simulazione, il titolo in alto cambia calibro:
 
 | Calibro | Tipo | Indirizzo | Disponibile da |
 | --- | --- | --- | --- |
@@ -20,8 +20,8 @@ Il sito si apre su una pagina con i quattro calibri, in inglese (predefinito) e 
 | **ETA Valjoux 7750** | Cronografo automatico con giorno e data | `calibres/7750/` | Versione 2.0.0 |
 | **ETA 2824-2** | Automatico con secondi al centro e data | `calibres/2824-2/` | Versione 2.1.0 |
 | **ETA/Unitas 6497-1** | Carica manuale con piccoli secondi | `calibres/6497-1/` | Prossima versione, non ancora sul sito |
-| **Miyota 9075** | Automatico flyer GMT con data | `calibres/9075/` | In sviluppo, non ancora sul sito |
-| **Breguet 569** | Tourbillon a carica manuale con conoide e catena | `calibres/569/` | In sviluppo, non ancora sul sito |
+| **Miyota 9075** | Automatico flyer GMT con data | `calibres/9075/` | Prossima versione, non ancora sul sito |
+| **Breguet 569** | Tourbillon a carica manuale con conoide e catena | `calibres/569/` | Prossima versione, non ancora sul sito |
 
 I collegamenti della versione 2.0, come `?calibre=eta7750`, continuano a funzionare. `?lang=it` apre qualsiasi pagina in italiano.
 
@@ -378,8 +378,8 @@ I documenti sono collegati, non ridistribuiti. Note tecniche dettagliate:
 La roadmap è indicativa, senza date né impegni.
 
 - Rifinitura del 7750: i contatti delle leve ancora elencati nella sua documentazione
-- Miyota 9075, con lancetta delle ore indipendente e lancetta delle 24 ore (flyer GMT): in sviluppo
-- Un tourbillon classico da un minuto: la scelta del calibro è in corso
+- Miyota 9075, con lancetta delle ore indipendente e lancetta delle 24 ore (flyer GMT): unito, nella prossima versione
+- Breguet 569, un tourbillon da un minuto con conoide e catena: unito, nella prossima versione
 - Altre dimostrazioni didattiche
 - Confronto fra architetture meccaniche diverse
 - Miglioramento graduale della fedeltà geometrica
