@@ -108,7 +108,7 @@ The stones embrace 61° about the escape axis, three and a half pitches of 20 te
 
 **Total height.** The parts above the plate reach 6.2 to 6.5 mm and those below 4.44: 10.7 to 10.9 mm. The maker prints 10.9. The heights were measured before the sum was made; then the tip of the arbor was set at the upper end of its range.
 
-**Room for the cage.** Its ring passes over the flange of the fusee, 0.4 mm from the cone; the escape wheel passes 0.1 mm or less from the second turn of the chain. This gap is smaller than the uncertainty of the measurement.
+**Room for the cage.** Its ring passes over the flange of the fusee, 0.6 mm from the chain on the cone; the escape wheel passes 0.1 mm or less from the second turn of the chain. This gap is smaller than the uncertainty of the measurement.
 
 ## Shapes
 
