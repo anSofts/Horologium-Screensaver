@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { assembly, components, dims, gearTrain, sources } from '../src/data';
-import { NH35Movement } from '../src/movement/NH35Movement';
+import { assembly, components, dims, gearTrain, sources, TRAIN_DATA } from '../src/calibres/nh35a/data';
+import { NH35Movement } from '../src/calibres/nh35a/movement/NH35Movement';
 import { GearGraph } from '../src/simulation/GearGraph';
-import { KinematicEngine } from '../src/simulation/KinematicEngine';
+import { KinematicEngine } from '../src/calibres/nh35a/simulation/KinematicEngine';
 import { overlap, rasterize, sweep, touches, unite, type Dexel } from './helpers/dexel';
 import { stubLibrary } from './helpers/stubLibrary';
+import { HEAVY } from './helpers/limits';
 
 const pair = (a: string, b: string) => [a, b].sort().join('|');
 
@@ -49,7 +50,7 @@ describe('component database', () => {
     }
   });
   it('tooth counts in the database match the gear graph', () => {
-    const graph = new GearGraph();
+    const graph = new GearGraph(TRAIN_DATA);
     const map: Record<string, string> = {
       barrelDrum: 'barrel', centerWheel: 'centerWheel', thirdWheel: 'thirdWheel', fourthWheel: 'fourthWheel', cannonPinion: 'cannon', minuteWheel: 'minuteWheel', hourWheel: 'hourWheel',
       interDateWheel: 'interWheel', dateDriver: 'dateWheel', ratchetWheel: 'ratchet', slidingWheel: 'slidingWheel', crownIdler: 'crownIdlerUpper', windingPinion: 'windingPinion',
@@ -60,7 +61,7 @@ describe('component database', () => {
 });
 
 describe('gear geometry', () => {
-  const graph = new GearGraph();
+  const graph = new GearGraph(TRAIN_DATA);
   it('centre distances equal the sum of the pitch radii within 0.05 mm', () => {
     for (const m of gearTrain.meshes.filter((x) => x.type === 'external')) {
       const d = graph.centreDistance(m);
@@ -169,5 +170,5 @@ describe('assembled movement', () => {
       expect(rim.volume).toBeLessThan(0.03);
       expect(touches(moving[0][1], [solids.get('balanceWheel') as Dexel], 0.1)).toBe(pos === 2);
     }
-  });
+  }, HEAVY);
 });

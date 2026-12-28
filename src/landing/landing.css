@@ -15,7 +15,10 @@ main { flex: 1; }
 .choice button:hover { color: var(--text); }
 .choice button[aria-pressed='true'] { color: var(--text); border-bottom-color: var(--brass); }
 
-.catalogue { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 56px clamp(24px, 3.4vw, 56px); }
+/* One, two or three in a row. */
+.catalogue { display: grid; gap: 56px clamp(24px, 3vw, 48px); }
+@media (min-width: 720px) { .catalogue { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1280px) { .catalogue { grid-template-columns: repeat(3, 1fr); } }
 .calibre { position: relative; display: flex; flex-direction: column; }
 .picture { position: relative; aspect-ratio: 1; margin-bottom: 20px; }
 .picture img { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 0.45s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
@@ -31,11 +34,10 @@ main { flex: 1; }
 .calibre h2 a:focus-visible::after { outline: 2px solid var(--focus); outline-offset: 10px; }
 .kind { color: var(--dim); }
 .calibre dl { flex: 1; margin: 18px 0 20px; }
-.calibre dl div { display: grid; grid-template-columns: 132px 1fr; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.calibre dl div { display: grid; grid-template-columns: minmax(96px, 38%) 1fr; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 14px; }
 .calibre dt { color: var(--dim); }
 .open { align-self: start; padding: 11px 18px; border: 1px solid var(--line-strong); border-radius: var(--radius); transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
 .calibre:hover .open, .calibre:focus-within .open { background: var(--brass); border-color: var(--brass); color: #16181a; }
 
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; margin-top: 64px; padding: 24px 0 32px; border-top: 1px solid var(--line); color: var(--dim); font-size: 13px; }
 footer p { max-width: 82ch; }
-@media (max-width: 480px) { .calibre dl div { grid-template-columns: 112px 1fr; } }

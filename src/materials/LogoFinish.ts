@@ -6,6 +6,7 @@ export const LOGO_FINISHES = {
   blue: 'handBlue',
   steel: 'hand',
   white: 'logoWhite',
+  brownGold: 'handGold',
   gold: 0xd9ab4e,
   roseGold: 0xcf8d6d,
   black: 0x1b1c1f,

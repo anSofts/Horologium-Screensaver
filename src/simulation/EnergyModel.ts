@@ -1,5 +1,3 @@
-import { documented } from '../data';
-
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 
 /** Barrel data of one calibre. */
@@ -11,7 +9,7 @@ export interface EnergyData {
 
 /**
  * Didactic energy store expressed in mainspring turns, so that it stays consistent with the
- * barrel kinematics: TMI gives 8 ratchet turns for a full wind, the train gives one drum turn
+ * barrel kinematics. On the NH35A: TMI gives 8 ratchet turns for a full wind, the train gives one drum turn
  * every 7 h, hence 41 h use 41 / 7 = 5.86 turns and about 2.14 turns stay in the spring when
  * the movement stops. This is not a torque model.
  */
@@ -24,7 +22,7 @@ export class EnergyModel {
   /** Cumulative turns absorbed by the slipping bridle. */
   slipTurns = 0;
 
-  constructor(private readonly data: EnergyData = documented) {
+  constructor(private readonly data: EnergyData) {
     this.fullTurns = data.ratchetTurnsToFull;
     this.usableTurns = data.powerReserveHours / data.barrelHoursPerTurn;
     this.stopTurns = this.fullTurns - this.usableTurns;

@@ -6,7 +6,7 @@ import { SUBSYSTEMS } from './ComponentTree';
 import { iconButton, select, slider, textButton } from './controls';
 import { touches, type Keys, type Panel, type UiContext } from './context';
 import { h, setText } from './dom';
-import { clock, fixed, num, weekday } from './format';
+import { clock, num, weekday } from './format';
 import { swapIcon } from './icons';
 
 /** Views of every calibre; its own close-ups go in between. */
@@ -32,6 +32,7 @@ export class BottomBar implements Panel {
   private readonly speed: HTMLSelectElement;
   private readonly time = h('span', { class: 'num time' });
   private readonly date = h('span', { class: 'num date' });
+  private readonly home = h('span', { class: 'num date' });
   private readonly frequency = h('span', { class: 'num' });
   private readonly system = h('button', { type: 'button', class: 'btn system-time' });
   private readonly fps = h('span', { class: 'num' });
@@ -52,7 +53,7 @@ export class BottomBar implements Panel {
     const transport = ctx.label(h('div', { class: 'group transport', role: 'group' }, this.play,
       iconButton(ctx, 'step', 'transport.step', () => api.step()),
       iconButton(ctx, 'reset', 'transport.reset', () => api.resetSimulation()), this.speed), 'transport.group');
-    const shown = ctx.tooltip(h('div', { class: 'group clock' }, ctx.text(h('span', { class: 'sr-only' }), 'time.shown'), this.time, this.date), 'time.shown');
+    const shown = ctx.tooltip(h('div', { class: 'group clock' }, ctx.text(h('span', { class: 'sr-only' }), 'time.shown'), this.time, this.date, this.home), 'time.shown');
 
     this.explode = slider(ctx, { key: 'explode.label', min: 0, max: 100, step: 1, format: (v) => `${num(v, 0)} %`, onInput: (v) => api.setExplode(v / 100) });
     this.subsystem = select(ctx, 'explode.subsystem',
@@ -97,8 +98,11 @@ export class BottomBar implements Panel {
   tick(): void {
     const m = this.ctx.api.telemetry;
     setText(this.time, clock(m.handTime));
-    setText(this.date, m.weekday === null ? t('time.date', { n: m.date }) : t('time.dayDate', { day: weekday(m.weekday), n: m.date }));
-    setText(this.frequency, `${fixed(m.frequency, 0)} ${t('unit.hz')}`);
+    this.date.hidden = m.date === null;
+    if (m.date !== null) setText(this.date, m.weekday === null ? t('time.date', { n: m.date }) : t('time.dayDate', { day: weekday(m.weekday), n: m.date }));
+    this.home.hidden = m.homeTime === null;
+    if (m.homeTime !== null) setText(this.home, t('time.home', { time: clock(m.homeTime).slice(0, 5) }));
+    setText(this.frequency, `${num(m.frequency, 1)} ${t('unit.hz')}`);
     setText(this.fps, `${num(m.fps, 0)} ${t('unit.fps')}`);
   }
 

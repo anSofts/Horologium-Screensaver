@@ -7,7 +7,7 @@ const SITES = ['/', '/horologium/', '/calibres/', '/a/calibres/b/'];
 
 describe('addresses', () => {
   it('gives every calibre its own folder', () => {
-    expect(CATALOGUE.map((c) => c.slug)).toEqual(['nh35', '7750', '2824-2']);
+    expect(CATALOGUE.map((c) => c.slug)).toEqual(['nh35', '7750', '2824-2', '6497-1', '9075', '569']);
     expect(CATALOGUE.map((c) => c.meta)).toEqual(CALIBRES.map((c) => c.meta));
   });
   it('reads the calibre and the folder of the site from any page, wherever the site is', () => {

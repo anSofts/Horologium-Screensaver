@@ -35,7 +35,9 @@ The simulation is independent of the frame rate: 30, 60 and 144 fps give the sam
 
 At 1× the movement follows the clock of the device. Whole minutes act on the cannon pinion and seconds on the train, so the seconds hand stays linked to the escapement and moves in six steps per second. The difference from the real time is under 0.2 s.
 
-Pause and slow motion suspend the link, which resumes at 1×. After the page has been suspended, the hands are set again without using the power reserve. In months with fewer than 31 days the disc moves from 30 to 31 at midnight, as in the real movement; the correct date returns at the next synchronization.
+Pause and slow motion suspend the link, which resumes at 1×. A pause also holds the rotor, unless it is turned by hand. After the page has been suspended, the watch catches up as if it had kept running, and the time that has passed is taken from the power reserve. If the reserve ends first, the watch is found stopped at that moment, and takes the system time again once it is wound. In months with fewer than 31 days the disc moves from 30 to 31 at midnight, as in the real movement; the correct date returns at the next synchronization.
+
+On a movement with a second time zone the hour of each hand can be chosen by itself. The choice is kept as a distance in whole hours from the clock of the device: system time corrects minutes, seconds and date and leaves the two hours as chosen, while resetting the simulation clears them. The minute hand is common to both times, so zones with half hours cannot be shown together. Choosing an hour sets the hands directly; the buttons and the crown show how the movement does it.
 
 ## Energy
 

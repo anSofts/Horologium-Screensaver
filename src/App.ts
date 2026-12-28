@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import { CALIBRES, calibreEntry } from './calibres/registry';
-import type { CalibreDefinition, CalibreEngine, CalibreId, CalibreMode, CalibreMovement, PusherId } from './calibres/types';
+import { crownRole } from './calibres/common/behaviour';
+import { moveZone, NO_ZONES, type ZoneHand, type Zones } from './calibres/common/gmt/zones';
+import { crownTurnsFreely, type CalibreDefinition, type CalibreEngine, type CalibreId, type CalibreMode, type CalibreMovement, type PusherId } from './calibres/types';
 import { CalibreMaterials } from './core/CalibreMaterials';
 import { CameraManager } from './core/CameraManager';
 import { LightingManager } from './core/LightingManager';
 import { RendererManager } from './core/RendererManager';
 import { SceneManager } from './core/SceneManager';
-import type { ModeSpec } from './data/kinematic-paths';
-import type { ComponentDef, Subsystem } from './data/types';
+import type { ComponentDef, ModeSpec, Subsystem } from './data/types';
 import type { AnnotationManager } from './interaction/AnnotationManager';
 import { AssemblyController } from './interaction/AssemblyController';
 import { CalibreSession } from './interaction/CalibreSession';
@@ -16,14 +17,17 @@ import { SelectionManager } from './interaction/SelectionManager';
 import { TourController } from './interaction/TourController';
 import { isPartOption, type PartOption, type VisibilityManager } from './interaction/VisibilityManager';
 import type { CrownPosition, RotorMode } from './simulation/MovementState';
-import { readSystemCalendar, type Speed } from './simulation/SimulationClock';
+import { readSystemCalendar, readSystemTime, type Speed, type WallTime } from './simulation/SimulationClock';
 import type { AppApi, AppState, CoveredRect, Diagnostics, GearRow, Lang, ModeName, NoticeKey, Quality, SectionSettings, Telemetry, ViewName, VisibilityState } from './state/AppApi';
 import { DEFAULT_PRESENTATION, initialState, presentEngine, rotorAfterMode, viewOfMode } from './state/presentation';
 import { Store } from './state/Store';
+import { showTransport, stepOnce } from './state/transport';
 
 const TAU = Math.PI * 2;
 const DEG = Math.PI / 180;
 const FLOW_STEP = 0.75;
+const DAY = 86400;
+const mod = (v: number, n: number): number => ((v % n) + n) % n;
 
 /** Choices of the user about the application, kept when the calibre changes. */
 const KEPT: ReadonlySet<keyof AppState> = new Set<keyof AppState>(['lang', 'quality', 'pixelRatioCap', 'exposure', 'shadows']);
@@ -64,6 +68,9 @@ export class App implements AppApi {
   private tourCtl!: TourController;
   private dirty = true;
   private lookDirty = true;
+  /** Whole hours by which the time carried by the train, home time on a GMT movement, is ahead of the device. */
+  private homeAhead = 0;
+  private zonesBeforeTour = NO_ZONES;
   private flowTime = 0;
   private flowIndex = -1;
   private size = { w: 0, h: 0 };
@@ -83,7 +90,7 @@ export class App implements AppApi {
     this.lights = new LightingManager(this.gfx.renderer, this.world.scene);
     this.camera = new CameraManager(this.gfx.renderer.domElement);
     this.telemetry = {
-      handTime: 0, date: 1, weekday: null, chronograph: null, regulator: null, running: true, hacked: false, aliased: false, slipping: false, phase: 'lockEntry', frequency: 0, balanceDeg: 0, amplitudeDeg: 0,
+      handTime: 0, homeTime: null, zoneOffset: 0, date: 1, weekday: null, chronograph: null, regulator: null, regulatorRange: 0, running: true, hacked: false, aliased: false, slipping: false, phase: 'lockEntry', frequency: 0, balanceDeg: 0, amplitudeDeg: 0,
       energy: 0, remainingHours: 0, springTurns: 0, springTurnsFull: this.engine.energy.fullTurns, quickSetForbidden: false, crownTurns: 0, fps: 60, drawCalls: 0, triangles: 0, selectedTurnsPerHour: null,
     };
     const { quality, pixelRatioCap, exposure, shadows } = this.store.state;
@@ -204,12 +211,18 @@ export class App implements AppApi {
       this.dirty = true;
     }, definition.assembly);
     this.assemblyCtl.go(0);
-    this.tourCtl = new TourController(this, this.store, definition.lessons, { involve: (parts, frame, direction) => this.involve(parts, frame, direction) });
+    this.tourCtl = new TourController(this, this.store, definition.lessons, {
+      involve: (parts, frame, direction) => this.involve(parts, frame, direction),
+      setReserve: (share) => { this.engine.energy.energy = share; },
+      setZone: (hours) => this.setZones({ home: 0, offset: hours }),
+    });
     this.selection = new SelectionManager(this.gfx.renderer.domElement, this.camera, movement, {
       hover: (id) => this.hover(id),
       select: (id) => this.select(id),
-      rotate: (d) => this.engine.rotor.drag(d),
+      rotate: (d) => this.engine.rotor?.drag(d),
       canDragRotor: () => this.state.rotorMode === 'manual',
+      lever: (id) => (definition.regulatorLever?.part === id && !this.exploded.isDisplaced(id) ? definition.regulatorLever.axis : null),
+      turnLever: (d) => this.setRegulator(this.state.regulatorDeg + d / DEG),
       isPickable: (id) => this.visibility.isSolid(id) || (id === 'rotor' && this.state.rotorMode === 'manual') || this.isPusher(id),
       clipPlane: () => (this.state.mode === 'section' ? this.world.plane : null),
       isButton: (id) => this.isPusher(id),
@@ -228,6 +241,7 @@ export class App implements AppApi {
 
   /** Back to the initial state of the current calibre; preferences about the application stay. */
   private resetState(): void {
+    this.homeAhead = 0;
     const fresh = initialState(this.state.quality, this.current);
     const copy = <K extends keyof AppState>(key: K): void => { this.store.set(key, fresh[key]); };
     for (const key of Object.keys(fresh) as (keyof AppState)[]) if (!KEPT.has(key) && key !== 'switching') copy(key);
@@ -296,10 +310,11 @@ export class App implements AppApi {
     this.resize();
     this.telemetry.fps = this.gfx.measure(seconds);
     const dt = Math.min(seconds, 0.1);
-    const rotorBefore = this.engine.rotor.angle;
-    this.engine.update(dt, this.state.systemTime ? readSystemCalendar() : undefined);
+    const { rotor } = this.engine;
+    const rotorBefore = rotor?.angle ?? 0;
+    this.engine.update(dt, this.state.systemTime ? this.homeCalendar() : undefined);
     // Whatever its mode, a rotor that hangs still needs no drawing; the engine keeps looking after it.
-    const rotorTurning = Math.abs(this.engine.rotor.angle - rotorBefore) > ROTOR_STILL;
+    const rotorTurning = Math.abs((rotor?.angle ?? 0) - rotorBefore) > ROTOR_STILL;
     const s = this.engine.state;
     this.tourCtl.update(dt);
     this.assemblyCtl.update(dt);
@@ -344,6 +359,7 @@ export class App implements AppApi {
     }
     this.dirty = false;
     this.movement.update(s);
+    this.exploded.follow();
     this.annotations.updateArrows(s, dt, cam.position.z);
     this.annotations.updateLabels(this.state.labels, cam, this.size.w, this.size.h, this.labelled);
     this.gfx.render(this.world.scene, cam);
@@ -376,7 +392,7 @@ export class App implements AppApi {
 
   /** True read-outs before the first frame, or the interface would show an empty spring and midnight. */
   private readClock(): void {
-    this.engine.update(0, readSystemCalendar());
+    this.engine.update(0, this.homeCalendar());
     this.monitor();
   }
 
@@ -384,8 +400,11 @@ export class App implements AppApi {
   private monitor(): void {
     const t = this.telemetry;
     const s = this.engine.state;
+    showTransport(this.store, this.engine);
     t.handTime = s.handTime;
-    t.date = this.engine.calendar.date;
+    t.date = this.engine.calendar?.date ?? null;
+    t.homeTime = this.engine.secondZone?.home ?? null;
+    t.zoneOffset = this.engine.secondZone?.offset ?? 0;
     t.weekday = this.current.capabilities.dayDisplay ? this.engine.weekday ?? null : null;
     t.chronograph = this.engine.chronograph?.readout ?? null;
     t.running = s.running;
@@ -394,6 +413,7 @@ export class App implements AppApi {
     t.slipping = s.slipping;
     t.phase = s.phase;
     t.regulator = this.engine.regulator?.readout ?? null;
+    t.regulatorRange = this.engine.regulator?.maxTurnDeg ?? 0;
     t.frequency = s.running ? t.regulator?.frequency ?? this.engine.escapement.beatsPerSecond / 2 : 0;
     t.balanceDeg = s.balance / DEG;
     t.amplitudeDeg = s.running ? this.engine.amplitude() / DEG : 0;
@@ -407,8 +427,9 @@ export class App implements AppApi {
     this.noticeOnce('hacked', s.hacked);
     this.noticeOnce('reserveEmpty', s.energy <= 0);
     this.noticeOnce('springFull', s.slipping);
+    this.noticeOnce('crownStopped', this.engine.crownStopped);
     this.noticeOnce('resetBlocked', t.chronograph?.inhibited === true);
-    this.noticeOnce('quickDateForbidden', this.state.crownPosition === 1 && t.quickSetForbidden);
+    this.noticeOnce('quickDateForbidden', crownRole(this.current.behaviour, this.state.crownPosition) === 'correct' && t.quickSetForbidden);
   }
 
   private noticeOnce(key: NoticeKey, on: boolean): void {
@@ -620,8 +641,8 @@ export class App implements AppApi {
   }
 
   setPlaying(on: boolean): void {
-    this.store.set('playing', on);
     this.engine.clock.running = on;
+    showTransport(this.store, this.engine);
     this.dirty = true;
   }
 
@@ -643,11 +664,12 @@ export class App implements AppApi {
   }
 
   step(): void {
-    this.store.set('playing', false);
-    this.engine.stepPhase();
+    const refused = stepOnce(this.store, this.engine);
+    if (refused) this.store.notice(refused);
   }
 
   resetSimulation(): void {
+    this.setZones(NO_ZONES);
     this.setSystemTime(true);
     this.store.set('rotorMode', DEFAULT_PRESENTATION.rotorMode);
     presentEngine(this.engine, this.state);
@@ -671,8 +693,10 @@ export class App implements AppApi {
   }
 
   setCrownPosition(p: CrownPosition): void {
+    const role = crownRole(this.current.behaviour, p);
+    if (!role) return;
     this.engine.setCrown(p);
-    if (p === 2) this.store.set('systemTime', false);
+    if (role === 'set') this.store.set('systemTime', false);
     this.store.set('crownPosition', p);
     this.dirty = true;
   }
@@ -680,9 +704,38 @@ export class App implements AppApi {
   turnCrown(turns: number): void {
     // The engine measures rotation about +X, which points out of the crown: clockwise from outside is negative.
     this.engine.turnCrown(-turns * TAU);
-    const p = this.state.crownPosition;
-    // With a day display the correction position works in both directions: date one way, day the other.
-    if ((p === 0 && turns < 0) || (p === 1 && turns > 0 && !this.current.capabilities.dayDisplay)) this.store.notice('crownFree');
+    if (crownTurnsFreely(this.current.capabilities, this.state.crownPosition, turns)) this.store.notice('crownFree');
+  }
+
+  jumpHour(hours: number): void {
+    const { secondZone, behaviour } = this.engine;
+    if (!secondZone) return;
+    const p = behaviour.crown.indexOf('zone') as CrownPosition;
+    if (this.state.crownPosition !== p) this.setCrownPosition(p);
+    this.turnCrown(hours * secondZone.crownTurnsPerHour);
+  }
+
+  setZoneHour(hand: ZoneHand, hour: number): void {
+    const { secondZone, state } = this.engine;
+    if (!secondZone) return;
+    const at = (seconds: number): number => Math.floor(mod(seconds, DAY) / 3600);
+    const [local, home] = [at(state.handTime), at(secondZone.home)];
+    // Hours over the device. Hands that have left its clock take their distance from it as it is now.
+    const ahead = this.state.systemTime ? this.homeAhead : home - at(readSystemTime().seconds);
+    this.setZones(moveZone({ home: ahead, offset: secondZone.offset }, hand, hour - (hand === 'local' ? local : home)));
+    // The hands are set as they stand, with their minutes; the link to the device then checks hours and date again.
+    this.engine.setHandTime((hand === 'local' ? hour : local) * 3600 + Math.floor(mod(state.handTime, 3600) / 60) * 60);
+    this.dirty = true;
+  }
+
+  private setZones(z: Zones): void {
+    this.homeAhead = z.home;
+    this.engine.secondZone?.set(z.offset);
+  }
+
+  /** The clock of the device, moved to the place whose time the 24-hour hand shows. */
+  private homeCalendar(): WallTime {
+    return readSystemCalendar(new Date(), this.homeAhead);
   }
 
   setHandTime(seconds: number): void {
@@ -713,6 +766,7 @@ export class App implements AppApi {
   }
 
   setRotorMode(m: RotorMode): void {
+    if (!this.engine.rotor) return;
     this.store.set('rotorMode', m);
     this.engine.rotor.mode = m;
     if (m === 'manual') this.store.notice('manualRotor');
@@ -720,11 +774,12 @@ export class App implements AppApi {
   }
 
   dragRotor(deg: number): void {
-    this.engine.rotor.drag(deg * DEG);
+    this.engine.rotor?.drag(deg * DEG);
     this.dirty = true;
   }
 
   setRotorGravity(tiltDeg: number, directionDeg: number): void {
+    if (!this.engine.rotor) return;
     this.store.set('rotorTiltDeg', tiltDeg);
     this.store.set('rotorDirectionDeg', directionDeg);
     this.engine.rotor.tilt = tiltDeg * DEG;
@@ -737,15 +792,24 @@ export class App implements AppApi {
     this.dirty = true;
   }
 
+  /** Lessons choose their own time zones: those of the user come back at the end. */
+  private keepZones(): void {
+    if (!this.state.tour.active) this.zonesBeforeTour = { home: this.homeAhead, offset: this.engine.secondZone?.offset ?? 0 };
+  }
+
   startTour(auto: boolean): void {
+    this.keepZones();
     this.tourCtl.start(auto);
   }
 
   stopTour(): void {
+    if (!this.state.tour.active) return;
     this.tourCtl.stop();
+    this.setZones(this.zonesBeforeTour);
   }
 
   tourGo(index: number): void {
+    this.keepZones();
     this.tourCtl.go(index);
   }
 

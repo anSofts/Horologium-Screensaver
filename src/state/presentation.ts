@@ -48,10 +48,12 @@ export function presentEngine(engine: CalibreEngine, s: Readonly<AppState>): voi
   engine.clock.speed = s.speed;
   engine.clock.running = s.playing;
   engine.escapement.amplitude = s.amplitudeDeg * DEG;
-  engine.rotor.mode = s.rotorMode;
-  engine.rotor.tilt = s.rotorTiltDeg * DEG;
-  engine.rotor.gravityDirection = s.rotorDirectionDeg * DEG;
-  engine.rotor.settle();
+  if (engine.rotor) {
+    engine.rotor.mode = s.rotorMode;
+    engine.rotor.tilt = s.rotorTiltDeg * DEG;
+    engine.rotor.gravityDirection = s.rotorDirectionDeg * DEG;
+    engine.rotor.settle();
+  }
   if (engine.chronograph) engine.chronograph.leverSpeed = s.leverSpeed;
   engine.regulator?.set(s.regulatorDeg);
   // Writes the new pose without letting any time pass.

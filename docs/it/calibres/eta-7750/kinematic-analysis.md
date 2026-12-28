@@ -110,6 +110,18 @@ Due controlli indipendenti:
 - Sull'anello della data disegnato in S2 p.7 i numeri crescono in senso antiorario, quindi un anello che gira in senso orario porta alla finestra il numero seguente. Sul disco dei giorni i nomi si susseguono in senso orario, quindi un disco che gira in senso antiorario porta il giorno seguente.
 - S7 mostra che il rocchetto carica in senso orario visto dal fondello. La catena di ingranaggi dà al rotore lo stesso verso. S8, S10 e S11 riportano lo stesso verso.
 
+## Regolazione fine
+
+L'asta ruota di un angolo a, fino a 21° per lato. Il suo perno, a e = 0,26 mm dall'asse, muove il braccio a forcella della racchetta, il cui asse dista D = 5,32 mm: la racchetta ruota di atan(e sen a / (D + e cos a)), meno di un grado. Le spine scorrono lungo l'ultimo arco della spirale e ne cambiano la lunghezza attiva L, circa 110 mm; la frequenza va come 1/√L.
+
+| Asta | Racchetta | Lunghezza attiva | Marcia |
+| --- | --- | --- | --- |
+| -21° | -0,96° | 109,94 mm | -18,6 s/g |
+| una tacca, +3,5° | +0,17° | 109,88 mm | +3,2 s/g |
+| +21° | +0,96° | 109,84 mm | +18,6 s/g |
+
+Treno, lancette, calendario, riserva e cronografo prendono tutti questa marcia dal bilanciere.
+
 ## Che cosa non è determinabile
 
 - I denti dei pignoni nascosti della carica automatica e il funzionamento del dispositivo a senso unico dentro la ruota d'inversione.

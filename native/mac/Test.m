@@ -77,6 +77,9 @@ int main(int argc, const char **argv) {
         MemoryDefaults *memory = [MemoryDefaults new];
         Class isolated = objc_allocateClassPair(view, "HoroTestView", 0);
         check(class_addMethod(isolated, NSSelectorFromString(@"preferences"), imp_implementationWithBlock(^id(id owner){ return memory; }), "@@:"), @"isolate preferences");
+        // The test window lies behind the others: the pace is that of a view in sight, unless the test says otherwise.
+        static BOOL watched = YES;
+        check(class_addMethod(isolated, NSSelectorFromString(@"wantedPace"), imp_implementationWithBlock(^double(id owner){ return watched ? [[owner valueForKey:@"pace"] doubleValue] : 1; }), "d@:"), @"visible for the test");
         objc_registerClassPair(isolated);
         NSWindow *window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0,0,1800,1169) styleMask:NSWindowStyleMaskBorderless backing:NSBackingStoreBuffered defer:NO];
         [window center];
@@ -171,7 +174,7 @@ int main(int argc, const char **argv) {
         // The whole runtime, not only the model, for every calibre.
         [clock stopAnimation];
         [window setContentSize:NSMakeSize(900,600)];
-        for (NSString *calibre in @[@"NH35A", @"Valjoux 7750", @"ETA 2824-2"]) {
+        for (NSString *calibre in @[@"NH35A", @"Valjoux 7750", @"ETA 2824-2", @"Unitas 6497-1", @"Miyota 9075", @"Breguet 569"]) {
             memory.data = [NSJSONSerialization dataWithJSONObject:@{@"calibre":calibre} options:0 error:nil];
             clock = [[isolated alloc] initWithFrame:NSMakeRect(0,0,900,600) isPreview:YES];
             window.contentView = clock;
@@ -179,9 +182,54 @@ int main(int argc, const char **argv) {
             web = inspect(clock);
             pump(1.5);
             check([js(web, @"document.body.dataset.renderer") isEqual:@"three"], calibre);
+            // Pictures that really reach the view in three seconds.
+            int shown = [[clock valueForKey:@"pictures"] intValue];
+            pump(3);
+            shown = [[clock valueForKey:@"pictures"] intValue] - shown;
+            NSLog(@"%@: %.1f pictures a second", calibre, shown / 3.);
+            if ([calibre isEqual:@"Breguet 569"]) {
+                check(shown / 3. > 20, @"balance in sight at the chosen pace");
+                watched = NO;
+                pump(.5);
+                shown = [[clock valueForKey:@"pictures"] intValue];
+                pump(4);
+                shown = [[clock valueForKey:@"pictures"] intValue] - shown;
+                NSLog(@"out of sight: %.2f pictures a second", shown / 4.);
+                check(shown >= 2 && shown <= 5, @"slow when nobody sees it");
+                watched = YES;
+            }
             snapshot(web, [NSString stringWithFormat:@"mac-runtime-%@.png", [calibre componentsSeparatedByString:@" "].lastObject]);
-            if (![calibre isEqual:@"ETA 2824-2"]) [clock stopAnimation];
+            if (![calibre isEqual:@"Breguet 569"]) [clock stopAnimation];
         }
+        ScreenSaverView *full = [[isolated alloc] initWithFrame:NSMakeRect(0,0,900,600) isPreview:NO];
+        [window.contentView addSubview:full];
+        [full startAnimation];
+        inspect(full);
+        [full performSelector:NSSelectorFromString(@"saverStopped:") withObject:nil];
+        pump(1);
+        check(![full valueForKey:@"dial"] && ![full valueForKey:@"frameImage"], @"WebKit given back when the screen saver ends");
+        [full performSelector:NSSelectorFromString(@"saverStarted:") withObject:nil];
+        inspect(full);
+        // As macOS does: a second view a moment after the start. It must run at full pace and the first must stop.
+        watched = NO;
+        class_replaceMethod(isolated, NSSelectorFromString(@"wantedPace"), class_getMethodImplementation(view, NSSelectorFromString(@"wantedPace")), "d@:");
+        ScreenSaverView *late = [[isolated alloc] initWithFrame:NSMakeRect(0,0,900,600) isPreview:NO];
+        [window.contentView addSubview:late];
+        [late startAnimation];
+        inspect(late);
+        [late setValue:@0 forKey:@"startedAt"];
+        [full setValue:@(-1) forKey:@"startedAt"];
+        pump(1);
+        int pictures = [[late valueForKey:@"pictures"] intValue];
+        pump(3);
+        pictures = [[late valueForKey:@"pictures"] intValue] - pictures;
+        NSLog(@"late view: %.1f pictures a second", pictures / 3.);
+        check(pictures / 3. > 20, @"the view made after the start is at full pace");
+        check(![full valueForKey:@"dial"], @"the view before it has stopped");
+        [late stopAnimation];
+        [late removeFromSuperview];
+        [full stopAnimation];
+        [full removeFromSuperview];
         [web.navigationDelegate webViewWebContentProcessDidTerminate:web];
         check(!web.superview && ![clock valueForKey:@"dial"], @"defensive clock on WebKit termination callback");
         [clock stopAnimation];

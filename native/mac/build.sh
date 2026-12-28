@@ -23,7 +23,7 @@ for kind in saver app; do
     root="$bundle/Contents"
     mkdir -p "$root/MacOS" "$root/Resources"
     xcrun clang "${base[@]}" "${flags[@]}" Horologium.m -o "$root/MacOS/Horologium"
-    cp "$stage/options.json" ../../dist-saver/index.html ../../LICENSE ../../THIRD_PARTY_NOTICES.md "$root/Resources/"
+    cp "$stage/options.json" ../../dist-saver/index.html ../../LICENSE ../../NOTICE ../../THIRD_PARTY_NOTICES.md "$root/Resources/"
     cat > "$root/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -33,8 +33,8 @@ for kind in saver app; do
 <key>CFBundleIdentifier</key><string>it.ansofts.horologium.$kind</string>
 <key>CFBundlePackageType</key><string>$type</string>
 <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-<key>CFBundleVersion</key><string>8</string>
-<key>CFBundleShortVersionString</key><string>1.1.0</string>
+<key>CFBundleVersion</key><string>12</string>
+<key>CFBundleShortVersionString</key><string>1.2.3</string>
 <key>NSPrincipalClass</key><string>$principal</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>LSMinimumSystemVersion</key><string>12.0</string>

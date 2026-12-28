@@ -20,7 +20,7 @@ La prima build produce il laboratorio in dist. La seconda usa Vite in modalità 
 | Windows | `node native/windows/build.mjs` | [Roslyn, .NET Framework, SDK WebView2 e installatore](../../native/windows/README.md) |
 | Linux | `python3 -B native/linux/test_host.py`, poi `python3 native/linux/build.py` | [Pacchetti di sistema e test X11](../../native/linux/README.md) |
 
-Il packaging è locale. Sono riproducibili i passaggi. Firma, timestamp e toolchain possono modificare i byte degli archivi. Non occorre CI. Il codice aggiunto mantiene MIT. Nessuna nuova libreria npm in produzione. Per le licenze consultare [avvisi](../../THIRD_PARTY_NOTICES.md) e le tre guide. Il pacchetto Windows include le condizioni e gli avvisi del WebView2 SDK. Playwright Core (Apache-2.0) è un ausilio di verifica esterno ai pacchetti.
+Il packaging è locale. Sono riproducibili i passaggi. Firma, timestamp e toolchain possono modificare i byte degli archivi. Non occorre CI. Il codice aggiunto segue la GNU AGPL, versione 3, come Horologium dalla 2.3.0. Nessuna nuova libreria npm in produzione. Per le licenze consultare [avvisi](../../THIRD_PARTY_NOTICES.md) e le tre guide. Il pacchetto Windows include le condizioni e gli avvisi del WebView2 SDK. Playwright Core (Apache-2.0) è un ausilio di verifica esterno ai pacchetti.
 
 Per le verifiche opzionali con Google Chrome installato, eseguire i seguenti comandi nella radice. Il file HTML caricato da Chrome deve essere quello generato. Ogni sessione usa un profilo temporaneo in modalità offline. Lo script delle angolazioni campiona i colori dai pixel effettivi. Lo script delle prestazioni richiede circa tre minuti.
 

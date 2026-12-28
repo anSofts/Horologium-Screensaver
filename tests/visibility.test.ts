@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PART_OPTIONS, VisibilityManager } from '../src/interaction/VisibilityManager';
-import { NH35Movement } from '../src/movement/NH35Movement';
-import { KinematicEngine } from '../src/simulation/KinematicEngine';
+import { NH35Movement } from '../src/calibres/nh35a/movement/NH35Movement';
+import { KinematicEngine } from '../src/calibres/nh35a/simulation/KinematicEngine';
 import type { AppState } from '../src/state/AppApi';
 import { stubLibrary } from './helpers/stubLibrary';
 

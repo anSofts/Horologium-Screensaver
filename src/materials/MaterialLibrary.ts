@@ -25,6 +25,8 @@ interface Finish {
     /** Stroke direction for straight grain, degrees from +X. */
     angle?: number;
   };
+  /** Mother-of-pearl: layers grown in waves, whose colours change with the angle of view. Colour of the patina and its reach from the centre, mm. */
+  nacre?: { patina: number; from: number; to: number };
   /** Stretches highlights across the strokes, 0..1. */
   anisotropy?: number;
   clearcoat?: number;
@@ -94,6 +96,13 @@ const FINISHES: Record<MaterialName, Finish> = {
     grain: { texture: 'satin', pattern: 'straight', scale: [0.2, 0.5], slope: 0.1, rough: 0.12 },
     cut: { color: 0x4c5661, direction: 1, spacing: 5 },
   },
+  // Titanium blasted with fine beads: warm grey, no strokes, soft highlights.
+  titanium: {
+    color: 0x72706d, metalness: 1, roughness: 0.44,
+    grain: { texture: 'blasted', pattern: 'straight', scale: [0.5, 0.5], slope: 0.12, rough: 0.14 },
+    cut: { color: 0x8a857c, direction: 1, spacing: 5 },
+  },
+  gold: { color: 0xe6bd62, metalness: 1, roughness: 0.16, cut: { color: 0xe0b04c, direction: 1, spacing: 5 } },
   balanceAlloy: { color: 0xd6bd84, metalness: 1, roughness: 0.2, cut: { color: 0xd2b878, direction: 1, spacing: 5 } },
   // Glossy lacquer over a metallic blue: light enough to stand out from the background.
   dial: { color: 0x0a4f7a, metalness: 0.35, roughness: 0.32, clearcoat: 1, cut: { color: 0x3f83b5, direction: -1, spacing: 6 } },
@@ -132,6 +141,14 @@ const FINISHES: Record<MaterialName, Finish> = {
     color: 0x1b3985, metalness: 1, roughness: 0.17, anisotropy: 0.25, clearcoat: 0.25,
     grain: { texture: 'satin', pattern: 'straight', scale: [0.12, 0.6], slope: 0.05, rough: 0.06, angle: 0 },
     cut: { color: 0x3a66b5, direction: 1, spacing: 4 },
+  },
+  // Old mother-of-pearl under a thin varnish: ivory by age, browner towards the edge.
+  dialPearl: { color: 0xe3d0a6, metalness: 0, roughness: 0.34, clearcoat: 0.55, nacre: { patina: 0xa87a42, from: 7.5, to: 20 }, cut: { color: 0xd9c7a2, direction: 1, spacing: 4 } },
+  // Burnished gold darkened almost to brown.
+  handGold: {
+    color: 0x86602a, metalness: 1, roughness: 0.22, anisotropy: 0.25, clearcoat: 0.2,
+    grain: { texture: 'satin', pattern: 'straight', scale: [0.12, 0.6], slope: 0.05, rough: 0.06, angle: 0 },
+    cut: { color: 0x9a7236, direction: 1, spacing: 4 },
   },
   print: { color: 0xe6e8ea, metalness: 0, roughness: 0.6, cut: { color: 0xe6e8ea, direction: 1, spacing: 4 } },
 };
@@ -222,6 +239,29 @@ vec3 nhT;
   nhT /= max( length( nhT ), 1e-4 );
   normal = normalize( normal + nhT * ( nhS.b - 0.5 ) * nhGrain.z );
   roughnessFactor = clamp( roughnessFactor + ( nhS.g - 0.5 + nhSlow * 0.35 ) * nhGrain.w, 0.05, 1.0 );
+}`;
+
+/**
+ * Mother-of-pearl. The slow channel of a grain texture, read twice through itself, gives the drifting clouds of the shell;
+ * their height is the thickness of the layers, and thickness and angle of view together choose the colour.
+ */
+const FRAGMENT_NACRE = /* glsl */ `
+#include <normal_fragment_maps>
+{
+  vec2 nhP = nhPos.xy;
+  vec2 nhDrift = vec2( texture2D( nhGrainMap, nhP * 0.013 ).a, texture2D( nhGrainMap, nhP.yx * 0.017 + 0.37 ).a ) - 0.5;
+  vec2 nhQ = nhP + nhDrift * 16.0;
+  float nhCloud = texture2D( nhGrainMap, nhQ * vec2( 0.028, 0.055 ) ).a - 0.5;
+  float nhFine = texture2D( nhGrainMap, nhQ.yx * vec2( 0.13, 0.075 ) + 0.11 ).a - 0.5;
+  float nhLayers = nhCloud * 11.0 + nhFine * 5.0;
+  normal = normalize( normal + ( nhAxisX * nhCloud + nhAxisY * nhFine ) * 0.16 );
+  vec3 nhV = isOrthographic ? vec3( 0.0, 0.0, 1.0 ) : normalize( vViewPosition );
+  float nhTurn = saturate( abs( dot( normal, nhV ) ) );
+  vec3 nhFilm = 0.5 + 0.5 * cos( nhLayers + 9.0 * nhTurn + vec3( 0.0, 1.9, 3.9 ) );
+  float nhAge = smoothstep( nhNacre.x, nhNacre.y, length( nhP ) + nhDrift.x * 14.0 );
+  vec3 nhShell = diffuseColor.rgb * mix( vec3( 1.0 ), 0.72 + 0.5 * nhFilm, 0.5 ) * ( 1.0 + nhFine * 0.35 );
+  diffuseColor.rgb = mix( nhShell, nhShell * nhPatina, 0.22 + 0.6 * nhAge );
+  roughnessFactor = clamp( roughnessFactor + nhCloud * 0.3, 0.12, 1.0 );
 }`;
 
 /** The highlight of a brushed face spreads across the strokes. */
@@ -367,8 +407,22 @@ export class MaterialLibrary implements IMaterialLibrary {
       m.emissiveIntensity = f.glow;
     }
     this.installGrain(m, f);
+    if (f.nacre) this.installNacre(m, f.nacre);
     this.finish(m, look, f.cut, f.edge ? new THREE.Vector4(...new THREE.Color(0xff2f62).multiplyScalar(f.edge).toArray(), 1.6) : undefined);
     return m;
+  }
+
+  private installNacre(m: THREE.Material, { patina, from, to }: NonNullable<Finish['nacre']>): void {
+    const uniforms = {
+      nhGrainMap: { value: grainTexture('satin') }, nhGrain: { value: new THREE.Vector4() }, nhAcross: { value: new THREE.Vector2() },
+      nhPatina: { value: new THREE.Color(patina) }, nhNacre: { value: new THREE.Vector2(from, to) },
+    };
+    m.onBeforeCompile = (s) => {
+      Object.assign(s.uniforms, uniforms);
+      s.vertexShader = s.vertexShader.replace('#include <common>', VERTEX_PARS).replace('#include <begin_vertex>', VERTEX_MAIN);
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `${FRAGMENT_PARS}\nuniform vec3 nhPatina;\nuniform vec2 nhNacre;`).replace('#include <normal_fragment_maps>', FRAGMENT_NACRE);
+    };
+    m.customProgramCacheKey = () => 'nacre';
   }
 
   private installGrain(m: THREE.Material, f: Finish): void {

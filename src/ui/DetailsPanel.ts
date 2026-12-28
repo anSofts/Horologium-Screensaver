@@ -10,6 +10,7 @@ import { RegulatorSection } from './RegulatorSection';
 import { ReserveSection } from './ReserveSection';
 import { RotorSection } from './RotorSection';
 import { SelectionSection } from './SelectionSection';
+import { ZoneSection } from './ZoneSection';
 
 const CROWN_MODES: readonly string[] = ['manual', 'calendar', 'keyless'];
 
@@ -22,6 +23,7 @@ export class DetailsPanel implements Panel {
   private readonly rotor: RotorSection;
   private readonly chronograph: ChronographSection;
   private readonly regulator: RegulatorSection;
+  private readonly zone: ZoneSection;
   private readonly panels: (Panel & { el: HTMLElement })[];
 
   private calibre: string;
@@ -33,9 +35,10 @@ export class DetailsPanel implements Panel {
     this.rotor = new RotorSection(ctx);
     this.chronograph = new ChronographSection(ctx);
     this.regulator = new RegulatorSection(ctx);
+    this.zone = new ZoneSection(ctx);
     this.panels = [
       new PlaneSection(ctx), new AssemblySection(ctx), this.chronograph, this.selection, new ExplainSection(ctx), new KinematicsSection(ctx),
-      this.crown, new ReserveSection(ctx), this.rotor, this.regulator, new SourcesSection(ctx),
+      this.zone, this.crown, new ReserveSection(ctx), this.rotor, this.regulator, new SourcesSection(ctx),
     ];
     this.scroller.append(...this.panels.map((p) => p.el));
     this.el = ctx.label(h('aside', { class: 'panel panel-right' },
@@ -50,7 +53,7 @@ export class DetailsPanel implements Panel {
     this.calibre = calibre;
     if (keys === null && !changed) return;
     if (changed || touches(keys, 'mode')) {
-      const lead = CROWN_MODES.includes(mode) ? this.crown : mode === 'automatic' ? this.rotor : mode === 'regulator' ? this.regulator : this.aboutChronograph(mode) ? this.chronograph : null;
+      const lead = CROWN_MODES.includes(mode) ? this.crown : mode === 'automatic' ? this.rotor : mode === 'regulator' ? this.regulator : mode === 'secondZone' ? this.zone : this.aboutChronograph(mode) ? this.chronograph : null;
       lead?.setOpen(true);
       // The controls the mode is about come first.
       const rest = this.panels.filter((p) => p !== lead).map((p) => p.el);

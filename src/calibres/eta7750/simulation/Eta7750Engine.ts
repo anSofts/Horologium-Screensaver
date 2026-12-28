@@ -4,10 +4,13 @@ import { EnergyModel } from '../../../simulation/EnergyModel';
 import { EscapementStateMachine } from '../../../simulation/EscapementStateMachine';
 import { GearGraph } from '../../../simulation/GearGraph';
 import { createState } from '../../../simulation/MovementState';
+import { RotorModel } from '../../../simulation/RotorModel';
 import type { WallTime } from '../../../simulation/SimulationClock';
-import { DAY, mod, TAU, WatchEngine } from '../../common/WatchEngine';
+import { TAU, WatchEngine } from '../../common/WatchEngine';
+import { BEHAVIOUR } from '../data/behaviour';
 import { AXES, DOCUMENTED, ESCAPEMENT, GEARS, MESHES, SWITCHED, type AxisId } from '../data/layout';
 import { Chronograph } from './Chronograph';
+import { Regulator } from './Regulator';
 import type { Eta7750State } from './state';
 
 /** Declared estimates: ETA publishes neither the total number of winding turns nor the stem travel. */
@@ -36,11 +39,13 @@ export class Eta7750Engine extends WatchEngine implements CalibreEngine {
     powerReserveHours: DOCUMENTED.powerReserveHours, barrelHoursPerTurn: DOCUMENTED.barrelHoursPerTurn,
     ratchetTurnsToFull: DOCUMENTED.powerReserveHours / DOCUMENTED.barrelHoursPerTurn + REST_TURNS,
   });
-  readonly calendar = new CalendarModel(31);
+  override readonly rotor = new RotorModel();
+  override readonly calendar = new CalendarModel(31);
   readonly days = new CalendarModel(7);
   readonly chronograph = new Chronograph();
+  override readonly regulator = new Regulator(DOCUMENTED.vph / 7200);
   readonly state: Eta7750State = {
-    ...createState(), chrono: this.chronograph.pose, readout: this.chronograph.readout, dayIndex: 0, dayFraction: 0, rockingBar: 0, corrector: 0,
+    ...createState(), chrono: this.chronograph.pose, readout: this.chronograph.readout, dayIndex: 0, dayFraction: 0, rockingBar: 0, corrector: 0, indexLever: 0, index: 0,
   };
 
   private correctorAngle = 0;
@@ -48,15 +53,17 @@ export class Eta7750Engine extends WatchEngine implements CalibreEngine {
   private readonly ratio: Record<string, number> = {};
   /** Hand seconds per radian of the escape wheel. */
   private readonly handPerWheel: number;
+  readonly ratchetPerCrown: number;
   private readonly rotorToReverser: number;
   private readonly cannonToDriving: number;
 
   constructor() {
-    super();
+    super(BEHAVIOUR);
     const g = this.graph;
     for (const id of TRAIN) this.ratio[id] = g.requireRatio('escape', id);
     for (const id of MOTION) this.ratio[id] = g.requireRatio('cannon', id);
     for (const id of WINDING) this.ratio[id] = g.requireRatio('barrelArbor', id);
+    this.ratchetPerCrown = 1 / Math.abs(this.ratio.windingPinion);
     this.cannonToDriving = g.requireRatio('cannon', 'great');
     this.rotorToReverser = g.requireRatio('rotor', 'reverserGear');
     // The seconds wheel turns once a minute; the cannon pinion takes its speed from the same train.
@@ -70,6 +77,7 @@ export class Eta7750Engine extends WatchEngine implements CalibreEngine {
 
   reset(): void {
     this.resetCommon();
+    this.regulator.set(0);
     this.correctorAngle = 0;
     this.calendar.reset(0, this.startTime);
     this.days.reset(0, this.startTime);
@@ -86,9 +94,13 @@ export class Eta7750Engine extends WatchEngine implements CalibreEngine {
     this.write();
   }
 
-  protected setCalendar(handTime: number, wall?: WallTime): void {
+  protected override setCalendar(handTime: number, wall?: WallTime): void {
     this.calendar.reset(wall ? wall.date - 1 : this.calendar.index, handTime);
     this.days.reset(wall?.weekday ?? this.days.index, handTime);
+  }
+
+  protected override sameDay(wall: WallTime): boolean {
+    return super.sameDay(wall) && (wall.weekday === undefined || this.days.index === wall.weekday);
   }
 
   /** Levers obey the global pause and slow motion; above normal speed they keep their own pace. */
@@ -99,57 +111,48 @@ export class Eta7750Engine extends WatchEngine implements CalibreEngine {
     this.chronograph.advance(leverTime, seconds);
   }
 
-  /** Applies a crown rotation immediately; negative = clockwise seen from outside. */
-  applyCrown(d: number): void {
-    this.crownAngle += d;
-    if (this.position === 0) {
-      // Breguet teeth: only clockwise rotation is transmitted.
-      this.slidingAngle += d;
-      if (d < 0) this.wind(d / this.ratio.windingPinion);
-    } else if (this.position === 1) {
-      this.slidingAngle += d;
-      const steps = (-d / TAU) * CORRECTIONS_PER_TURN;
-      this.correctorAngle += d / 2;
-      if (steps > 0) this.calendar.correct(steps);
-      else this.days.correct(-steps);
-    } else {
-      this.slidingAngle += d;
-      // Sliding pinion -> intermediate wheel -> setting wheel -> cannon pinion. The friction of the driving pinion slips.
-      const setting = (-d * SLIDING_TEETH) / this.graph.gear('settingIntermediate').teeth;
-      this.settingAngle += setting;
-      const wheel = setting * this.graph.meshRatio(SWITCHED.setting);
-      this.settingOffset -= ((wheel / this.ratio.settingWheel) * 3600) / TAU;
-    }
-    this.write();
+  protected windByCrown(d: number): void {
+    this.wind(d / this.ratio.windingPinion);
+  }
+
+  protected override correctByCrown(d: number): void {
+    const steps = (-d / TAU) * CORRECTIONS_PER_TURN;
+    this.correctorAngle += d / 2;
+    if (steps > 0) this.calendar.correct(steps);
+    else this.days.correct(-steps);
+  }
+
+  /** Sliding pinion -> intermediate wheel -> setting wheel -> cannon pinion. The friction of the driving pinion slips. */
+  protected setByCrown(d: number): void {
+    const setting = (-d * SLIDING_TEETH) / this.graph.gear('settingIntermediate').teeth;
+    this.settingAngle += setting;
+    const wheel = setting * this.graph.meshRatio(SWITCHED.setting);
+    this.settingOffset -= ((wheel / this.ratio.settingWheel) * 3600) / TAU;
   }
 
   /** Applies a rotor rotation. Anticlockwise from the dial (clockwise from the caseback) winds; the other way the reverser clicks slip. */
-  moveRotor(delta: number): void {
+  override moveRotor(delta: number): void {
     if (delta > 0) this.wind((delta * this.rotorToReverser) / this.ratio.reverserPinion);
   }
 
   turnsPerHour(arbor: string): number | null {
     const s = this.state;
     if (['balance', 'fork', 'rotor', 'reverserGear', 'stem'].includes(arbor)) return null;
-    const escape = DOCUMENTED.vph / (2 * ESCAPEMENT.teeth);
+    // Hands, calendar and chronograph take their pace from the balance.
+    const { factor } = this.regulator;
+    const escape = (factor * DOCUMENTED.vph) / (2 * ESCAPEMENT.teeth);
     const { coupled } = s.readout;
     if (arbor === 'escape') return escape;
     if ((TRAIN as readonly string[]).includes(arbor)) return escape * this.ratio[arbor];
-    if (arbor === 'cannon' || arbor === 'drivingPinion') return arbor === 'cannon' ? -1 : escape * this.ratio.great;
-    if ((MOTION as readonly string[]).includes(arbor)) return -this.ratio[arbor];
-    if (arbor === 'chrono') return coupled ? -60 : 0;
-    if (arbor === 'minuteCounter') return coupled ? -2 : 0;
-    if (arbor === 'minuteDriver') return coupled ? 3 : 0;
-    if (arbor === 'hourCounter') return this.chronograph.hourFree ? -1 / 12 : 0;
-    if (arbor === 'dateRing') return -1 / (24 * 31);
-    if (arbor === 'dayDisc') return 1 / (24 * 7);
+    if (arbor === 'cannon' || arbor === 'drivingPinion') return arbor === 'cannon' ? -factor : escape * this.ratio.great;
+    if ((MOTION as readonly string[]).includes(arbor)) return -factor * this.ratio[arbor];
+    if (arbor === 'chrono') return coupled ? -60 * factor : 0;
+    if (arbor === 'minuteCounter') return coupled ? -2 * factor : 0;
+    if (arbor === 'minuteDriver') return coupled ? 3 * factor : 0;
+    if (arbor === 'hourCounter') return this.chronograph.hourFree ? -factor / 12 : 0;
+    if (arbor === 'dateRing') return -factor / (24 * 31);
+    if (arbor === 'dayDisc') return factor / (24 * 7);
     return 0;
-  }
-
-  /** ETA excludes the quick correction from 20:00 to 02:00. */
-  quickSetForbidden(): boolean {
-    const h = mod(this.state.handTime, DAY) / 3600;
-    return h >= DOCUMENTED.noQuickSetFrom || h < DOCUMENTED.noQuickSetTo;
   }
 
   protected easeLevers(k: number): void {
@@ -202,6 +205,8 @@ export class Eta7750Engine extends WatchEngine implements CalibreEngine {
     s.stopLever = this.pose.stop;
     s.rockingBar = this.pose.bar;
     s.corrector = this.correctorAngle;
+    s.indexLever = (this.regulator.readout.turnDeg * Math.PI) / 180;
+    s.index = this.regulator.index;
     s.energy = this.energy.energy;
     s.woundFraction = this.energy.woundFraction;
     s.slipping = this.slipTimer > 0;

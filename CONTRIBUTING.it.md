@@ -30,8 +30,11 @@ Con l'anteprima aperta, controlla che l'applicazione si avvii e che le parti mod
 ## Linee guida
 
 - Ogni pull request riguarda una sola modifica e ne spiega il motivo.
-- `src/simulation/` non deve importare Three.js né codice dell'interfaccia. Lo controlla un test.
-- Le quote e i dati meccanici vanno in `src/data/`, non nel codice.
+- `src/simulation/` e la cartella `simulation/` di ogni calibro non devono importare Three.js né codice dell'interfaccia. Lo controlla un test.
+- Le quote e i dati meccanici vanno in `src/calibres/<calibro>/data/`, non nel codice.
+- Il codice condiviso non deve importare dalla cartella di un singolo calibro. Anche questo è controllato da un test.
+- `tests/regression` confronta geometria e moto dei quattro calibri con un riferimento salvato. Esegui `npm run fingerprint:update` solo dopo una modifica voluta, e indica quale.
+- `tests/performance` misura la velocità rispetto a un calcolo di riferimento. Alza una soglia solo per un motivo noto, e indicalo. Dai il limite `HEAVY` ai test che risolvono geometrie: [perché](docs/it/POST_REFACTOR_STABILITY.md#3-test-oltre-il-tempo-massimo).
 - Aggiungi o aggiorna i test quando cambiano cinematica o geometria.
 - Aggiungi ogni testo dell'interfaccia sia in `src/i18n/it.ts` sia in `src/i18n/en.ts`.
 - La lingua principale è l'inglese. Mantieni allineati i documenti italiani (`*.it.md` e `docs/it/`).
@@ -53,4 +56,4 @@ Non aggiungere manuali, disegni, fotografie, modelli 3D, font o loghi se la lice
 
 ## Licenza
 
-Contribuendo, accetti che il tuo contributo sia distribuito con [licenza MIT](LICENSE).
+Contribuendo, accetti che il tuo contributo sia distribuito con [licenza GNU Affero General Public License, versione 3](LICENSE).

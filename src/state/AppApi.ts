@@ -94,7 +94,7 @@ export interface AppState {
   crownPosition: CrownPosition;
   /** Slow-motion factor of the chronograph levers, 1 = real speed. */
   leverSpeed: number;
-  /** Rotation of the eccentric screw of the regulator, degrees; 0 where there is none. */
+  /** Rotation of the screw or lever of the regulator, degrees; 0 where there is none. */
   regulatorDeg: number;
   section: SectionSettings;
   tour: TourStatus;
@@ -105,14 +105,20 @@ export interface AppState {
 export interface Telemetry {
   /** Seconds since midnight of day 0. */
   handTime: number;
-  /** 1..31 */
-  date: number;
+  /** Home time of a GMT movement, on its 24-hour hand, seconds from midnight; null without a second time zone. */
+  homeTime: number | null;
+  /** Hours of the hour hand over home time, -11..12. */
+  zoneOffset: number;
+  /** 1..31; null without a date. */
+  date: number | null;
   /** 0 = Monday … 6 = Sunday; null without a day display. */
   weekday: number | null;
   /** null for a movement without chronograph. */
   chronograph: ChronographReadout | null;
   /** null for a movement without a working regulator. */
   regulator: RegulatorReadout | null;
+  /** Travel of its screw or lever on either side of the middle, degrees. */
+  regulatorRange: number;
   running: boolean;
   hacked: boolean;
   /** Balance is drawn on a visual clock because the simulation runs too fast to be sampled. */
@@ -144,7 +150,7 @@ export interface Telemetry {
 
 export type AppEvent = 'change' | 'visibility' | 'notice';
 /** i18n keys under notice.* */
-export type NoticeKey = 'quickDateForbidden' | 'hacked' | 'reserveEmpty' | 'springFull' | 'crownFree' | 'manualRotor' | 'resetBlocked' | 'calibreFailed';
+export type NoticeKey = 'quickDateForbidden' | 'hacked' | 'reserveEmpty' | 'springFull' | 'crownStopped' | 'crownFree' | 'manualRotor' | 'resetBlocked' | 'calibreFailed';
 
 /** One mesh of the gear graph; speed of the driven gear in turns per hour, without sign. */
 export interface GearRow {
@@ -208,18 +214,25 @@ export interface AppApi {
   setSpeed(s: Speed): void;
   /** Links the hands and the date to the clock of the device. Setting the time by hand or running faster unlinks them. */
   setSystemTime(on: boolean): void;
-  /** Pauses and plays one escapement phase in slow motion. */
+  /** Pauses and plays one escapement phase in slow motion. A movement that cannot run stays as it is and a notice says why. */
   step(): void;
   /** Resets the simulation (not the view). */
   resetSimulation(): void;
   setAmplitude(deg: number): void;
 
-  /** Turns the eccentric screw of the regulator; away from the middle the hands leave the clock of the device. */
+  /** Turns the screw or lever of the regulator; away from the middle the hands leave the clock of the device. */
   setRegulator(turnDeg: number): void;
 
   setCrownPosition(p: CrownPosition): void;
   /** Positive turns = clockwise seen from outside the crown. Queued and animated. */
   turnCrown(turns: number): void;
+  /** Moves the hour hand of a GMT movement by whole hours: pulls the crown to that position and turns it. */
+  jumpHour(hours: number): void;
+  /**
+   * Chooses the hour of one of the two times of a GMT movement; the other stays. The choice is a distance from the clock of
+   * the device, which `setSystemTime` keeps and `resetSimulation` clears.
+   */
+  setZoneHour(hand: 'local' | 'home', hour: number): void;
   /** Sets the shown time, keeping the date. */
   setHandTime(seconds: number): void;
 

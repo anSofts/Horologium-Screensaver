@@ -44,7 +44,9 @@ export class RotorSection implements Panel {
 
   refresh(_keys: Keys): void {
     const { state, definition } = this.ctx.api;
-    const single = definition.capabilities.automaticWinding === 'single';
+    const winding = definition.capabilities.automaticWinding;
+    this.el.hidden = winding === null;
+    const single = winding === 'single';
     const own = `rotor.single.${state.rotorMode}.note`;
     this.mode.set(state.rotorMode);
     setText(this.note, t(single && hasKey(own) ? own : `rotor.${state.rotorMode}.note`));

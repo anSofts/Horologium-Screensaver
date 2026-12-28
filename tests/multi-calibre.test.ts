@@ -1,18 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { CALIBRES, calibreEntry, calibreFromSearch, DEFAULT_CALIBRE } from '../src/calibres/registry';
-import type { ChronoLogicalState, LessonSpec, PusherId } from '../src/calibres/types';
-import { gearTrain } from '../src/data';
+import type { CrownRole } from '../src/calibres/common/behaviour';
+import { crownTurnsFreely, type ChronoLogicalState, type LessonSpec, type PusherId } from '../src/calibres/types';
+import { gearTrain } from '../src/calibres/nh35a/data';
 import { t, setCalibreTexts, setLang } from '../src/i18n';
 import { TourController } from '../src/interaction/TourController';
+import type { CrownPosition } from '../src/simulation/MovementState';
 import { readSystemCalendar, readSystemTime } from '../src/simulation/SimulationClock';
 import type { AppApi, AppState } from '../src/state/AppApi';
 import { Store } from '../src/state/Store';
 import { stopwatch, weekday } from '../src/ui/format';
 import { checkDefinition } from './helpers/checkDefinition';
+import { HEAVY } from './helpers/limits';
 
 describe('registry', () => {
   it('lists every calibre once, with a card in both languages', () => {
-    expect(CALIBRES.map((c) => c.meta.id)).toEqual(['nh35a', 'eta7750', 'eta2824']);
+    expect(CALIBRES.map((c) => c.meta.id)).toEqual(['nh35a', 'eta7750', 'eta2824', 'eta6497', 'miyota9075', 'breguet569']);
     for (const { meta } of CALIBRES) {
       expect(meta.maker && meta.name, meta.id).toBeTruthy();
       for (const x of [meta.kind, ...meta.specs.flatMap((s) => [s.label, s.value])]) {
@@ -31,10 +34,10 @@ describe('registry', () => {
 describe('NH35A definition', () => {
   it('is complete and consistent', async () => {
     checkDefinition(await calibreEntry('nh35a').load());
-  });
+  }, HEAVY);
   it('has date and Magic Lever, no chronograph and no day', async () => {
     const def = await calibreEntry('nh35a').load();
-    expect(def.capabilities).toEqual({ chronograph: false, dayDisplay: false, automaticWinding: 'both', assembly: true });
+    expect(def.capabilities).toEqual({ chronograph: false, dayDisplay: false, automaticWinding: 'both', quickCorrection: 'anticlockwise', assembly: true });
     const e = def.createEngine();
     expect(e.chronograph).toBeUndefined();
     expect(e.weekday).toBeUndefined();
@@ -69,7 +72,7 @@ describe('NH35A definition', () => {
 describe('time read-outs', () => {
   it('counts weekdays from Monday', () => {
     const friday = new Date(2026, 11, 25, 12);
-    expect(readSystemCalendar(friday)).toEqual({ ...readSystemTime(friday), weekday: 4 });
+    expect(readSystemCalendar(friday)).toEqual({ ...readSystemTime(friday), weekday: 4, instant: friday.getTime() / 1000 });
     expect(readSystemCalendar(new Date(2026, 11, 27)).weekday).toBe(6);
     expect(weekday(0)).toBe('Mon');
     expect(weekday(6)).toBe('Sun');
@@ -103,7 +106,7 @@ describe('scripted lessons', () => {
         return () => undefined;
       },
     });
-    return { store, log, tour: new TourController(api, store, lessons, { involve: () => undefined }) };
+    return { store, log, tour: new TourController(api, store, lessons, { involve: () => undefined, setReserve: () => undefined, setZone: () => undefined }) };
   }
   const text = { en: 'x', it: 'x' };
   const lesson: LessonSpec = { id: 'a', title: text, text, mode: 'complete', sources: [], leverSpeed: 0.05, pushes: [{ at: 1, pusher: 'startStop' }, { at: 3, pusher: 'startStop' }, { at: 4, pusher: 'reset' }], loop: 5 };
@@ -141,13 +144,14 @@ describe('directions of the crown', () => {
   it.each(CALIBRES.map((c) => [c.meta.id, c] as const))('are described as they are on %s', async (_, entry) => {
     const def = await entry.load();
     setCalibreTexts(def.texts ?? {}, {});
-    const effect = (position: 0 | 1 | 2, clockwise: boolean): number => {
+    const { crown, stopsBalance } = def.behaviour;
+    const effect = (role: CrownRole, clockwise: boolean): number => {
       const e = def.createEngine();
       e.setHandTime(10 * 3600);
       e.energy.energy = 0.3;
-      e.setCrown(position);
+      e.setCrown(crown.indexOf(role) as CrownPosition);
       for (let i = 0; i < 120; i++) e.update(1 / 60);
-      const read = (): number => [e.energy.turns, e.calendar.date, e.state.handTime][position];
+      const read = (): number => ({ wind: e.energy.turns, correct: e.calendar?.date ?? 0, zone: e.state.handTime, set: e.state.handTime })[role];
       const before = read();
       e.turnCrown((clockwise ? -4 : 4) * 2 * Math.PI);
       for (let i = 0; i < 600; i++) e.update(1 / 60);
@@ -158,11 +162,32 @@ describe('directions of the crown', () => {
       return parts.find((x) => x.startsWith(clockwise ? 'clockwise' : 'anticlockwise')) ?? '';
     };
     for (const clockwise of [true, false]) {
-      expect(/winds/.test(said('crown.0.note', clockwise)), 'winding').toBe(effect(0, clockwise) > 0.1);
+      expect(/winds/.test(said('crown.0.note', clockwise)), 'winding').toBe(effect('wind', clockwise) > 0.1);
       const date = def.capabilities.dayDisplay ? 'crown.dayDate.note' : 'crown.1.note';
-      expect(/the date/.test(said(date, clockwise)), 'date').toBe(effect(1, clockwise) > 0);
-      expect(/forward/.test(said('crown.2.note', clockwise)), 'hands').toBe(effect(2, clockwise) > 60);
+      if (crown.includes('correct')) expect(/the date/.test(said(date, clockwise)), 'date').toBe(effect('correct', clockwise) > 0);
+      expect(/forward/.test(said(stopsBalance ? 'crown.2.note' : 'crown.running.note', clockwise)), 'hands').toBe(effect('set', clockwise) > 60);
     }
     setCalibreTexts({}, {});
+  });
+  it.each(CALIBRES.map((c) => [c.meta.id, c] as const))('give the free-crown notice exactly when nothing is wound or corrected on %s', async (_, entry) => {
+    const def = await entry.load();
+    for (const position of [0, 1] as const) {
+      for (const turns of [1, -1]) {
+        const e = def.createEngine();
+        e.setHandTime(10 * 3600);
+        e.energy.energy = 0.3;
+        e.setCrown(position);
+        for (let i = 0; i < 120; i++) e.update(1 / 60);
+        const before = { turns: e.energy.turns, date: e.calendar?.date, weekday: e.weekday, hands: e.state.handTime };
+        // As App.turnCrown: clockwise from outside is negative for the engine.
+        e.turnCrown(-turns * 2 * Math.PI);
+        for (let i = 0; i < 600; i++) e.update(1 / 60);
+        expect(e.pendingCrown, 'crown turn completed').toBeCloseTo(0, 9);
+        // More than the ten seconds that have passed.
+        const acted = e.energy.turns - before.turns > 0.01 || e.calendar?.date !== before.date || e.weekday !== before.weekday || Math.abs(e.state.handTime - before.hands) > 60;
+        const where = `position ${position}, ${turns > 0 ? 'clockwise' : 'anticlockwise'}`;
+        expect(crownTurnsFreely(def.capabilities, position, turns), where).toBe(!acted);
+      }
+    }
   });
 });

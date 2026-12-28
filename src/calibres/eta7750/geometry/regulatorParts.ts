@@ -1,7 +1,8 @@
 import type * as THREE from 'three';
-import { circle, difference, lathe, merge, polygon, rect, sector, slot, union, type Pt, type Region } from '../../../geometry/PlanGeometry';
+import { circle, difference, intersection, lathe, merge, polygon, rect, slot, union, type Pt, type Region } from '../../../geometry/PlanGeometry';
 import type { StoneSeat } from '../../../simulation/EscapementGeometry';
 import { BALANCE, DIAL_SEAT, HAND_HEIGHTS } from '../data/layout';
+import { HAIRSPRING, OUTLINES, REGULATOR } from '../data/regulator';
 import { band, disc, pin, polar, ring, slab, spindle, turned } from './kit';
 import { depthOf } from './chronographParts';
 
@@ -80,26 +81,64 @@ export const collet = (): THREE.BufferGeometry => slab(difference(circle(0, 0, 0
 
 // ---- regulator, on the caseback side of the balance bridge ------------------------------------
 
-export const REGULATOR = { stud: 200, pins: 158, studRadius: 2.62, terminal: 2.55 } as const;
-const openRing = (rIn: number, rOut: number, gap: number, width: number): Region => difference(circle(0, 0, rOut, 48), circle(0, 0, rIn, 40), sector(0, 0, 0, rOut + 1, ((gap - width) * Math.PI) / 180, ((gap + width) * Math.PI) / 180, 8));
-const forked = (angle: number, r0: number, r1: number, half: number, gap: number): Region => {
-  const [x, y] = polar(1, angle);
-  const p = (u: number, v: number): Pt => [u * x - v * y, u * y + v * x];
-  return difference(polygon([p(r0, -half), p(r1, -half * 0.8), p(r1, half * 0.8), p(r0, half)]), polygon([p(r1 - 0.5, -gap), p(r1 + 1, -gap), p(r1 + 1, gap), p(r1 - 0.5, gap)]));
+const DEG = Math.PI / 180;
+const at = (r: number, deg: number): Pt => polar(r, deg);
+/** Direction from the balance axis to the axis of the index lever. */
+const LEVER_LINE = Math.atan2(REGULATOR.axis[1], REGULATOR.axis[0]) / DEG;
+const along = (origin: Pt, deg: number) => (u: number, v: number): Pt => {
+  const [c, s] = polar(1, deg);
+  return [origin[0] + u * c - v * s, origin[1] + u * s + v * c];
 };
-/** 27-2: slit ring clipped around the shock absorber with a fork for the stud. */
-export const studSupport = (): THREE.BufferGeometry => slab(union(openRing(0.99, 1.42, 40, 22), forked(REGULATOR.stud, 1.3, 2.86, 0.4, 0.13)), [4.79, 4.88], 0.01);
-export const stud = (): THREE.BufferGeometry => merge([pin(O, 0.12, [3.92, 4.95], 18), pin(O, 0.24, [4.89, 4.99], 24)]).translate(...polar(REGULATOR.studRadius, REGULATOR.stud), 0);
-/** 27-3: regulator with the two pins between which the outer coil plays. */
-export function regulator(): THREE.BufferGeometry {
-  const at = (r: number): Pt => polar(r, REGULATOR.pins);
-  return merge([slab(union(openRing(0.99, 1.38, 330, 20), forked(REGULATOR.pins, 1.3, 2.8, 0.34, 0.03)), [4.9, 4.97], 0.01), pin(at(REGULATOR.terminal + 0.11), 0.05, [3.97, 4.95], 14), pin(at(REGULATOR.terminal - 0.11), 0.05, [3.97, 4.95], 14)]);
+
+/** 27-2: spring ring clipped around the collar of the bridge, with a fork for the stud. */
+export const studSupport = (): THREE.BufferGeometry => slab(polygon(OUTLINES.support), [4.79, 4.87], 0.01);
+/** Block with a slotted foot; its square head lies on the fork of the support. */
+export const stud = (): THREE.BufferGeometry => {
+  const c = at(HAIRSPRING.terminalRadius, REGULATOR.stud);
+  const p = along(c, REGULATOR.stud);
+  const head = intersection(polygon([p(-0.3, -0.38), p(0.3, -0.38), p(0.3, 0.38), p(-0.3, 0.38)]), disc(c, 0.42, 40));
+  return merge([slab(head, [4.88, 5], 0.02), pin(c, 0.21, [4.2, 4.89], 24), pin(c, 0.15, [3.9, 4.22], 20)]);
+};
+
+/** 27-3: spring ring with the fork that carries the block of the pins. */
+export const regulator = (): THREE.BufferGeometry => slab(polygon(OUTLINES.regulator), [4.88, 4.95], 0.01);
+/** Block of the regulator with the two pins between which the terminal arc passes. */
+export function regulatorKey(): THREE.BufferGeometry {
+  const r = HAIRSPRING.terminalRadius;
+  const offset = REGULATOR.pinGap / 2 + REGULATOR.pinRadius;
+  const c = at(r, REGULATOR.pins);
+  const pins = [-1, 1].map((k) => pin(at(r + k * offset, REGULATOR.pins), REGULATOR.pinRadius, [3.93, 4.36], 14, 0.01));
+  return merge([slab(difference(polygon(OUTLINES.key), disc(c, 0.1, 18)), [4.96, 5.05], 0.02), pin(c, 0.17, [4.4, 4.97], 22), pin(c, 0.21, [4.3, 4.6], 22), ...pins]);
 }
-/** 27-4: pointer that carries the regulator, with the slot for its correcting screw. */
-export const regulatorPointer = (): THREE.BufferGeometry =>
-  slab(union(openRing(0.99, 1.34, 250, 24), difference(band([polar(1.2, 100), polar(1.9, 90), polar(2.6, 70)], 0.42), circle(...polar(2.45, 74), 0.2, 20)), band([polar(1.15, 10), polar(1.75, 4)], 0.28)), [4.99, 5.05], 0.008);
-/** 27-5: eccentric screw that moves the pointer by a very small angle. */
-export const regulatorCorrector = (): THREE.BufferGeometry => {
-  const [x, y] = polar(2.45, 74);
-  return merge([pin([x, y], 0.17, [4.6, 5.02], 20), slab(difference(disc([x, y], 0.27, 24), rect(x - 0.4, y - 0.05, x + 0.4, y + 0.05)), [5.02, 5.1], 0.01)]);
+
+/** Region of the slot in the arm of the regulator: it runs along the line of the axes and holds the pin of the lever without play. */
+const leverSlot = (): Region => {
+  const p = along(O, LEVER_LINE);
+  const w = REGULATOR.leverPinRadius;
+  return union(polygon([p(4.72, -w), p(7, -w), p(7, w), p(4.72, w)]), disc(p(4.72, 0), w, 28));
 };
+/** 27-4: slit ring with the scale and the arm whose slot follows the pin of the index lever. */
+export const regulatorPointer = (): THREE.BufferGeometry => slab(difference(polygon(OUTLINES.pointer), leverSlot()), [4.97, 5.05], 0.01);
+
+/** Engraving of 27-4: one long line in the middle, six short ones on either side, plus and minus. */
+export const SCALE_MARKS: readonly Region[] = (() => {
+  const marks: Region[] = [];
+  for (let i = -REGULATOR.divisions; i <= REGULATOR.divisions; i++) {
+    const p = along(REGULATOR.axis, LEVER_LINE + 180 + i * REGULATOR.divisionDeg);
+    const half = i === 0 ? 0.2 : 0.105;
+    marks.push(polygon([p(REGULATOR.scaleRadius - half, -0.022), p(REGULATOR.scaleRadius + half, -0.022), p(REGULATOR.scaleRadius + half, 0.022), p(REGULATOR.scaleRadius - half, 0.022)]));
+  }
+  const bar = (c: Pt, deg: number, half: number): Region => { const p = along(c, deg); return polygon([p(-half, -0.03), p(half, -0.03), p(half, 0.03), p(-half, 0.03)]); };
+  marks.push(union(bar([1.64, 1.11], 82, 0.18), bar([1.64, 1.11], -8, 0.18)), bar([-0.33, 2.02], 135, 0.18));
+  return marks;
+})();
+export const scaleMarks = (): THREE.BufferGeometry => merge(SCALE_MARKS.map((r) => slab(r, [5.049, 5.056], 0)));
+
+/** 27-5: index lever around its own axis. It is pushed at the raised lip; the pin off the axis moves the arm of the regulator. */
+export function regulatorCorrector(): THREE.BufferGeometry {
+  const lip = band([[-0.069, -1.569], [-0.954, -1.149]], 0.1);
+  return merge([
+    slab(polygon(OUTLINES.lever), [4.8, 4.9], 0.015), slab(lip, [4.89, 5.16], 0.015),
+    pin(O, 0.29, [4.5, 4.81], 24), pin(at(REGULATOR.eccentricity, LEVER_LINE), REGULATOR.leverPinRadius - 0.004, [4.89, 5.14], 28),
+  ]);
+}

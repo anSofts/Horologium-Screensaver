@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { documented } from '../src/data';
+import { documented, ESCAPEMENT } from '../src/calibres/nh35a/data';
 import { EscapementStateMachine, type EscapementPhase } from '../src/simulation/EscapementStateMachine';
-import { KinematicEngine } from '../src/simulation/KinematicEngine';
+import { KinematicEngine } from '../src/calibres/nh35a/simulation/KinematicEngine';
 
 const DEG = 180 / Math.PI;
 
 describe('lever escapement', () => {
-  const sm = new EscapementStateMachine();
+  const sm = new EscapementStateMachine(ESCAPEMENT);
   it('beats six times a second and oscillates at 3 Hz', () => {
     expect(sm.beatsPerSecond).toBe(documented.vph / 3600);
     let crossings = 0;

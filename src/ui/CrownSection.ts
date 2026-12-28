@@ -1,3 +1,5 @@
+import type { CalibreDefinition } from '../calibres/types';
+import { crownRole } from '../calibres/common/behaviour';
 import { t } from '../i18n';
 import type { CrownPosition } from '../simulation/MovementState';
 import { iconButton, readout, section, segmented, textButton } from './controls';
@@ -9,7 +11,6 @@ import { icon } from './icons';
 const TAU = Math.PI * 2;
 /** Turns per 50 ms repeat: 1.4 turns per second, the speed at which the model can follow. */
 const HOLD_TURNS = 0.07;
-const POSITIONS = [0, 1, 2] as const;
 
 /** Crown knob seen end-on from outside the case. */
 const KNOB = (() => {
@@ -20,7 +21,9 @@ const KNOB = (() => {
 export class CrownSection implements Panel {
   readonly el: HTMLElement;
   readonly setOpen: (open: boolean) => void;
-  private readonly position;
+  private position;
+  private positionContext: UiContext | null = null;
+  private shown: CalibreDefinition;
   private readonly name = h('p', { class: 'strong' });
   private readonly note = h('p', { class: 'note', 'aria-live': 'polite' });
   private readonly warning = h('p', { class: 'warning', role: 'alert', hidden: true }, icon('warning'));
@@ -31,8 +34,8 @@ export class CrownSection implements Panel {
 
   constructor(private readonly ctx: UiContext) {
     const { api } = ctx;
-    this.position = segmented(ctx, 'crown.position',
-      POSITIONS.map((p) => ({ value: p, key: () => t(this.key(p)), hint: () => t(`${this.key(p)}.name`), prefix: String(p) })), (p) => api.setCrownPosition(p));
+    this.shown = api.definition;
+    this.position = this.positions();
     this.turns = readout(ctx, 'crown.turns');
     this.dial.innerHTML = KNOB;
     this.turning = this.dial.querySelector('.knob-turn') as SVGGElement;
@@ -53,17 +56,37 @@ export class CrownSection implements Panel {
   }
 
   refresh(_keys: Keys): void {
-    const p = this.ctx.api.state.crownPosition;
+    const { state, definition } = this.ctx.api;
+    if (definition !== this.shown) {
+      this.shown = definition;
+      const old = this.position.el;
+      this.position = this.positions();
+      old.replaceWith(this.position.el);
+    }
+    const p = state.crownPosition;
     this.position.set(p);
-    setText(this.name, t(`${this.key(p)}.name`));
+    setText(this.name, t(`${this.key(p)}.name`, { p }));
     setText(this.note, t(`${this.key(p)}.note`));
-    this.numbering.hidden = !this.ctx.api.definition.capabilities.dayDisplay;
+    this.numbering.hidden = !definition.crownCountsFromOne;
     this.tick();
   }
 
-  /** The correction position also moves the day, when there is one. */
+  /** Positions of the calibre on screen. */
+  private positions(): ReturnType<typeof segmented<CrownPosition>> {
+    this.ctx.drop(this.positionContext);
+    const ctx = (this.positionContext = this.ctx.child());
+    const all = this.ctx.api.definition.behaviour.crown.map((_, i) => i as CrownPosition);
+    return segmented(ctx, 'crown.position', all.map((p) => ({ value: p, key: () => t(this.key(p)), hint: () => t(`${this.key(p)}.name`, { p }), prefix: String(p) })), (p) => this.ctx.api.setCrownPosition(p));
+  }
+
+  /** Texts of a position: the correction may also move the day, and the movement may keep running while the hands are set. */
   private key(p: CrownPosition): string {
-    return p === 1 && this.ctx.api.definition.capabilities.dayDisplay ? 'crown.dayDate' : `crown.${p}`;
+    const { behaviour, capabilities } = this.ctx.api.definition;
+    const role = crownRole(behaviour, p);
+    if (role === 'wind') return 'crown.0';
+    if (role === 'zone') return 'crown.zone';
+    if (role === 'correct') return capabilities.dayDisplay ? 'crown.dayDate' : 'crown.1';
+    return behaviour.stopsBalance ? 'crown.2' : 'crown.running';
   }
 
   tick(): void {
@@ -74,7 +97,7 @@ export class CrownSection implements Panel {
     setAttr(this.dial, 'aria-valuenow', n.toFixed(2));
     setAttr(this.dial, 'aria-valuetext', text);
     setAttr(this.turning, 'style', `transform:rotate(${(n * 360).toFixed(1)}deg)`);
-    const forbidden = state.crownPosition === 1 && telemetry.quickSetForbidden;
+    const forbidden = telemetry.quickSetForbidden && crownRole(this.shown.behaviour, state.crownPosition) === 'correct';
     if (this.warning.hidden === forbidden) this.warning.hidden = !forbidden;
   }
 

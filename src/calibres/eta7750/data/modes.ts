@@ -2,6 +2,7 @@ import type { CalibreMode } from '../../types';
 
 const TRAIN = ['barrelDrum', 'greatWheel', 'thirdWheel', 'secondsWheel', 'escapeWheel'];
 const FORK = ['palletFork', 'palletStoneEntry', 'palletStoneExit'];
+const FINE_TIMING = ['stud', 'studSupport', 'regulator', 'regulatorPointer', 'regulatorCorrector', 'upperShock'];
 const REGULATING = ['balanceWheel', 'balanceStaff', 'rollerTable', 'impulseJewel', 'hairspring'];
 const CAM = ['camAssembly', 'camScrew', 'camJumper'];
 const COMMAND = ['operatingLever', 'reverserLever', 'operatingSpring', 'resetLever', 'pusherStart', 'pusherReset'];
@@ -29,7 +30,7 @@ export const DRIVES: readonly (readonly [string, string])[] = [
   ['crown', 'stem'], ['stem', 'slidingPinion'], ['slidingPinion', 'windingPinion'], ['windingPinion', 'crownWheel'], ['crownWheel', 'ratchetWheel'],
   ['ratchetWheel', 'barrelArbor'], ['barrelArbor', 'mainspring'], ['mainspring', 'barrelDrum'], ['barrelDrum', 'greatWheel'], ['greatWheel', 'thirdWheel'], ['thirdWheel', 'secondsWheel'],
   ['secondsWheel', 'escapeWheel'], ['escapeWheel', 'palletStoneEntry'], ['escapeWheel', 'palletStoneExit'], ['palletStoneEntry', 'palletFork'], ['palletStoneExit', 'palletFork'],
-  ['palletFork', 'impulseJewel'], ['impulseJewel', 'rollerTable'], ['rollerTable', 'balanceStaff'], ['balanceStaff', 'balanceWheel'], ['balanceStaff', 'hairspring'],
+  ['palletFork', 'impulseJewel'], ['impulseJewel', 'rollerTable'], ['rollerTable', 'balanceStaff'], ['balanceStaff', 'balanceWheel'], ['balanceStaff', 'hairspring'], ['regulatorCorrector', 'regulatorPointer'], ['regulatorPointer', 'regulator'], ['regulator', 'hairspring'],
   ['secondsWheel', 'smallSecondHand'], ['greatWheel', 'drivingPinion'], ['drivingPinion', 'minuteWheel'], ['minuteWheel', 'cannonPinion'], ['cannonPinion', 'minuteHand'],
   ['minuteWheel', 'hourWheel'], ['hourWheel', 'hourHand'], ['hourWheel', 'interDateWheel'], ['interDateWheel', 'dateDriveWheel'], ['interDateWheel', 'dayDriveWheel'],
   ['dateDriveWheel', 'dateDisc'], ['dayDriveWheel', 'dayDisc'],
@@ -50,6 +51,7 @@ export const MODES: readonly CalibreMode[] = [
   mode('exploded', 'Exploded view', 'Vista esplosa', 'Parts spread out along their axes; everything keeps working', 'Pezzi separati lungo i loro assi; tutto continua a funzionare', { focus: null, view: 'iso' }),
   mode('gearTrain', 'Gear train', 'Treno del tempo', 'From barrel to balance', 'Dal bariletto al bilanciere', { focus: [...TRAIN, ...FORK, ...REGULATING, 'mainspring', 'barrelArbor'], ghost: ['mainPlate', 'barrelLid'], others: 'hidden', view: 'caseback', arrows: TRAIN }),
   mode('escapement', 'Escapement', 'Scappamento', 'Swiss lever at 4 Hz', 'Ancora svizzera a 4 Hz', { focus: ['escapeWheel', 'secondsWheel', ...FORK, 'rollerTable', 'impulseJewel', 'balanceStaff'], ghost: ['balanceWheel', 'hairspring'], others: 'hidden', view: 'caseback', frame: ['escapeWheel', 'palletFork', 'rollerTable', 'secondsWheel'], arrows: ['escapeWheel'] }),
+  mode('regulator', 'Regulator', 'Regolazione', 'Balance, hairspring and index lever', 'Bilanciere, spirale e asta di regolazione', { focus: [...REGULATING, ...FINE_TIMING], ghost: ['balanceBridge'], others: 'hidden', view: 'caseback', frame: ['balanceWheel', 'regulatorPointer'] }),
   mode('automatic', 'Automatic winding', 'Carica automatica', 'One direction winds, the other turns freely', 'Un verso carica, l’altro gira libero', { focus: WINDING_AUTO, ghost: ['rotor', 'mainPlate'], others: 'hidden', view: 'caseback', frame: ['ballBearing', 'reverserWheel', 'reductionWheel', 'ratchetDriverWheel', 'ratchetWheel'], arrows: ['reverserWheel', 'reductionWheel', 'ratchetDriverWheel', 'ratchetWheel'] }),
   mode('manual', 'Manual winding', 'Carica manuale', 'From the crown to the mainspring', 'Dalla corona alla molla', { focus: WINDING_HAND, ghost: ['mainPlate'], others: 'hidden', view: 'caseback', frame: ['slidingPinion', 'windingPinion', 'crownWheel', 'ratchetWheel', 'barrelDrum'], arrows: ['crownWheel', 'ratchetWheel'] }),
   mode('calendar', 'Calendar', 'Calendario', 'Day and date', 'Giorno e data', { focus: [...CALENDAR, ...MOTION], ghost: ['mainPlate', 'jumperPlate', 'dateMaintainingPlate', 'dayDisc', 'dateDisc'], others: 'hidden', view: 'dial', arrows: ['hourWheel', 'interDateWheel', 'dateDriveWheel', 'dayDriveWheel'] }),
