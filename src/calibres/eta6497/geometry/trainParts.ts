@@ -4,22 +4,12 @@ import { circle, difference, lathe, merge, polygon, rect, sector, slot, union, t
 import type { StoneSeat } from '../../../simulation/EscapementGeometry';
 import { BALANCE, DEPTHS, DIAL_SEAT, ESCAPEMENT, HAND_HEIGHTS, JEWELS, TIP_RADII } from '../data/layout';
 import { HAIRSPRING, REGULATOR } from '../data/regulator';
+import { windows } from '../../common/kit';
 import { depth, disc, pin, plate, polar, ring, slab, spindle, turned, type Depth } from './kit';
 
 /** Going train, lever escapement, balance and ETACHRON regulator with pointer. */
 const O: Pt = [0, 0];
 
-/** Openings between the arms of a wheel, with rounded corners. */
-function windows(arms: number, hub: number, rim: number, width: number, fillet: number): Region[] {
-  const pitch = 360 / arms;
-  const half = (r: number): number => (Math.asin(width / 2 / r) * 180) / Math.PI;
-  const side = (r: number, n: number): Pt[] => Array.from({ length: n + 1 }, (_, i) => polar(r, half(r) + ((pitch - 2 * half(r)) * i) / n));
-  return Array.from({ length: arms }, (_, i) => {
-    const turn = (i * pitch * Math.PI) / 180;
-    const [c, s] = [Math.cos(turn), Math.sin(turn)];
-    return plate([...side(rim, 9), ...side(hub, 4).reverse()].map(([x, y]) => [x * c - y * s, x * s + y * c]), fillet);
-  });
-}
 /** Five arms on each of the three wheels, counted on CT p. 13; hub, rim and width of the arms are read there as parts of the tip radius. */
 export const centreWindows = (): Region[] => windows(5, TIP_RADII.centreWheel * 0.365, TIP_RADII.centreWheel * 0.81, 0.66, 0.2);
 export const thirdWindows = (): Region[] => windows(5, TIP_RADII.thirdWheel * 0.35, TIP_RADII.thirdWheel * 0.77, 0.52, 0.18);

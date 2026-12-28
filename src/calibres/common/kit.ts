@@ -15,7 +15,16 @@ export interface Machining {
   back?: readonly (readonly [Region, number])[];
   holes?: readonly Region[];
   bevel?: number;
+  /** Drops outline points closer than this to the one before: where many pockets meet, they leave steps too small to be closed cleanly. */
+  tidy?: number;
 }
+
+const tidied = (region: Region, least: number): Region =>
+  region.map((poly) => poly.map((ring) => {
+    const kept = ring.slice(0, 1);
+    for (const p of ring.slice(1, -1)) if (Math.hypot(p[0] - kept[kept.length - 1][0], p[1] - kept[kept.length - 1][1]) >= least) kept.push(p);
+    return [...kept, ring[0]];
+  }).filter((ring) => ring.length > 3)).filter((poly) => poly.length > 0);
 
 /** Floors closer than this are milled at one level, always the deeper one, so that a plate has few slices. */
 const SAME_FLOOR = 0.075;
@@ -80,6 +89,18 @@ export const arc = (c: Pt, r: number, a0: number, a1: number, n = 24): Pt[] =>
 /** Smooth centre line through a few points. */
 export const curve = (pts: readonly Pt[], n = 40): Pt[] =>
   new THREE.CatmullRomCurve3(pts.map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'centripetal').getPoints(n).map((v) => [v.x, v.y] as Pt);
+
+/** Openings between the arms of a wheel, with rounded corners: radii of hub and rim, width of the arms. */
+export function windows(arms: number, hub: number, rim: number, width: number, fillet: number): Region[] {
+  const pitch = 360 / arms;
+  const half = (r: number): number => (Math.asin(width / 2 / r) * 180) / Math.PI;
+  const side = (r: number, n: number): Pt[] => Array.from({ length: n + 1 }, (_, i) => polar(r, half(r) + ((pitch - 2 * half(r)) * i) / n));
+  return Array.from({ length: arms }, (_, i) => {
+    const turn = (i * pitch * Math.PI) / 180;
+    const [c, s] = [Math.cos(turn), Math.sin(turn)];
+    return plate([...side(rim, 9), ...side(hub, 4).reverse()].map(([x, y]) => [x * c - y * s, x * s + y * c]), fillet);
+  });
+}
 
 /** Region grown by r on every side: room for a part that moves inside a plate. */
 export function grown(pts: readonly Pt[], r: number): Region {
@@ -157,7 +178,8 @@ export function createKit(seat: number): Kit {
     const plans = cuts.slice(0, -1).map((a, i) => {
       const b = cuts[i + 1];
       const open = [...dial.filter((c) => c[1] > a + 1e-9), ...back.filter((c) => c[1] < b - 1e-9)].map((c) => c[0]);
-      return open.length ? difference(body, ...open) : body;
+      const plan = open.length ? difference(body, ...open) : body;
+      return m.tidy ? tidied(plan, m.tidy) : plan;
     });
     // Only the two outer slices have broken edges: they are closed solids, so their neighbours close too.
     const bevelled = plans.map((_, i) => (i === 0 || i + 1 === plans.length) && cuts[i + 1] - cuts[i] > 0.08);

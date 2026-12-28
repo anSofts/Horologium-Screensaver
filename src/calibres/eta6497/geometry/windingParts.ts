@@ -3,32 +3,15 @@ import { toothOutline, type ToothSpec } from '../../../geometry/GearFactory';
 import { alongX, circle, difference, extrude, lathe, merge, polygon, rect, type Pt, type Region } from '../../../geometry/PlanGeometry';
 import { AXES, CROWN_TURNS_TO_FULL, DEPTHS, DIAL_SEAT, GEARS, KEYLESS, TIP_RADII } from '../data/layout';
 import { OUTLINES } from '../data/outlines';
+import { flexible } from '../../common/contacts';
 import { clear, collide, rotate, STEM_SEAT } from '../simulation/keyless';
 import { arc, curve, depth, disc, pin, relative, ring, slab, turned } from './kit';
 
 /** Barrel, winding train with its click, keyless works. Outlines: vector drawings of CT 6497-1, pp. 1 and 7 to 17. */
+export { flexible };
 const O: Pt = [0, 0];
 const TAU = 2 * Math.PI;
 const teeth = (id: string): number => GEARS.find((g) => g.id === id)?.teeth ?? 0;
-
-/**
- * Lets a part bend: `place` gives the plan position of a point for the current amount. The surface is rewritten only
- * when the amount changes by more than can be seen.
- */
-export function flexible(g: THREE.BufferGeometry, place: (p: Pt, amount: number) => Pt): (amount: number) => void {
-  const pos = g.attributes.position as THREE.BufferAttribute;
-  const rest = Float32Array.from(pos.array);
-  let shown = 0;
-  return (amount) => {
-    if (Math.abs(amount - shown) < 1e-4) return;
-    shown = amount;
-    for (let i = 0; i < pos.count; i++) {
-      const [x, y] = place([rest[3 * i], rest[3 * i + 1]], amount);
-      pos.setXY(i, x, y);
-    }
-    pos.needsUpdate = true;
-  };
-}
 
 // ---- barrel ----------------------------------------------------------------------------------
 

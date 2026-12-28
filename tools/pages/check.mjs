@@ -69,7 +69,9 @@ await send('Page.addScriptToEvaluateOnNewDocument', { source: `{
 }` });
 const size = (width, height, mobile = false) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
 const go = (path) => send('Page.navigate', { url: SITE + path });
-const LANDING = "document.querySelectorAll('.calibre').length === 4 && [...document.images].every((i) => i.complete && i.naturalWidth > 0)";
+// Address, id, whether it has a rotor, last crown position and whether that position stops the balance.
+const CALIBRES = [['nh35', 'nh35a', true, 2, true], ['7750', 'eta7750', true, 2, true], ['2824-2', 'eta2824', true, 2, true], ['6497-1', 'eta6497', false, 1, false], ['9075', 'miyota9075', true, 2, true]];
+const LANDING = `document.querySelectorAll('.calibre').length === ${CALIBRES.length} && [...document.images].every((i) => i.complete && i.naturalWidth > 0)`;
 const ready = (calibre) => `window.__horologium?.state.calibre === '${calibre}' && window.__horologium.state.switching === null && !document.getElementById('app').inert`;
 const here = () => js(`location.pathname.slice(${FOLDER.length}) + location.search`);
 const shot = async (name) => {
@@ -85,13 +87,11 @@ const check = (code, what, want, got) => {
   results.push(pass);
   console.log(`${pass ? 'PASS' : 'FAIL'}  ${code}  ${what}: ${JSON.stringify(got)}${pass ? '' : `, expected ${JSON.stringify(want)}`}`);
 };
-// Address, id, whether it has a rotor, last crown position and whether that position stops the balance.
-const CALIBRES = [['nh35', 'nh35a', true, 2, true], ['7750', 'eta7750', true, 2, true], ['2824-2', 'eta2824', true, 2, true], ['6497-1', 'eta6497', false, 1, false]];
 
 try {
   await size(1440, 900);
   await go('');
-  check('LND-1', 'four calibres with their pictures', true, await until(LANDING));
+  check('LND-1', `${CALIBRES.length} calibres with their pictures`, true, await until(LANDING));
   await shot('landing');
   check('LND-2', 'graphics contexts and canvases on the landing page', [null, 0], await js("[sessionStorage.getItem('opened'), document.querySelectorAll('canvas').length]"));
   check('LND-3', 'kilobytes of code on the landing page below 40', true, await js("performance.getEntriesByType('resource').filter((r) => r.name.endsWith('.js')).reduce((s, r) => s + r.decodedBodySize, 0) < 40000"));
@@ -119,6 +119,32 @@ try {
     await until(ready(calibre));
     check(`SLA-${slug}`, 'address without the final slash', `/calibres/${slug}/?debug`, await here());
   }
+
+  // Two times on a GMT movement, chosen through the page; the system time button must leave the hours as they were chosen.
+  await go('calibres/9075/?debug');
+  await until(ready('miyota9075'));
+  await js(`window.pick = (n, v) => { const s = document.querySelectorAll('.zone-time select')[n]; s.value = String(v).padStart(2, '0'); s.dispatchEvent(new Event('change')); };
+    window.system = () => document.querySelector('.system-time').click();
+    window.hour = (s) => Math.floor((s % 86400) / 3600);
+    // Seconds between the hands and the device, whatever the hour: comparing the minutes would fail as they change.
+    window.behind = (t, d) => { const g = (t - d.getMinutes() * 60 - d.getSeconds() - d.getMilliseconds() / 1000) % 3600; return Math.min(Math.abs(g), 3600 - Math.abs(g)); };
+    window.times = () => new Promise((ok) => setTimeout(() => { const t = __horologium.telemetry, d = new Date(); ok([hour(t.handTime), hour(t.homeTime), behind(t.handTime, d) < 2, __horologium.state.systemTime]); }, 500)); 0`);
+  const [LOCAL, GMT] = [0, 1];
+  await js(`pick(${LOCAL}, 15); pick(${GMT}, 13)`);
+  check('GMT-1', 'local and GMT hour chosen on the system time: local, GMT, within 2 seconds of the device, linked', [15, 13, true, true], await js('times()'));
+  await js('system()');
+  await js('system()');
+  check('GMT-2', 'system time off and on again', [15, 13, true, true], await js('times()'));
+  await js(`__horologium.setHandTime(10 * 3600 + ((new Date().getMinutes() + 30) % 60) * 60); pick(${LOCAL}, 4); pick(${GMT}, 22)`);
+  check('GMT-3', 'chosen away from the system time', [4, 22, false, false], await js('times()'));
+  await js('system()');
+  check('GMT-4', 'then a click on system time', [4, 22, true, true], await js('times()'));
+  await js('__horologium.startTour(false); __horologium.tourGo(7)');
+  await pause(500);
+  await js('__horologium.stopTour()');
+  check('GMT-5', 'the same after the guided tour', [4, 22, true, true], await js('times()'));
+  await js('__horologium.resetSimulation()');
+  check('GMT-6', 'cleared by the reset', true, await js('times().then(([a, b]) => a === b && a === new Date().getHours())'));
 
   // The transport bar shows what the engine does, also when the engine refuses a command.
   const press = (n) => js(`document.querySelectorAll('.transport button')[${n}].click()`);

@@ -24,8 +24,11 @@ function texture(el: HTMLCanvasElement): THREE.CanvasTexture {
 
 const FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif';
 
-/** Black numerals 1-31, upright in the window at 3 o'clock. */
-export function dateNumerals(inner: number, outer: number, radius: number, z: number): Decal | null {
+/**
+ * Black numerals 1-31, upright in the window at 3 o'clock. `turns`: way in which the ring goes forward, so that the next
+ * number always comes to the window.
+ */
+export function dateNumerals(inner: number, outer: number, radius: number, z: number, turns: 'clockwise' | 'anticlockwise' = 'clockwise'): Decal | null {
   const size = 4096;
   const c = canvas(size);
   if (!c) return null;
@@ -39,7 +42,7 @@ export function dateNumerals(inner: number, outer: number, radius: number, z: nu
   for (let i = 0; i < 31; i++) {
     g.save();
     // Canvas Y points down, so an anticlockwise step on the dial is a negative rotation here.
-    g.rotate((-i * Math.PI * 2) / 31);
+    g.rotate(((turns === 'clockwise' ? -i : i) * Math.PI * 2) / 31);
     g.translate(radius * k, 0.66 * k);
     g.scale(0.92, 1);
     g.fillText(String(i + 1), 0, 0);

@@ -20,6 +20,7 @@ The site opens on a page with the four calibres, in English (default) and Italia
 | **ETA Valjoux 7750** | Automatic day-date chronograph | `calibres/7750/` | Version 2.0.0 |
 | **ETA 2824-2** | Automatic with centre seconds and date | `calibres/2824-2/` | Version 2.1.0 |
 | **ETA/Unitas 6497-1** | Hand-wound with small seconds | `calibres/6497-1/` | Next version, not on the site yet |
+| **Miyota 9075** | Automatic flyer GMT with date | `calibres/9075/` | In development, not on the site yet |
 
 Links of version 2.0, such as `?calibre=eta7750`, keep working. `?lang=it` opens any page in Italian.
 
@@ -27,7 +28,7 @@ Links of version 2.0, such as `?calibre=eta7750`, keep working. `?lang=it` opens
 
 ## Contents
 
-[Screenshots](#screenshots) · [Goals](#educational-goals) · [Features](#features) · [NH35A](#nh35a-specifications) · [Valjoux 7750](#eta-valjoux-7750) · [ETA 2824-2](#eta-2824-2) · [ETA/Unitas 6497-1](#etaunitas-6497-1) · [Architecture](#architecture) · [Kinematic engine](#kinematic-engine) · [Getting started](#getting-started) · [Privacy](#privacy) · [Compatibility](#compatibility) · [Sources](#sources) · [Limitations](#limitations) · [Roadmap](#roadmap) · [Contributing](#contributing) · [License](#license)
+[Screenshots](#screenshots) · [Goals](#educational-goals) · [Features](#features) · [NH35A](#nh35a-specifications) · [Valjoux 7750](#eta-valjoux-7750) · [ETA 2824-2](#eta-2824-2) · [ETA/Unitas 6497-1](#etaunitas-6497-1) · [Miyota 9075](#miyota-9075) · [Architecture](#architecture) · [Kinematic engine](#kinematic-engine) · [Getting started](#getting-started) · [Privacy](#privacy) · [Compatibility](#compatibility) · [Sources](#sources) · [Limitations](#limitations) · [Roadmap](#roadmap) · [Contributing](#contributing) · [License](#license)
 
 ## Screenshots
 
@@ -45,6 +46,7 @@ Links of version 2.0, such as `?calibre=eta7750`, keep working. `?lang=it` opens
 - Make fast or hidden motion readable with slow motion, single steps, transparency and cross-sections.
 - Connect each visible movement to a gear ratio that can be checked.
 - State which data are documented and which are reconstructed or estimated.
+- 9075: inner heights, travel of the stem, screws and coils of the hairspring are estimated; the direction of the crown in B and C is deduced.
 
 ## Features
 
@@ -175,6 +177,35 @@ Values from ETA's technical communication, revision 13, and manufacturing inform
 
 The [technical notes](docs/calibres/eta-6497-1/) list specifications, reconstruction and kinematics.
 
+## Miyota 9075
+
+| Characteristic | Value |
+| --- | --- |
+| Type | Automatic flyer GMT: 24-hour hand for home time, hour hand set by whole hours, date at 3 o'clock |
+| Diameter | 25.60 mm, 26.00 mm overall |
+| Height | 4.92 mm |
+| Jewels | 24 |
+| Frequency | 28,800 vibrations per hour (4 Hz) |
+| Power reserve | about 42 hours |
+| Winding | Rotor in one direction, and crown |
+
+Values from Miyota's specification, drawings and instruction manual.
+
+| Dial | Caseback |
+| --- | --- |
+| ![Petrol dial with an inner scale of 24 hours and four hands](docs/screenshots/miyota-9075/dial.webp) | ![Caseback with rotor, barrel and reduction wheels](docs/screenshots/miyota-9075/caseback.webp) |
+| **Second time zone** | **Setting the hands** |
+| ![Hour unit with star, 24-hour hand and date drive](docs/screenshots/miyota-9075/zone.webp) | ![Keyless works with the crown fully out](docs/screenshots/miyota-9075/keyless.webp) |
+
+- **126 components**, 15 display modes and 18 lessons with sources and declared approximations.
+- **The hour hand jumps because a star jumps.** Nose, star, finger and date teeth meet on their measured outlines; no hand is corrected by the program.
+- **The movement never stops** while the local hour is set. The date follows the hour hand past midnight, forward and back.
+- **Every train closes exactly** with the teeth counted on Miyota's charts and on photographs.
+- **Original dial** with an inner scale of 24 hours, day and night halves, and the Horologium logo.
+- Only the flyer is simulated. The [shared core](docs/CALIBRE_BEHAVIOURS.md) leaves room for a caller, which does not exist yet.
+
+The [technical notes](docs/calibres/miyota-9075/) list specifications, reconstruction and kinematics.
+
 ## Architecture
 
 Each calibre is a module with its own data, engine, parts, modes and lessons, loaded on demand. It also [declares its behaviours](docs/CALIBRE_BEHAVIOURS.md): what each crown position does, whether the balance stops, how the spring ends. The shared code knows calibres only through the contracts in `src/calibres/types.ts`.
@@ -287,6 +318,8 @@ For the 6497-1:
 - [ETA Manufacturing Information IH 6497-1, revision 04](https://atelierhorlogerie.com/wp-content/uploads/2013/04/eta6497manufacture.pdf)
 - [Complete list](docs/calibres/eta-6497-1/specifications.md#sources)
 
+For the 9075: [complete list](docs/calibres/miyota-9075/specifications.md#sources).
+
 The documents are linked, not redistributed. Detailed technical notes:
 
 - [Mechanical model](docs/MECHANICAL_MODEL.md)
@@ -298,6 +331,7 @@ The documents are linked, not redistributed. Detailed technical notes:
 - 7750: [specifications](docs/calibres/eta-7750/specifications.md), [components](docs/calibres/eta-7750/component-inventory.md), [geometry](docs/calibres/eta-7750/geometry-reconstruction.md), [kinematics](docs/calibres/eta-7750/kinematic-analysis.md), [chronograph](docs/calibres/eta-7750/chronograph-state-machine.md), [assumptions](docs/calibres/eta-7750/assumptions.md), [validation](docs/calibres/eta-7750/validation-plan.md)
 - 2824-2: [specifications](docs/calibres/eta-2824-2/specifications.md), [geometry](docs/calibres/eta-2824-2/geometry-reconstruction.md), [kinematics](docs/calibres/eta-2824-2/kinematic-analysis.md), [assumptions and validation](docs/calibres/eta-2824-2/assumptions-and-validation.md)
 - 6497-1: [specifications](docs/calibres/eta-6497-1/specifications.md), [geometry](docs/calibres/eta-6497-1/geometry-reconstruction.md), [kinematics](docs/calibres/eta-6497-1/kinematic-analysis.md)
+- 9075: [specifications](docs/calibres/miyota-9075/specifications.md), [geometry](docs/calibres/miyota-9075/geometry-reconstruction.md), [kinematics](docs/calibres/miyota-9075/kinematic-analysis.md)
 
 ## Limitations
 

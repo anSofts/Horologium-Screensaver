@@ -11,11 +11,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - ETA/Unitas 6497-1, the fourth calibre: hand-wound, small seconds at 9 o'clock, 18,000 vibrations an hour, no stop seconds. 74 components, 13 modes, 14 lessons and the disassembly in ETA's order.
 - Its dial is aged mother-of-pearl, with leaf hands and the Horologium logo in brown gold.
 - A mode for the small seconds, and a notice when a hooked spring stops the crown at full wind.
+- Miyota 9075, a flyer GMT: 24-hour hand for home time, hour hand and date moved by whole hours while the movement runs, dial with an inner scale of 24 hours. 126 components, 15 modes, 18 lessons.
+- A panel for the second time zone, for calibres that have one. The hour of the local time and that of the GMT time are chosen separately, and the system time button keeps them.
 
 ### Changed
 
 - Every calibre declares what its crown positions do, whether the balance stops while the hands are set and how its mainspring ends. The three earlier calibres behave as before.
-- The landing page shows the calibres in one, two or four columns.
+- The landing page shows the calibres in one, two or three columns.
 
 ### Fixed
 
