@@ -196,9 +196,6 @@ export class Eta7750Engine extends WatchEngine implements CalibreEngine {
     a.minuteDriver = -c.minuteAngle * 1.5;
     a.hourCounter = c.hourAngle;
 
-    s.crownPosition = this.position;
-    s.stemShift = this.pose.stem;
-    s.clutchShift = this.pose.clutch;
     s.settingLever = this.pose.lever;
     s.yoke = this.pose.lever;
     s.stopLever = this.pose.stop;
@@ -206,10 +203,6 @@ export class Eta7750Engine extends WatchEngine implements CalibreEngine {
     s.corrector = this.correctorAngle;
     s.indexLever = (this.regulator.readout.turnDeg * Math.PI) / 180;
     s.index = this.regulator.index;
-    s.energy = this.energy.energy;
-    s.woundFraction = this.energy.woundFraction;
-    s.slipping = this.slipTimer > 0;
-    const tooth = (this.ratchet * this.graph.gear('ratchet').teeth) / TAU;
-    s.clickLift = tooth - Math.floor(tooth);
+    this.writeWinding((this.ratchet * this.graph.gear('ratchet').teeth) / TAU, this.pose);
   }
 }

@@ -356,6 +356,19 @@ export abstract class WatchEngine {
     return now.wheel;
   }
 
+  /** Writes what every calibre says in the same way: crown, spring and click. `teeth` have passed under the click, `shifts` are the travels of stem and sliding pinion. */
+  protected writeWinding(teeth: number, shifts: { readonly stem: number; readonly clutch: number }): void {
+    const s = this.state;
+    s.crownPosition = this.position;
+    s.stemShift = shifts.stem;
+    s.clutchShift = shifts.clutch;
+    s.energy = this.energy.energy;
+    s.woundFraction = this.energy.woundFraction;
+    // A hooked spring cannot slip.
+    s.slipping = this.behaviour.mainspring === 'slipping' && this.slipTimer > 0;
+    s.clickLift = teeth - Math.floor(teeth);
+  }
+
   /** Whole turns of the hour hand, made to change the date, are not a time zone: once hands and date are set they are forgotten. */
   private foldZone(): void {
     const { secondZone: zone, calendar } = this;
