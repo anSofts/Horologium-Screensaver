@@ -1,7 +1,7 @@
 import type { ComponentDef, Confidence, LocalizedText, MaterialName, Subsystem } from '../../../data/types';
 import type { Pt } from '../../../geometry/PlanGeometry';
 import { AXES, BALANCE, CAGE, CAGE_RADII, CHAIN, DEPTHS, DIAL, DRUM, FUSEE_BODY, FUSEE_GEARS, GEARS, HAND_HEIGHTS, JEWELS, KEYLESS, PLANET_DISTANCE, PLATE_RADIUS, RESERVE, STEM_DEPTH, STEM_TRAVEL, STOP, TIP_RADII, zOf, type AxisId, type LevelId } from './layout';
-import { HAIRSPRING, STRIP } from './regulator';
+import { HAIRSPRING, STRIP, STUD_PIN } from './regulator';
 import { SCREWS, type ScrewDef } from './screws';
 
 /**
@@ -63,7 +63,7 @@ const wheel = (at: Pt, depth: Pt, radius: number): Place => p(at, depth, { outer
 const onStem = ([a, b]: Pt, radius: number): Place => p([(a + b) / 2, 0], [STEM_DEPTH - radius, STEM_DEPTH + radius], { length: b - a, outerDiameter: radius * 2 });
 const [PLANET, SCALE]: [Pt, Pt] = [JEWELS.planetUpper.at, [A('drum')[0] - 5.2, A('drum')[1] + 6.4]];
 
-const STUD: Pt = [A('balance')[0] + HAIRSPRING.terminalRadius * Math.cos((HAIRSPRING.stud * Math.PI) / 180), A('balance')[1] + HAIRSPRING.terminalRadius * Math.sin((HAIRSPRING.stud * Math.PI) / 180)];
+const STUD: Pt = [A('balance')[0] + STUD_PIN.radius * Math.cos((STUD_PIN.angle * Math.PI) / 180), A('balance')[1] + STUD_PIN.radius * Math.sin((STUD_PIN.angle * Math.PI) / 180)];
 
 /** Where each part stands and how large it is in the model. */
 const PLACES: Readonly<Record<string, Place>> = {

@@ -5,9 +5,9 @@ import { RibbonSpring } from '../../../geometry/SpringFactory';
 import { STATIONS } from '../../common/Hairspring';
 import { AXES, DEPTHS, JEWELS, level } from '../data/layout';
 import { OUTLINES } from '../data/outlines';
-import { HAIRSPRING, OVERCOIL, STRIP } from '../data/regulator';
+import { STRIP } from '../data/regulator';
 import {
-  balanceScrews, balanceStaff, balanceWheel, BEARINGS, cageBase, cagePinionBody, cageUpper, collet, escapeArbor, escapeBridge, escapeWheel, fixedWheelBody, impulseJewel, joiningPlate, palletFork, palletStone, rollerTable, stud, studHolder,
+  balanceScrews, balanceStaff, balanceWheel, BEARINGS, cageBase, cagePinionBody, cageUpper, collet, escapeArbor, escapeBridge, escapeWheel, fixedWheelBody, impulseJewel, joiningPlate, palletFork, palletStone, rollerTable, springFoot, stud, studHolder,
 } from '../geometry/cageParts';
 import { Hairspring } from '../simulation/Hairspring';
 import { from, grown } from '../geometry/kit';
@@ -50,7 +50,7 @@ export function buildCage(ctx: Breguet569Context, { cage, escapement }: Breguet5
   const facing = Math.atan2(AXES.pallet[1] - AXES.balance[1], AXES.pallet[0] - AXES.balance[0]);
   ctx.carried('balanceWheel').add(balanceWheel()).spin();
   ctx.carried('balanceScrews').add(balanceScrews()).spin();
-  ctx.carried('balanceStaff').add(balanceStaff()).add(collet(), 'brass').spin();
+  ctx.carried('balanceStaff').add(balanceStaff()).spin();
   ctx.carried('rollerTable').add(rollerTable(g.rollerRadius).rotateZ(facing)).spin();
   ctx.carried('impulseJewel').add(impulseJewel(g.rollerRadius).rotateZ(facing)).spin();
   buildHairspring(ctx);
@@ -65,48 +65,39 @@ export function buildCage(ctx: Breguet569Context, { cage, escapement }: Breguet5
   }
 }
 
-/** Flat coils in the shape of the elastic model, and above them the measured overcoil, joined by a small plate. */
+/**
+ * One strip from the foot at the stud, over the coils and down through the joining plate, to the collet on the staff. All of it
+ * has the shape of the elastic model; only the heights are added here.
+ */
 function buildHairspring(ctx: Breguet569Context): void {
   const model = new Hairspring();
-  model.solve(0);
-  // The arc of the model that stands for the overcoil ends where the strip has turned by its angle.
-  const along = ((HAIRSPRING.stud - HAIRSPRING.bendFrom) * Math.PI) / 180;
-  let [turned, first] = [0, 0];
-  let last = Math.atan2(model.y[0], model.x[0]);
-  for (let i = 1; i <= STATIONS && turned < along; i++) {
-    const a = Math.atan2(model.y[i], model.x[i]);
-    turned += Math.abs(Math.atan2(Math.sin(a - last), Math.cos(a - last)));
-    last = a;
-    first = i;
-  }
-  const [x0, y0] = [model.x[first], model.y[first]];
+  const first = model.plate;
+  const [x0, y0, t0] = [model.x[first], model.y[first], model.tangent[first]];
   const flat = new RibbonSpring(STATIONS - first, STRIP.thickness, ...level('hairspring'));
-  const N = 90;
-  const over = new RibbonSpring(N, STRIP.thickness, ...level('overcoil'));
-  const curve = new THREE.CatmullRomCurve3(OVERCOIL.path.map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'centripetal').getPoints(N);
-  const meshes = [flat, over].map((r) => { const m = new THREE.Mesh(r.geometry); m.frustumCulled = false; return m; });
+  const over = new RibbonSpring(first, STRIP.thickness, ...level('overcoil'));
   const part = ctx.carried('hairspring');
-  for (const m of meshes) part.addMesh(m, 'darkSteel');
-  part.add(joiningPlate(), 'darkSteel', { node: 'plate' });
+  for (const { geometry } of [flat, over]) {
+    const mesh = new THREE.Mesh(geometry);
+    mesh.frustumCulled = false;
+    part.addMesh(mesh, 'darkSteel');
+  }
+  const root = (Math.atan2(model.y[STATIONS], model.x[STATIONS]) * 180) / Math.PI;
+  part.add(springFoot(), 'darkSteel').add(joiningPlate().translate(-x0, -y0, 0), 'darkSteel', { node: 'plate' }).add(collet(root), 'darkSteel', { node: 'collet' });
+  const station = (from: number) => (i: number, out: [number, number, number]): void => {
+    out[0] = model.x[from + i];
+    out[1] = model.y[from + i];
+    out[2] = model.tangent[from + i];
+  };
   let shown = NaN;
   ctx.pose('hairspring', (s, _body, p) => {
     if (s.balance === shown) return;
     shown = s.balance;
     model.solve(s.balance);
-    const [dx, dy] = [model.x[first] - x0, model.y[first] - y0];
-    flat.trace((i, out) => {
-      out[0] = model.x[first + i];
-      out[1] = model.y[first + i];
-      out[2] = model.tangent[first + i];
-    });
-    over.trace((i, out) => {
-      // The stud stands still, the plate follows the coils: the points between take a growing share.
-      const at = (k: number): [number, number] => { const u = (k / N) ** 2; return [curve[k].x + dx * u, curve[k].y + dy * u]; };
-      const [a, b, c] = [at(Math.max(0, i - 1)), at(i), at(Math.min(N, i + 1))];
-      out[0] = b[0];
-      out[1] = b[1];
-      out[2] = Math.atan2(c[1] - a[1], c[0] - a[0]);
-    });
-    p.node('plate').position.set(dx, dy, 0);
+    flat.trace(station(first));
+    over.trace(station(0));
+    const plate = p.node('plate');
+    plate.position.set(model.x[first], model.y[first], 0);
+    plate.rotation.z = model.tangent[first] - t0;
+    p.node('collet').rotation.z = s.balance;
   });
 }

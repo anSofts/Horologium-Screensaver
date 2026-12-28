@@ -52,4 +52,4 @@ One turn moves the hands by 0.73 of an hour, 44 minutes: 14 / 44 through the set
 
 ## Not simulated
 
-Gravity, and so the reason for a tourbillon: no rate depends on the position of the watch. Forces, torque, friction and impacts. The four gold screws do not move, so the rate cannot be changed. The overcoil is drawn from its measured shape and follows the coils by a drawing rule; the elastic model is planar.
+Gravity, and so the reason for a tourbillon: no rate depends on the position of the watch. Forces, torque, friction and impacts. The four gold screws do not move, so the rate cannot be changed. The hairspring is one elastic strip, overcoil included, that bends in plan only.

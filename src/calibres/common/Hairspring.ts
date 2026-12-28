@@ -17,6 +17,14 @@ export interface HairspringSpec {
   terminalRadius: number;
   /** Free tail beyond the stud, degrees. */
   tail: number;
+  /**
+   * Measured outer curve, points from the stud to the place at `bendFrom` where the coils begin, seen in plan. It stands in
+   * for bend and terminal arc, and may pass over the coils, as an overcoil does: heights do not count for a strip that
+   * bends about the axis of the balance only. Such a spring has no index: `pins` is the stud.
+   */
+  outer?: readonly (readonly [number, number])[];
+  /** Inner end that leaves the innermost coil for the collet: radius where it is fixed, degrees over which it gets there. */
+  root?: { radius: number; angle: number };
 }
 
 const DEG = Math.PI / 180;
@@ -29,11 +37,40 @@ const smooth = (u: number): number => u * u * u * (u * (6 * u - 15) + 10);
 /** Angle, radians, by which a place of the outer end lies inwards of the stud, along the strip. */
 const inwards = (h: HairspringSpec, deg: number): number => (h.stud - deg) * h.winding * DEG;
 
+/** Smooth curve through points, 0..1: Catmull-Rom with the places of the points taken from their distances. */
+function through(points: readonly (readonly [number, number])[]): (u: number) => [number, number] {
+  const n = points.length - 1;
+  const knots = [0];
+  for (let i = 1; i <= n; i++) knots.push(knots[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
+  const slope = (i: number, k: 0 | 1): number => {
+    const step = (j: number): number => (points[j + 1][k] - points[j][k]) / (knots[j + 1] - knots[j]);
+    if (i === 0 || i === n) {
+      // End slope of the parabola through the last three points.
+      const [near, far] = i === 0 ? [0, 1] : [n - 1, n - 2];
+      const w = (knots[near + 1] - knots[near]) / (knots[near + 1] - knots[near] + knots[far + 1] - knots[far]);
+      return step(near) + (step(near) - step(far)) * w;
+    }
+    const [a, b] = [knots[i] - knots[i - 1], knots[i + 1] - knots[i]];
+    return (step(i - 1) * b + step(i) * a) / (a + b);
+  };
+  return (u) => {
+    const t = Math.min(1, Math.max(0, u)) * knots[n];
+    let i = 0;
+    while (i < n - 1 && knots[i + 1] < t) i++;
+    const h = knots[i + 1] - knots[i];
+    const v = (t - knots[i]) / h;
+    const at = (k: 0 | 1): number => (1 + 2 * v) * (1 - v) ** 2 * points[i][k] + v * (1 - v) ** 2 * h * slope(i, k) + v * v * (3 - 2 * v) * points[i + 1][k] + v * v * (v - 1) * h * slope(i + 1, k);
+    return [at(0), at(1)];
+  };
+}
+
 /** Radius of the strip at rest for a polar angle, both measured along the winding: `a` grows from the stud inwards. */
 function radiusAt(h: HairspringSpec, a: number): number {
   const [end, begin] = [inwards(h, h.bendTo), inwards(h, h.bendFrom)];
   if (a <= end) return h.terminalRadius;
   const spiral = h.outerRadius - ((h.outerRadius - h.innerRadius) * Math.max(0, a - begin)) / (h.turns * 2 * Math.PI);
+  const inner = begin + h.turns * 2 * Math.PI;
+  if (h.root && a > inner) return h.innerRadius - (h.innerRadius - h.root.radius) * ((a - inner) / (h.root.angle * DEG)) ** 2;
   return a >= begin ? spiral : h.terminalRadius + (h.outerRadius - h.terminalRadius) * smooth((a - end) / (begin - end));
 }
 
@@ -54,6 +91,8 @@ export class Hairspring {
   readonly tangent = new Float64Array(STATIONS + 1);
   /** Strip length from the stud to the collet, mm. */
   readonly length: number;
+  /** Part of it that belongs to the measured outer curve, mm; 0 without one. */
+  readonly outerLength: number;
   /** Moment on the collet divided by the bending stiffness, 1/mm; it is proportional to the restoring couple. */
   couple = 0;
   /** Lateral force on the pivots divided by the bending stiffness, 1/mm2. */
@@ -67,10 +106,14 @@ export class Hairspring {
   constructor(readonly spec: HairspringSpec) {
     // The shape at rest, sampled by angle and then resampled at equal lengths.
     const h = spec;
-    const total = inwards(h, h.bendFrom) + h.turns * 2 * Math.PI;
+    const total = inwards(h, h.bendFrom) + h.turns * 2 * Math.PI + (h.root?.angle ?? 0) * DEG;
     const n = DENSE * 2;
+    const outer = h.outer && through(h.outer);
+    const m = outer ? Math.round(n / 10) : 0;
+    const start = outer ? inwards(h, h.bendFrom) : 0;
     const at = (i: number): [number, number] => {
-      const a = (total * i) / n;
+      if (outer && i < m) return outer(i / m);
+      const a = start + ((total - start) * (i - m)) / (n - m);
       const [r, phi] = [radiusAt(h, a), h.stud * DEG - h.winding * a];
       return [r * Math.cos(phi), r * Math.sin(phi)];
     };
@@ -82,6 +125,7 @@ export class Hairspring {
       [px, py] = [x, y];
     }
     this.length = s[n];
+    this.outerLength = s[m];
     let j = 0;
     for (let i = 0; i <= DENSE; i++) {
       const wanted = (this.length * i) / DENSE;

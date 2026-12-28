@@ -14,29 +14,9 @@ const STUD = 28;
 const OVERCOIL_ANGLE = 294;
 
 /**
- * The spring as the shared elastic model sees it. That model is planar: the overcoil is put in as an arc of the same
- * angle, which goes from the radius of the stud to that of the outermost coil. That arc is 17.1 mm long against 15.8 of
- * the measured curve, on a spring of 176. The model does not see the reason for an overcoil, which is to keep the coils
- * concentric: in it they still shift sideways. As there is no index, the pins of the model coincide with the stud and never
- * move.
- */
-export const HAIRSPRING: HairspringSpec = {
-  stud: STUD, pins: STUD,
-  /** Outwards the strip runs anticlockwise from the dial. */
-  winding: 1,
-  innerRadius: 0.645, outerRadius: 3.22, turns: 13.1,
-  bendTo: STUD, bendFrom: STUD - OVERCOIL_ANGLE,
-  terminalRadius: 3.44,
-  tail: 0,
-};
-export const STRIP = { thickness: 0.035, height: 0.12 } as const;
-
-/**
- * Overcoil at rest, from the stud to the joining plate. The photograph shows the spring out of the watch: in the cage the
- * curve keeps its chord across the coils, about 1.9 from the axis. It is drawn in its own plane above the flat coils
- * (DEPTHS.overcoil), with the plate as the only link; the real spring is made in the same way, in three pieces. When the
- * balance swings, the plate follows the outer end of the flat coils and the stud stays: the points between take a share of
- * that displacement that grows with their distance along the curve. This is a drawing rule and not a calculation.
+ * Overcoil at rest, from the foot at the stud to the joining plate. The photograph shows the spring out of the watch: in the
+ * cage the curve keeps its chord across the coils, about 1.9 from the axis. It lies in its own plane above the flat coils
+ * (DEPTHS.overcoil), with the plate as the only link; the real spring is made in the same way, in three pieces.
  */
 export const OVERCOIL = {
   path: [
@@ -46,6 +26,35 @@ export const OVERCOIL = {
   /** Joining plate: direction and radius of its middle, length along the coil and width. */
   plate: { angle: 94.2, radius: 3.22, length: 0.55, width: 0.2 },
 } as const satisfies { path: readonly Pt[]; plate: Record<string, number> };
+
+/**
+ * The spring as the shared elastic model bends it: overcoil and flat coils are one strip that cannot stretch, held by the
+ * foot at the stud and by the collet on the staff. Both lie flat, each at its height, and the strip bends about the axis of
+ * the balance only, so the plan is enough. APPROXIMATION: the joining plate, 0.55 long, bends like the strip. As there is
+ * no index, the pins of the model coincide with the stud and never move.
+ */
+export const HAIRSPRING: HairspringSpec = {
+  stud: STUD, pins: STUD,
+  /** Outwards the strip runs anticlockwise from the dial. */
+  winding: 1,
+  innerRadius: 0.645, outerRadius: 3.22, turns: 13.1,
+  bendTo: STUD, bendFrom: STUD - OVERCOIL_ANGLE,
+  terminalRadius: 3.44,
+  tail: 0,
+  outer: OVERCOIL.path,
+  /** Photograph 47: the innermost coil comes in over some 80 degrees and grows out of the side of a lobe of the collet. */
+  root: { radius: 0.45, angle: 80 },
+};
+/**
+ * The two ends, photographs 44 and 47. Collet: one piece of silicon with the flat coils, a ring on the staff with three
+ * open lobes. Foot: a flat silicon tongue in line with the strip, and a neck that enters the brass stud beside it. Radii of
+ * the ring and of the holes in the lobes are ESTIMATED.
+ */
+export const COLLET = { ring: 0.28, lobeAt: 0.32, lobe: 0.16, hole: 0.105, lead: 15 } as const;
+export const FOOT = { length: 0.52, width: 0.1, neck: 0.1 } as const;
+/** Axis of the stud, outside the end of the strip. */
+export const STUD_PIN = { radius: 3.87, angle: STUD, size: 0.245 } as const;
+export const STRIP = { thickness: 0.035, height: 0.12 } as const;
 
 /** Rate is set by turning the four gold screws in or out: there is no index and no travel. */
 export const REGULATION = { index: false, screws: 4, screwRadius: 6.35, screwHead: 0.32, screwLength: 0.75, gold: true } as const;
