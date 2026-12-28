@@ -4,6 +4,17 @@
 
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e le versioni seguono il [versionamento semantico](https://semver.org/lang/it/).
 
+## [2.4.0] - 2026-12-28
+
+### Aggiunto
+
+- Nuovo quadrante e nuove sfere per l'NH35A: soleil petrolio che segue la luce, indici applicati con bordi lucidi e materiale luminescente incassato, sfere sfaccettate con un lato lucido e uno spazzolato, cornice metallica attorno alla data. La sfera dei minuti ora arriva alla minuteria. Il movimento non cambia.
+
+### Modificato
+
+- Quadrante e sfere sono ora separati dal movimento. Ogni calibro dichiara i punti che offre, e su quelli si monta un design senza toccare la meccanica. Il precedente quadrante blu dell'NH35A è conservato come secondo design; l'interfaccia non ha ancora un comando per sceglierlo. Vedi [DISPLAYS](docs/it/DISPLAYS.md).
+- Le parti meccaniche costruite allo stesso modo in più calibri sono scritte una volta sola. Forme, movimento e immagini degli altri cinque calibri sono identici alla versione 2.3.0.
+
 ## [2.3.0] - 2026-12-28
 
 ### Aggiunto
@@ -132,6 +143,7 @@ Prima versione pubblica, con il calibro TMI NH35A.
 - Test cinematici, geometrici e strutturali.
 - Documentazione in inglese e italiano.
 
+[2.4.0]: https://github.com/anSofts/horologium/releases/tag/v2.4.0
 [2.3.0]: https://github.com/anSofts/horologium/releases/tag/v2.3.0
 [2.2.2]: https://github.com/anSofts/horologium/releases/tag/v2.2.2
 [2.2.1]: https://github.com/anSofts/horologium/releases/tag/v2.2.1
