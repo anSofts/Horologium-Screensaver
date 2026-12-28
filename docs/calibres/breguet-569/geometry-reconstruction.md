@@ -127,6 +127,8 @@ The stones embrace 61° about the escape axis, three and a half pitches of 20 te
 
 **Overcoil in the model.** Overcoil and flat coils are one elastic strip with the measured shape, 15.8 mm of 176, held by the foot at the stud and by the collet. It keeps its length and bends in plan; the two heights are only drawn. The joining plate, 0.55 mm long, bends like the strip. A terminal curve that keeps the coils exactly concentric has its centre of gravity in a place given by Phillips' condition. The measured curve does not meet it: the spring was photographed out of the watch. In the model the coils therefore still shift sideways, by up to 0.3 mm.
 
+**Cage and stud holder.** Photographs 43, 44 and 48. The feet of the upper cage taper on the ring and are held in line by two steel pins each. The stud holder is a split ring round the collar of the cage, widened to a sector; a polished clamp lies on it with two sunk screws. Its heights are estimated. The regulating screws have square heads. The jewel of the cage bridge sits in a gilt setting, photograph 30.
+
 **Ends of the spring.** Photographs 44 and 47 show both. Inside, a silicon collet with three open lobes, in one piece with the coils. Outside, a silicon foot in the shape of a T, whose neck enters a slit in the brass stud. Ring and holes of the collet are estimated.
 
 ## Lever beside the fixed wheel, and stop works

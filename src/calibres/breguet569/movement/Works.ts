@@ -3,7 +3,7 @@ import { logoFinish } from '../../../materials/LogoFinish';
 import { JEWELS, KEYLESS, PLATE_FACE, STEM_TRAVEL, zOf } from '../data/layout';
 import { SCREWS } from '../data/screws';
 import { dial, hourHand, minuteHand } from '../geometry/dialParts';
-import { cageBridge, dialBridge, keylessBridge, largeWheelBridge, mainPlate, motionCover, secondWheelBridge, windingBridge } from '../geometry/plates';
+import { cageBridge, cageBridgeSetting, dialBridge, keylessBridge, largeWheelBridge, mainPlate, motionCover, secondWheelBridge, windingBridge } from '../geometry/plates';
 import {
   arborBetween, cannonArbor, cannonPipe, crown, hourPipe, largeWindows, PIPES, secondWindows, settingLever, settingLeverJumper, settingPillar, slidingPinion, stem, windingPinion, yoke, yokeSpring,
 } from '../geometry/trainParts';
@@ -18,7 +18,7 @@ export function buildFrame(ctx: Breguet569Context): void {
 }
 export function buildBridges(ctx: Breguet569Context): void {
   ctx.part('dialBridge').add(dialBridge());
-  ctx.part('cageBridge').add(cageBridge());
+  ctx.part('cageBridge').add(cageBridge()).add(cageBridgeSetting(), 'brass');
   ctx.part('secondWheelBridge').add(secondWheelBridge());
   ctx.part('largeWheelBridge').add(largeWheelBridge());
   ctx.part('windingBridge').add(windingBridge());

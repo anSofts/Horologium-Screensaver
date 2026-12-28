@@ -117,6 +117,8 @@ const en: Record<keyof typeof it, string> = {
   'material.spring': 'Spring alloy',
   'material.weight': 'Heavy alloy',
   'material.darkSteel': 'Dark steel',
+  'material.titanium': 'Blasted titanium',
+  'material.gold': 'Gold',
   'material.balanceAlloy': 'Balance alloy',
   'material.dial': 'Blue lacquer',
   'material.lume': 'Luminous material',

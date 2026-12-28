@@ -56,7 +56,7 @@ export const DEPTHS = {
   cageRiser: [-2.33, -2.02], cageRing: [-3.46, -2.92], cagePad: [-3.77, -3.47], cageUpperArms: [-4.65, -4.37], cageCapUpper: [-5.3, -4.88], cagePivotUpper: [-6.2, -5.3],
   escapePinion: [-0.52, 0.21], escapeWheel: [-1.76, -1.61], palletFork: [-1.78, -1.6], palletStones: [-1.92, -1.42], escapeBridgeBody: [-2, -1.25], escapeBridgeArm: [-2.37, -2],
   impulseJewel: [-2.55, -1.62], roller: [-2.7, -2.55], balanceStaff: [-4.55, -1.05], balanceWheel: [-3.45, -3.1], hairspring: [-3.61, -3.49], overcoil: [-3.92, -3.8],
-  stud: [-4.12, -3.72], studHolder: [-4.34, -4.12], studClamp: [-4.92, -4.34], cageShockLower: [-1.25, -0.6], cageShockUpper: [-4.88, -4.4], balanceScrews: [-3.4, -3.15],
+  stud: [-4.12, -3.72], studHolder: [-4.86, -4.12], studRing: [-4.86, -4.67], studClamp: [-5.08, -4.86], cageShockLower: [-1.25, -0.6], cageShockUpper: [-4.88, -4.4], balanceScrews: [-3.4, -3.15],
   cageSafetyLever: [1.15, 1.35],
   // Bridges of the dial side.
   dialBridge: [-5.05, -4.3], dialBridgeSkirt: [-4.3, 0], motionFloor: [-4.2, -3.95], motionCover: [-5.05, -4.92], drumArm: [-5.05, -4.65], fuseeArm: [-5.05, -4.3], bridgeFeet: [-1.7, 0],

@@ -13,7 +13,7 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e l
 - Una modalità per i piccoli secondi, e un avviso quando una molla agganciata ferma la corona a carica completa.
 - Miyota 9075, un flyer GMT: lancetta delle 24 ore per l'ora di casa, lancetta delle ore e data spostate a ore intere mentre il movimento è in marcia, quadrante con scala interna delle 24 ore. 126 componenti, 15 modalità, 18 lezioni.
 - Un pannello per il secondo fuso orario, nei calibri che ne hanno uno. L'ora locale e quella GMT si scelgono separatamente, e il pulsante dell'ora di sistema le mantiene.
-- Breguet 569, un tourbillon a carica manuale con conoide e catena: gabbia da un giro al minuto, conoide epicicloidale che mantiene la marcia durante la carica, 152 maglie, stella d'arresto, indicatore di riserva. 177 componenti, 17 modalità, 18 lezioni. Spirale con curva Breguet, virola e piedino, flessa come un’unica lamina elastica.
+- Breguet 569, un tourbillon a carica manuale con conoide e catena: gabbia da un giro al minuto, conoide epicicloidale che mantiene la marcia durante la carica, 152 maglie, stella d'arresto, indicatore di riserva. 177 componenti, 17 modalità, 18 lezioni. Spirale con curva Breguet, virola e piedino, flessa come un’unica lamina elastica. Gabbia, porta-pitone e viti di regolazione seguono le fotografie del tourbillon reale.
 
 ### Modificato
 

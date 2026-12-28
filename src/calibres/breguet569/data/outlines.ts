@@ -90,9 +90,9 @@ export const OUTLINES = {
   fuseeFoot: [
     [12.46, -0.91], [14.46, 0.25], [16.98, -5.55], [14.7, -5.99],
   ],
-  /** cageBridge, photograph 19: head round the axis of the cage, window, foot. */
+  /** cageBridge, photograph 19: arm up to the points where it meets the round head about the axis of the cage, window, foot. */
   cageBridgeArm: [
-    [4.8, 9.63], [14.52, 7.15], [12.99, 1.68], [3.52, 5.9], [2.68, 6.53], [2.2, 7.44], [2.2, 8.28], [2.69, 9.19], [3.68, 9.72],
+    [4.525, 9.74], [14.52, 7.15], [12.99, 1.68], [3.246, 6.061],
   ],
   cageBridgeWindow: [
     [5.81, 8.35], [12.68, 6.65], [11.54, 3.38], [5.3, 6.35],
@@ -141,7 +141,19 @@ export const CAGE_HOLES = [[-1.09, -3.57, 0.73], [1.19, -3.62, 0.73], [-2.81, -2
 /** Directions of the five arms of the base, and of the three of the upper cage, degrees. The rise of the lower arms begins at `riseFrom`. */
 export const CAGE_ARMS = { base: [-29, 31, 91, 151, 211], upper: [91, 211, 331], riseFrom: 5.9, width: 0.95 } as const;
 /** Upper cage, photographs 43 and 52: hub, straight arms and the three feet on the ring. Arms leave the hub level and slope down from 5.2 to 7. */
-export const CAGE_UPPER = { hubRadius: 2.2, hubBore: 1.3, armWidth: 0.9, slopeFrom: 5.2, slopeTo: 7, footInner: 7.3, footHalfLength: 2.8, screwRadius: 7.85 } as const;
+export const CAGE_UPPER = { hubRadius: 2.2, hubBore: 1.3, armWidth: 0.9, slopeFrom: 5.2, slopeTo: 7, footInner: 7.19, screwRadius: 7.85 } as const;
+/**
+ * Foot of an arm on the ring, photograph 43: half of its outline, [towards the ring, across], closed outside by the ring. The
+ * pads of the base have the same outline. A steel pin on either side of the screw keeps upper cage and base in line.
+ */
+export const CAGE_FOOT = { half: [[7.19, 0.62], [7.66, 1.62], [8.02, 1.79], [8.6, 1.9]], pinAt: [7.8, 0.98], pin: 0.11 } as const;
+/**
+ * Stud holder, photographs 43, 44 and 48: a ring round the collar of the upper cage, widened to a sector that carries the
+ * stud, and a polished clamp on it with two sunk screws. Radii, and half angles in degrees about the stud.
+ */
+export const STUD_HOLDER = { bore: 1.83, ring: 2.12, blockInner: 2.95, outer: 4.13, neckHalf: 18, half: 22, clampHalf: 22.5 } as const;
+/** Disc on the upper cage, photograph 43: cut back on the side of the stud, so that the holder can be turned. */
+export const CAGE_CAP = { radius: 2, cut: 1.76, from: -16, to: 85 } as const;
 /** Bracket below the base that holds the lower jewel of the escape wheel, photograph 53: ring segment and half angle. */
 export const ESCAPE_FOOT = { inner: 5.12, outer: 6.35, halfAngleDeg: 19 } as const;
 /** Opening of the escapeBridge about the balance axis, and its lobe over the fork. */
