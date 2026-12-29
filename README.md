@@ -65,9 +65,9 @@ A simple clock appears while the model loads, and stays if 3D is not available.
 
 ## Tested on
 
-- macOS 26.7.3, Apple silicon: version 2.5.0
-- Parrot Security 7.4, ARM64, Plasma on Wayland, in a virtual machine: version 2.5.0
-- Windows 11, 64 bit: the last beta before 2.3.0, which ran for several hours. The package of 2.5.0 has not been run on Windows yet
+- macOS 26.7.3, Apple silicon: version 2.6.0
+- Parrot Security 7.4, ARM64, Plasma on Wayland, in a virtual machine: version 2.6.0
+- Windows 11, 64 bit: the last beta before 2.3.0, which ran for several hours. The package of 2.6.0 has not been run on Windows yet
 
 Not tried yet: Intel Macs, Windows 10, Windows on ARM, other Linux systems. On Windows, starting by itself after the idle time is still to be confirmed. [Details, in Italian](docs/screensaver/PIATTAFORME.md).
 
