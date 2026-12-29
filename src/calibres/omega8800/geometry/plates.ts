@@ -6,6 +6,7 @@ import { AXES, BALANCE, DIAL_FEET, ESCAPEMENT, HAND_HEIGHTS, KEYLESS as K, MOVEM
 import { SCREWS } from '../data/screws';
 import { LEVER_ANGLES, rotate, settingAxis, settingLeverAngle, SLIDES, STOP_ANGLE, yokeAngle } from '../simulation/keyless';
 import { arc, at, depth, disc, grown, machined, pin, plate, ring, slab } from './kit';
+import { filled, groove, joined, jewelsText, PEEP_HOLES, plateRelief, serial, swiss, without } from './engravings';
 import { CLICK_PIVOT, OUTLINES } from './windingParts';
 
 /**
@@ -76,6 +77,7 @@ export function mainPlate(): THREE.BufferGeometry {
     post(AXES.minuteWheel, 0.2, [0.1, 0.8]), post(AXES.interDate, 0.16, [0.1, 0.8]), post(AXES.dateDriver, 0.2, [0.17, 0.75]), post(AXES.correctorIdler, 0.2, [0.5, 1.1]), post(AXES.corrector, 0.15, [0.17, 1.1]),
     post(K.yoke, 0.3, [0.58, 1.35]), post(K.correctorLever, 0.24, [1.1, 1.6]), post(K.stopLever, 0.2, [1.9, 2.42]),
     ...seats('calendarPlate').map((p) => ring(p, 0.28, 0.46, [0.1, 0.5], 24)),
+    filled(plateRelief(), [2.08, 2.15]),
   ]);
 }
 export const centreTube = (): THREE.BufferGeometry => ring([0, 0], 0.22, HAND_HEIGHTS.tubeDiameter / 2, [-HAND_HEIGHTS.tube, 1.6]);
@@ -86,7 +88,7 @@ const EDGE = 12.35;
 const trainRegion = (): Region => difference(union(sector(0, 0, 0, EDGE, 130 * DEG, 247 * DEG, 60), circle(0, 0, 1.35, 48), slot([0, 0], AXES.third, 1.1)), barrelRegion(0.06), at('balance', BALANCE.outerRadius + 0.3, 90));
 function barrelRegion(margin = 0): Region {
   const right = SCREWS.find((s) => s.id === 'autoFrameworkScrew2')?.at ?? [0, 0];
-  return difference(union(sector(0, 0, 0, EDGE + margin, -113 * DEG - margin / 8, 14 * DEG + margin / 8, 90), slot([8.5, 1.5], right, 0.95 + margin), disc(AXES.ratchetDriver, 0.75 + margin)), circle(0, 0, 3.42 - margin, 90));
+  return difference(union(sector(0, 0, 0, EDGE + margin, -113 * DEG - margin / 8, 14 * DEG + margin / 8, 90), slot([8.5, 1.5], right, 0.95 + margin), disc(AXES.ratchetDriver, 0.75 + margin)), circle(0, 0, 3.42 - margin, 90), sector(0, 0, 10.25, 13.5, -99 * DEG, -60 * DEG, 40));
 }
 const upper = (region: Region, id: LevelId, cuts: Parameters<typeof machined>[2]): THREE.BufferGeometry => machined(region, depth(id), cuts);
 
@@ -107,14 +109,22 @@ export function barrelBridge(): THREE.BufferGeometry {
       back: [[difference(disc(hub, 3.24, 90), disc(hub, 2.56, 80)), 2.86], [disc(hub, 0.98), 2.94], ...s.back], holes: [at('barrel', 0.85), at('ratchetDriver', 0.34), rect(9.62, -1.4, 10.2, 1.4)],
     }),
     slab(feet(plan, 'barrelBridge', 'autoFramework'), [2.1, 2.57], 0), pin(CLICK_PIVOT, 0.19, [3, 3.34], 18), ring(hub, 0.42, 0.49, [3.08, 3.3], 28),
+    // Cover of the crown wheel on the side of the stem: it carries the word SWISS.
+    slab(cover(11.52), [3.08, 3.4], 0), slab(cover(9.9), [3.38, COVER - 0.05], 0), slab(without(cover(9.9), swiss()), [COVER - 0.05, COVER], 0),
   ]);
 }
+const COVER = 3.49;
+const cover = (inner: number): Region => sector(0, 0, inner, EDGE, -24 * DEG, 13 * DEG, 40);
+export const swissFill = (): THREE.BufferGeometry => filled(swiss(), [COVER - 0.055, COVER - 0.044]);
+/** Depth to which the words are cut in the train bridge. */
+const CUT = 3.2;
+export const jewelsFill = (): THREE.BufferGeometry => filled(jewelsText(), [CUT - 0.005, CUT + 0.02]);
 export function trainBridge(): THREE.BufferGeometry {
   const s = screwCuts(['trainBridgeScrew', 'autoFrameworkScrew1', 'autoLowerBridgeScrew']);
   const plan = trainRegion();
   const jewels = [at('second', 0.56), at('third', 0.42), at('center', 0.42), at('intermediate', 0.4)];
   return merge([
-    upper(difference(plan, plate([[-7.6, 2.2], [-9.8, 1.4], [-10, -2.2], [-8.4, -4], [-6.6, -2.6]], 0.6)), 'trainBridge', { back: [...s.back, [disc([-7.7, -1.7], 0.62), 3.2], [at('ratchetDriver', 0.8), 3.1], [at('barrel', 3.75, 80), 3.12]], holes: jewels }),
+    upper(difference(plan, plate([[-7.6, 2.2], [-9.8, 1.4], [-10, -2.2], [-8.4, -4], [-6.6, -2.6]], 0.6)), 'trainBridge', { back: [...s.back, [joined(jewelsText()), CUT], [disc([-7.7, -1.7], 0.62), 3.2], [at('ratchetDriver', 0.8), 3.1], [at('barrel', 3.75, 80), 3.12]], holes: jewels }),
     slab(feet(plan, 'trainBridge', 'autoFramework'), [2.1, 3], 0),
   ]);
 }
@@ -132,33 +142,45 @@ const ARMS: readonly (readonly Pt[])[] = [
   [[2.6, 5.2], [8.6, 6.3], [9.7, 6.5], [10.1, 7], [9.6, 8], [8.6, 8.5], [6.9, 7.95], [3.8, 7.75], [1.5, 8.2]], [[0.2, 8.3], [-2, 10.3], [-4.4, 11.45], [-5.7, 11], [-6, 9.6], [-5.6, 8.4], [-3, 6.5], [-0.2, 5.1]],
 ];
 export const balanceBridgePlan = (): Region => union(disc(AXES.balance, 1.98, 72), ...ARMS.map((a) => plate(a, 0.35)));
+/** Plain strip on one arm, for the number, and groove along the other. */
+const STRIP = { inner: 8.9, outer: 10.25, floor: 3.42 } as const;
+const strip = (): Region => intersection(balanceBridgePlan(), sector(0, 0, STRIP.inner, STRIP.outer, 95 * DEG, 145 * DEG, 40));
+export const serialPlate = (): THREE.BufferGeometry => slab(without(strip(), serial()), [STRIP.floor, 3.5], 0);
+export const serialFill = (): THREE.BufferGeometry => filled(serial(), [STRIP.floor, STRIP.floor + 0.02]);
 export function balanceBridge(): THREE.BufferGeometry {
   const s = screwCuts(['balanceBridgeScrew']);
   const plan = balanceBridgePlan();
   const [x, y] = [AXES.balance[0], AXES.balance[1]];
   const studWay = polygon([[x - 0.75, y + 1], [x + 0.35, y + 1], [x + 0.35, y + 5], [x - 1.2, y + 5]]);
   const foot = difference(plan, at('balance', BALANCE.outerRadius + 0.16, 110), leverRoom(0.1), stopSweep(), disc(K.stopLever, 0.55), grown(COCK, 0.12), ...seats('balanceBridge').map((p) => disc(p, 0.42, 20)), ...bankingPlaces().map((p) => disc(p, 0.3)));
-  return merge([upper(difference(plan, studWay), 'balanceBridge', { back: s.back, holes: [at('balance', 0.94)] }), slab(foot, [2.1, 2.96], 0)]);
+  return merge([upper(difference(plan, studWay), 'balanceBridge', { back: [...s.back, [strip(), STRIP.floor], [groove(33, 54), STRIP.floor]], holes: [at('balance', 0.94)] }), slab(foot, [2.1, 2.96], 0)]);
 }
 
 // ---- self-winding module ----------------------------------------------------------------------------------
 
 /** Radius around the bearing that rotor gear and web leave free. */
 const WELL = 3.8;
-const modulePlan = (): Region => difference(circle(0, 0, 9.65, 180), grown(ARMS[0], 0.12), grown(ARMS[1], 0.12), at('balance', 5.05, 100));
+/** Radii of the feet: the one at 6 o'clock stands between two wheels. */
+const POSTS = [0.8, 0.8, 0.56] as const;
+/** Two jewels of the photographs whose wheels are not known. */
+export const SEEN_JEWELS: readonly Pt[] = [AXES.seen1, AXES.seen2];
+const GROOVES = (): readonly Region[] => [groove(142, 221), groove(229, 254), groove(267, 371)];
+const modulePlan = (): Region => difference(circle(0, 0, 10.1, 180), grown(ARMS[0], 0.12), grown(ARMS[1], 0.12), at('balance', 5.05, 100));
+/** Shaded bottoms of the grooves. */
+export const grooveFill = (): THREE.BufferGeometry => filled(GROOVES(), [4.12, 4.135]);
 export function autoFramework(): THREE.BufferGeometry {
   const s = screwCuts(['autoFrameworkScrew']);
   const plan = modulePlan();
   const rims: Region[] = [at('reverser', 2.5, 64), at('auxReverser', 2.5, 64)];
-  const wheels: Region[] = [...rims, at('reduction', 2.52, 64), at('ratchetDriver', 2.52, 64)];
+  const wheels: Region[] = [...rims, at('reduction', 2.64, 64), at('ratchetDriver', 2.22, 64)];
   const jewels = (['reverser', 'auxReverser', 'reduction', 'ratchetDriver'] as const).map((id) => at(id, 0.3));
   const well = circle(0, 0, WELL, 100);
-  const floor = difference(circle(0, 0, WELL + 0.16, 100), at('reduction', 2.52, 64), at('reverser', 0.8), at('balance', 3.2, 64));
-  const posts = seats('autoFramework').map((p, i): THREE.BufferGeometry => merge([slab(difference(disc(p, 0.84, 36), disc(p, 0.42, 20)), [i === 0 ? 3.3 : 3.1, 4.02], 0), slab(difference(disc(p, 0.84, 36), disc(p, 0.74, 30)), [4.01, 4.08], 0)]));
+  const floor = difference(circle(0, 0, WELL + 0.16, 100), at('reduction', 2.64, 64), at('reverser', 0.8), at('balance', 3.2, 64));
+  const posts = seats('autoFramework').map((p, i): THREE.BufferGeometry => merge([slab(difference(disc(p, POSTS[i], 36), disc(p, 0.34, 20)), [i === 0 ? 3.3 : 3.1, 4.02], 0), slab(difference(disc(p, POSTS[i] + 0.12, 36), disc(p, 0.74, 30)), [4.0, 4.08], 0)]));
   return merge([
-    upper(difference(plan, well), 'autoFramework', { back: s.back, holes: jewels }), ...posts,
-    slab(difference(intersection(plan, difference(circle(0, 0, WELL + 0.16, 100), well)), ...rims, at('reduction', 2.52, 64)), [3.64, 4.08], 0),
-    slab(difference(floor, circle(0, 0, 0.62, 40)), [3.64, 3.78], 0.01), ring([0, 0], 0.62, 0.88, [3.64, 4.4], 44), ring([0, 0], 0.88, 1.19, [3.76, 4.1], 44),
+    upper(difference(plan, well), 'autoFramework', { back: [...s.back, ...GROOVES().map((r) => [r, 4.13] as Cut)], holes: [...jewels, ...PEEP_HOLES.map(([p, r]) => disc(p, r, 24)), ...SEEN_JEWELS.map((p) => disc(p, 0.3))] }), ...posts,
+    slab(difference(intersection(plan, difference(circle(0, 0, WELL + 0.16, 100), well)), ...rims, at('reduction', 2.64, 64)), [3.64, 4.08], 0),
+    slab(difference(floor, circle(0, 0, 0.62, 40)), [3.64, 3.78], 0.01), ring([0, 0], 0.62, 0.88, [3.64, 4.4], 44), ring([0, 0], 0.88, 2.4, [3.79, 4.1], 60), ring([0, 0], 2.35, 3.2, [3.79, 3.85], 72),
     // Post that receives the lower bridge.
     slab(difference(disc([-7.7, -1.7], 0.62, 30), disc([-7.7, -1.7], 0.32, 20), ...wheels), [3.45, 4.08], 0),
   ]);

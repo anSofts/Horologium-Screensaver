@@ -31,7 +31,11 @@ Vista dal fondello, gradi in senso orario dalle 12. La scala viene dai 26 mm del
 | Grosso perno scuro | 162°, 6,9 mm | ruota che muove il rocchetto |
 | Ruota dorata in un foro | 144°, 7,5 mm | ruota seconda |
 | Ruota dentata accanto al bilanciere | circa 23°, 5,5 mm | ruota co-assiale |
-| Altri due rubini | 67°, 7,5 mm; 94°, 7,3 mm | **non spiegati, non modellati** |
+| Altri due rubini | 67°, 7,5 mm; 94°, 7,3 mm | al loro posto; che cosa guidino **non si sa**, e non vi gira nulla |
+
+Letti anche nelle fotografie, con le immagini più grandi dell'orologio e quella del movimento nudo: profilo del rotore con i due bordi radiali, fascia incassata (da 8,6 a 10,4 mm) e asola curva; cuscinetto con sette sfere e ghiera con otto tacche; solchi lungo i ponti a 8,5 mm; fori d'ispezione; tre viti del ponte dell'automatico; bariletto in vista a ore 6.
+
+**Iscrizioni.** *Ω OMEGA MASTER CO-AXIAL 8800* sul rotore, *SWISS* e *THIRTY-FIVE JEWELS* sul bordo dei ponti, *Ω OMEGA* in rilievo accanto al bilanciere, *Si14* e *OMEGA* sul bilanciere: le parole sono quelle del movimento reale e lo identificano; i caratteri sono disegnati da noi (`src/geometry/Engraving.ts`). Il numero di serie è inventato.
 
 ## Che cosa è dedotto, e perché
 

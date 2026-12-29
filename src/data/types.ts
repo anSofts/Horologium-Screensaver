@@ -8,7 +8,7 @@ export type MaterialName =
   | 'plate' | 'bridge' | 'steel' | 'polished' | 'satin' | 'brass' | 'nickelBrass' | 'ruby' | 'plastic'
   | 'dateWhite' | 'blued' | 'spring' | 'weight' | 'darkSteel' | 'balanceAlloy' | 'hand' | 'dial' | 'lume'
   | 'rhodium' | 'redAnodised' | 'dialBlue' | 'counterBlue' | 'handRed' | 'print' | 'dialSilver' | 'handBlue' | 'logoWhite' | 'dialPearl' | 'handGold' | 'titanium' | 'gold'
-  | 'dialSoleil' | 'indexSatin' | 'handSatin' | 'lumeSoft' | 'dialCeramic' | 'ceramicGloss' | 'silicon' | 'blackSteel' | 'arabesque';
+  | 'dialSoleil' | 'indexSatin' | 'handSatin' | 'lumeSoft' | 'dialCeramic' | 'ceramicGloss' | 'silicon' | 'blackSteel' | 'arabesque' | 'redEnamel';
 
 export type LocalizedText = { it: string; en: string };
 

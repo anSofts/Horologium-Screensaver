@@ -140,6 +140,7 @@ const en: Record<keyof typeof it, string> = {
   'material.lumeSoft': 'Warm luminous material',
   'material.dialCeramic': 'Black ceramic',
   'material.ceramicGloss': 'Engraved black ceramic',
+  'material.redEnamel': 'Red enamel',
   'material.arabesque': 'Rhodium-plated brass, Geneva waves in arabesque',
   'material.silicon': 'Silicon',
   'material.blackSteel': 'Blackened steel',

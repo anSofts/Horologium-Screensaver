@@ -1,6 +1,7 @@
 import type * as THREE from 'three';
 import { circle, difference, lathe, merge, polygon, union, type Pt, type Region } from '../../../geometry/PlanGeometry';
 import { AXES, BALANCE, DIAL_SEAT, HAIRSPRING, HAND_HEIGHTS, INERTIA } from '../data/layout';
+import { balanceText, filled } from './engravings';
 import { depth, disc, pin, plate, polar, ring, slab, spindle, turned, windows, type Depth } from './kit';
 
 /** Going train, free-sprung balance and its bridge parts. The co-axial escapement comes from the shared module. */
@@ -39,6 +40,7 @@ export function balanceWheel(): THREE.BufferGeometry {
     ...seats.map((s) => slab(s, [2.12, 2.41], 0.015)),
   ]);
 }
+export const balanceLetters = (): THREE.BufferGeometry => filled(balanceText(), [2.33, 2.346]);
 /** Between the arms, in two opposite pairs: turned together they keep the balance poised. */
 export const SCREW_ANGLES = [45, 135, 225, 315] as const;
 /** Adjusting screw with its axis along the radius, built with its middle at the origin and +x outwards. */

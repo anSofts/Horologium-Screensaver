@@ -47,7 +47,7 @@ Four screws inside the rim move towards the axis or away from it. With the same 
 
 | Way | Computation | Result |
 |---|---|---|
-| Rotor to ratchet wheel | 62 / 38, then 10 / 40 × 10 / 40 × 10 / 59 | 57.9 turns for one, in either direction |
+| Rotor to ratchet wheel | 62 / 38, then 8 / 44 × 14 / 32 × 8 / 59 | 56.8 turns for one, in either direction |
 | Crown to ratchet wheel | 20 / 48 × 72 / 59 | 0.51 turns for one |
 
 Anticlockwise the rotor couples one reversing wheel, clockwise the other, which turns the first through their upper rims. The ratchet wheel always turns the same way.

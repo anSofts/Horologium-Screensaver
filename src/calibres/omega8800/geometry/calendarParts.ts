@@ -44,8 +44,8 @@ export function dateNumbers(): Decal | null {
 
 /** Driving finger, +x outwards: a cam whose blade yields when the hands are turned back. */
 export const dateFinger = (length: number): THREE.BufferGeometry => merge([
-  slab(difference(union(circle(0, 0, 1.15, 48), polygon([[0.7, -0.62], [length - 0.12, -0.14], [length, -0.05], [length, 0.12], [0.9, 0.62]])), circle(0, 0, 0.43, 28)), depth('dateFinger'), 0.012),
-  ring(O, 0.43, 0.8, [0.35, 0.42], 32),
+  slab(difference(union(circle(0, 0, 1.15, 48), polygon([[0.7, -0.62], [length - 0.12, -0.14], [length, -0.05], [length, 0.12], [0.9, 0.62]])), circle(0, 0, 0.21, 28)), depth('dateFinger'), 0.012),
+  ring(O, 0.21, 0.8, [0.35, 0.42], 32),
 ]);
 
 /** Middle of the tooth gap where the jumper rests, degrees. */

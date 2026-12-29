@@ -1,10 +1,11 @@
 import type * as THREE from 'three';
 import { createCrownTeeth, toothOutline } from '../../../geometry/GearFactory';
-import { alongX, circle, difference, extrude, lathe, merge, polygon, rect, sector, union, type Pt, type Region } from '../../../geometry/PlanGeometry';
+import { alongX, annulus, circle, difference, extrude, intersection, lathe, merge, polygon, rect, sector, union, type Pt, type Region } from '../../../geometry/PlanGeometry';
 import { AXES, DIAL_SEAT, GEARS, KEYLESS as K, STEM_Z } from '../data/layout';
 import { SCREWS } from '../data/screws';
 import { camTrack, IDLER_RADIUS, SETTING_RADIUS } from '../simulation/keyless';
-import { band, depth, disc, pin, plate, polar, relative, ring, slab, spindle, turned } from './kit';
+import { filled, ROTOR_BAND, rotorText, without } from './engravings';
+import { arc, band, depth, disc, pin, plate, polar, relative, ring, slab, spindle, turned } from './kit';
 
 /** Barrel, manual and automatic winding, keyless works. */
 const O: Pt = [0, 0];
@@ -36,24 +37,20 @@ export const crownTeeth = (phase: number): THREE.BufferGeometry => {
   const [d0, d1] = depth('crownTeeth');
   return merge([createCrownTeeth(teeth('crownTeeth'), 2.72, 3.08, DIAL_SEAT - d1, d1 - d0).rotateZ(phase), ring(O, 0.5, 0.9, [2.96, 3.18], 32)]);
 };
-export const CLICK_PIVOT: Pt = [-0.3, -10.95];
-/** Middle of the ratchet gap that holds the click when the arbor stands at a whole tooth. */
-function clickTip(phase: number): Pt {
-  const pitch = 360 / teeth('ratchet');
-  const start = (phase * 180) / Math.PI;
-  const a = start + pitch * (Math.round((-94 - start) / pitch - 0.5) + 0.5);
-  const [x, y] = polar(3.47, a);
-  return [AXES.barrel[0] + x, AXES.barrel[1] + y];
-}
+/** Point about the barrel, as distance and degrees. */
+const about = (r: number, deg: number): Pt => { const [x, y] = polar(r, deg); return [AXES.barrel[0] + x, AXES.barrel[1] + y]; };
+export const CLICK_PIVOT: Pt = about(4.86, -6);
 /** Click: it points the way the teeth go when the spring is wound, so they lift it; the other way it jams between two of them. */
 export function click(phase: number): THREE.BufferGeometry {
-  const [tx, ty] = clickTip(phase);
+  const pitch = 360 / teeth('ratchet');
+  const start = (phase * 180) / Math.PI;
+  // Middle of the gap that holds the nose when the arbor stands at a whole tooth.
+  const a = start + pitch * (Math.round((19 - start) / pitch - 0.5) + 0.5);
   const p = CLICK_PIVOT;
-  const plan = union(disc(p, 0.52, 28), polygon([[p[0] + 0.1, p[1] + 0.48], [tx - 0.35, ty - 0.3], [tx, ty], [tx + 0.06, ty - 0.2], [tx + 0.05, ty - 0.62], [p[0] + 0.2, p[1] - 0.48]]));
+  const plan = union(disc(p, 0.5, 28), polygon([about(4.4, -7), about(3.95, a - 6), about(3.47, a), about(3.7, a + 1.2), about(4.15, a + 1.5), about(5.1, a - 6), about(5.32, -3)]));
   return slab(polygon(relative(difference(plan, disc(p, 0.2, 20))[0][0].slice(0, -1) as Pt[], p)), depth('ratchetWheel'), 0.012);
 }
-export const clickPost = (): THREE.BufferGeometry => pin(CLICK_PIVOT, 0.19, [3, 3.34], 18);
-export const clickSpring = (): THREE.BufferGeometry => merge([slab(band([[1.55, -11.02], [2.6, -11.35], [3.9, -11.2], [4.7, -10.75]], 0.1), [3.18, 3.32], 0), pin([4.7, -10.75], 0.2, [3, 3.33], 16)]);
+export const clickSpring = (): THREE.BufferGeometry => merge([slab(band([[8.7, -6.7], [8.2, -5.9], [7.3, -5.35], [6.35, -5.12]], 0.1), [3.18, 3.32], 0), pin([8.7, -6.7], 0.2, [3, 3.33], 16)]);
 
 // ---- keyless works, along the stem ----------------------------------------------------------------
 
@@ -131,26 +128,44 @@ export const stopLever = (): THREE.BufferGeometry => slab(lever('stopLever', K.s
 
 // ---- self-winding module ----------------------------------------------------------------------------
 
-/** Oscillating weight with its mass centred on local +x: heavy rim, web with the curved slot of the photographs, hub beside the bearing. */
-export function rotor(): { web: THREE.BufferGeometry; weight: THREE.BufferGeometry } {
-  const q = Math.PI / 2;
-  const slotRegion = plate([...Array.from({ length: 13 }, (_, i) => polar(6.1, -46 + i * 7)), ...Array.from({ length: 13 }, (_, i) => polar(4.75, 38 - i * 7))], 0.5);
-  const shoulder = polygon([[0.02, -8], [0.02, 8], [-0.02, 4.4], [-1.6, 3.6], [-1.6, -3.6], [-0.02, -4.4]]);
-  const web = difference(union(sector(0, 0, 0, 9.95, -q, q, 90), shoulder, circle(0, 0, 4, 96)), circle(0, 0, 2.46, 72), slotRegion);
+/** Shape of the weight, measured on the photographs: two radial edges, a hub that they meet in a curve, a slot along an arc. */
+const EDGE = 85.3;
+function rotorPlan(outer: number): Region {
+  const shoulder = (side: 1 | -1): Region => {
+    const [a, c, b] = [polar(7.2, side * EDGE), polar(5.1, side * 88), polar(4.85, side * 114)];
+    const curve = Array.from({ length: 13 }, (_, i): Pt => { const t = i / 12; const u = 1 - t; return [u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]]; });
+    return polygon([[0, 0], ...curve]);
+  };
+  const e = (EDGE * Math.PI) / 180;
+  const slotRegion = band(arc(O, 5.4, -60, 60, 40), 1.05);
+  const ends = [-60, 60].map((d) => disc(polar(5.4, d), 0.525, 24));
+  return difference(union(sector(0, 0, 0, outer, -e, e, 110), circle(0, 0, 4.85, 110), shoulder(1), shoulder(-1)), circle(0, 0, 3.56, 90), slotRegion, ...ends);
+}
+export interface RotorGeometry { web: THREE.BufferGeometry; band: THREE.BufferGeometry; letters: THREE.BufferGeometry; weight: THREE.BufferGeometry }
+/** Oscillating weight with its mass centred on local +x: web with waves, a sunk plain band whose letters are cut deeper still, heavy rim. */
+export function rotor(): RotorGeometry {
+  const [d0, d1] = depth('rotorWeb');
+  const [floor, cut] = [d1 - 0.09, d1 - 0.17];
+  const plan = rotorPlan(11.42);
+  const strip = annulus(0, 0, ROTOR_BAND.inner, ROTOR_BAND.outer, 220);
+  const letters = rotorText();
+  const e = (EDGE * Math.PI) / 180;
   return {
-    web: merge([slab(web, depth('rotorWeb'), 0.03), ring(O, 2.46, 3.1, [4.41, 4.5], 72)]),
-    weight: merge([slab(sector(0, 0, 9.9, 12.62, -q, q, 110), depth('rotorWeight'), 0.08), slab(sector(0, 0, 9.7, 10.2, -q, q, 90), [4.24, 4.5], 0.02)]),
+    web: merge([slab(plan, [d0, cut], 0), slab(difference(plan, strip), [cut, d1], 0.02), ring(O, 3.56, 3.8, [d1 - 0.01, 4.53], 90)]),
+    band: slab(without(intersection(plan, strip), letters), [cut, floor], 0),
+    letters: filled(letters, [cut - 0.01, cut + 0.006]),
+    weight: slab(sector(0, 0, 11.4, 12.62, -e, e, 110), depth('rotorWeight'), 0.08),
   };
 }
-export const BEARING = { balls: 9, ballRadius: 0.2, pitchRadius: 1.98, depth: 4.27 } as const;
+export const BEARING = { balls: 7, ballRadius: 0.2, pitchRadius: 2.87, depth: 4.27 } as const;
 export const ballBearing = (): { outer: THREE.BufferGeometry; inner: THREE.BufferGeometry } => ({
-  outer: turned([[2.14, 4.5], [2.42, 4.5], [2.45, 4.47], [2.45, 3.88], [2.14, 3.88], [2.14, 4.16], [2.2, BEARING.depth], [2.14, 4.38], [2.14, 4.5]], 72),
-  inner: turned([[1.2, 4.42], [1.8, 4.42], [1.82, 4.38], [1.76, BEARING.depth], [1.82, 4.16], [1.82, 4.1], [1.2, 4.1], [1.2, 4.42]], 72),
+  outer: turned([[2.98, 4.52], [3.52, 4.52], [3.55, 4.49], [3.55, 4.1], [3.3, 4.08], [3.3, 3.88], [2.98, 3.88], [2.98, 4.16], [3.07, BEARING.depth], [2.98, 4.38], [2.98, 4.52]], 90),
+  inner: turned([[1.74, 4.42], [2.74, 4.42], [2.76, 4.38], [2.67, BEARING.depth], [2.76, 4.16], [2.76, 4.1], [1.74, 4.1], [1.74, 4.42]], 90),
 });
 /** Nut with eight notches that holds the bearing; through its middle the jewel of the seconds wheel can be seen. */
-export const bearingNut = (): THREE.BufferGeometry => {
-  const notch = (i: number): Region => { const p = (r: number, w: number): Pt => { const [x, y] = polar(1, i * 45); return [r * x - w * y, r * y + w * x]; }; return union(disc(p(1.12, 0), 0.2, 18), polygon([p(1.12, -0.2), p(2, -0.2), p(2, 0.2), p(1.12, 0.2)])); };
-  return merge([slab(difference(circle(0, 0, 1.6, 72), circle(0, 0, 0.62, 36), ...Array.from({ length: 8 }, (_, i) => notch(i))), [4.42, 4.55], 0.025), ring(O, 0.88, 1.16, [4.12, 4.44], 40)]);
+export const bearingNut = (): { nut: THREE.BufferGeometry; seat: THREE.BufferGeometry } => {
+  const notch = (i: number): Region => { const p = (r: number, w: number): Pt => { const [x, y] = polar(1, i * 45); return [r * x - w * y, r * y + w * x]; }; return union(disc(p(1.2, 0), 0.23, 18), polygon([p(1.2, -0.23), p(2, -0.23), p(2, 0.23), p(1.2, 0.23)])); };
+  return { nut: slab(difference(circle(0, 0, 1.71, 72), circle(0, 0, 0.9, 36), ...Array.from({ length: 8 }, (_, i) => notch(i))), [4.3, 4.44], 0.025), seat: merge([ring(O, 0.9, 1.7, [4.12, 4.31], 56), ring(O, 0.64, 0.93, [4.39, 4.47], 48)]) };
 };
 /** Windows of the reversing wheels through which the clicks show, and clicks between the two rims. */
 export const REVERSER_SLOTS: Region[] = Array.from({ length: 6 }, (_, i) => band([polar(1.0, i * 60), polar(1.65, i * 60 + 10)], 0.24));

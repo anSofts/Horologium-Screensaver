@@ -31,7 +31,11 @@ Caseback view, degrees clockwise from 12 o'clock. The scale comes from the 26 mm
 | Large dark pivot | 162°, 6.9 mm | wheel that drives the ratchet |
 | Gilt gear in a hole | 144°, 7.5 mm | second wheel |
 | Toothed wheel beside the balance | about 23°, 5.5 mm | co-axial wheel |
-| Two more jewels | 67°, 7.5 mm; 94°, 7.3 mm | **not explained, not modelled** |
+| Two more jewels | 67°, 7.5 mm; 94°, 7.3 mm | in their places; what they guide is **not known**, and nothing turns in them |
+
+Also read on the photographs, with the largest watch pictures and that of the bare movement: outline of the rotor with its two radial edges, sunk band (8.6 to 10.4 mm) and curved slot; bearing with seven balls and nut with eight notches; grooves along the bridges at 8.5 mm; inspection holes; three screws of the automatic bridge; barrel in sight at 6 o'clock.
+
+**Inscriptions.** *Ω OMEGA MASTER CO-AXIAL 8800* on the rotor, *SWISS* and *THIRTY-FIVE JEWELS* on the edge of the bridges, *Ω OMEGA* raised beside the balance, *Si14* and *OMEGA* on the balance: the words are those of the real movement and identify it; the letters are drawn by us (`src/geometry/Engraving.ts`). The serial number is invented.
 
 ## What was inferred, and why
 

@@ -3,8 +3,7 @@ import { createSpurGear } from '../../../geometry/GearFactory';
 import { createMainspring } from '../../../geometry/SpringFactory';
 import { mountBearing } from '../../common/parts/bearings';
 import { mainspring } from '../../common/parts/springs';
-import { DEPTHS, DIAL_SEAT, KEYLESS, level } from '../data/layout';
-import { rotorPrint } from '../geometry/rotorPrint';
+import { DIAL_SEAT, KEYLESS, level } from '../data/layout';
 import {
   ballBearing, BARREL, barrelArbor, barrelDrum, barrelLid, BEARING, bearingNut, click, clickSpring, corrector, correctorIdler, correctorLever, crown, crownTeeth, driverArbor, moduleArbor, RATCHET_BORE, reverserClicks, REVERSER_SLOTS, REVERSER_WINDOWS, rotor,
   settingLever, settingLeverJumper, settingWheel, slidingPinion, stem, stopLever, windingPinion, yoke,
@@ -36,12 +35,11 @@ export function buildEnergy(ctx: Omega8800Context): void {
 /** Rotor, two reversing wheels, two reductions down to the ratchet wheel. */
 export function buildAutomatic(ctx: Omega8800Context): void {
   const r = rotor();
-  const weight = ctx.part('rotor').add(r.web).add(r.weight, 'weight').spin();
-  const print = rotorPrint(DEPTHS.rotorWeb[1]);
-  if (print) weight.addMesh(print.mesh, print.material);
-  ctx.part('bearingNut').add(bearingNut());
+  ctx.part('rotor').add(r.web).add(r.band, 'rhodium').add(r.letters, 'redEnamel').add(r.weight, 'satin').spin();
+  const { nut, seat } = bearingNut();
+  ctx.part('bearingNut').add(nut).add(seat, 'polished');
   const bearing = ctx.part('ballBearing');
-  ctx.layered(bearing, 'rotorGear', 'rotorGear', { bore: 2.2 });
+  ctx.layered(bearing, 'rotorGear', 'rotorGear', { bore: 3.28 });
   mountBearing(bearing, BEARING, DIAL_SEAT - BEARING.depth, ballBearing());
 
   // Each reversing wheel: a rim driven by the rotor and one geared to its twin, coupled by clicks in one direction.

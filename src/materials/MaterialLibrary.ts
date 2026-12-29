@@ -122,6 +122,8 @@ const FINISHES: Record<MaterialName, Finish> = {
     grain: { texture: 'brushed', pattern: 'arabesque', scale: [0.35, 0.5], slope: 0.17, rough: 0.16 },
     cut: { color: 0xaeb4bc, direction: -1, spacing: 7 },
   },
+  // Colour at the bottom of an engraving.
+  redEnamel: { color: 0x4e080b, metalness: 0, roughness: 0.5, clearcoat: 0.15, cut: { color: 0xa8262a, direction: 1, spacing: 4 } },
   // Anodised aluminium wheel of the automatic winding.
   redAnodised: {
     color: 0x9c3226, metalness: 0.85, roughness: 0.34, anisotropy: 0.3,

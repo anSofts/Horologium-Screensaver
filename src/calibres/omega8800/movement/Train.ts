@@ -7,7 +7,7 @@ import { DIAL_SEAT, HAIRSPRING, INERTIA, level } from '../data/layout';
 import { COAXIAL_LAYERS } from '../data/components';
 import { KIT, polar } from '../geometry/kit';
 import {
-  balanceStaff, balanceWheel, collet, escapeArbor, inertiaScrew, intermediateArbor, LOWER_SHOCK, ROLLER_BORE, SCREW_ANGLES, secondArbor, secondsArbor, shockFlange, shockSpring, stud, studCarrier, thirdArbor, UPPER_SHOCK,
+  balanceLetters, balanceStaff, balanceWheel, collet, escapeArbor, inertiaScrew, intermediateArbor, LOWER_SHOCK, ROLLER_BORE, SCREW_ANGLES, secondArbor, secondsArbor, shockFlange, shockSpring, stud, studCarrier, thirdArbor, UPPER_SHOCK,
 } from '../geometry/trainParts';
 import type { Omega8800Context } from './Context';
 
@@ -30,7 +30,7 @@ export function buildEscapement(ctx: Omega8800Context, machine: CoaxialEscapemen
 }
 
 export function buildRegulator(ctx: Omega8800Context): void {
-  ctx.part('balanceWheel').add(balanceWheel()).spin();
+  ctx.part('balanceWheel').add(balanceWheel()).add(balanceLetters(), 'print').spin();
   ctx.part('balanceStaff').add(balanceStaff()).add(collet()).spin();
   SCREW_ANGLES.forEach((deg, i) => {
     const part = ctx.part(`inertiaScrew${i + 1}`).add(inertiaScrew(), undefined, { node: 'screw' });

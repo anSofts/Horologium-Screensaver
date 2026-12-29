@@ -17,7 +17,7 @@ export const MOVEMENT_RADIUS = 13;
 export const AXES = {
   center: [0, 0],
   // Seen on the photographs. Which wheel turns in each jewel is an inference.
-  balance: [1.25, 6.44], barrel: [2.05, -6.7], second: [-4.4, -6.07], reverser: [-4.567, -3.56], auxReverser: [-5.7, 1], ratchetDriver: [-2.13, -6.56],
+  balance: [1.25, 6.44], barrel: [2.05, -6.7], second: [-4.4, -6.07], reverser: [-4.567, -3.56], auxReverser: [-5.7, 1], ratchetDriver: [-2.13, -6.56], seen1: [-6.9, 2.93], seen2: [-7.28, -0.51],
   // The toothed wheel beside the balance is seen; its axis is not.
   escape: [-2.15, 5.06], lever: [-2.164, 7.826],
   // Reconstructed.
@@ -36,7 +36,7 @@ export const DEPTHS = {
   balanceWheel: [2.05, 2.48], stopLever: [2.18, 2.34], hairspring: [2.62, 2.78], thirdWheel: [2.56, 2.68], secondsPinion: [2.4, 2.84], intermediatePinion: [2.72, 2.98], secondsWheel: [2.85, 2.955],
   barrelBridge: [2.56, 3.1], trainBridge: [2.99, 3.3], balanceBridge: [2.95, 3.5], crownTeeth: [2.9, 3.18], ratchetWheel: [3.16, 3.34],
   ratchetDriverPinion: [3.13, 3.5], autoLowerBridge: [3.36, 3.45], reductionPinion: [3.46, 3.64], ratchetDriverWheel: [3.5, 3.6], reverserPinion: [3.62, 3.79], reductionWheel: [3.66, 3.76], reverserUpper: [3.8, 3.9], rotorGear: [3.9, 4.06], reverserLower: [3.92, 4.04],
-  autoFramework: [4.07, 4.2], rotorWeb: [4.26, 4.42], rotorWeight: [3.55, 4.6],
+  autoFramework: [4.07, 4.2], rotorWeb: [4.25, 4.48], rotorWeight: [3.55, 4.6],
 } as const satisfies Record<string, Pt>;
 export type LevelId = keyof typeof DEPTHS;
 /** Z range [low, high] of a layer. */
@@ -80,8 +80,8 @@ export const GEARS: GearDef[] = [
   g('minutePinion', 'minuteWheel', 'minuteWheel', 12, 'pinion', FREE), g('hourWheel', 'hour', 'center', 48, 'wheel', `${CLOSED} on one turn in 12 hours`),
   g('interDateWheel', 'interDate', 'interDate', 16, 'wheel', FREE), g('interDatePinion', 'interDate', 'interDate', 10, 'pinion', FREE), g('dateDriver', 'dateDriver', 'dateDriver', 60, 'wheel', `${CLOSED} on one turn a day`),
   g('ratchet', 'barrelArbor', 'barrel', 59, 'wheel', FREE), g('crownWheel', 'crownWheel', 'crownWheel', 72, 'wheel', FREE), g('crownTeeth', 'crownWheel', 'crownWheel', 48, 'wheel', FREE, 2.9), g('windingPinion', 'windingPinion', 'crownWheel', 20, 'pinion', FREE, 1.2),
-  g('ratchetDriverPinion', 'ratchetDriver', 'ratchetDriver', 10, 'pinion', FREE), g('ratchetDriverWheel', 'ratchetDriver', 'ratchetDriver', 40, 'wheel', FREE), g('reductionPinion', 'reduction', 'reduction', 10, 'pinion', FREE), g('reductionWheel', 'reduction', 'reduction', 40, 'wheel', FREE),
-  g('reverserPinion', 'reverser', 'reverser', 10, 'pinion', FREE), g('reverserUpper', 'reverser', 'reverser', 42, 'wheel', FREE), g('auxUpper', 'auxReverser', 'auxReverser', 42, 'wheel', FREE),
+  g('ratchetDriverPinion', 'ratchetDriver', 'ratchetDriver', 8, 'pinion', FREE), g('ratchetDriverWheel', 'ratchetDriver', 'ratchetDriver', 32, 'wheel', FREE), g('reductionPinion', 'reduction', 'reduction', 14, 'pinion', FREE), g('reductionWheel', 'reduction', 'reduction', 44, 'wheel', FREE),
+  g('reverserPinion', 'reverser', 'reverser', 8, 'pinion', FREE), g('reverserUpper', 'reverser', 'reverser', 42, 'wheel', FREE), g('auxUpper', 'auxReverser', 'auxReverser', 42, 'wheel', FREE),
   g('rotorGear', 'rotor', 'center', 62, 'wheel', FREE), g('reverserLower', 'reverserLower', 'reverser', 38, 'wheel', FREE), g('auxLower', 'auxLower', 'auxReverser', 38, 'wheel', FREE),
 ];
 const ext = (a: string, b: string): MeshDef => ({ a, b, type: 'external' });

@@ -21,7 +21,7 @@ const FUNCTIONAL = new Set([
   ['barrelArbor', 'ratchetWheel'], ['barrelArbor', 'ratchetScrew'], ['balanceStaff', 'hairspring'], ['cannonDriver', 'cannonPinion'], ['mainPlate', 'bankingPin1'], ['mainPlate', 'bankingPin2'], ['mainPlate', 'dial'], ['mainPlate', 'settingLever'],
   ['mainPlate', 'calendarPlateScrew1'], ['mainPlate', 'calendarPlateScrew2'], ['mainPlate', 'calendarPlateScrew3'], ['barrelBridge', 'click'], ['barrelBridge', 'clickSpring'],
   // Pivots, posts and tubes: the clearance is smaller than the grid of the solid model.
-  ['centreTube', 'secondsWheel'], ['centreTube', 'cannonPinion'], ['mainPlate', 'stem'], ['mainPlate', 'correctorIdler'], ['mainPlate', 'jewelMinute'], ['mainPlate', 'jewelDate'], ['mainPlate', 'jewelInterDate'], ['barrelBridge', 'crownWheel'], ['stem', 'slidingPinion'], ['correctorLever', 'settingWheel'],
+  ['centreTube', 'secondsWheel'], ['centreTube', 'cannonPinion'], ['mainPlate', 'stem'], ['mainPlate', 'correctorIdler'], ['mainPlate', 'jewelMinute'], ['mainPlate', 'dateDriver'], ['bearingNut', 'ballBearing'], ['barrelBridge', 'crownWheel'], ['stem', 'slidingPinion'], ['correctorLever', 'settingWheel'],
   ['jewelBarrelUpper', 'barrelArbor'], ['jewelThirdUpper', 'thirdWheel'], ['jewelDriverLower', 'ratchetDriverWheel'], ['jewelDriverUpper', 'ratchetDriverWheel'], ['jewelReverserInner', 'reversingWheel'], ['jewelAuxInner', 'auxReversingWheel'],
 ].map(([a, b]) => pair(a, b)));
 
