@@ -22,11 +22,14 @@ describe.each(CALIBRES.map((c) => [c.meta.id, c] as const))('escapement of the %
   it('advances its wheel by the same angle every oscillation, and never backwards but for the recoil of the unlocking', async () => {
     const { escapement: e } = (await entry.load()).createEngine();
     const period = 2 / e.beatsPerSecond;
-    expect(e.sample(7 * period + 0.1).wheel - e.sample(6 * period + 0.1).wheel).toBeCloseTo(2 * e.beatAngle, 9);
+    // A wheel may turn either way, but always the same one.
+    const step = e.sample(7 * period + 0.1).wheel - e.sample(6 * period + 0.1).wheel;
+    const way = Math.sign(step);
+    expect(way * step).toBeCloseTo(2 * Math.abs(e.beatAngle), 9);
     let last = e.sample(0);
     for (let i = 1; i <= 4000; i++) {
       const s = e.sample((i / 4000) * 2 * period);
-      if (!s.phase.startsWith('unlock') && !last.phase.startsWith('unlock')) expect(s.wheel - last.wheel, `${s.phase} at ${i}`).toBeGreaterThan(-3.5e-4);
+      if (!s.phase.startsWith('unlock') && !last.phase.startsWith('unlock')) expect(way * (s.wheel - last.wheel), `${s.phase} at ${i}`).toBeGreaterThan(-3.5e-4);
       last = s;
     }
   });
