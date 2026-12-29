@@ -47,8 +47,8 @@ export function click(phase: number): THREE.BufferGeometry {
   // Middle of the gap that holds the nose when the arbor stands at a whole tooth.
   const a = start + pitch * (Math.round((19 - start) / pitch - 0.5) + 0.5);
   const p = CLICK_PIVOT;
-  const plan = union(disc(p, 0.5, 28), polygon([about(4.4, -7), about(3.95, a - 6), about(3.47, a), about(3.7, a + 1.2), about(4.15, a + 1.5), about(5.1, a - 6), about(5.32, -3)]));
-  return slab(polygon(relative(difference(plan, disc(p, 0.2, 20))[0][0].slice(0, -1) as Pt[], p)), depth('ratchetWheel'), 0.012);
+  const plan = union(disc(p, 0.5, 28), polygon([about(4.4, -7), about(4.05, a - 6), about(3.61, a), about(3.84, a + 1.2), about(4.25, a + 1.5), about(5.1, a - 6), about(5.32, -3)]));
+  return slab(difference(polygon(relative(plan[0][0].slice(0, -1) as Pt[], p)), circle(0, 0, 0.2, 20)), depth('ratchetWheel'), 0.012);
 }
 export const clickSpring = (): THREE.BufferGeometry => merge([slab(band([[8.7, -6.7], [8.2, -5.9], [7.3, -5.35], [6.35, -5.12]], 0.1), [3.18, 3.32], 0), pin([8.7, -6.7], 0.2, [3, 3.33], 16)]);
 
@@ -58,7 +58,7 @@ export const STEM = { inner: 5.65, cut: 16.9, crown: 17.6 } as const;
 export function stem(x0: number): THREE.BufferGeometry {
   const x = (v: number): number => v - x0;
   return alongX(merge([
-    lathe([[0, x(STEM.inner)], [0.2, x(STEM.inner + 0.05)], [0.2, x(7.2)], [0.36, x(7.25)], [0.36, x(7.5)], [0, x(7.5)]], 24),
+    lathe([[0, x(STEM.inner)], [0.2, x(STEM.inner + 0.05)], [0.2, x(7.48)], [0, x(7.48)]], 24),
     extrude(rect(-0.3, -0.3, 0.3, 0.3), x(7.45), x(9.72), { bevel: 0.02 }),
     lathe([[0, x(9.7)], [0.5, x(9.7)], [0.52, x(9.74)], [0.52, x(10.7)], [0.3, x(10.74)], [0.3, x(11.17)], [0.52, x(11.2)], [0.52, x(12.7)], [0.62, x(12.74)], [0.62, x(12.95)], [0.45, x(13.02)], [0.45, x(STEM.cut)], [0, x(STEM.cut)]], 36),
   ]));
@@ -84,7 +84,7 @@ export function slidingPinion(x0: number): THREE.BufferGeometry {
 export function windingPinion(x0: number): THREE.BufferGeometry {
   const x = (v: number): number => v - x0;
   const plan = difference(polygon(toothOutline({ teeth: teeth('windingPinion'), pitchRadius: 1.2, kind: 'pinion', addendum: 0.11, dedendum: 0.15 })), circle(0, 0, 0.54, 32));
-  const face = createCrownTeeth(10, 0.56, 0.86, 0, 0.17, true).rotateZ(Math.PI / 10).rotateY(Math.PI).translate(0, 0, x(9.77));
+  const face = createCrownTeeth(10, 0.56, 0.86, 0, 0.17, true).rotateZ(Math.PI / 10 + Math.PI / 20).rotateY(Math.PI).translate(0, 0, x(9.77));
   return alongX(merge([extrude(plan, x(9.76), x(10.1), { bevel: 0.03 }), face]));
 }
 export const STEM_HEIGHT = STEM_Z;
@@ -95,8 +95,8 @@ export const STEM_HEIGHT = STEM_Z;
 export const OUTLINES = {
   settingLever: [[10.2, -2.6], [11.1, -2.7], [11.45, -1.6], [11.35, 0.5], [11.05, 1.95], [10.25, 1.95], [10.15, 1.2], [10.35, 0.2], [10.3, -1.2]],
   yoke: [[9, 6.2], [9.8, 6.2], [10, 5.4], [9.75, 3.6], [9.32, 1.4], [9.3, -0.25], [8.95, -0.25], [8.93, 1.5], [9.2, 3.7], [8.9, 5.3]],
-  correctorLever: [[8.2, 2.85], [9.2, 2.9], [11, 2.15], [12.25, 1.75], [12.25, 0.95], [10.7, 1.02], [9.2, 1.7], [8.1, 1.4], [7.75, 0.2], [7.6, -0.5], [7, -0.5], [6.9, 0.1], [7.6, 1.7]],
-  stopLever: [[8.1, 3.5], [8.9, 3.5], [9.05, 2.7], [9.32, 1], [9.3, 0.42], [8.92, 0.42], [8.8, 1.2], [8.35, 2.45], [6.5, 2.05], [4.75, 1.93], [4.66, 2.26], [6.4, 2.45], [7.9, 2.95]],
+  correctorLever: [[8.2, 2.85], [9.2, 2.9], [11, 2.15], [12.25, 1.75], [12.25, 0.95], [10.7, 1.02], [9.2, 1.7], [7.95, 1.4], [7.54, 0.25], [7.48, -0.42], [7, -0.42], [6.9, 0.1], [7.6, 1.7]],
+  stopLever: [[8.1, 3.5], [8.9, 3.5], [9.05, 2.7], [9.32, 1], [9.3, 0.42], [8.92, 0.42], [8.8, 1.2], [8.3, 2.4], [6.5, 1.8], [4.75, 1.39], [4.68, 1.71], [6.4, 2.2], [7.9, 2.95]],
   settingLeverJumper: [[7.5, 7.7], [8.6, 8], [9.9, 6.9], [10.9, 4.6], [11.5, 3], [11.35, 2.75], [11, 2.9], [10.2, 4.2], [9.2, 5.9], [7.7, 6.5]],
 } as const satisfies Record<string, readonly Pt[]>;
 
@@ -124,7 +124,7 @@ export function corrector(phase: number): THREE.BufferGeometry {
   const finger = (a: number): Region => polygon([polar(0.38, a + 80), polar(0.68, a + 45), polar(0.9, a + 14), polar(1.02, a + 3), polar(1.02, a - 7), polar(0.5, a - 40)]);
   return merge([slab(difference(flat(K.correctorTeeth, IDLER_RADIUS), circle(0, 0, 0.16, 20)), depth('correctorWheel'), 0.012).rotateZ(phase), slab(difference(union(circle(0, 0, 0.48, 32), finger(60), finger(240)), circle(0, 0, 0.16, 20)), depth('correctorFinger'), 0.01), ring(O, 0.16, 0.44, [0.35, 0.61])]);
 }
-export const stopLever = (): THREE.BufferGeometry => slab(lever('stopLever', K.stopLever, 0.21), depth('stopLever'), 0.012);
+export const stopLever = (): THREE.BufferGeometry => slab(union(lever('stopLever', K.stopLever, 0.21), disc(from(K.stopTip, K.stopLever), K.stopTipRadius, 24)), depth('stopLever'), 0);
 
 // ---- self-winding module ----------------------------------------------------------------------------
 
@@ -173,4 +173,4 @@ export const REVERSER_WINDOWS: Region[] = Array.from({ length: 5 }, (_, i) => di
 export const reverserClicks = (side: 1 | -1): THREE.BufferGeometry =>
   slab(union(circle(0, 0, 0.62, 30), ...[0, 120, 240].map((a) => band([polar(0.55, a), polar(1.1, a + side * 26), polar(1.62, a + side * 40)], 0.17))), [3.895, 3.925], 0);
 export const moduleArbor = (): THREE.BufferGeometry => spindle(3.37, 4.19, 0.17, 0.085, 0.08);
-export const driverArbor = (): THREE.BufferGeometry => spindle(2.84, 4.19, 0.25, 0.1, 0.12);
+export const driverArbor = (): THREE.BufferGeometry => spindle(2.84, 4.19, 0.25, 0.1, 0.23);

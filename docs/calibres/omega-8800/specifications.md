@@ -19,8 +19,8 @@ What each value rests on is in [sources.md](sources.md); trains and escapement i
 | Lift angle | 36°; 38° is also quoted | secondary, weak |
 | Barrel | one | secondary |
 
-The model has 119 components, 35 jewels, 14 modes, 15 lessons and a disassembly in 20 stages. Positions of the crown are numbered from 0 in the interface.
+The model has 119 components, 35 jewels, 14 modes, 15 lessons and a disassembly in 19 stages. Positions of the crown are numbered from 0 in the interface.
 
 ## Dial
 
-Black ceramic with engraved waves, applied luminous markers, skeleton hands, date at 6. Its 30 mm are a reconstruction, not a published size: proportions were measured on a photograph of the watch chosen as reference and reduced together. The window stays on the date ring of the movement, whose diameter is 26 mm; only the marker at 6 is shorter than in proportion, to leave it room. The logo is that of Horologium. The words under it and over the date were chosen by the owner of the project; the script is our own drawing, not a tracing. Case, bezel and bracelet are not modelled.
+Black ceramic with engraved waves, applied luminous markers, skeleton hands, date at 6. Its 30 mm are a reconstruction, not a published size: proportions were measured on a photograph of the watch chosen as reference and reduced together. The window stays on the date ring of the movement, whose diameter is 26 mm; only the marker at 6 is shorter than in proportion, to leave it room. The hands follow a photograph of a loose set: one opening right through the hour and minute hands, two luminous strips, a disc and a triangle, two faces that meet in a ridge. The logo is that of Horologium. The words under it and over the date were chosen by the owner of the project; the script is our own drawing, not a tracing. Case, bezel and bracelet are not modelled.

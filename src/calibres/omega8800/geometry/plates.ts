@@ -51,7 +51,7 @@ export function mainPlate(): THREE.BufferGeometry {
   const spin = (id: keyof typeof OUTLINES, p: Pt, angles: readonly number[]): Region => swept(id, p, angles);
   const body = machined(difference(whole(MOVEMENT_RADIUS)), depth('mainPlate'), {
     dial: [
-      [at('center', 3.45, 90), 0.72], [at('minuteWheel', 2.93, 64), 0.6], [at('interDate', 0.72), 0.6], [at('dateDriver', 3.24, 72), 0.58], [union(at('correctorIdler', 1.36), at('corrector', 1.36)), 0.98],
+      [at('center', 3.45, 90), 0.72], [at('minuteWheel', 3, 64), 0.6], [at('interDate', 0.72), 0.6], [at('dateDriver', 3.24, 72), 0.58], [union(at('correctorIdler', 1.36), at('corrector', 1.36)), 0.98],
       [all([spin('settingLever', K.settingLever, SETTING_ANGLES), spin('yoke', K.yoke, SLIDES.map(yokeAngle)), grown(OUTLINES.settingLeverJumper, 0.12), ...LEVER_ANGLES.map((a) => disc(settingAxis(a), 1.02))]), 1.21],
       [all(SETTING_ANGLES.map((a) => disc(rotate(K.leverPin, a, K.settingLever), 0.24, 20))), 1.5], [all(SETTING_ANGLES.map((a) => disc(rotate(K.leverCam, a, K.settingLever), 0.26, 20))), 1.38],
       [spin('correctorLever', K.correctorLever, LEVER_ANGLES), 1.34], ...s.dial,
@@ -75,7 +75,7 @@ export function mainPlate(): THREE.BufferGeometry {
     // Small cock that carries the dial-side pivot of the third wheel above its pinion.
     slab(difference(slot(AXES.third, [-3.55, -3.55], 0.55), at('third', 0.4)), [0.35, 0.51], 0.01), pin([-3.55, -3.75], 0.34, [0.36, 0.8]),
     post(AXES.minuteWheel, 0.2, [0.1, 0.8]), post(AXES.interDate, 0.16, [0.1, 0.8]), post(AXES.dateDriver, 0.2, [0.17, 0.75]), post(AXES.correctorIdler, 0.2, [0.5, 1.1]), post(AXES.corrector, 0.15, [0.17, 1.1]),
-    post(K.yoke, 0.3, [0.58, 1.35]), post(K.correctorLever, 0.24, [1.1, 1.6]), post(K.stopLever, 0.2, [1.9, 2.42]),
+    post(K.yoke, 0.3, [0.58, 1.35]), post(K.correctorLever, 0.24, [1.2, 1.6]), post(K.stopLever, 0.2, [1.9, 2.42]),
     ...seats('calendarPlate').map((p) => ring(p, 0.28, 0.46, [0.1, 0.5], 24)),
     filled(plateRelief(), [2.08, 2.15]),
   ]);
@@ -176,7 +176,7 @@ export function autoFramework(): THREE.BufferGeometry {
   const jewels = (['reverser', 'auxReverser', 'reduction', 'ratchetDriver'] as const).map((id) => at(id, 0.3));
   const well = circle(0, 0, WELL, 100);
   const floor = difference(circle(0, 0, WELL + 0.16, 100), at('reduction', 2.64, 64), at('reverser', 0.8), at('balance', 3.2, 64));
-  const posts = seats('autoFramework').map((p, i): THREE.BufferGeometry => merge([slab(difference(disc(p, POSTS[i], 36), disc(p, 0.34, 20)), [i === 0 ? 3.3 : 3.1, 4.02], 0), slab(difference(disc(p, POSTS[i] + 0.12, 36), disc(p, 0.74, 30)), [4.0, 4.08], 0)]));
+  const posts = seats('autoFramework').map((p, i): THREE.BufferGeometry => merge([slab(difference(disc(p, POSTS[i], 36), disc(p, 0.4, 20)), [i === 0 ? 3.3 : 3.1, 4.02], 0), slab(difference(disc(p, POSTS[i] + 0.12, 36), disc(p, 0.74, 30)), [4.0, 4.08], 0)]));
   return merge([
     upper(difference(plan, well), 'autoFramework', { back: [...s.back, ...GROOVES().map((r) => [r, 4.13] as Cut)], holes: [...jewels, ...PEEP_HOLES.map(([p, r]) => disc(p, r, 24)), ...SEEN_JEWELS.map((p) => disc(p, 0.3))] }), ...posts,
     slab(difference(intersection(plan, difference(circle(0, 0, WELL + 0.16, 100), well)), ...rims, at('reduction', 2.64, 64)), [3.64, 4.08], 0),

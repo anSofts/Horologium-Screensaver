@@ -10,7 +10,8 @@ import { TAU, WatchEngine } from '../../common/WatchEngine';
 import type { CalibreEngine } from '../../types';
 import { BEHAVIOUR } from '../data/behaviour';
 import { AXES, DOCUMENTED, ESCAPEMENT, GEARS, INERTIA, KEYLESS, MESHES, RATCHET_TURNS_TO_FULL, STEM_TRAVEL, type AxisId } from '../data/layout';
-import { LEVER_ANGLES, settingAxis, SLIDES, stopAngle } from './keyless';
+import { dateRamp } from './date';
+import { along, LEVER_ANGLES, settingAxis, SLIDES, stopAngle } from './keyless';
 import type { Omega8800State } from './state';
 
 const TRAIN = ['barrelDrum', 'second', 'third', 'seconds', 'intermediate', 'cannonDriver'] as const;
@@ -26,7 +27,7 @@ export class Omega8800Engine extends WatchEngine implements CalibreEngine {
   readonly escapement = new CoaxialEscapement(ESCAPEMENT);
   readonly energy: EnergyModel;
   override readonly rotor = new RotorModel();
-  override readonly calendar = new CalendarModel(31);
+  override readonly calendar = new CalendarModel(31, null, dateRamp);
   readonly state: Omega8800State = { ...createState(), correctorLever: 0, screwTravel: 0, screwTurn: 0, index: 0 };
   override readonly regulator = new InertiaRegulator(INERTIA, DOCUMENTED.vph / 7200);
 
@@ -126,9 +127,11 @@ export class Omega8800Engine extends WatchEngine implements CalibreEngine {
   }
 
   protected easeLevers(k: number): void {
-    const p = this.position;
-    const target = { stem: STEM_TRAVEL[p], slide: SLIDES[p], lever: LEVER_ANGLES[p] };
-    for (const key of ['stem', 'slide', 'lever'] as const) this.pose[key] += (target[key] - this.pose[key]) * k;
+    // Only the stem is moved; everything else is tied to its travel.
+    const { pose } = this;
+    pose.stem += (STEM_TRAVEL[this.position] - pose.stem) * k;
+    pose.slide = along(pose.stem, SLIDES);
+    pose.lever = along(pose.stem, LEVER_ANGLES);
   }
 
   protected write(): void {

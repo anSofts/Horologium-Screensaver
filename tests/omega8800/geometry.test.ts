@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { omega8800 } from '../../src/calibres/omega8800';
 import { AXES, CASEBACK, DIAL_SEAT, HAND_HEIGHTS as H, HEIGHT, MESHES, MOVEMENT_RADIUS } from '../../src/calibres/omega8800/data/layout';
-import { JUMPER_GAP } from '../../src/calibres/omega8800/geometry/calendarParts';
+import { DATE_RING } from '../../src/calibres/omega8800/data/layout';
+import { JUMPER_GAP } from '../../src/calibres/omega8800/simulation/date';
 import { Omega8800Movement } from '../../src/calibres/omega8800/movement/Omega8800Movement';
 import { Omega8800Engine } from '../../src/calibres/omega8800/simulation/Omega8800Engine';
 import { overlap, rasterize, sweep, touches, unite, type Dexel } from '../helpers/dexel';
@@ -16,7 +17,7 @@ const FUNCTIONAL = new Set([
   ['hourWheel', 'interDateWheel'], ['interDateWheel', 'dateDriver'], ['ratchetWheel', 'crownWheel'], ['ratchetWheel', 'ratchetDriverWheel'], ['ratchetDriverWheel', 'reductionWheel'], ['reductionWheel', 'reversingWheel'], ['reversingWheel', 'auxReversingWheel'],
   ['ballBearing', 'reversingWheel'], ['ballBearing', 'auxReversingWheel'], ['crownWheel', 'windingPinion'], ['slidingPinion', 'windingPinion'], ['slidingPinion', 'settingWheel'], ['settingWheel', 'correctorIdler'], ['settingWheel', 'minuteWheel'], ['correctorIdler', 'corrector'],
   // Fingers, click, stones, fork, stop lever. The contacts of the escapement are measured without sweeping in tests/coaxial.
-  ['dateDriver', 'dateRing'], ['corrector', 'dateRing'], ['ratchetWheel', 'click'], ['escapeWheel', 'palletStoneEntry'], ['escapeWheel', 'palletStoneExit'], ['impulsePinion', 'palletStoneImpulse'], ['escapeWheel', 'rollerImpulseStone'], ['palletFork', 'impulseJewel'], ['stopLever', 'balanceWheel'],
+  ['dateDriver', 'dateRing'], ['dateRing', 'dateJumper'], ['corrector', 'dateRing'], ['ratchetWheel', 'click'], ['escapeWheel', 'palletStoneEntry'], ['escapeWheel', 'palletStoneExit'], ['impulsePinion', 'palletStoneImpulse'], ['escapeWheel', 'rollerImpulseStone'], ['palletFork', 'impulseJewel'], ['stopLever', 'balanceWheel'],
   // Press fits, threads, squares, pins in their holes.
   ['barrelArbor', 'ratchetWheel'], ['barrelArbor', 'ratchetScrew'], ['balanceStaff', 'hairspring'], ['cannonDriver', 'cannonPinion'], ['mainPlate', 'bankingPin1'], ['mainPlate', 'bankingPin2'], ['mainPlate', 'dial'], ['mainPlate', 'settingLever'],
   ['mainPlate', 'calendarPlateScrew1'], ['mainPlate', 'calendarPlateScrew2'], ['mainPlate', 'calendarPlateScrew3'], ['barrelBridge', 'click'], ['barrelBridge', 'clickSpring'],
@@ -95,7 +96,7 @@ describe('assembled 8800', () => {
 
   it('rests the beak of the date jumper between two teeth, with one number upright at 6 o’clock', () => {
     const pitch = 360 / 31;
-    expect((((JUMPER_GAP - 270) / pitch) % 1 + 1) % 1).toBeCloseTo(0.5, 9);
+    expect(((((JUMPER_GAP * 180) / Math.PI - DATE_RING.toothDeg) / pitch) % 1 + 1) % 1).toBeCloseTo(0.5, 9);
     engine.reset();
     movement.update(engine.state);
     expect(overlap(rasterize(movement.part('dateRing')), solids[0].get('dateJumper') as Dexel).volume).toBeLessThan(0.004);

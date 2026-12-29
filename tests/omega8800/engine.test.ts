@@ -109,7 +109,7 @@ describe('8800 energy', () => {
     const b = { ...e.state.angles };
     e.turnRotor(-TAU);
     const c = { ...e.state.angles };
-    const perRatchet = ((59 / 8) * (32 / 14) * (44 / 8)) / (62 / 38);
+    const perRatchet = ((62 / 8) * (32 / 14) * (44 / 8)) / (62 / 38);
     expect(e.rotorTurnsPerRatchet).toBeCloseTo(perRatchet, 9);
     for (const d of [b.barrelArbor - a.barrelArbor, c.barrelArbor - b.barrelArbor]) expect(d).toBeCloseTo(TAU / perRatchet, 9);
     // In each direction one wheel goes with its driven rim, and the other rim runs against its wheel.
@@ -120,7 +120,7 @@ describe('8800 energy', () => {
     e.applyCrown(TAU);
     expect(e.energy.turns).toBe(turns);
     e.applyCrown(-TAU);
-    expect(e.energy.turns - turns).toBeCloseTo((20 / 48) * (72 / 59), 9);
+    expect(e.energy.turns - turns).toBeCloseTo((20 / 48) * (69 / 62), 9);
   });
 });
 
