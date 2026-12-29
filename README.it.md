@@ -280,6 +280,12 @@ Le [note tecniche](docs/it/calibres/iwc-79261/specifications.md) riportano speci
 
 **Omega non pubblica disegni né denti di questo movimento.** Bilanciere, ponti, rotore e alcuni rubini sono stati misurati sulle sue fotografie; il resto, lato quadrante e tutti gli ingranaggi compresi, è una ricostruzione che chiude sui dati pubblicati. Ogni pezzo dichiara quanto se ne sa. Il modello non ha alcun legame con Omega.
 
+| Quadrante | Fondello |
+| --- | --- |
+| ![Quadrante in ceramica nera con onde, lancette scheletrate e data a ore 6](docs/screenshots/omega-8800/dial.webp) | ![Rotore con la fascia incassata, ponti con onde e bilanciere nero](docs/screenshots/omega-8800/caseback.webp) |
+| **Scappamento Co-Axial** | **Laboratorio degli scappamenti** |
+| ![Ruota con due corone, ancora con tre levate e disco](docs/screenshots/omega-8800/coaxial.webp) | ![Ancora svizzera e Co-Axial alla stessa fase](docs/screenshots/omega-8800/lab.webp) |
+
 - **119 componenti**, 14 modalità, 15 lezioni e uno smontaggio in 19 fasi.
 - **Lo scappamento è risolto dai suoi contatti**: riposi, cadute e i due impulsi seguono da che cosa tocca che cosa. È un [modulo a sé](docs/it/COAXIAL_MODULE.md), utilizzabile da altri calibri.
 - **Regolato con l'inerzia**: quattro viti nel bilanciere, nessuna racchetta.

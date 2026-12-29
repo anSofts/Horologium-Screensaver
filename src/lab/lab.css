@@ -86,3 +86,5 @@ body { overflow: auto; font-size: 15px; line-height: 1.55; }
 
 footer { margin-top: 48px; padding: 20px 0 32px; border-top: 1px solid var(--line); color: var(--dim); font-size: 13px; }
 footer p { max-width: 90ch; }
+/* The mechanism comes up to the caption: its lines stay on the left of the lever. */
+.caption .note { display: block; max-width: 15.5rem; }

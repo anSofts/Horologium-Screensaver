@@ -282,6 +282,12 @@ The [technical notes](docs/calibres/iwc-79261/specifications.md) list specificat
 
 **Omega publishes no drawing and no tooth count of this movement.** Balance, bridges, rotor and some jewels were measured on its photographs; the rest, dial side and every gear included, is a reconstruction that closes on the published data. Each part states how much is known of it. The model has no connection with Omega.
 
+| Dial | Caseback |
+| --- | --- |
+| ![Black ceramic dial with waves, skeleton hands and date at 6](docs/screenshots/omega-8800/dial.webp) | ![Rotor with its sunk band, bridges with waves and black balance](docs/screenshots/omega-8800/caseback.webp) |
+| **Co-Axial escapement** | **Escapement lab** |
+| ![Wheel with two crowns, lever with three stones and roller](docs/screenshots/omega-8800/coaxial.webp) | ![Swiss lever and Co-Axial at the same phase](docs/screenshots/omega-8800/lab.webp) |
+
 - **119 components**, 14 display modes, 15 lessons and a disassembly in 19 stages.
 - **The escapement is solved from its contacts**: locks, drops and both impulses follow from what touches what. It is a [module of its own](docs/COAXIAL_MODULE.md), which other calibres can use.
 - **Regulated by inertia**: four screws in the balance, no index.
