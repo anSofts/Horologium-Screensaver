@@ -90,25 +90,30 @@ it('stands under the 12 of the 6497-1, clear of hub, numeral and counter, below 
   for (const id of ['hourHand', 'minuteHand', 'secondHand']) expect(unitas.find((c) => c.id === id)!.material).toBe(logoFinish('brownGold'));
 });
 
-it('stands on the 79261 between the rings of date and month, clear of indices, minute track and hands', () => {
-  const { logo } = iwcDial();
+it('stands on the 79261 exactly half way between the moon opening and the centre, clear of marks, rings and hands', () => {
+  const { logo, print } = iwcDial();
+  logo.computeBoundingBox();
+  const box = logo.boundingBox!;
+  expect((box.min.y + box.max.y) / 2).toBeCloseTo((SUBS.moon[1] + 0) / 2, 2);
+  expect(Math.abs((box.min.x + box.max.x) / 2)).toBeLessThan(0.05);
+  // Over the hub of the hour hand and under the opening.
+  expect(box.min.y).toBeGreaterThan(1.4 + 0.5);
+  expect(box.max.y).toBeLessThan(SUBS.moon[1] - 1);
+  expect(box.max.z).toBeLessThan(IWC_SEAT - IWC_LEVELS.hour - 0.3);
   const p = logo.getAttribute('position');
-  let [z, date, month, edge, index] = [-Infinity, Infinity, Infinity, -Infinity, Infinity];
-  for (let i = 0; i < p.count; i++) {
-    const [x, y] = [p.getX(i), p.getY(i)];
-    z = Math.max(z, p.getZ(i));
-    date = Math.min(date, Math.hypot(x - SUBS.date[0], y - SUBS.date[1]));
-    month = Math.min(month, Math.hypot(x - SUBS.month[0], y - SUBS.month[1]));
-    edge = Math.max(edge, Math.hypot(x, y));
-    // Indices of 4 and 5: from 11.2 mm outwards, 0.34 mm wide.
-    for (const a of [-Math.PI / 6, -Math.PI / 3]) {
-      const [along, across] = [x * Math.cos(a) + y * Math.sin(a), -x * Math.sin(a) + y * Math.cos(a)];
-      index = Math.min(index, Math.hypot(Math.max(0, 11.2 - along), Math.max(0, Math.abs(across) - 0.17)));
-    }
+  const points = Array.from({ length: p.count }, (_, i) => [p.getX(i), p.getY(i)] as const);
+  for (const c of [SUBS.day, SUBS.date]) expect(points.reduce((d, [x, y]) => Math.min(d, Math.hypot(x - c[0], y - c[1])), Infinity)).toBeGreaterThan(IWC.sub + 0.3);
+  // No mark of the minute counter touches it; only the three behind the symbol are missing.
+  const q = print.getAttribute('position');
+  const marks = new Set<number>();
+  let gap = Infinity;
+  for (let i = 0; i < q.count; i++) {
+    const [x, y] = [q.getX(i), q.getY(i)];
+    const r = Math.hypot(x - SUBS.moon[0], y - SUBS.moon[1]);
+    if (r < 3.8 || r > 4.3) continue;
+    marks.add(((Math.round((Math.atan2(x, y - SUBS.moon[1]) / (2 * Math.PI)) * 30) % 30) + 30) % 30);
+    for (const [a, b] of points) gap = Math.min(gap, Math.hypot(a - x, b - y));
   }
-  expect(date).toBeGreaterThan(IWC.sub + 0.3);
-  expect(month).toBeGreaterThan(IWC.sub + 0.15);
-  expect(edge).toBeLessThan(IWC.track.inner - 0.3);
-  expect(index).toBeGreaterThan(0.4);
-  expect(z).toBeLessThan(IWC_SEAT - IWC_LEVELS.hour - 0.3);
+  expect(gap).toBeGreaterThan(0.1);
+  expect(Array.from({ length: 30 }, (_, i) => i).filter((i) => !marks.has(i))).toEqual([14, 15, 16]);
 });
