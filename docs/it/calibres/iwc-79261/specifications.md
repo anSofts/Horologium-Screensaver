@@ -40,7 +40,7 @@ Il calendario non torna mai indietro. Dalle 20:00 alle 02:00 IWC vieta la correz
 
 - Le modifiche di IWC al 7750, la sua finitura e i nove rubini non localizzati.
 - Le forze: non è calcolato se la leva basti alla fine di febbraio.
-- Il quadrante di IWC. Quadrante e lancette sono un disegno originale, argento, con il calendario in blu e il cronografo in rosso. Non portano alcun marchio.
+- Il quadrante di IWC. Quadrante e lancette sono un disegno originale, argento, con il calendario in blu e il cronografo in rosso. L'unico nome che portano è il logo di questo progetto.
 
 ## Calibro e modulo
 
