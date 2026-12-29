@@ -138,6 +138,7 @@ const it = {
   'material.lumeSoft': 'Materiale luminescente caldo',
   'material.dialCeramic': 'Ceramica nera',
   'material.ceramicGloss': 'Ceramica nera incisa',
+  'material.arabesque': 'Ottone rodiato, onde di Ginevra ad arabesco',
   'material.silicon': 'Silicio',
   'material.blackSteel': 'Acciaio annerito',
   'material.note': 'Resa visiva del modello, non una specifica {maker}.',

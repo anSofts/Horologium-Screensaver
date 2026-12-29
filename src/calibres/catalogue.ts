@@ -5,6 +5,7 @@ import { eta7750Meta } from './eta7750/meta.ts';
 import { iwc79261Meta } from './iwc79261/meta.ts';
 import { miyota9075Meta } from './miyota9075/meta.ts';
 import { nh35aMeta } from './nh35a/meta.ts';
+import { omega8800Meta } from './omega8800/meta.ts';
 import type { CalibreId, CalibreMetadata } from './types';
 
 /** Name in the address and specification card: all that the landing page and the build need to know of a calibre. */
@@ -23,6 +24,7 @@ export const CATALOGUE: readonly CatalogueEntry[] = [
   { slug: '9075', meta: miyota9075Meta },
   { slug: '569', meta: breguet569Meta },
   { slug: '79261', meta: iwc79261Meta },
+  { slug: '8800', meta: omega8800Meta },
 ];
 
 export function slugOf(id: CalibreId): string {

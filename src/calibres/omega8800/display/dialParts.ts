@@ -114,7 +114,7 @@ export function dial(): DialGeometry {
     marks.push(polygon([...arc(t.outer - 0.13), ...arc(t.outer - 0.18).reverse()]));
   }
   return {
-    plate: merge([extrude(plan, LOW, TOP - w.depth, { bevel: 0.03 }), extrude(skin, TOP - w.depth, TOP, { bevel: 0 }), ...MOUNT.feet.map((p) => tube(0.001, 0.3, LOW - 0.9, LOW + 0.02, 16).translate(p[0], p[1], 0))]),
+    plate: merge([extrude(plan, LOW, TOP - w.depth, { bevel: 0.03 }), extrude(skin, TOP - w.depth, TOP, { bevel: 0 }), ...MOUNT.feet.map((p) => tube(0.001, 0.17, LOW - 0.9, LOW + 0.02, 16).translate(p[0], p[1], 0))]),
     floor: extrude(plan, TOP - w.depth, TOP - w.depth + 0.004, { bevel: 0 }),
     chamfers: solid(chamfers), tops: solid(tops), lume: solid(lume), track: extrude(joined(marks), TOP - 0.004, TOP + 0.01, { crease: 0 }),
     logo: raisedLogo({ ...DIAL.logo, face: TOP }),

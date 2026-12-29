@@ -79,14 +79,14 @@ export function coaxialPlans(g: CoaxialGeometry, bores: { readonly wheel: number
   const lever = difference(union(
     disc([0, 0], 0.1 * unit, 32), fork, holder(entry), holder(exit), holder(pushing),
     arm([0, 0], seat(entry, 0.95)), arm([0, 0], seat(pushing, 0.9)), arm([0, 0], add(seat(exit, 1), u, 0.02 * unit), at(reach - 2.6 * pinRadius, 0)), band([[0, 0], polar(tail, tailAt)].map((p) => out(p as Pt)), half * 2),
-  ), slot, disc([0, 0], bores.lever, 24));
+  ), slot, disc([0, 0], bores.lever, 24), drawn(entry), drawn(exit), drawn(pushing));
   const bankingRadius = 0.03 * unit;
   const swing = Math.asin((half + bankingRadius) / (tail * 0.86)) + g.psiMax;
 
   // ---- roller -----------------------------------------------------------------------------
   const pin = polar(spec.pinRadius, g.balanceLine);
   const table = 0.285 * unit;
-  const roller = difference(union(disc([0, 0], table, 60), band([out(polar(table * 0.6, g.rollerStone.angle)), out(add(polar(g.rollerStone.radius - 0.075 * unit, g.rollerStone.angle), forward(g.rollerStone.angle), width / 2))], width * 1.9)), disc([0, 0], bores.roller, 28));
+  const roller = difference(union(disc([0, 0], table, 60), band([out(polar(table * 0.6, g.rollerStone.angle)), out(add(polar(g.rollerStone.radius - 0.075 * unit, g.rollerStone.angle), forward(g.rollerStone.angle), width / 2))], width * 1.9)), disc([0, 0], bores.roller, 28), drawn(struck));
   const pinTable = difference(union(disc([0, 0], 0.22 * unit, 48), band([[0, 0], out(pin)], pinRadius * 3), disc(out(pin), pinRadius * 1.5, 28)), disc([0, 0], bores.roller, 28));
   // The flat lies across the radius, a little beyond the centre.
   const w = polar(1, g.balanceLine);

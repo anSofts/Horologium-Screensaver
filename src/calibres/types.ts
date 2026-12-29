@@ -16,7 +16,7 @@ import type { CaseMount, DialMount } from './common/mounts';
 
 /** Contracts that every calibre implements. Shared code (App, interaction, ui) knows calibres only through these. */
 
-export type CalibreId = 'nh35a' | 'eta7750' | 'eta2824' | 'eta6497' | 'miyota9075' | 'breguet569' | 'iwc79261';
+export type CalibreId = 'nh35a' | 'eta7750' | 'eta2824' | 'eta6497' | 'miyota9075' | 'breguet569' | 'iwc79261' | 'omega8800';
 
 export interface CalibreCapabilities {
   chronograph: boolean;
