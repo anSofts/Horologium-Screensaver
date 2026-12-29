@@ -23,4 +23,4 @@ The model has 119 components, 35 jewels, 14 modes, 15 lessons and a disassembly 
 
 ## Dial
 
-Black ceramic with engraved waves, applied luminous markers, skeleton hands, date at 6. Places and sizes were measured on a photograph of the watch chosen as reference. The logo is that of Horologium. The words under it and over the date were chosen by the owner of the project; the script is our own drawing, not a tracing. Case, bezel and bracelet are not modelled.
+Black ceramic with engraved waves, applied luminous markers, skeleton hands, date at 6. Its 30 mm are a reconstruction, not a published size: proportions were measured on a photograph of the watch chosen as reference and reduced together. The window stays on the date ring of the movement, whose diameter is 26 mm; only the marker at 6 is shorter than in proportion, to leave it room. The logo is that of Horologium. The words under it and over the date were chosen by the owner of the project; the script is our own drawing, not a tracing. Case, bezel and bracelet are not modelled.

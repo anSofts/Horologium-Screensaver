@@ -23,4 +23,4 @@ Il modello ha 119 componenti, 35 rubini, 14 modalità, 15 lezioni e uno smontagg
 
 ## Quadrante
 
-Ceramica nera con onde incise, indici applicati luminosi, lancette scheletrate, data a ore 6. Posizioni e misure sono prese da una fotografia dell'orologio scelto come riferimento. Il logo è quello di Horologium. Le parole sotto il logo e sopra la data sono state scelte dal proprietario del progetto; il corsivo è un nostro disegno, non un ricalco. Cassa, lunetta e bracciale non sono modellati.
+Ceramica nera con onde incise, indici applicati luminosi, lancette scheletrate, data a ore 6. I suoi 30 mm sono una ricostruzione, non una quota pubblicata: le proporzioni sono misurate su una fotografia dell'orologio scelto come riferimento e ridotte insieme. La finestra resta sul disco della data del movimento, che misura 26 mm; solo l'indice a ore 6 è più corto della proporzione, per lasciarle spazio. Il logo è quello di Horologium. Le parole sotto il logo e sopra la data sono state scelte dal proprietario del progetto; il corsivo è un nostro disegno, non un ricalco. Cassa, lunetta e bracciale non sono modellati.
