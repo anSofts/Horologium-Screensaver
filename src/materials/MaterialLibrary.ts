@@ -170,14 +170,14 @@ const FINISHES: Record<MaterialName, Finish> = {
   },
   // Matt luminous paste, warm with a shade of green, which reflects and does not glow.
   lumeSoft: { color: 0xd9e3c2, metalness: 0, roughness: 0.82, cut: { color: 0xd2dcc0, direction: 1, spacing: 4 } },
-  // Black zirconia, polished flat and then faintly matted: no metal, so the light lies on it as a soft veil.
+  // Black zirconia, polished flat and then faintly matted: no metal, so little light comes back and none of it is coloured.
   dialCeramic: {
-    color: 0x141517, metalness: 0, roughness: 0.4, clearcoat: 0.35, specular: 0.55,
-    grain: { texture: 'satin', pattern: 'straight', scale: [0.3, 0.3], slope: 0.03, rough: 0.08 },
+    color: 0x0e0f11, metalness: 0, roughness: 0.46, clearcoat: 0.12, specular: 0.38,
+    grain: { texture: 'blasted', pattern: 'straight', scale: [0.5, 0.5], slope: 0.02, rough: 0.06 },
     cut: { color: 0x4a4e54, direction: -1, spacing: 6 },
   },
-  // The same ceramic where the laser has cut it and the polish is left: nearly a mirror, and nearly black.
-  ceramicGloss: { color: 0x050506, metalness: 0, roughness: 0.1, clearcoat: 1, specular: 0.8, cut: { color: 0x33363b, direction: 1, spacing: 5 } },
+  // The same ceramic at the bottom of the engraving, where hardly any light arrives.
+  ceramicGloss: { color: 0x010101, metalness: 0, roughness: 1, specular: 0, cut: { color: 0x33363b, direction: 1, spacing: 5 } },
   // Silicon: grey-blue, smooth, half a metal to the eye.
   silicon: { color: 0x4f5a78, metalness: 0.75, roughness: 0.16, cut: { color: 0x6a7aa8, direction: 1, spacing: 3 } },
   // Blackened steel of screws, barrel and balance.
