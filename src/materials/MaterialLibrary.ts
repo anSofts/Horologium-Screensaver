@@ -170,6 +170,18 @@ const FINISHES: Record<MaterialName, Finish> = {
   },
   // Matt luminous paste, warm with a shade of green, which reflects and does not glow.
   lumeSoft: { color: 0xd9e3c2, metalness: 0, roughness: 0.82, cut: { color: 0xd2dcc0, direction: 1, spacing: 4 } },
+  // Black zirconia, polished flat and then faintly matted: no metal, so the light lies on it as a soft veil.
+  dialCeramic: {
+    color: 0x141517, metalness: 0, roughness: 0.4, clearcoat: 0.35, specular: 0.55,
+    grain: { texture: 'satin', pattern: 'straight', scale: [0.3, 0.3], slope: 0.03, rough: 0.08 },
+    cut: { color: 0x4a4e54, direction: -1, spacing: 6 },
+  },
+  // The same ceramic where the laser has cut it and the polish is left: nearly a mirror, and nearly black.
+  ceramicGloss: { color: 0x050506, metalness: 0, roughness: 0.1, clearcoat: 1, specular: 0.8, cut: { color: 0x33363b, direction: 1, spacing: 5 } },
+  // Silicon: grey-blue, smooth, half a metal to the eye.
+  silicon: { color: 0x4f5a78, metalness: 0.75, roughness: 0.16, cut: { color: 0x6a7aa8, direction: 1, spacing: 3 } },
+  // Blackened steel of screws, barrel and balance.
+  blackSteel: { color: 0x1d1e21, metalness: 0.9, roughness: 0.28, cut: { color: 0x3d4148, direction: -1, spacing: 4 } },
   print: { color: 0xe6e8ea, metalness: 0, roughness: 0.6, cut: { color: 0xe6e8ea, direction: 1, spacing: 4 } },
 };
 

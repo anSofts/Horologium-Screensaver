@@ -136,6 +136,10 @@ const it = {
   'material.indexSatin': 'Acciaio spazzolato degli indici',
   'material.handSatin': 'Metallo spazzolato delle sfere',
   'material.lumeSoft': 'Materiale luminescente caldo',
+  'material.dialCeramic': 'Ceramica nera',
+  'material.ceramicGloss': 'Ceramica nera incisa',
+  'material.silicon': 'Silicio',
+  'material.blackSteel': 'Acciaio annerito',
   'material.note': 'Resa visiva del modello, non una specifica {maker}.',
 
   'dim.diameter': 'Diametro',

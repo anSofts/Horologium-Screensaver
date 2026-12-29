@@ -138,6 +138,10 @@ const en: Record<keyof typeof it, string> = {
   'material.indexSatin': 'Brushed marker steel',
   'material.handSatin': 'Brushed hand metal',
   'material.lumeSoft': 'Warm luminous material',
+  'material.dialCeramic': 'Black ceramic',
+  'material.ceramicGloss': 'Engraved black ceramic',
+  'material.silicon': 'Silicon',
+  'material.blackSteel': 'Blackened steel',
   'material.note': 'Visual rendering of the model, not a {maker} specification.',
 
   'dim.diameter': 'Diameter',
