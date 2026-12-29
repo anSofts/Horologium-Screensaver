@@ -2,7 +2,7 @@ import type { PerpetualReadout } from '../calibres/common/perpetual/PerpetualCal
 import type { CalibreDefinition, CalibreId, CalibreMetadata, ChronographReadout, PusherId, RegulatorReadout } from '../calibres/types';
 import type { ComponentDef, Confidence, GearDef, Subsystem } from '../data/types';
 import type { EnergySupply } from '../simulation/EnergyModel';
-import type { EscapementPhase } from '../simulation/EscapementStateMachine';
+import type { EscapementPhase } from '../simulation/Escapement';
 import type { CrownPosition, RotorMode } from '../simulation/MovementState';
 import type { Speed } from '../simulation/SimulationClock';
 

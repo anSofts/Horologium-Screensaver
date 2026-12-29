@@ -12,9 +12,9 @@ An interactive, browser-based 3D mechanical watch simulator built with Three.js,
 
 The same calibres are also a screen saver for macOS, Windows and Linux: **[Horologium Screensaver](https://github.com/anSofts/Horologium-Screensaver)**.
 
-![Landing page with the seven calibres](docs/screenshots/landing.webp)
+![Landing page with the eight calibres](docs/screenshots/landing.webp)
 
-The site opens on a page with the seven calibres, in English (default) and Italian. Inside a simulation, the title in the header changes calibre:
+The site opens on a page with the eight calibres, in English (default) and Italian. Inside a simulation, the title in the header changes calibre:
 
 | Calibre | Type | Address | Available since |
 | --- | --- | --- | --- |
@@ -25,14 +25,17 @@ The site opens on a page with the seven calibres, in English (default) and Itali
 | **Miyota 9075** | Automatic flyer GMT with date | `calibres/9075/` | Version 2.3.0 |
 | **Breguet 569** | Hand-wound tourbillon with fusee and chain | `calibres/569/` | Version 2.3.0 |
 | **IWC 79261** | Automatic chronograph with perpetual calendar | `calibres/79261/` | Version 2.5.0 |
+| **Omega 8800** | Automatic with Co-Axial escapement and date | `calibres/8800/` | Next version |
+
+The [escapement lab](docs/ESCAPEMENT_LAB.md), at `escapements/`, puts a Swiss lever and the Co-Axial side by side.
 
 Links of version 2.0, such as `?calibre=eta7750`, keep working. `?lang=it` opens any page in Italian.
 
-> Horologium is an independent educational project. It is not affiliated with, endorsed by or sponsored by TMI (Time Module), Seiko, ETA, Unitas, Valjoux, Breguet, the Swatch Group, IWC, Richemont, Miyota, Citizen or any other manufacturer. Product names belong to their owners and are used only to identify the movements.
+> Horologium is an independent educational project. It is not affiliated with, endorsed by or sponsored by TMI (Time Module), Seiko, ETA, Unitas, Valjoux, Breguet, the Swatch Group, IWC, Richemont, Miyota, Citizen, Omega or any other manufacturer. Product names belong to their owners and are used only to identify the movements.
 
 ## Contents
 
-[Screenshots](#screenshots) · [Goals](#educational-goals) · [Features](#features) · [NH35A](#nh35a-specifications) · [Valjoux 7750](#eta-valjoux-7750) · [ETA 2824-2](#eta-2824-2) · [ETA/Unitas 6497-1](#etaunitas-6497-1) · [Miyota 9075](#miyota-9075) · [Breguet 569](#breguet-569) · [IWC 79261](#iwc-79261) · [Architecture](#architecture) · [Kinematic engine](#kinematic-engine) · [Getting started](#getting-started) · [Privacy](#privacy) · [Compatibility](#compatibility) · [Sources](#sources) · [Limitations](#limitations) · [Roadmap](#roadmap) · [Contributing](#contributing) · [License](#license)
+[Screenshots](#screenshots) · [Goals](#educational-goals) · [Features](#features) · [NH35A](#nh35a-specifications) · [Valjoux 7750](#eta-valjoux-7750) · [ETA 2824-2](#eta-2824-2) · [ETA/Unitas 6497-1](#etaunitas-6497-1) · [Miyota 9075](#miyota-9075) · [Breguet 569](#breguet-569) · [IWC 79261](#iwc-79261) · [Omega 8800](#omega-8800) · [Architecture](#architecture) · [Kinematic engine](#kinematic-engine) · [Getting started](#getting-started) · [Privacy](#privacy) · [Compatibility](#compatibility) · [Sources](#sources) · [Limitations](#limitations) · [Roadmap](#roadmap) · [Contributing](#contributing) · [License](#license)
 
 ## Screenshots
 
@@ -266,6 +269,32 @@ The calendar follows the patent of 1987, now expired, whose main drawing is to s
 
 The [technical notes](docs/calibres/iwc-79261/specifications.md) list specifications, [sources with their contradictions](docs/calibres/iwc-79261/sources.md) and [kinematics](docs/calibres/iwc-79261/kinematic-analysis.md). The calendar block is a module that belongs to no calibre.
 
+## Omega 8800
+
+| Characteristic | Value |
+| --- | --- |
+| Type | Automatic with centre seconds and date at 6 o'clock |
+| Escapement | Co-Axial: one direct and one indirect impulse |
+| Frequency | 25,200 vibrations per hour (3.5 Hz) |
+| Jewels | 35 (secondary source) |
+| Power reserve | 55 hours |
+| Diameter and height | 26 and 4.6 mm (secondary sources) |
+
+**Omega publishes no drawing and no tooth count of this movement.** Balance, bridges, rotor and some jewels were measured on its photographs; the rest, dial side and every gear included, is a reconstruction that closes on the published data. Each part states how much is known of it. The model has no connection with Omega.
+
+| Dial | Caseback |
+| --- | --- |
+| ![Black ceramic dial with waves, skeleton hands and date at 6](docs/screenshots/omega-8800/dial.webp) | ![Rotor with its sunk band, bridges with waves and black balance](docs/screenshots/omega-8800/caseback.webp) |
+| **Co-Axial escapement** | **Escapement lab** |
+| ![Wheel with two crowns, lever with three stones and roller](docs/screenshots/omega-8800/coaxial.webp) | ![Swiss lever and Co-Axial at the same phase](docs/screenshots/omega-8800/lab.webp) |
+
+- **119 components**, 14 display modes, 15 lessons and a disassembly in 19 stages.
+- **The escapement is solved from its contacts**: locks, drops and both impulses follow from what touches what. It is a [module of its own](docs/COAXIAL_MODULE.md), which other calibres can use.
+- **Regulated by inertia**: four screws in the balance, no index.
+- **Original dial** in black ceramic with the Horologium logo.
+
+The [technical notes](docs/calibres/omega-8800/specifications.md) list specifications, [sources and what they prove](docs/calibres/omega-8800/sources.md) and [kinematics](docs/calibres/omega-8800/kinematic-analysis.md).
+
 ## Architecture
 
 Each calibre is a module with its own data, engine, parts, modes and lessons, loaded on demand. It also [declares its behaviours](docs/CALIBRE_BEHAVIOURS.md): what each crown position does, whether the balance stops, how the spring ends. The shared code knows calibres only through the contracts in `src/calibres/types.ts`.
@@ -276,12 +305,14 @@ The simulation does not depend on rendering, and shared code imports nothing fro
 src/
   landing/      landing page, without Three.js, and its pictures
   routes.ts     addresses of the pages
+  lab/          comparison of two escapements
   calibres/     contracts, catalogue, registry and one folder per calibre
     nh35a/      data, simulation, geometry and movement of the NH35A
     eta7750/    the same for the 7750
     eta2824/    the same for the 2824-2
     eta6497/    the same for the 6497-1
     iwc79261/   built on the 7750, with the block of common/perpetual
+    omega8800/  with the escapement of common/coaxial
     common/     engine base and construction helpers
   data/         shared types and logo
   simulation/   models shared by the engines, with no Three.js dependency
@@ -382,6 +413,7 @@ For the 6497-1:
 For the 9075: [complete list](docs/calibres/miyota-9075/specifications.md#sources).
 For the 569: [complete list](docs/calibres/breguet-569/specifications.md).
 For the 79261: [US patent 4,674,889](https://patents.google.com/patent/US4674889A/en), 1987 (expired), and the [complete list](docs/calibres/iwc-79261/sources.md).
+For the 8800: [complete list](docs/calibres/omega-8800/sources.md).
 
 The documents are linked, not redistributed. Detailed technical notes:
 
@@ -398,6 +430,7 @@ The documents are linked, not redistributed. Detailed technical notes:
 - 9075: [specifications](docs/calibres/miyota-9075/specifications.md), [geometry](docs/calibres/miyota-9075/geometry-reconstruction.md), [kinematics](docs/calibres/miyota-9075/kinematic-analysis.md)
 - 569: [specifications](docs/calibres/breguet-569/specifications.md), [geometry](docs/calibres/breguet-569/geometry-reconstruction.md), [kinematics](docs/calibres/breguet-569/kinematic-analysis.md)
 - 79261: [specifications](docs/calibres/iwc-79261/specifications.md), [sources](docs/calibres/iwc-79261/sources.md), [kinematics](docs/calibres/iwc-79261/kinematic-analysis.md)
+- 8800: [specifications](docs/calibres/omega-8800/specifications.md), [sources](docs/calibres/omega-8800/sources.md), [kinematics](docs/calibres/omega-8800/kinematic-analysis.md), [co-axial module](docs/COAXIAL_MODULE.md)
 
 ## Limitations
 
@@ -406,6 +439,7 @@ The documents are linked, not redistributed. Detailed technical notes:
 - 2824-2: a few teeth of the self-winding module could be one off, and the parts hidden in the drawings are assumed.
 - 6497-1: several internal heights, the hooked end of the mainspring and the 35 crown turns of a full wind are reconstructed or estimated.
 - 79261: thickness of the calendar block, its drive by the movement, teeth of the moon train and shapes hidden in the patent are reconstructed or estimated. What IWC changed in the 7750 is not published.
+- 8800: no tooth count, no exploded view and no picture of the dial side exist. All gears, the dial side and most levels are reconstructed; axes seen on photographs are uncertain by about 8 % in scale.
 - No official tooth counts were found. They are reconstructed from drawings or estimated from kinematic constraints.
 - Most internal heights and thicknesses are estimated.
 - The number of dates advanced per crown turn is estimated.

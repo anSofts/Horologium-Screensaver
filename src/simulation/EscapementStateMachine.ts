@@ -1,29 +1,32 @@
 import { EscapementGeometry, type EscapementLayout } from './EscapementGeometry';
+import { findNextPhase, type Escapement, type EscapementAction, type EscapementPhase, type EscapementSample } from './Escapement';
 
-export type EscapementPhase =
-  | 'lockEntry' | 'unlockEntry' | 'impulseEntry' | 'dropEntry'
-  | 'lockExit' | 'unlockExit' | 'impulseExit' | 'dropExit';
-
-export interface EscapementSample {
-  phase: EscapementPhase;
-  /** Balance angle, radians. */
-  balance: number;
-  /** Fork angle, radians. */
-  fork: number;
-  /** Cumulative escape-wheel angle since t = 0, radians (positive = anticlockwise from the dial side). */
-  wheel: number;
-  /** Index of the current vibration. */
-  beat: number;
-}
+export type { EscapementPhase, EscapementSample } from './Escapement';
 
 const DEG = Math.PI / 180;
+
+const PHASES = ['lockExit', 'unlockExit', 'impulseExit', 'dropExit', 'lockEntry', 'unlockEntry', 'impulseEntry', 'dropEntry'] as const satisfies readonly EscapementPhase[];
+/** The two halves of the oscillation do the same work, each with its own stone: every impulse runs along a stone. */
+const ACTIONS: Readonly<Partial<Record<EscapementPhase, EscapementAction>>> = Object.fromEntries((['Entry', 'Exit'] as const).flatMap((side) => {
+  const stone = side === 'Entry' ? 'entryStone' : 'exitStone';
+  const action = (phase: EscapementPhase, path: EscapementAction['path'], contacts: EscapementAction['contacts']): [string, EscapementAction] => [phase, { phase, path, contacts }];
+  return [
+    action(`lock${side}`, [], [{ from: 'wheel', to: stone, kind: 'locked' }]),
+    action(`unlock${side}`, ['balance', 'rollerJewel', 'lever', stone], [{ from: 'rollerJewel', to: 'lever', kind: 'sliding' }, { from: 'wheel', to: stone, kind: 'sliding' }]),
+    action(`impulse${side}`, ['wheel', stone, 'lever', 'rollerJewel', 'balance'], [{ from: 'wheel', to: stone, kind: 'sliding' }, { from: 'lever', to: 'rollerJewel', kind: 'sliding' }]),
+    action(`drop${side}`, [], []),
+  ];
+}));
 
 /**
  * Kinematic state machine of the Swiss lever escapement, evaluated analytically at any time.
  * Vibration k is centred on the balance zero-crossing at t = k / beatsPerSecond. Even vibrations discharge
  * the exit stone, odd ones the entry stone. No forces, friction or contact dynamics are solved.
  */
-export class EscapementStateMachine {
+export class EscapementStateMachine implements Escapement {
+  readonly kind = 'lever';
+  readonly phases = PHASES;
+  readonly actions = ACTIONS;
   readonly geometry: EscapementGeometry;
   readonly beatsPerSecond: number;
   readonly beatAngle: number;
@@ -82,23 +85,6 @@ export class EscapementStateMachine {
 
   /** Next time strictly after t at which the phase changes. */
   nextPhaseTime(t: number, amplitude = this.amplitude): number {
-    const now = this.sample(t, amplitude).phase;
-    const span = 1 / this.beatsPerSecond;
-    const step = span / 4000;
-    let lo = t;
-    let hi = t;
-    for (let i = 1; i <= 4400; i++) {
-      hi = t + i * step;
-      if (this.sample(hi, amplitude).phase !== now) {
-        for (let j = 0; j < 24; j++) {
-          const mid = (lo + hi) / 2;
-          if (this.sample(mid, amplitude).phase === now) lo = mid;
-          else hi = mid;
-        }
-        return hi + 1e-7;
-      }
-      lo = hi;
-    }
-    return t + span;
+    return findNextPhase((at) => this.sample(at, amplitude).phase, this.beatsPerSecond, t);
   }
 }
