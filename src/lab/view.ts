@@ -7,7 +7,7 @@ import { LightingManager } from '../core/LightingManager';
 import type { ContactKind } from '../simulation/Escapement';
 import { touch } from './contact';
 import { highlights, partsOfOrgan } from './present';
-import { place, type LabSide, type Runner } from './timeline';
+import { place, type LabSide } from './timeline';
 
 /** The balance wheel would cover everything: it stays in the picture as a ghost and does not count for the framing. */
 const WIDE = 'balanceWheel';
@@ -19,7 +19,7 @@ const SHADOW_RADIUS = 9;
 /** One escapement: the movement of its calibre, of which only those parts are shown, with its own engine, scene and camera. */
 export class EscapementView implements LabSide {
   readonly scene = new THREE.Scene();
-  readonly engine: Runner;
+  readonly engine: CalibreEngine;
   readonly camera: CameraManager;
   private readonly lights: LightingManager;
   private readonly library = new CalibreMaterials();
@@ -31,7 +31,7 @@ export class EscapementView implements LabSide {
   private marks: { point: THREE.Vector3; kind: ContactKind; number: number }[] = [];
 
   constructor(readonly definition: CalibreDefinition, private readonly pane: HTMLElement, renderer: THREE.WebGLRenderer) {
-    this.engine = definition.createEngine() as Runner;
+    this.engine = definition.createEngine();
     // Nobody winds this watch: the lesson must not run down.
     this.engine.energy.supply = 'demonstration';
     this.lights = new LightingManager(renderer, this.scene);

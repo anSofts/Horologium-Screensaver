@@ -49,7 +49,7 @@ export const TEXT = {
 
 export const ORGAN_NAMES: Readonly<Record<EscapementOrgan, LocalizedText>> = {
   wheel: t('Escape wheel', 'Ruota di scappamento'),
-  impulseWheel: t('Impulse pinion', 'Pignone d’impulso'),
+  impulseWheel: t('Small crown of the co-axial wheel', 'Corona piccola della ruota co-assiale'),
   entryStone: t('Entry stone', 'Levata d’entrata'),
   exitStone: t('Exit stone', 'Levata d’uscita'),
   leverStone: t('Impulse stone of the lever', 'Levata d’impulso dell’ancora'),
@@ -67,21 +67,21 @@ export const CONTACT_NAMES: Readonly<Record<ContactKind, LocalizedText>> = {
 
 const LOCK = t('A tooth rests against a stone of the lever and the wheel stands still, while the balance swings free of the lever.', 'Un dente è appoggiato a una levata dell’ancora e la ruota è ferma, mentre il bilanciere oscilla libero dall’ancora.');
 const UNLOCK = t('The balance comes back, its impulse jewel moves the lever and the stone draws away from the tooth. The energy goes from the balance to the lever.', 'Il bilanciere ritorna, l’ellisse muove l’ancora e la levata si sfila dal dente. L’energia va dal bilanciere all’ancora.');
-const DROP = t('The impulse is over: the wheel turns freely for a moment, until a tooth meets the stone that will hold it.', 'L’impulso è finito: la ruota gira libera per un istante, finché un dente incontra la levata che la fermerà.');
+const DROP = t('Nothing holds the wheel: it turns freely for a moment, until one of its teeth meets the next stone.', 'Nulla trattiene la ruota: gira libera per un istante, finché un suo dente incontra la levata seguente.');
 const LEVER_IMPULSE = t('The wheel drives the stone: the lever turns and its fork pushes the impulse jewel of the balance.', 'La ruota spinge la levata: l’ancora ruota e la sua forchetta spinge l’ellisse del bilanciere.');
 
 export const PHASE_TEXT: Readonly<Record<EscapementPhase, LocalizedText>> = {
-  lockEntry: LOCK, lockExit: LOCK, unlockEntry: UNLOCK, unlockExit: UNLOCK, dropEntry: DROP, dropExit: DROP, impulseEntry: LEVER_IMPULSE, impulseExit: LEVER_IMPULSE,
+  lockEntry: LOCK, lockExit: LOCK, unlockEntry: UNLOCK, unlockExit: UNLOCK, dropEntry: DROP, dropExit: DROP, dropDirect: DROP, dropIndirect: DROP, impulseEntry: LEVER_IMPULSE, impulseExit: LEVER_IMPULSE,
   impulseDirect: t('A tooth of the escape wheel pushes the impulse stone on the roller: the energy reaches the balance without passing through the lever.', 'Un dente della ruota di scappamento spinge la levata d’impulso sul disco: l’energia arriva al bilanciere senza passare per l’ancora.'),
-  impulseIndirect: t('A tooth of the impulse pinion pushes the impulse stone of the lever, and the lever passes the push to the balance through its fork.', 'Un dente del pignone d’impulso spinge la levata d’impulso dell’ancora, e l’ancora passa la spinta al bilanciere attraverso la forchetta.'),
+  impulseIndirect: t('A tooth of the small crown pushes the impulse stone of the lever, and the lever passes the push to the balance through its fork.', 'Un dente della corona piccola spinge la levata d’impulso dell’ancora, e l’ancora passa la spinta al bilanciere attraverso la forchetta.'),
 };
 
 /** The mechanical differences, one paragraph each. */
 export const DIFFERENCES: readonly LocalizedText[] = [
   t('In both, a lever locks the escape wheel between one tooth and the next, and the balance unlocks it in each vibration. What differs is the way the push comes back to the balance.', 'In entrambi un’ancora blocca la ruota di scappamento tra un dente e l’altro, e il bilanciere la sblocca a ogni alternanza. Cambia la strada con cui la spinta torna al bilanciere.'),
   t('Swiss lever: one escape wheel and two stones on the lever, which both lock and receive the impulse. Both impulses are indirect: wheel, stone, lever, impulse jewel, balance.', 'Ancora svizzera: una ruota di scappamento e due levate sull’ancora, che bloccano e ricevono l’impulso. Entrambi gli impulsi sono indiretti: ruota, levata, ancora, ellisse, bilanciere.'),
-  t('Co-Axial: two wheels on one arbor, the escape wheel and the smaller impulse pinion; a third stone on the lever and an impulse stone on the roller. One vibration gets a direct impulse, from the wheel to the balance; the other an indirect one, from the pinion through the lever.', 'Co-Axial: due ruote sullo stesso asse, la ruota di scappamento e il più piccolo pignone d’impulso; una terza levata sull’ancora e una levata d’impulso sul disco. Un’alternanza riceve un impulso diretto, dalla ruota al bilanciere; l’altra uno indiretto, dal pignone attraverso l’ancora.'),
-  t('Omega, which uses the Co-Axial, states that it reduces sliding friction at the impulse. This is the maker’s claim: Horologium computes no friction and does not check it.', 'Omega, che impiega il Co-Axial, afferma che riduce l’attrito strisciante durante l’impulso. È un’affermazione del produttore: Horologium non calcola l’attrito e non la verifica.'),
+  t('Co-Axial: two crowns of teeth on one arbor, a large and a small one; a third stone on the lever and an impulse stone on the roller. One vibration gets a direct impulse, from the large crown to the balance; the other an indirect one, from the small crown through the lever.', 'Co-Axial: due corone di denti sullo stesso asse, una grande e una piccola; una terza levata sull’ancora e una levata d’impulso sul disco. Un’alternanza riceve un impulso diretto, dalla corona grande al bilanciere; l’altra uno indiretto, dalla corona piccola attraverso l’ancora.'),
+  t('On sliding: in the Swiss lever a tooth runs along the inclined end of the stone during the whole impulse. In the Co-Axial the tooth pushes on a face that points to the axis on which it turns, and in the model it moves along it by about five hundredths of a millimetre at most. Sliding remains at the locking stones and in the fork, and Omega does have the teeth oiled. No independent measurement that compares the two was found, so none is quoted.', 'Sullo strisciamento: nell’ancora svizzera il dente corre lungo l’estremità inclinata della levata per tutto l’impulso. Nel Co-Axial il dente spinge su una faccia rivolta verso l’asse attorno a cui gira, e nel modello vi scorre al massimo di circa cinque centesimi di millimetro. Lo strisciamento resta sulle levate di riposo e nella forchetta, e Omega fa comunque lubrificare i denti. Non è stata trovata alcuna misura indipendente che confronti i due, quindi non se ne cita nessuna.'),
 ];
 
 export const KIND_NAME: Readonly<Record<Kind, LocalizedText>> = { lever: TEXT.lever, coaxial: TEXT.coaxial };

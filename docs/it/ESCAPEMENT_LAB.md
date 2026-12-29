@@ -4,9 +4,9 @@
 
 ## Nessuna seconda simulazione
 
-Per ogni lato il laboratorio costruisce l'intero movimento di un calibro, mostra solo le parti che hanno un ruolo nel suo scappamento (`calibres/common/organs.ts`) e lo muove con il motore del calibro. Fasi, percorso dell'energia e tipi di contatto si leggono da `engine.escapement`. I due calibri si scelgono in `src/lab/config.ts`. Finché l'Omega 8800 non è in catalogo il secondo è l'ETA Valjoux 7750, e la pagina lo dice finché quel lato non è uno scappamento Co-Axial.
+Per ogni lato il laboratorio costruisce l'intero movimento di un calibro, mostra solo le parti che hanno un ruolo nel suo scappamento (`calibres/common/organs.ts`) e lo muove con il motore del calibro. Fasi, percorso dell'energia e tipi di contatto si leggono da `engine.escapement`. I due calibri si scelgono in `src/lab/config.ts`. Oggi sono l'ETA 2824-2, un'ancora svizzera a 4 Hz, e l'Omega 8800, un Co-Axial a 3,5 Hz. Se il secondo lato non è uno scappamento Co-Axial la pagina lo dice.
 
-I motori sono in alimentazione dimostrativa, quindi nulla si scarica, e vanno solo in avanti: una posizione rimasta indietro si raggiunge nell'oscillazione successiva. `CalibreEngine` non dichiara `advance`, che ogni motore ha; il laboratorio lo nomina nel tipo `Runner`.
+I motori sono in alimentazione dimostrativa, quindi nulla si scarica, e vanno solo in avanti: una posizione rimasta indietro si raggiunge nell'oscillazione successiva.
 
 ## Fase e tempo
 

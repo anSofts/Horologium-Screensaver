@@ -52,11 +52,8 @@ export function segments(side: LabSide): Segment[] {
   return found;
 }
 
-/** Every engine can run its train alone; `CalibreEngine` does not say so yet. */
-export type Runner = CalibreEngine & { advance(seconds: number): void };
-
 /** Runs an engine forwards, never back, until its escapement stands at a position of the oscillation. */
-export function place(engine: Runner, theta: number): void {
+export function place(engine: CalibreEngine, theta: number): void {
   const period = OSCILLATION / engine.escapement.beatsPerSecond;
   // The regulator of a calibre changes the pace of its train.
   const factor = 1 + (engine.regulator?.readout.ratePerDay ?? 0) / 86400;

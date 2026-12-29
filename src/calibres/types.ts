@@ -128,6 +128,8 @@ export interface CalibreEngine {
   readonly energy: { energy: number; supply: EnergySupply; readonly powered: boolean; readonly turns: number; readonly fullTurns: number; readonly remainingHours: number };
   /** Simulated seconds during which the movement has run since the last reset. */
   readonly simulated: number;
+  /** Runs the train by a time of its own, without the clock of the device. */
+  advance(seconds: number): void;
   /** Missing in a movement without a date. */
   readonly calendar?: { readonly date: number };
   /** Month, year and moon, for a movement with a perpetual calendar: read from its wheels. */

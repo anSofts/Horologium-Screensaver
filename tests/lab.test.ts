@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { CATALOGUE } from '../src/calibres/catalogue';
 import { partsOf } from '../src/calibres/common/organs';
 import { calibreEntry } from '../src/calibres/registry';
+import type { CalibreEngine } from '../src/calibres/types';
 import { SIDES } from '../src/lab/config';
 import { touch } from '../src/lab/contact';
 import { family, highlights, impulseKind, partsOfOrgan } from '../src/lab/present';
 import { CONTACT_NAMES, ORGAN_NAMES, PHASE_TEXT, TEXT } from '../src/lab/texts';
-import { LabClock, place, segments, wrap, type LabSide, type Runner } from '../src/lab/timeline';
+import { LabClock, place, segments, wrap, type LabSide } from '../src/lab/timeline';
 import { findNextPhase, type Escapement, type EscapementAction, type EscapementPhase } from '../src/simulation/Escapement';
 import { stubLibrary } from './helpers/stubLibrary';
 
@@ -38,8 +39,8 @@ function fakeCoaxial(beatsPerSecond = 7): Escapement {
   };
 }
 const side = (escapement: Escapement): LabSide => ({ escapement, amplitude: () => escapement.amplitude });
-const real = async (id: (typeof SIDES)[number]): Promise<Runner> => {
-  const engine = (await calibreEntry(id).load()).createEngine() as Runner;
+const real = async (id: (typeof SIDES)[number]): Promise<CalibreEngine> => {
+  const engine = (await calibreEntry(id).load()).createEngine();
   engine.energy.supply = 'demonstration';
   return engine;
 };

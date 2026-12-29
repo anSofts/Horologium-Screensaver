@@ -4,9 +4,9 @@
 
 ## Nothing is simulated twice
 
-For each side the lab builds the whole movement of a calibre, shows only the parts that play a role in its escapement (`calibres/common/organs.ts`) and runs it with the calibre's own engine. Phases, way of the energy and kinds of contact are read from `engine.escapement`. The two calibres are chosen in `src/lab/config.ts`. Until the Omega 8800 is in the catalogue the second one is the ETA Valjoux 7750, and the page says so as long as that side is not a Co-Axial escapement.
+For each side the lab builds the whole movement of a calibre, shows only the parts that play a role in its escapement (`calibres/common/organs.ts`) and runs it with the calibre's own engine. Phases, way of the energy and kinds of contact are read from `engine.escapement`. The two calibres are chosen in `src/lab/config.ts`. Today they are the ETA 2824-2, a Swiss lever at 4 Hz, and the Omega 8800, a Co-Axial at 3.5 Hz. If the second side is not a Co-Axial escapement the page says so.
 
-The engines are driven in the demonstration supply, so nothing runs down, and only forwards: a position that lies behind is reached in the next oscillation. `CalibreEngine` does not declare `advance`, which every engine has; the lab names it in the `Runner` type.
+The engines are driven in the demonstration supply, so nothing runs down, and only forwards: a position that lies behind is reached in the next oscillation.
 
 ## Phase and time
 
