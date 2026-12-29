@@ -1,7 +1,9 @@
 import { expect, it } from 'vitest';
 import { DIAL_MOUNT as MOUNT } from '../../src/calibres/omega8800/data/mount';
 import { DATE_RING, MOVEMENT_RADIUS } from '../../src/calibres/omega8800/data/layout';
-import { dial, DIAL, HAND_LENGTHS, hourHand, minuteHand, secondHand } from '../../src/calibres/omega8800/display/dialParts';
+import { dial, DIAL } from '../../src/calibres/omega8800/display/dialParts';
+import { original } from '../../src/calibres/omega8800/display/original';
+import { HAND_LENGTHS, hourHand, minuteHand, secondHand } from '../../src/calibres/omega8800/display/hands';
 
 const reach = (g: { getAttribute(n: 'position'): { count: number; getX(i: number): number; getY(i: number): number } }): number => {
   const p = g.getAttribute('position');
@@ -35,4 +37,39 @@ it('leaves the window on the numbers of the date ring and shortens the marker at
   expect(small.inner + date.y0).toBeCloseTo(0.15, 9);
   // Still a frame with something luminous inside.
   expect(small.outer - small.inner - 2 * DIAL.marker.border).toBeGreaterThan(0.3);
+});
+
+/** Whether matter stands over a point: some triangle that faces upwards covers it. */
+const covered = (g: { getAttribute(n: 'position'): { count: number; getX(i: number): number; getY(i: number): number } }, x: number, y: number): boolean => {
+  const p = g.getAttribute('position');
+  for (let i = 0; i < p.count; i += 3) {
+    const v = [0, 1, 2].map((k) => [p.getX(i + k), p.getY(i + k)]);
+    const s = v.map((q, k) => (v[(k + 1) % 3][0] - q[0]) * (y - q[1]) - (v[(k + 1) % 3][1] - q[1]) * (x - q[0]));
+    if (s.every((q) => q > 1e-9)) return true;
+  }
+  return false;
+};
+it('opens hour and minute hands right through, with no rib, between two luminous strips', () => {
+  for (const [hand, from, to] of [[hourHand(), 2.4, 5.9], [minuteHand(), 2.8, 9.6]] as const) {
+    for (let y = from; y <= to; y += 0.25) {
+      expect(covered(hand.body, 0.013, y), `metal in the opening at ${y}`).toBe(false);
+      expect(covered(hand.lume!, 0.013, y)).toBe(false);
+      const t = (y - from) / (to - from);
+      const strip = from < 2.5 ? 0.47 + t * 0.4 : 0.47 + t * 0.7;
+      for (const side of [1, -1]) expect(covered(hand.lume!, side * strip, y), `strip at ${y}`).toBe(true);
+    }
+  }
+  expect(covered(hourHand().lume!, 0.2, 7.34)).toBe(true);
+  expect(covered(minuteHand().lume!, 0.1, 11)).toBe(true);
+});
+
+it('finishes the hands like the frames of the applied markers', () => {
+  const { dial: face, hands } = original.build();
+  const frames = face.filter((v) => v && 'geometry' in v).map((v) => (v as { material?: unknown }).material);
+  expect(frames).toContain('polished');
+  for (const id of Object.keys(hands)) {
+    expect(original.register.find((c) => c.id === id)?.material, id).toBe('polished');
+    // The metal has no material of its own, so it takes the one of the register.
+    expect((hands[id][0] as { material?: unknown }).material, id).toBeUndefined();
+  }
 });

@@ -24,8 +24,8 @@ describe.each(CALIBRES.map((c) => [c.meta.id, c] as const))('escapement of the %
     const period = 2 / e.beatsPerSecond;
     // A wheel may turn either way, but always the same one.
     const step = e.sample(7 * period + 0.1).wheel - e.sample(6 * period + 0.1).wheel;
-    const way = Math.sign(step);
-    expect(way * step).toBeCloseTo(2 * Math.abs(e.beatAngle), 9);
+    const way = Math.sign(e.beatAngle);
+    expect(step).toBeCloseTo(2 * e.beatAngle, 9);
     let last = e.sample(0);
     for (let i = 1; i <= 4000; i++) {
       const s = e.sample((i / 4000) * 2 * period);

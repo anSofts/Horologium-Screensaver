@@ -47,8 +47,8 @@ Quattro viti dentro la corona si avvicinano all'asse o se ne allontanano. A pari
 
 | Strada | Calcolo | Risultato |
 |---|---|---|
-| Dal rotore al rocchetto | 62 / 38, poi 8 / 44 × 14 / 32 × 8 / 59 | 56,8 giri per uno, nei due versi |
-| Dalla corona al rocchetto | 20 / 48 × 72 / 59 | 0,51 giri per uno |
+| Dal rotore al rocchetto | 62 / 38, poi 8 / 44 × 14 / 32 × 8 / 62 | 59,7 giri per uno, nei due versi |
+| Dalla corona al rocchetto | 20 / 48 × 69 / 62 | 0,46 giri per uno |
 
 In senso antiorario il rotore accoppia una ruota d'inversione, in senso orario l'altra, che muove la prima tramite le corone superiori. Il rocchetto gira sempre nello stesso verso.
 

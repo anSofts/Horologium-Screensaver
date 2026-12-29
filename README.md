@@ -282,7 +282,7 @@ The [technical notes](docs/calibres/iwc-79261/specifications.md) list specificat
 
 **Omega publishes no drawing and no tooth count of this movement.** Balance, bridges, rotor and some jewels were measured on its photographs; the rest, dial side and every gear included, is a reconstruction that closes on the published data. Each part states how much is known of it. The model has no connection with Omega.
 
-- **119 components**, 14 display modes, 15 lessons and a disassembly in 20 stages.
+- **119 components**, 14 display modes, 15 lessons and a disassembly in 19 stages.
 - **The escapement is solved from its contacts**: locks, drops and both impulses follow from what touches what. It is a [module of its own](docs/COAXIAL_MODULE.md), which other calibres can use.
 - **Regulated by inertia**: four screws in the balance, no index.
 - **Original dial** in black ceramic with the Horologium logo.

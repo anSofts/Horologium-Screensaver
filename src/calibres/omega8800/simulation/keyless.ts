@@ -47,6 +47,12 @@ export const yokeAngle = (slide: number): number => Math.asin(slide / K.yoke[1])
 
 /** Rotation at which the tip of the stop lever touches the rim of the balance. */
 export const STOP_ANGLE = contact((a) => distance(rotate(K.stopTip, a, K.stopLever), AXES.balance) - BALANCE.outerRadius - K.stopTipRadius, -0.5);
+/** What a lever does between two positions of the stem: slot and groove tie it to the travel. */
+export function along(travel: number, places: readonly [number, number, number]): number {
+  const leg = travel < STEM_TRAVEL[1] ? 0 : 1;
+  const u = (travel - STEM_TRAVEL[leg]) / (STEM_TRAVEL[leg + 1] - STEM_TRAVEL[leg]);
+  return places[leg] + (places[leg + 1] - places[leg]) * u;
+}
 const stopArm = K.stopLever[1] - K.stopFork[1];
 /** Rotation of the stop lever imposed by the sliding pinion. */
 export const stopAngle = (slide: number): number => Math.asin(slide / stopArm);

@@ -21,12 +21,12 @@ describe('8800, winding, reserve and crown', () => {
     run(e, 1);
     expect(e.time - stopped).toBeGreaterThan(0.9);
   });
-  it('winds the same with the rotor in either direction, 57.86 turns for one of the ratchet; the spring slips when full', () => {
+  it('winds the same with the rotor in either direction, 59.74 turns for one of the ratchet; the spring slips when full', () => {
     const e = new Omega8800Engine();
     e.energy.turns = 1;
     for (const way of [1, -1]) {
       const [t, a] = [e.energy.turns, e.state.angles.barrelArbor];
-      for (let i = 0; i < 1000; i++) e.turnRotor((way * TAU * 57.858) / 1000);
+      for (let i = 0; i < 1000; i++) e.turnRotor((way * TAU * 59.7379) / 1000);
       expect(e.energy.turns - t).toBeCloseTo(1, 3);
       expect(e.state.angles.barrelArbor - a).toBeCloseTo(TAU, 2);
     }

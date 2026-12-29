@@ -22,7 +22,7 @@ export const AXES = {
   escape: [-2.15, 5.06], lever: [-2.164, 7.826],
   // Reconstructed.
   third: [-2.77, -2.68], intermediate: [-2.6, 2.4], reduction: [-1.7, -3.75], crownWheel: [7, -0.6],
-  minuteWheel: [3.5, 0.75], interDate: [-3.71, 0.994], dateDriver: [-6.44, -1.19], correctorIdler: [8.3, -2], corrector: [6.9, -3.82],
+  minuteWheel: [3.6, 0.77], interDate: [-3.814, 1.022], dateDriver: [-6.44, -1.19], correctorIdler: [8.3, -2], corrector: [6.9, -3.82],
 } as const satisfies Record<string, Pt>;
 export type AxisId = keyof typeof AXES;
 
@@ -53,7 +53,9 @@ export const HAND_HEIGHTS = {
   dialThickness: 0.4, hourFit: 1.5, minuteFit: 0.9, secondFit: 0.25, hourHand: 1.02, minuteHand: 1.44, secondHand: 1.86, hourPipe: 1.15, minutePipe: 1.58, secondPipe: 1.95, tubeDiameter: 0.7, tube: 1.2,
 } as const;
 /** Numbers in white on black, read at 6 o'clock: middle, width and height of the window come from the reference photograph. */
-export const DATE_RING = { inner: 9, outer: 12.5, root: 8.95, tip: 8.55, teeth: 31, numerals: 10.98, toothDeg: 270 } as const;
+export const DATE_RING = { inner: 9, outer: 12.5, root: 8.95, tip: 8.55, teeth: 31, numerals: 10.98, toothDeg: 272.36, finger: 2.27 } as const;
+/** Date jumper: root of its bent blade, and slope of the two faces of its beak. */
+export const JUMPER = { root: [-1.6, -6.7], slope: 0.52 } as const;
 /** In the edge of the plate, outside the date ring. */
 export const DIAL_FEET: readonly Pt[] = [[-12.25, 3.64], [11.8, -4.91]];
 
@@ -79,7 +81,7 @@ export const GEARS: GearDef[] = [
   g('cannonDriver', 'cannonDriver', 'center', 72, 'wheel', `${CLOSED} on one turn an hour`), g('cannonPinion', 'cannon', 'center', 14, 'pinion', FREE), g('minuteWheel', 'minuteWheel', 'minuteWheel', 42, 'wheel', FREE),
   g('minutePinion', 'minuteWheel', 'minuteWheel', 12, 'pinion', FREE), g('hourWheel', 'hour', 'center', 48, 'wheel', `${CLOSED} on one turn in 12 hours`),
   g('interDateWheel', 'interDate', 'interDate', 16, 'wheel', FREE), g('interDatePinion', 'interDate', 'interDate', 10, 'pinion', FREE), g('dateDriver', 'dateDriver', 'dateDriver', 60, 'wheel', `${CLOSED} on one turn a day`),
-  g('ratchet', 'barrelArbor', 'barrel', 59, 'wheel', FREE), g('crownWheel', 'crownWheel', 'crownWheel', 72, 'wheel', FREE), g('crownTeeth', 'crownWheel', 'crownWheel', 48, 'wheel', FREE, 2.9), g('windingPinion', 'windingPinion', 'crownWheel', 20, 'pinion', FREE, 1.2),
+  g('ratchet', 'barrelArbor', 'barrel', 62, 'wheel', FREE), g('crownWheel', 'crownWheel', 'crownWheel', 69, 'wheel', FREE), g('crownTeeth', 'crownWheel', 'crownWheel', 48, 'wheel', FREE, 2.9), g('windingPinion', 'windingPinion', 'crownWheel', 20, 'pinion', FREE, 1.2),
   g('ratchetDriverPinion', 'ratchetDriver', 'ratchetDriver', 8, 'pinion', FREE), g('ratchetDriverWheel', 'ratchetDriver', 'ratchetDriver', 32, 'wheel', FREE), g('reductionPinion', 'reduction', 'reduction', 14, 'pinion', FREE), g('reductionWheel', 'reduction', 'reduction', 44, 'wheel', FREE),
   g('reverserPinion', 'reverser', 'reverser', 8, 'pinion', FREE), g('reverserUpper', 'reverser', 'reverser', 42, 'wheel', FREE), g('auxUpper', 'auxReverser', 'auxReverser', 42, 'wheel', FREE),
   g('rotorGear', 'rotor', 'center', 62, 'wheel', FREE), g('reverserLower', 'reverserLower', 'reverser', 38, 'wheel', FREE), g('auxLower', 'auxLower', 'auxReverser', 38, 'wheel', FREE),
@@ -100,7 +102,7 @@ export const KEYLESS = {
   /** Axis of the setting wheel at rest, between the date corrector and the minute wheel. */
   settingWheel: [7.25, -0.15],
   /** Stop lever: pivot, finger in the groove of the sliding pinion, tip beside the rim of the balance. */
-  stopLever: [8.5, 3], stopFork: [9.1, 0.62], stopTip: [4.7, 2.1], stopTipRadius: 0.17,
+  stopLever: [8.5, 3], stopFork: [9.1, 0.62], stopTip: [4.72, 1.55], stopTipRadius: 0.17,
   /** Travel of the sliding pinion towards the centre in the date position. */
   dateSlide: 0.2,
 } as const satisfies Record<string, number | Pt>;

@@ -33,12 +33,15 @@ export class CoaxialEscapement implements Escapement {
   readonly geometry: CoaxialGeometry;
   readonly beatsPerSecond: number;
   readonly beatAngle: number;
+  /** Way of the wheel for one vibration, without its sign. */
+  private readonly step: number;
   amplitude: number;
 
   constructor(spec: CoaxialSpec) {
     this.geometry = new CoaxialGeometry(spec);
     this.beatsPerSecond = spec.vph / 3600;
-    this.beatAngle = Math.PI / spec.teeth;
+    this.beatAngle = -this.geometry.side * (Math.PI / spec.teeth);
+    this.step = Math.PI / spec.teeth;
     this.amplitude = spec.defaultAmplitudeDeg * DEG;
   }
 
@@ -64,20 +67,20 @@ export class CoaxialEscapement implements Escapement {
       way = this.pushed(even, u);
     } else {
       // The next stone is already in the way of the tooth when the wheel gets there.
-      const stop = this.beatAngle + (this.held(!even, psi) ?? 0);
+      const stop = this.step + (this.held(!even, psi) ?? 0);
       const part = (u - g.end) / (g.locked - g.end);
       s.phase = part < 1 ? (even ? 'dropDirect' : 'dropIndirect') : even ? 'lockExit' : 'lockEntry';
       way = this.fall(this.pushed(even, g.end), stop, Math.min(1, part));
     }
     s.balance = g.side * theta;
     s.fork = g.side * psi;
-    s.wheel = -g.side * (k * this.beatAngle + way);
+    s.wheel = -g.side * (k * this.step + way);
     s.beat = k;
     return s;
   }
 
   restWheel(k: number): number {
-    return -this.geometry.side * k * this.beatAngle;
+    return k * this.beatAngle;
   }
 
   nextPhaseTime(t: number, amplitude = this.amplitude): number {

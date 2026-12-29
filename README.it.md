@@ -280,7 +280,7 @@ Le [note tecniche](docs/it/calibres/iwc-79261/specifications.md) riportano speci
 
 **Omega non pubblica disegni né denti di questo movimento.** Bilanciere, ponti, rotore e alcuni rubini sono stati misurati sulle sue fotografie; il resto, lato quadrante e tutti gli ingranaggi compresi, è una ricostruzione che chiude sui dati pubblicati. Ogni pezzo dichiara quanto se ne sa. Il modello non ha alcun legame con Omega.
 
-- **119 componenti**, 14 modalità, 15 lezioni e uno smontaggio in 20 fasi.
+- **119 componenti**, 14 modalità, 15 lezioni e uno smontaggio in 19 fasi.
 - **Lo scappamento è risolto dai suoi contatti**: riposi, cadute e i due impulsi seguono da che cosa tocca che cosa. È un [modulo a sé](docs/it/COAXIAL_MODULE.md), utilizzabile da altri calibri.
 - **Regolato con l'inerzia**: quattro viti nel bilanciere, nessuna racchetta.
 - **Quadrante originale** in ceramica nera con il logo Horologium.

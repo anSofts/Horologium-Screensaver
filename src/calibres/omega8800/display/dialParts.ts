@@ -5,7 +5,7 @@ import { cap, inset, moulding, solid } from '../../../geometry/Relief';
 import { DIAL_MOUNT as MOUNT } from '../data/mount';
 
 /**
- * Black ceramic dial with engraved waves, applied markers and skeleton hands. Places and sizes were measured on the reference
+ * Black ceramic dial with engraved waves, applied markers. Places and sizes were measured on the reference
  * photograph chosen by the owner of the project, scaled by the 42 mm of its bezel (35.8 pixels a millimetre) and then reduced to the diameter below. The lettering is ours.
  */
 const TAU = Math.PI * 2;
@@ -128,52 +128,3 @@ export function dial(): DialGeometry {
     logo: raisedLogo({ ...DIAL.logo, face: TOP }),
   };
 }
-
-// ---- hands -----------------------------------------------------------------------------------
-
-export interface HandGeometry { body: THREE.BufferGeometry; lume: THREE.BufferGeometry | null; tip?: THREE.BufferGeometry }
-/** Heights of the lower faces over the seat of the dial, and thickness. */
-export const HAND_LEVELS = { hour: MOUNT.heights.hour, minute: MOUNT.heights.minute, second: MOUNT.heights.second, thickness: 0.19 } as const;
-const { hands } = MOUNT;
-
-/** Half-widths along a hand, joined by straight edges; mirrored about its axis. */
-const symmetric = (half: readonly Pt[]): Region => polygon([...half.map(([y, w]): Pt => [w * K, y * K]), ...[...half].reverse().map(([y, w]): Pt => [-w * K, y * K])]);
-/** Two channels beside the central rib: from the yoke towards the end, following the outer edge. */
-const channels = (from: number, to: number, w0: number, w1: number): Region =>
-  joined([1, -1].map((s) => polygon(([[s * 0.17, from], [s * w0, from], [s * w1, to], [s * 0.17, to]] as Pt[]).map(([x, y]) => [x * K, y * K]))));
-
-export function hourHand(): HandGeometry {
-  const { fit } = hands.hourHand;
-  const z = LOW + HAND_LEVELS.hour;
-  const eye = circle(0, 7.72 * K, 0.98 * K, 48);
-  const shape = union(symmetric([[0, 0.42], [1.85, 0.4], [1.9, 0.66], [2.3, 0.7], [2.36, 0.56], [6.9, 1.28], [7.95, 1.42], [9.4, 0.04]]), circle(0, 0, fit + 0.42 * K, 56));
-  return {
-    body: extrude(difference(shape, circle(0, 0, fit, 40), channels(2.65, 6.35, 0.36, 0.95), eye), z, z + HAND_LEVELS.thickness, { bevel: 0.035 }),
-    lume: extrude(eye, z + 0.03, z + HAND_LEVELS.thickness - 0.045),
-  };
-}
-export function minuteHand(): HandGeometry {
-  const { fit } = hands.minuteHand;
-  const z = LOW + HAND_LEVELS.minute;
-  const eye = polygon([[-1.14 * K, 11.2 * K], [1.14 * K, 11.2 * K], [0, 13.05 * K]]);
-  const shape = union(symmetric([[0, 0.42], [1.95, 0.42], [2, 0.78], [2.45, 0.8], [2.52, 0.62], [11.05, 1.5], [11.4, 1.5], [13.7, 0.04]]), circle(0, 0, fit + 0.44 * K, 56));
-  return {
-    body: extrude(difference(shape, circle(0, 0, fit, 40), channels(2.9, 10.75, 0.4, 1.2), eye), z, z + HAND_LEVELS.thickness, { bevel: 0.035 }),
-    lume: extrude(eye, z + 0.03, z + HAND_LEVELS.thickness - 0.045),
-  };
-}
-/** Needle with a luminous disc near its end, a red tip and a flat counterweight. */
-export function secondHand(): HandGeometry {
-  const { fit } = hands.secondHand;
-  const z = LOW + HAND_LEVELS.second;
-  const h = 0.13;
-  const eye = circle(0, 9.7 * K, 0.7 * K, 40);
-  const shape = union(symmetric([[-5.8, 0.33], [-2.4, 0.33], [-1.9, 0.12], [0, 0.13], [10.7, 0.09]]), circle(0, 0, 0.62 * K, 48), circle(0, 9.7 * K, 0.92 * K, 48));
-  return {
-    body: merge([extrude(difference(shape, circle(0, 0, fit, 24), eye), z, z + h, { bevel: 0.025 }), tube(fit, 0.3, z - 0.18, z + 0.02, 28)]),
-    lume: extrude(eye, z + 0.02, z + h - 0.03),
-    tip: extrude(symmetric([[10.6, 0.09], [15.25, 0.045]]), z + 0.005, z + h - 0.005, { bevel: 0.02 }),
-  };
-}
-/** Lengths of the hands from their axis. */
-export const HAND_LENGTHS = { hour: 9.4 * K, minute: 13.7 * K, second: 15.25 * K } as const;
