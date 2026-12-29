@@ -2,6 +2,7 @@ import type * as THREE from 'three';
 import type { IMaterialLibrary } from '../core/contracts';
 import type { AssemblyStage, ComponentDef, Confidence, LocalizedText, ModeSpec, SourceDef } from '../data/types';
 import type { MovementPart } from '../movement/MovementPart';
+import type { EnergySupply } from '../simulation/EnergyModel';
 import type { EscapementStateMachine } from '../simulation/EscapementStateMachine';
 import type { GearGraph } from '../simulation/GearGraph';
 import type { CrownPosition, MovementState } from '../simulation/MovementState';
@@ -10,11 +11,12 @@ import type { SimulationClock, WallTime } from '../simulation/SimulationClock';
 import type { I18nKey } from '../i18n';
 import type { CalibreBehaviour } from './common/behaviour';
 import type { DisplayDesign } from './common/display';
+import type { PerpetualReadout } from './common/perpetual/PerpetualCalendar';
 import type { CaseMount, DialMount } from './common/mounts';
 
 /** Contracts that every calibre implements. Shared code (App, interaction, ui) knows calibres only through these. */
 
-export type CalibreId = 'nh35a' | 'eta7750' | 'eta2824' | 'eta6497' | 'miyota9075' | 'breguet569';
+export type CalibreId = 'nh35a' | 'eta7750' | 'eta2824' | 'eta6497' | 'miyota9075' | 'breguet569' | 'iwc79261';
 
 export interface CalibreCapabilities {
   chronograph: boolean;
@@ -120,9 +122,14 @@ export interface CalibreEngine {
   /** Missing in a movement that is only wound by hand. */
   readonly rotor?: RotorModel;
   readonly state: MovementState;
-  readonly energy: { energy: number; readonly turns: number; readonly fullTurns: number; readonly remainingHours: number };
+  /** `supply`: 'spring' after every reset; `powered`: something drives the train. */
+  readonly energy: { energy: number; supply: EnergySupply; readonly powered: boolean; readonly turns: number; readonly fullTurns: number; readonly remainingHours: number };
+  /** Simulated seconds during which the movement has run since the last reset. */
+  readonly simulated: number;
   /** Missing in a movement without a date. */
   readonly calendar?: { readonly date: number };
+  /** Month, year and moon, for a movement with a perpetual calendar: read from its wheels. */
+  readonly perpetual?: { readonly readout: PerpetualReadout };
   readonly chronograph?: ChronographControl;
   /** Second time zone, for the calibres that have one. */
   readonly secondZone?: SecondZoneControl;

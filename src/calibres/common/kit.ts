@@ -109,6 +109,8 @@ export function grown(pts: readonly Pt[], r: number): Region {
 }
 
 export interface Kit {
+  /** Height of the dial seat, from which the depths are measured. */
+  readonly seat: number;
   /** Plate cut out of a layer: extrusion between two depths. */
   slab(region: Region, d: Depth, bevel?: number): THREE.BufferGeometry;
   /** Cylinder between two depths. */
@@ -202,5 +204,5 @@ export function createKit(seat: number): Kit {
   const spindle: Kit['spindle'] = (top, bottom, r, pivot = 0.08, length = 0.2) =>
     turned([[0, bottom], [pivot, bottom], [pivot, bottom - length], [r, bottom - length - 0.03], [r, top + length + 0.03], [pivot, top + length], [pivot, top], [0, top]]);
 
-  return { slab, pin, ring, turned, machined, wire, spindle };
+  return { seat, slab, pin, ring, turned, machined, wire, spindle };
 }

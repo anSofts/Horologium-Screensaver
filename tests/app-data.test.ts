@@ -126,6 +126,8 @@ describe('architecture', () => {
   });
 
   it('keeps the shared code free of the code and data of single calibres', () => {
+    // The 79261 is a modified 7750 and is built on it.
+    const BUILT_ON: Readonly<Record<string, string>> = { iwc79261: 'eta7750' };
     const CHOOSERS = ['calibres/registry.ts', 'calibres/catalogue.ts'];
     for (const [file, code] of sources) {
       if (CHOOSERS.includes(file) || COMPATIBILITY.includes(file)) continue;
@@ -136,7 +138,7 @@ describe('architecture', () => {
         const path = resolveImport(file, target) ?? '';
         expect(COMPATIBILITY, `${file} imports the old address ${target}`).not.toContain(path);
         const other = /^calibres\/(nh35a|eta\d+)\//.exec(path)?.[1];
-        expect(other === undefined || other === own, `${file} imports ${target}`).toBe(true);
+        expect(other === undefined || other === own || other === BUILT_ON[own ?? ''], `${file} imports ${target}`).toBe(true);
       }
     }
   });

@@ -41,6 +41,8 @@ export abstract class WatchEngine {
 
   /** Escapement time, in vibrations of nominal length: advances only while the balance oscillates. */
   time = 0;
+  /** Simulated seconds during which the movement has run since the last reset, whatever its rate. */
+  simulated = 0;
   protected startTime = START_TIME;
   protected settingOffset = 0;
   protected alignment = 0;
@@ -185,7 +187,7 @@ export abstract class WatchEngine {
 
   /** Refused, and nothing changes, while the balance is held by the stop lever or the spring is down. */
   stepPhase(): boolean {
-    if (this.hacked || this.energy.energy <= 0) return false;
+    if (this.hacked || !this.energy.powered) return false;
     this.clock.running = false;
     this.stepTarget = this.escapement.nextPhaseTime(this.stepTarget ?? this.time, this.amplitude());
     return true;
@@ -227,7 +229,7 @@ export abstract class WatchEngine {
       this.applyCrown(d);
     }
     const levers = this.leverTime(real);
-    const follows = wall !== undefined && this.stepTarget === null && this.clock.running && this.clock.speed === 1 && this.role !== 'set' && this.energy.energy > 0;
+    const follows = wall !== undefined && this.stepTarget === null && this.clock.running && this.clock.speed === 1 && this.role !== 'set' && this.energy.powered;
     let simulated = 0;
     if (this.stepTarget !== null) {
       simulated = Math.min(this.stepTarget - this.time, real * 0.018) / this.rateFactor;
@@ -238,7 +240,7 @@ export abstract class WatchEngine {
       if (this.following && passed > MAX_LAG) {
         // The page was suspended: a real watch would have kept running meanwhile, as long as its reserve lasted.
         this.advance(passed, levers);
-        if (this.energy.energy > 0 && (!this.sameDay(this.local(wall)) || Math.abs(this.behind(wall)) > MAX_LAG)) this.setWallTime(wall);
+        if (this.energy.powered && (!this.sameDay(this.local(wall)) || Math.abs(this.behind(wall)) > MAX_LAG)) this.setWallTime(wall);
         simulated = NaN;
       } else if (Math.abs(this.alignment) > 0 || gap < -0.05 || gap > MAX_LAG || (!this.following && !this.sameDay(this.local(wall)))) {
         // Hands that are right do not say that the day is: it is compared each time the following begins.
@@ -249,7 +251,7 @@ export abstract class WatchEngine {
       } else simulated = gap;
     } else {
       // A watch whose spring is down can still be set, once, when it is asked for; it stays stopped.
-      if (wall && !this.linked && this.energy.energy <= 0 && this.role !== 'set') this.setWallTime(wall);
+      if (wall && !this.linked && !this.energy.powered && this.role !== 'set') this.setWallTime(wall);
       simulated = this.clock.tick(real);
     }
     if (!Number.isNaN(simulated)) this.advance(simulated, levers);
@@ -277,8 +279,9 @@ export abstract class WatchEngine {
     let ran = 0;
     if (wanted > 0 && !this.hacked) {
       ran = this.energy.consume(wanted);
+      this.simulated += ran / this.rateFactor;
       if (extra === 0) this.time += ran;
-      if (this.energy.energy <= 0) {
+      if (!this.energy.powered) {
         // The balance comes to rest at its dead point.
         const bps = this.escapement.beatsPerSecond;
         this.time = Math.round(this.time * bps) / bps;
@@ -300,6 +303,7 @@ export abstract class WatchEngine {
 
   protected resetCommon(): void {
     this.time = 0;
+    this.simulated = 0;
     this.startTime = START_TIME;
     this.settingOffset = 0;
     this.alignment = 0;
@@ -323,6 +327,7 @@ export abstract class WatchEngine {
     }
     this.energy.energy = 0.8;
     this.energy.slipTurns = 0;
+    this.energy.supply = 'spring';
     this.clock.running = true;
   }
 
@@ -343,7 +348,7 @@ export abstract class WatchEngine {
   protected writeEscapement(): number {
     const s = this.state;
     const now = this.escapement.sample(this.time, this.amplitude(), this.now);
-    s.running = this.energy.energy > 0 && !this.hacked && (this.clock.running || this.stepTarget !== null);
+    s.running = this.energy.powered && !this.hacked && (this.clock.running || this.stepTarget !== null);
     s.hacked = this.hacked;
     s.aliased = s.running && this.clock.speed > VISUAL_LIMIT;
     const shown = s.aliased ? this.escapement.sample(this.visualTime, this.amplitude(), this.visual) : now;

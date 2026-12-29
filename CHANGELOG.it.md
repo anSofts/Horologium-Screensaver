@@ -4,6 +4,19 @@
 
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e le versioni seguono il [versionamento semantico](https://semver.org/lang/it/).
 
+## [2.5.0] - 2026-12-29
+
+### Aggiunto
+
+- IWC 79261, il settimo calibro: il cronografo del 7750 con il blocco calendario perpetuo di Kurt Klaus. Giorno, data, mese, anno a quattro cifre e luna, mossi da una sola leva e regolati insieme dalla corona. 183 componenti, 24 modalità, 28 lezioni. Il calendario nasce da tacche e denti, non dal calendario del computer, e mostra il 29 febbraio 2100 come l'originale. Il cambio avviene alle 0:00:01, per scelta del modello: IWC dice solo fra le 0:00 e l'1:00. Il quadrante è un disegno originale. Vedi [fonti e limiti](docs/it/calibres/iwc-79261/sources.md).
+- Tempo accelerato fino a un giorno al secondo, su tutti i calibri, con le nuove velocità 600× e 86400×. Una barra mostra il moltiplicatore e il tempo simulato, e riporta alla velocità normale. Vedi [TIME_WARP](docs/it/TIME_WARP.md).
+- Energia continua, una modalità per dimostrazione in cui il movimento cammina senza usare la molla. È spenta se non la si chiede, e l'interfaccia dice quando è accesa.
+
+### Modificato
+
+- Il motore del 7750 è diviso in una parte condivisa con il 79261 e nei suoi giorno e data. Forme e movimento dei sei calibri precedenti sono identici alla versione 2.4.0.
+- Sopra 60×, l'istante in cui il cronografo parte o si ferma non dipende più dai fotogrammi.
+
 ## [2.4.0] - 2026-12-28
 
 ### Aggiunto

@@ -70,7 +70,7 @@ await send('Page.addScriptToEvaluateOnNewDocument', { source: `{
 const size = (width, height, mobile = false) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
 const go = (path) => send('Page.navigate', { url: SITE + path });
 // Address, id, whether it has a rotor, last crown position and whether that position stops the balance.
-const CALIBRES = [['nh35', 'nh35a', true, 2, true], ['7750', 'eta7750', true, 2, true], ['2824-2', 'eta2824', true, 2, true], ['6497-1', 'eta6497', false, 1, false], ['9075', 'miyota9075', true, 2, true], ['569', 'breguet569', false, 1, false]];
+const CALIBRES = [['nh35', 'nh35a', true, 2, true], ['7750', 'eta7750', true, 2, true], ['2824-2', 'eta2824', true, 2, true], ['6497-1', 'eta6497', false, 1, false], ['9075', 'miyota9075', true, 2, true], ['569', 'breguet569', false, 1, false], ['79261', 'iwc79261', true, 2, true]];
 const LANDING = `document.querySelectorAll('.calibre').length === ${CALIBRES.length} && [...document.images].every((i) => i.complete && i.naturalWidth > 0)`;
 const ready = (calibre) => `window.__horologium?.state.calibre === '${calibre}' && window.__horologium.state.switching === null && !document.getElementById('app').inert`;
 const here = () => js(`location.pathname.slice(${FOLDER.length}) + location.search`);
@@ -333,6 +333,13 @@ try {
     await size(1440, 900);
     if (slug === '2824-2') await shot('simulator');
   }
+  // A perpetual calendar in the browser: one night a second, from the end of a February to the next day.
+  await go('calibres/79261/?debug');
+  await until(ready('iwc79261'));
+  await js("__horologium.setSystemTime(false); __horologium.engine.setDate(2099, 11, 31, 3); __horologium.setSupply('demonstration'); __horologium.setSpeed(86400)");
+  check('PER-1', 'from 31 December 2099 to 1 January 2100, accelerated', true, await until("(({ year, month, date }) => year === 2100 && month === 0 && date === 1)(__horologium.telemetry.perpetual)", 5));
+  await js('__horologium.setSpeed(1)');
+  check('PER-2', 'day, month and year on the bar', true, await until("/^Fri 1 January 2100$/.test([...document.querySelectorAll('.bar .num, .bar span')].map((e) => e.textContent).find((x) => /2100/.test(x)) ?? '')", 3));
   check('CON-1', 'errors in the console', [], errors);
 } catch (error) {
   console.error(error, errors);

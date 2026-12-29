@@ -51,12 +51,27 @@ function within(name: string, budget: number, work: () => unknown): void {
 }
 
 /** Cost of 20000 frames and of building the movement. */
-const BUDGETS = { nh35a: [2.5, 17], eta7750: [3.1, 53], eta2824: [2.6, 42], eta6497: [1.9, 61], miyota9075: [3.7, 60], breguet569: [4.9, 48] } as const;
+const BUDGETS = { nh35a: [2.5, 17], eta7750: [3.1, 53], eta2824: [2.6, 42], eta6497: [1.9, 61], miyota9075: [3.7, 60], breguet569: [4.9, 48], iwc79261: [3.8, 57] } as const;
 
 describe.each(CALIBRES.map((c) => [c.meta.id, c] as const))('speed of %s', (id, entry) => {
   it('20000 frames of the engine', async () => {
     const engine = (await entry.load()).createEngine();
     within(`${id} frames`, BUDGETS[id][0], () => { for (let i = 0; i < 20000; i++) engine.update(1 / 60); });
+  }, HEAVY);
+
+  it('a frame at the highest speed costs about as much as one at normal speed', async () => {
+    const open = async (speed: 1 | 86400) => {
+      const engine = (await entry.load()).createEngine();
+      engine.energy.supply = 'demonstration';
+      engine.clock.speed = speed;
+      return engine;
+    };
+    const [normal, fast] = [await open(1), await open(86400)];
+    const frames = (engine: typeof fast) => () => { for (let i = 0; i < 20000; i++) engine.update(1 / 60); };
+    const [one, warp] = [cost(frames(normal)), cost(frames(fast))];
+    if (process.env.SHOW_COST) console.log(`${id} at x86400: ${warp.toFixed(2)}, ${(warp / one).toFixed(2)} times x1`);
+    // The balance has a second sample, for the picture. Work done for every vibration would cost thousands of times more.
+    expect(warp / one).toBeLessThan(2);
   }, HEAVY);
 
   it('building the movement', async () => {
