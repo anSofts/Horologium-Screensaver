@@ -4,11 +4,11 @@
 
 [![Licenza: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 
-Un salvaschermo nativo per **macOS, Windows e Linux** che trasforma lo schermo in un orologio meccanico. Sei calibri disegnati in 3D mostrano l'ora del tuo computer. A muovere le lancette è un treno di ingranaggi simulato, non un'animazione.
+Un salvaschermo nativo per **macOS, Windows e Linux** che trasforma lo schermo in un orologio meccanico. Sette calibri disegnati in 3D mostrano l'ora del tuo computer. A muovere le lancette è un treno di ingranaggi simulato, non un'animazione.
 
 **[Scarica l'ultima versione](https://github.com/anSofts/Horologium-Screensaver/releases/latest)**
 
-![I sei calibri come li mostra il salvaschermo](docs/screensaver/images/calibres.jpg)
+![I sette calibri come li mostra il salvaschermo](docs/screensaver/images/calibres.jpg)
 
 ## Calibri
 
@@ -20,6 +20,7 @@ Un salvaschermo nativo per **macOS, Windows e Linux** che trasforma lo schermo i
 | **Unitas 6497-1** | Carica manuale | Quadrante in madreperla, piccoli secondi |
 | **Miyota 9075** | GMT automatico | Seconda scala di 24 ore con la sua lancetta, data |
 | **Breguet 569** | Tourbillon a carica manuale con conoide e catena | Il movimento a vista: la gabbia fa un giro al minuto |
+| **IWC 79261** | Cronografo automatico con calendario perpetuo | Giorno, data, mese, anno a quattro cifre e luna; il calendario cambia alle 0:00:01 |
 
 Scegline uno, oppure falli alternare.
 
@@ -39,7 +40,7 @@ Scegline uno, oppure falli alternare.
 
 Apri **Horologium Settings.app** su macOS, **Impostazioni di Horologium** nel menu Start di Windows, oppure esegui `./horologium --settings` su Linux.
 
-- **Aspetto:** un calibro, o tutti a rotazione; diametro; luminosità; data; nome del calibro.
+- **Aspetto:** un calibro, o tutti a rotazione; diametro; luminosità; data (sempre visibile sul 79261); nome del calibro.
 - **Lettura:** ora digitale a 12 o 24 ore, alto contrasto.
 - **Schermi:** tutti o solo il principale, spostamento lento e attenuazione dopo cinque minuti per gli OLED.
 - **Grafica:** qualità, con risparmio energetico, e 15, 30 o 60 fotogrammi al secondo.
@@ -63,9 +64,9 @@ Durante il caricamento compare un orologio semplice, che resta se il 3D non è d
 
 ## Provato su
 
-- macOS 26.7.3, Apple silicon: versione 2.4.0
-- Parrot Security 7.4, ARM64, Plasma su Wayland, in una macchina virtuale: versione 2.4.0
-- Windows 11, 64 bit: ultima beta prima della 2.3.0. Il pacchetto della 2.4.0 non è ancora stato eseguito su Windows
+- macOS 26.7.3, Apple silicon: versione 2.5.0
+- Parrot Security 7.4, ARM64, Plasma su Wayland, in una macchina virtuale: versione 2.5.0
+- Windows 11, 64 bit: ultima beta prima della 2.3.0, rimasta in funzione per diverse ore. Il pacchetto della 2.5.0 non è ancora stato eseguito su Windows
 
 Non ancora provato: Mac Intel, Windows 10, Windows su ARM, altri sistemi Linux. Su Windows resta da confermare l'avvio automatico dopo il tempo di inattività. [Dettagli](docs/screensaver/PIATTAFORME.md).
 
@@ -91,4 +92,4 @@ I movimenti vengono da **[Horologium](https://github.com/anSofts/horologium)**, 
 
 Copyright (C) 2026 Anthony Alessio Tralongo. [GNU Affero General Public License, versione 3](LICENSE). I componenti di terze parti mantengono le proprie licenze: vedi le [attribuzioni](THIRD_PARTY_NOTICES.it.md).
 
-Progetto indipendente, non affiliato a ETA, Unitas, Valjoux, Breguet, Swatch Group, Miyota, Citizen, TMI, Seiko o altri produttori. I nomi dei prodotti servono solo a identificare i movimenti. Quadranti e lancette sono disegni originali.
+Progetto indipendente, non affiliato a ETA, Unitas, Valjoux, Breguet, Swatch Group, IWC, Richemont, Miyota, Citizen, TMI, Seiko o altri produttori. I nomi dei prodotti servono solo a identificare i movimenti. Quadranti e lancette sono disegni originali.

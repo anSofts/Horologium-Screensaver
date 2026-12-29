@@ -16,8 +16,9 @@ import type { ExplodedViewManager } from './interaction/ExplodedViewManager';
 import { SelectionManager } from './interaction/SelectionManager';
 import { TourController } from './interaction/TourController';
 import { isPartOption, type PartOption, type VisibilityManager } from './interaction/VisibilityManager';
+import type { EnergySupply } from './simulation/EnergyModel';
 import type { CrownPosition, RotorMode } from './simulation/MovementState';
-import { readSystemCalendar, readSystemTime, type Speed, type WallTime } from './simulation/SimulationClock';
+import { frameTime, isAccelerated, readSystemCalendar, readSystemTime, type Speed, type WallTime } from './simulation/SimulationClock';
 import type { AppApi, AppState, CoveredRect, Diagnostics, GearRow, Lang, ModeName, NoticeKey, Quality, SectionSettings, Telemetry, ViewName, VisibilityState } from './state/AppApi';
 import { DEFAULT_PRESENTATION, initialState, presentEngine, rotorAfterMode, viewOfMode } from './state/presentation';
 import { Store } from './state/Store';
@@ -71,6 +72,8 @@ export class App implements AppApi {
   /** Whole hours by which the time carried by the train, home time on a GMT movement, is ahead of the device. */
   private homeAhead = 0;
   private zonesBeforeTour = NO_ZONES;
+  /** Running time of the movement when the acceleration began, simulated seconds. */
+  private acceleratedFrom = 0;
   private flowTime = 0;
   private flowIndex = -1;
   private size = { w: 0, h: 0 };
@@ -90,7 +93,7 @@ export class App implements AppApi {
     this.lights = new LightingManager(this.gfx.renderer, this.world.scene);
     this.camera = new CameraManager(this.gfx.renderer.domElement);
     this.telemetry = {
-      handTime: 0, homeTime: null, zoneOffset: 0, date: 1, weekday: null, chronograph: null, regulator: null, regulatorRange: 0, running: true, hacked: false, aliased: false, slipping: false, phase: 'lockEntry', frequency: 0, balanceDeg: 0, amplitudeDeg: 0,
+      handTime: 0, accelerated: 0, homeTime: null, zoneOffset: 0, date: 1, weekday: null, perpetual: null, chronograph: null, regulator: null, regulatorRange: 0, running: true, hacked: false, aliased: false, slipping: false, phase: 'lockEntry', frequency: 0, balanceDeg: 0, amplitudeDeg: 0,
       energy: 0, remainingHours: 0, springTurns: 0, springTurnsFull: this.engine.energy.fullTurns, quickSetForbidden: false, crownTurns: 0, fps: 60, drawCalls: 0, triangles: 0, selectedTurnsPerHour: null,
     };
     const { quality, pixelRatioCap, exposure, shadows } = this.store.state;
@@ -312,7 +315,7 @@ export class App implements AppApi {
     const dt = Math.min(seconds, 0.1);
     const { rotor } = this.engine;
     const rotorBefore = rotor?.angle ?? 0;
-    this.engine.update(dt, this.state.systemTime ? this.homeCalendar() : undefined);
+    this.engine.update(frameTime(seconds, this.state.speed), this.state.systemTime ? this.homeCalendar() : undefined);
     // Whatever its mode, a rotor that hangs still needs no drawing; the engine keeps looking after it.
     const rotorTurning = Math.abs((rotor?.angle ?? 0) - rotorBefore) > ROTOR_STILL;
     const s = this.engine.state;
@@ -402,10 +405,13 @@ export class App implements AppApi {
     const s = this.engine.state;
     showTransport(this.store, this.engine);
     t.handTime = s.handTime;
+    const accelerated = isAccelerated(this.state.speed);
+    t.accelerated = accelerated ? this.engine.simulated - this.acceleratedFrom : 0;
     t.date = this.engine.calendar?.date ?? null;
     t.homeTime = this.engine.secondZone?.home ?? null;
     t.zoneOffset = this.engine.secondZone?.offset ?? 0;
     t.weekday = this.current.capabilities.dayDisplay ? this.engine.weekday ?? null : null;
+    t.perpetual = this.engine.perpetual?.readout ?? null;
     t.chronograph = this.engine.chronograph?.readout ?? null;
     t.running = s.running;
     t.hacked = s.hacked;
@@ -425,11 +431,13 @@ export class App implements AppApi {
     t.crownTurns = -s.angles.stem / TAU;
     this.selectedRate();
     this.noticeOnce('hacked', s.hacked);
-    this.noticeOnce('reserveEmpty', s.energy <= 0);
+    this.noticeOnce('reserveEmpty', !this.engine.energy.powered);
     this.noticeOnce('springFull', s.slipping);
     this.noticeOnce('crownStopped', this.engine.crownStopped);
     this.noticeOnce('resetBlocked', t.chronograph?.inhibited === true);
-    this.noticeOnce('quickDateForbidden', crownRole(this.current.behaviour, this.state.crownPosition) === 'correct' && t.quickSetForbidden);
+    // Accelerated, the interval comes back every few moments: one notice is enough until the crown leaves the position.
+    const forbidden = t.quickSetForbidden || (accelerated && this.warned.has('quickDateForbidden'));
+    this.noticeOnce('quickDateForbidden', crownRole(this.current.behaviour, this.state.crownPosition) === 'correct' && forbidden);
   }
 
   private noticeOnce(key: NoticeKey, on: boolean): void {
@@ -647,9 +655,16 @@ export class App implements AppApi {
   }
 
   setSpeed(s: Speed): void {
+    if (isAccelerated(s) && !isAccelerated(this.state.speed)) this.acceleratedFrom = this.engine.simulated;
     this.store.set('speed', s);
     this.engine.clock.speed = s;
-    if (s > 1) this.store.set('systemTime', false);
+    if (isAccelerated(s)) this.store.set('systemTime', false);
+  }
+
+  setSupply(s: EnergySupply): void {
+    this.store.set('supply', s);
+    this.engine.energy.supply = s;
+    this.dirty = true;
   }
 
   setSystemTime(on: boolean): void {
@@ -672,6 +687,7 @@ export class App implements AppApi {
     this.setZones(NO_ZONES);
     this.setSystemTime(true);
     this.store.set('rotorMode', DEFAULT_PRESENTATION.rotorMode);
+    this.store.set('supply', DEFAULT_PRESENTATION.supply);
     presentEngine(this.engine, this.state);
     this.dirty = true;
   }

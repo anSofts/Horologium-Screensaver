@@ -2,6 +2,7 @@ import { breguet569Meta } from './breguet569/meta.ts';
 import { eta2824Meta } from './eta2824/meta.ts';
 import { eta6497Meta } from './eta6497/meta.ts';
 import { eta7750Meta } from './eta7750/meta.ts';
+import { iwc79261Meta } from './iwc79261/meta.ts';
 import { miyota9075Meta } from './miyota9075/meta.ts';
 import { nh35aMeta } from './nh35a/meta.ts';
 import type { CalibreId, CalibreMetadata } from './types';
@@ -21,6 +22,7 @@ export const CATALOGUE: readonly CatalogueEntry[] = [
   { slug: '6497-1', meta: eta6497Meta },
   { slug: '9075', meta: miyota9075Meta },
   { slug: '569', meta: breguet569Meta },
+  { slug: '79261', meta: iwc79261Meta },
 ];
 
 export function slugOf(id: CalibreId): string {

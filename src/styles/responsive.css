@@ -53,6 +53,9 @@
   .panel { align-self: end; justify-self: stretch; width: auto; height: min(54dvh, 460px); max-height: 100%; border: 0; border-top: 1px solid var(--line-strong); }
 
   .bar { padding: 0 8px env(safe-area-inset-bottom); }
+  .warp { flex-basis: calc(100% + 16px); margin: 0 -8px; padding: 2px 8px; justify-content: space-between; column-gap: 12px; }
+  .warp-state, .warp .read { flex: 1 0 100%; }
+  .warp-state { padding-top: 4px; }
   .transport { flex: none; }
   .transport .select { width: 104px; }
   .clock { margin-inline-start: auto; gap: 0; }

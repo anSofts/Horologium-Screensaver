@@ -28,6 +28,8 @@ export interface DialMount {
   readonly feet: readonly Pt[];
   /** Part of the calendar that must be seen through the dial. */
   readonly window: { readonly x0: number; readonly x1: number; readonly half: number } | null;
+  /** Other parts that the dial has to leave in sight, by name: rectangles around what can be seen of each. */
+  readonly openings?: Readonly<Record<string, { readonly x0: number; readonly x1: number; readonly y0: number; readonly y1: number }>>;
   /** Every hand that the movement drives, by the id of its part. */
   readonly hands: Readonly<Record<string, HandSeat>>;
 }

@@ -96,7 +96,8 @@ async function start(root: HTMLElement): Promise<void> {
   let lostFor = 0;
   let request = 0;
   const loop = (now: number): void => {
-    const dt = (now - last) / 1000;
+    // The first frame may carry a time before the one read above.
+    const dt = Math.max(0, now - last) / 1000;
     last = now;
     lostFor = app.contextLost ? lostFor + dt : 0;
     if (lostFor > CONTEXT_PATIENCE) {

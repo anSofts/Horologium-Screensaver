@@ -14,7 +14,7 @@ const follow = (e: Miyota9075Engine, z: Zones, from: Date, frames = 30): void =>
 describe('two time zones chosen by the user', () => {
   it('reads the calendar of another place, over the end of a month and of a year', () => {
     const now = new Date(2026, 11, 31, 20, 30, 5);
-    expect(readSystemCalendar(now, 5)).toEqual({ seconds: HOUR + 1805, date: 1, weekday: 4, instant: now.getTime() / 1000 });
+    expect(readSystemCalendar(now, 5)).toEqual({ seconds: HOUR + 1805, date: 1, weekday: 4, month: 0, year: 2027, instant: now.getTime() / 1000 });
     expect(readSystemCalendar(new Date(2026, 2, 1, 2, 0, 0), -3)).toMatchObject({ seconds: 23 * HOUR, date: 28, weekday: 5 });
   });
   it('moves one time and leaves the other, for every pair of zones', () => {

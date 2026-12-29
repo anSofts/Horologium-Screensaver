@@ -6,7 +6,7 @@ import { DISPLAYS } from '../display';
 import { buildAutomatic } from './Automatic';
 import { buildCalendar, buildMotion } from './Calendar';
 import { buildChronoLevers, buildChronoTrain } from './ChronographMechanism';
-import type { Eta7750Context, Eta7750Source } from './Context';
+import type { DayDateContext, Eta7750Source } from './Context';
 import { buildEnergy } from './Energy';
 import { buildBridges, buildPlates } from './Frame';
 import { buildKeyless } from './Keyless';
@@ -15,7 +15,7 @@ import { buildEscapement, buildRegulator, buildTrain } from './Train';
 
 /** The complete ETA/Valjoux 7750. */
 export type Eta7750Movement = AssembledMovement;
-export const Eta7750Movement = assembler<Eta7750Source, Eta7750Context>({
+export const Eta7750Movement = assembler<Eta7750Source, DayDateContext>({
   displays: DISPLAYS, register,
   context: (engine, library, defs) => new LayeredContext(engine, library, defs, level),
   works: (ctx, { escapement }) => [

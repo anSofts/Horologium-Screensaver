@@ -46,13 +46,16 @@ it('a mount does not depend on builders, engines or displays', () => {
   for (const file of each(/^calibres\/\w+\/data\/mount\.ts$/)) for (const target of imports(file)) expect(target, `${file} imports ${target}`).not.toMatch(/\/(movement|simulation|display)\//);
 });
 
+/** Calibres built on another one: they reuse its movement, which does not know them. The 79261 is a modified 7750. */
+const BUILT_ON: Readonly<Record<string, string>> = { iwc79261: 'eta7750' };
 it('a calibre does not know the others, and shared modules know none', () => {
   // Addresses kept for the screensaver, and the two lists of calibres.
   const free = new Set(['data/index.ts', 'geometry/BridgeFactory.ts', 'geometry/KeylessFactory.ts', 'movement/BuildContext.ts', 'movement/MotionWorks.ts', 'movement/NH35Movement.ts', 'simulation/KinematicEngine.ts', 'calibres/registry.ts', 'calibres/catalogue.ts']);
   for (const file of files.keys()) {
     // In its own repository the screensaver has one adapter for each calibre, chosen by name.
     if (free.has(file) || file.startsWith('saver/')) continue;
-    for (const target of imports(file)) expect([undefined, own(file)], `${file} imports ${target}`).toContain(own(target));
+    const allowed = [undefined, own(file), BUILT_ON[own(file) ?? '']];
+    for (const target of imports(file)) expect(allowed, `${file} imports ${target}`).toContain(own(target));
   }
 });
 
