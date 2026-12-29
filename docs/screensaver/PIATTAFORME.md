@@ -17,7 +17,7 @@ Verifiche dal 26 al 29 dicembre 2026, fino alla versione 2.6.0. Compilare non si
 
 ## Windows
 
-Provata il 28 dicembre 2026 la beta 5 della 1.3.0 su Windows 11 a 64 bit; da allora nei sorgenti Windows è cambiato solo il numero di versione, ma i pacchetti 2.4.0, 2.5.0 e 2.6.0 non sono ancora stati eseguiti su Windows. Provati: installatore con autorizzazione di amministratore, finestra delle impostazioni, "Salva e prova" a schermo intero, orologio provvisorio e passaggio al modello. Restano da confermare l'avvio dopo l'attesa con accesso richiesto, la presenza in elenco dopo un riavvio, più monitor, Windows 10 e ARM64.
+Provata il 28 dicembre 2026 la beta 5 della 1.3.0 su Windows 11 a 64 bit; da allora nei sorgenti Windows sono cambiati il numero di versione e, nella 2.6.0 aggiornata, le dipendenze fra le opzioni in `SettingsForm.cs`, ma i pacchetti 2.4.0, 2.5.0 e 2.6.0 non sono ancora stati eseguiti su Windows. Provati: installatore con autorizzazione di amministratore, finestra delle impostazioni, "Salva e prova" a schermo intero, orologio provvisorio e passaggio al modello. Restano da confermare l'avvio dopo l'attesa con accesso richiesto, la presenza in elenco dopo un riavvio, più monitor, Windows 10 e ARM64.
 
 Le versioni fino alla 1.3.0 beta 2 non si avviavano: erano compilate con le librerie di Mono (`MissingMethodException`). `build.mjs` usa ora le definizioni di .NET Framework 4.8.
 
