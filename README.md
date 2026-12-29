@@ -4,11 +4,11 @@
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 
-A native screen saver for **macOS, Windows and Linux** that turns your display into a mechanical watch. Seven calibres are drawn in 3D and show the time of your computer. The hands are driven by a simulated gear train, not by an animation.
+A native screen saver for **macOS, Windows and Linux** that turns your display into a mechanical watch. Eight calibres are drawn in 3D and show the time of your computer. The hands are driven by a simulated gear train, not by an animation.
 
 **[Download the latest version](https://github.com/anSofts/Horologium-Screensaver/releases/latest)**
 
-![The seven calibres as the screen saver shows them](docs/screensaver/images/calibres.jpg)
+![The eight calibres as the screen saver shows them](docs/screensaver/images/calibres.jpg)
 
 ## Calibres
 
