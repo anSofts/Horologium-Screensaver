@@ -36,7 +36,7 @@ export class Miyota9075Engine extends WatchEngine implements CalibreEngine {
   readonly graph = new GearGraph({ gears: GEARS, meshes: MESHES, axis: (n) => AXES[n as AxisId] });
   readonly escapement = new EscapementStateMachine({ ...ESCAPEMENT, vph: DOCUMENTED.vph, escape: AXES.escape, pallet: AXES.pallet, balance: AXES.balance });
   readonly energy: EnergyModel;
-  override readonly rotor = new RotorModel();
+  override readonly rotor = new RotorModel('single');
   override readonly calendar = new CalendarModel(31, DOCUMENTED.dateReturnsAt, dateRamp);
   readonly state: Miyota9075State = { ...createState(), hourLift: 0, index: 0, ratchetSlide: 0 };
   readonly hairspring = new Hairspring();

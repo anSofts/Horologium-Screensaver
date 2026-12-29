@@ -1,4 +1,5 @@
 import type { MaterialName } from '../../../data/types';
+import { logoFinish } from '../../../materials/LogoFinish';
 import type { DisplayDesign } from '../../common/display';
 import { registrar, text } from '../../common/register';
 import { DEMO } from '../data/demo';
@@ -34,7 +35,7 @@ export const original: DisplayDesign = {
     const d = dial();
     const small = [{ geometry: counterHand(2.1) }];
     return {
-      dial: [{ geometry: d.plate }, { geometry: d.frames, material: 'hand' }, { geometry: d.print, material: 'darkSteel' }, dialPrint()],
+      dial: [{ geometry: d.plate }, { geometry: d.frames, material: 'hand' }, { geometry: d.print, material: 'darkSteel' }, { geometry: d.logo, material: logoFinish('blue') }, dialPrint()],
       hands: {
         hourHand: [{ geometry: hourHand() }], minuteHand: [{ geometry: minuteHand() }], chronoSecondHand: [{ geometry: chronoSecondHand() }], smallSecondHand: small, minuteCounterHand: [{ geometry: counterHand(4) }], hourCounterHand: small,
         dayHand: [{ geometry: calendarHand(2.75, MOUNT.hands.dayHand.fit, REST.day) }], dateHand: [{ geometry: calendarHand(2.95, MOUNT.hands.dateHand.fit, REST.date) }], monthHand: [{ geometry: calendarHand(2.75, MOUNT.hands.monthHand.fit, REST.month) }],

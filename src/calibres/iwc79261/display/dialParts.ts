@@ -1,4 +1,5 @@
 import type * as THREE from 'three';
+import { raisedLogo } from '../../../geometry/LogoFactory';
 import { annulus, circle, difference, extrude, intersection, merge, polygon, rect, union, type Pt, type Region } from '../../../geometry/PlanGeometry';
 import { DIAL_MOUNT as MOUNT } from '../data/mount';
 import { KIT, machined, pin, ring, slab } from '../geometry/kit';
@@ -26,7 +27,10 @@ const moonOpening = (by = 0): Region => {
   return difference(half, circle(x - OPENING.orbit, y, OPENING.hump - by, 64), circle(x + OPENING.orbit, y, OPENING.hump - by, 64), circle(x, y, 0.5 - by * 0.5, 32));
 };
 
-export interface DialGeometry { plate: THREE.BufferGeometry; frames: THREE.BufferGeometry; print: THREE.BufferGeometry }
+/** Wording and symbol between the 4 and the 5: opposite the year, and out of the way of the hand of the chronograph at rest. */
+export const LOGO_PLACE = { x: 6.7, foot: -7.65, width: 5 } as const;
+
+export interface DialGeometry { plate: THREE.BufferGeometry; frames: THREE.BufferGeometry; print: THREE.BufferGeometry; logo: THREE.BufferGeometry }
 export function dial(): DialGeometry {
   const year = MOUNT.openings.year;
   const holes = [circle(0, 0, 1.12, 48), box(year), moonOpening(), circle(...SUBS.moon, 0.22, 24), ...[SUBS.day, SUBS.month, SUBS.date].map(([x, y]) => circle(x, y, hands.dayHand.fit + 0.04, 36))];
@@ -51,6 +55,7 @@ export function dial(): DialGeometry {
       slab(joined, [-0.62, TOP + 0.02], 0.05), slab(difference(box(year, 0.16), box(year, 0.01)), [-0.5, TOP + 0.02], 0.05), slab(difference(moonOpening(0.12), moonOpening(0.01)), [-0.47, TOP + 0.02], 0.02),
       ...[SUBS.day, SUBS.date, SUBS.month].map((c) => ring(c, DIAL.sub - 0.02, DIAL.sub + 0.09, [-0.46, TOP + 0.02], 96)),
     ]),
+    logo: raisedLogo({ ...LOGO_PLACE, face: KIT.seat - TOP }),
     print: merge([...lines, rail(O, outer), rail(SUBS.day, DIAL.inner), rail(SUBS.month, DIAL.inner)].map((r) => slab(r, [TOP - 0.01, TOP + 0.004], 0))),
   };
 }

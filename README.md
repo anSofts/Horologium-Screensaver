@@ -262,7 +262,7 @@ The calendar follows the patent of 1987, now expired, whose main drawing is to s
 - **It makes the same mistake as the original**: it shows 29 February 2100, a day that does not exist.
 - **The crown moves everything together**, one day at a time and only forward.
 - **The movement is that of the 7750**, chronograph included, reused and not copied.
-- **Original dial**, without any brand.
+- **Original dial** with the Horologium logo, opposite the window of the year.
 
 The [technical notes](docs/calibres/iwc-79261/specifications.md) list specifications, [sources with their contradictions](docs/calibres/iwc-79261/sources.md) and [kinematics](docs/calibres/iwc-79261/kinematic-analysis.md). The calendar block is a module that belongs to no calibre.
 

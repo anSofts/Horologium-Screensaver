@@ -5,6 +5,8 @@ import { COUNTERS, dial, DIAL, HAND_LEVELS, LOGO_BOX } from '../src/calibres/eta
 import { eta6497 } from '../src/calibres/eta6497';
 import { AXES } from '../src/calibres/eta6497/data/layout';
 import { COUNTER, dial as unitasDial, HAND_LEVELS as UNITAS_LEVELS } from '../src/calibres/eta6497/display/dialParts';
+import { dial as iwcDial, DIAL as IWC, HAND_LEVELS as IWC_LEVELS, SUBS } from '../src/calibres/iwc79261/display/dialParts';
+import { DIAL_SEAT as IWC_SEAT } from '../src/calibres/iwc79261/data/layout';
 import { nh35a } from '../src/calibres/nh35a';
 import { dims } from '../src/calibres/nh35a/data';
 import { createDial } from '../src/calibres/nh35a/display/dialParts';
@@ -86,4 +88,27 @@ it('stands under the 12 of the 6497-1, clear of hub, numeral and counter, below 
   expect(Math.hypot(min.x - AXES.seconds[0], min.y - AXES.seconds[1])).toBeGreaterThan(COUNTER.radius + 1);
   expect(max.z).toBeLessThan(DIAL_SEAT - UNITAS_LEVELS.hour - 0.2);
   for (const id of ['hourHand', 'minuteHand', 'secondHand']) expect(unitas.find((c) => c.id === id)!.material).toBe(logoFinish('brownGold'));
+});
+
+it('stands on the 79261 between the rings of date and month, clear of indices, minute track and hands', () => {
+  const { logo } = iwcDial();
+  const p = logo.getAttribute('position');
+  let [z, date, month, edge, index] = [-Infinity, Infinity, Infinity, -Infinity, Infinity];
+  for (let i = 0; i < p.count; i++) {
+    const [x, y] = [p.getX(i), p.getY(i)];
+    z = Math.max(z, p.getZ(i));
+    date = Math.min(date, Math.hypot(x - SUBS.date[0], y - SUBS.date[1]));
+    month = Math.min(month, Math.hypot(x - SUBS.month[0], y - SUBS.month[1]));
+    edge = Math.max(edge, Math.hypot(x, y));
+    // Indices of 4 and 5: from 11.2 mm outwards, 0.34 mm wide.
+    for (const a of [-Math.PI / 6, -Math.PI / 3]) {
+      const [along, across] = [x * Math.cos(a) + y * Math.sin(a), -x * Math.sin(a) + y * Math.cos(a)];
+      index = Math.min(index, Math.hypot(Math.max(0, 11.2 - along), Math.max(0, Math.abs(across) - 0.17)));
+    }
+  }
+  expect(date).toBeGreaterThan(IWC.sub + 0.3);
+  expect(month).toBeGreaterThan(IWC.sub + 0.15);
+  expect(edge).toBeLessThan(IWC.track.inner - 0.3);
+  expect(index).toBeGreaterThan(0.4);
+  expect(z).toBeLessThan(IWC_SEAT - IWC_LEVELS.hour - 0.3);
 });

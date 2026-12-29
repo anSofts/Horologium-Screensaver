@@ -358,7 +358,7 @@ const en: Record<keyof typeof it, string> = {
   'rotor.demo.note': 'A prescribed oscillation, useful to watch the Magic Lever in both directions.',
   'rotor.inertial.note': 'The weight seeks the lowest point. The motion is qualitative: mass, friction and winding resistance are not measured.',
   'rotor.single.manual.note': 'Drag the strip to turn the weight. The spring is wound in one direction only.',
-  'rotor.single.demo.note': 'A prescribed oscillation, useful to compare the direction that winds with the free one.',
+  'rotor.single.demo.note': 'A prescribed rotation, always in the direction that winds. To see the free one, choose Manual and drag the strip.',
   'rotor.single.winds': 'Winds',
   'rotor.single.windsValue': 'clockwise, seen from the caseback',
   'rotor.single.free': 'Turns freely',
