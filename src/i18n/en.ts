@@ -259,6 +259,8 @@ const en: Record<keyof typeof it, string> = {
   'phase.unlockEntry': 'Unlocking, entry stone',
   'phase.impulseEntry': 'Impulse, entry stone',
   'phase.dropEntry': 'Drop, entry stone',
+  'phase.impulseDirect': 'Direct impulse, wheel to balance',
+  'phase.impulseIndirect': 'Indirect impulse, through the lever',
   'phase.lockExit': 'Locking, exit stone',
   'phase.unlockExit': 'Unlocking, exit stone',
   'phase.impulseExit': 'Impulse, exit stone',

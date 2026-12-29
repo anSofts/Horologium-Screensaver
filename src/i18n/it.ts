@@ -257,6 +257,8 @@ const it = {
   'phase.unlockEntry': 'Disimpegno, leva d’entrata',
   'phase.impulseEntry': 'Impulso, leva d’entrata',
   'phase.dropEntry': 'Caduta, leva d’entrata',
+  'phase.impulseDirect': 'Impulso diretto, dalla ruota al bilanciere',
+  'phase.impulseIndirect': 'Impulso indiretto, attraverso l’ancora',
   'phase.lockExit': 'Riposo, leva d’uscita',
   'phase.unlockExit': 'Disimpegno, leva d’uscita',
   'phase.impulseExit': 'Impulso, leva d’uscita',

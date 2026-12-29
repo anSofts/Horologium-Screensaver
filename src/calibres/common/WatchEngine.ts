@@ -1,6 +1,6 @@
 import { CalendarModel } from '../../simulation/CalendarModel';
 import type { EnergyModel } from '../../simulation/EnergyModel';
-import type { EscapementSample, EscapementStateMachine } from '../../simulation/EscapementStateMachine';
+import type { Escapement, EscapementSample } from '../../simulation/Escapement';
 import type { GearGraph } from '../../simulation/GearGraph';
 import type { CrownPosition, MovementState } from '../../simulation/MovementState';
 import type { RotorModel } from '../../simulation/RotorModel';
@@ -28,7 +28,7 @@ const sample = (): EscapementSample => ({ phase: 'lockEntry', balance: 0, fork: 
  */
 export abstract class WatchEngine {
   abstract readonly graph: GearGraph;
-  abstract readonly escapement: EscapementStateMachine;
+  abstract readonly escapement: Escapement;
   abstract readonly energy: EnergyModel;
   /** Turns of the ratchet wheel for one turn of the crown. */
   abstract readonly ratchetPerCrown: number;

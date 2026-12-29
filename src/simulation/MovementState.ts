@@ -1,4 +1,4 @@
-import type { EscapementPhase } from './EscapementStateMachine';
+import type { EscapementPhase } from './Escapement';
 
 export type CrownPosition = 0 | 1 | 2;
 export type RotorMode = 'manual' | 'demo' | 'inertial' | 'off';

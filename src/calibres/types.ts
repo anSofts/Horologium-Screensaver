@@ -3,7 +3,7 @@ import type { IMaterialLibrary } from '../core/contracts';
 import type { AssemblyStage, ComponentDef, Confidence, LocalizedText, ModeSpec, SourceDef } from '../data/types';
 import type { MovementPart } from '../movement/MovementPart';
 import type { EnergySupply } from '../simulation/EnergyModel';
-import type { EscapementStateMachine } from '../simulation/EscapementStateMachine';
+import type { Escapement } from '../simulation/Escapement';
 import type { GearGraph } from '../simulation/GearGraph';
 import type { CrownPosition, MovementState } from '../simulation/MovementState';
 import type { RotorModel } from '../simulation/RotorModel';
@@ -118,7 +118,7 @@ export interface CalibreEngine {
   readonly behaviour: CalibreBehaviour;
   readonly graph: GearGraph;
   readonly clock: SimulationClock;
-  readonly escapement: EscapementStateMachine;
+  readonly escapement: Escapement;
   /** Missing in a movement that is only wound by hand. */
   readonly rotor?: RotorModel;
   readonly state: MovementState;
