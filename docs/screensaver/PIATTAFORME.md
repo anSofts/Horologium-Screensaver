@@ -1,6 +1,6 @@
 # Stato di validazione delle piattaforme
 
-Verifiche del 26 e 28 dicembre 2026, fino alla versione 2.4.0. Compilare non significa aver provato.
+Verifiche dal 26 al 29 dicembre 2026, fino alla versione 2.5.0. Compilare non significa aver provato.
 
 ## Validato
 
@@ -17,10 +17,10 @@ Verifiche del 26 e 28 dicembre 2026, fino alla versione 2.4.0. Compilare non sig
 
 ## Windows
 
-Provata il 28 dicembre 2026 la beta 5 della 1.3.0 su Windows 11 a 64 bit; da allora nei sorgenti Windows è cambiato solo il numero di versione, ma il pacchetto 2.4.0 non è ancora stato eseguito su Windows. Provati: installatore con autorizzazione di amministratore, finestra delle impostazioni, "Salva e prova" a schermo intero, orologio provvisorio e passaggio al modello. Restano da confermare l'avvio dopo l'attesa con accesso richiesto, la presenza in elenco dopo un riavvio, più monitor, Windows 10 e ARM64.
+Provata il 28 dicembre 2026 la beta 5 della 1.3.0 su Windows 11 a 64 bit; da allora nei sorgenti Windows è cambiato solo il numero di versione, ma i pacchetti 2.4.0 e 2.5.0 non sono ancora stati eseguiti su Windows. Provati: installatore con autorizzazione di amministratore, finestra delle impostazioni, "Salva e prova" a schermo intero, orologio provvisorio e passaggio al modello. Restano da confermare l'avvio dopo l'attesa con accesso richiesto, la presenza in elenco dopo un riavvio, più monitor, Windows 10 e ARM64.
 
 Le versioni fino alla 1.3.0 beta 2 non si avviavano: erano compilate con le librerie di Mono (`MissingMethodException`). `build.mjs` usa ora le definizioni di .NET Framework 4.8.
 
 ## Linux
 
-Provato il 28 dicembre 2026, con lo ZIP pubblicato della 2.4.0, su Parrot Security 7.4 ARM64 in UTM, Plasma su Wayland, WebKitGTK 2.52: schermo intero, rendering software automatico, impostazioni e salvataggio, uscita con tastiera e mouse, finestra figlia X11 sotto XWayland. Restano da provare XScreenSaver vero, x86-64, una scheda video reale e altri desktop.
+Provato il 29 dicembre 2026, con lo ZIP della 2.5.0, su Parrot Security 7.4 ARM64 in UTM, Plasma su Wayland, WebKitGTK 2.52: schermo intero, rendering software automatico, impostazioni e salvataggio, uscita con tastiera e mouse, finestra figlia X11 sotto XWayland. Restano da provare XScreenSaver vero, x86-64, una scheda video reale e altri desktop.
