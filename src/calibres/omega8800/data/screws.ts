@@ -25,7 +25,7 @@ export const SCREWS: readonly ScrewDef[] = [
   ...set('barrelBridgeScrew', 'barrelBridge', [[[10.9, -4.2], 3.09], [[8.6, -8], 3.09], [[-2.9, -11.4], 3.09]], -1, head(0.62, 0.18, 0.32, 1.2)),
   ...set('escapementCockScrew', 'escapementCock', [[[-5, 7], 1.98], [[-5.15, 4.2], 1.98]], -1, head(0.46, 0.12, 0.24, 0.6)),
   ...set('balanceBridgeScrew', 'balanceBridge', [[[8.97, 7.1], 3.5, true], [[-4.83, 10.45], 3.5, true]], -1, head(0.72, 0.2, 0.34, 1.5)),
-  ...set('crownWheelScrew', 'crownWheel', [[AXES.crownWheel, 3.44]], -1, head(1.1, 0.12, 0.45, 0.6)),
+  ...set('crownWheelScrew', 'crownWheel', [[AXES.crownWheel, 3.44]], -1, head(1.1, 0.12, 0.36, 0.6)),
   ...set('ratchetScrew', 'ratchetWheel', [[AXES.barrel, 3.5]], -1, head(0.82, 0.15, 0.34, 0.75)),
   ...set('autoFrameworkScrew', 'autoFramework', [[[-6.4, 6.3], 4.19, true], [[7.4, 5], 4.19, true], [[6.6, -6.1], 4.19]], -1, head(0.68, 0.16, 0.32, 1.4)),
   ...set('autoLowerBridgeScrew', 'autoLowerBridge', [[[-7.7, -1.7], 3.26]], 1, head(0.5, 0.12, 0.26, 0.5)),
