@@ -4,11 +4,11 @@
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 
-A native screen saver for **macOS, Windows and Linux** that turns your display into a mechanical watch. Six calibres are drawn in 3D and show the time of your computer. The hands are driven by a simulated gear train, not by an animation.
+A native screen saver for **macOS, Windows and Linux** that turns your display into a mechanical watch. Seven calibres are drawn in 3D and show the time of your computer. The hands are driven by a simulated gear train, not by an animation.
 
 **[Download the latest version](https://github.com/anSofts/Horologium-Screensaver/releases/latest)**
 
-![The six calibres as the screen saver shows them](docs/screensaver/images/calibres.jpg)
+![The seven calibres as the screen saver shows them](docs/screensaver/images/calibres.jpg)
 
 ## Calibres
 
@@ -20,6 +20,7 @@ A native screen saver for **macOS, Windows and Linux** that turns your display i
 | **Unitas 6497-1** | Hand-wound | Mother-of-pearl dial, small seconds |
 | **Miyota 9075** | Automatic GMT | Second scale of 24 hours with its own hand, date |
 | **Breguet 569** | Hand-wound tourbillon with fusee and chain | The open movement: the cage turns once a minute |
+| **IWC 79261** | Automatic chronograph with perpetual calendar | Day, date, month, year in four figures and moon; the calendar changes at 0:00:01 |
 
 Choose one, or let them take turns.
 
@@ -39,7 +40,7 @@ Choose one, or let them take turns.
 
 Open **Horologium Settings.app** on macOS, **Horologium settings** in the Start menu on Windows, or run `./horologium --settings` on Linux.
 
-- **Look:** calibre, or all of them in turn; diameter; brightness; date; calibre name.
+- **Look:** calibre, or all of them in turn; diameter; brightness; date (always shown on the 79261); calibre name.
 - **Reading:** digital time in 12 or 24 hours, high contrast.
 - **Displays:** all of them or only the primary one, slow drift and dimming after five minutes for OLED screens.
 - **Graphics:** quality, with an energy saver, and 15, 30 or 60 frames a second.
@@ -91,4 +92,4 @@ The movements come from **[Horologium](https://github.com/anSofts/horologium)**,
 
 Copyright (C) 2026 Anthony Alessio Tralongo. [GNU Affero General Public License, version 3](LICENSE). Third-party components keep their own licenses: see the [notices](THIRD_PARTY_NOTICES.md).
 
-This is an independent project, not affiliated with ETA, Unitas, Valjoux, Breguet, the Swatch Group, Miyota, Citizen, TMI, Seiko or any other manufacturer. Product names are used only to identify the movements. Dials and hands are original designs.
+This is an independent project, not affiliated with ETA, Unitas, Valjoux, Breguet, the Swatch Group, IWC, Richemont, Miyota, Citizen, TMI, Seiko or any other manufacturer. Product names are used only to identify the movements. Dials and hands are original designs.
