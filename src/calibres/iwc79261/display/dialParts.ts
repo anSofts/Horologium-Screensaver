@@ -1,4 +1,6 @@
 import type * as THREE from 'three';
+import { LOGO } from '../../../data/logo';
+import { raisedLogo } from '../../../geometry/LogoFactory';
 import { annulus, circle, difference, extrude, intersection, merge, polygon, rect, union, type Pt, type Region } from '../../../geometry/PlanGeometry';
 import { DIAL_MOUNT as MOUNT } from '../data/mount';
 import { KIT, machined, pin, ring, slab } from '../geometry/kit';
@@ -26,7 +28,14 @@ const moonOpening = (by = 0): Region => {
   return difference(half, circle(x - OPENING.orbit, y, OPENING.hump - by, 64), circle(x + OPENING.orbit, y, OPENING.hump - by, 64), circle(x, y, 0.5 - by * 0.5, 32));
 };
 
-export interface DialGeometry { plate: THREE.BufferGeometry; frames: THREE.BufferGeometry; print: THREE.BufferGeometry }
+/** Middle of the logo: half way between the lower edge of the moon opening and the middle of the dial. The round letters reach 2 units under its foot. */
+export const LOGO_Y = SUBS.moon[1] / 2;
+const LOGO_WIDTH = 5;
+const unit = LOGO_WIDTH / LOGO.width;
+/** Half width of the symbol over the wording: the marks of the minutes behind it are left out. */
+const SYMBOL = 1.25;
+
+export interface DialGeometry { plate: THREE.BufferGeometry; frames: THREE.BufferGeometry; print: THREE.BufferGeometry; logo: THREE.BufferGeometry }
 export function dial(): DialGeometry {
   const year = MOUNT.openings.year;
   const holes = [circle(0, 0, 1.12, 48), box(year), moonOpening(), circle(...SUBS.moon, 0.22, 24), ...[SUBS.day, SUBS.month, SUBS.date].map(([x, y]) => circle(x, y, hands.dayHand.fit + 0.04, 36))];
@@ -36,11 +45,11 @@ export function dial(): DialGeometry {
   const lines: Region[] = [];
   const { inner, outer } = DIAL.track;
   for (let i = 0; i < 240; i++) lines.push(bar(i % 20 === 0 ? inner : i % 4 === 0 ? inner + 0.2 : outer - 0.24, outer, i % 20 === 0 ? 0.06 : i % 4 === 0 ? 0.03 : 0.014, i * 1.5));
-  const scale = (c: Pt, n: number, long: number, r: number): void => { for (let i = 0; i < n; i++) lines.push(bar(i % long === 0 ? r - 0.36 : r - 0.2, r, i % long === 0 ? 0.035 : 0.018, 90 - (i * 360) / n, c)); };
+  const scale = (c: Pt, n: number, long: number, r: number, free = (_x: number, _y: number): boolean => true): void => { for (let i = 0; i < n; i++) if (free(c[0] + r * Math.sin((i * 2 * Math.PI) / n), c[1] + r * Math.cos((i * 2 * Math.PI) / n))) lines.push(bar(i % long === 0 ? r - 0.36 : r - 0.2, r, i % long === 0 ? 0.035 : 0.018, 90 - (i * 360) / n, c)); };
   scale(SUBS.day, 60, 15, DIAL.inner);
   scale(SUBS.month, 24, 6, DIAL.inner);
-  // Thirty minutes around the moon.
-  scale(SUBS.moon, 30, 5, 4.25);
+  // Thirty minutes around the moon, open where the logo stands.
+  scale(SUBS.moon, 30, 5, 4.25, (x, y) => y > SUBS.moon[1] || Math.abs(x) > SYMBOL);
   // Dots between the odd dates.
   for (let d = 2; d <= 30; d += 2) { const a = (90 - (d * 360) / 31) * DEG; lines.push(circle(SUBS.date[0] + 3.3 * Math.cos(a), SUBS.date[1] + 3.3 * Math.sin(a), 0.055, 10)); }
   const rail = (c: Pt, r: number): Region => annulus(c[0], c[1], r, r + 0.03, 120);
@@ -51,6 +60,7 @@ export function dial(): DialGeometry {
       slab(joined, [-0.62, TOP + 0.02], 0.05), slab(difference(box(year, 0.16), box(year, 0.01)), [-0.5, TOP + 0.02], 0.05), slab(difference(moonOpening(0.12), moonOpening(0.01)), [-0.47, TOP + 0.02], 0.02),
       ...[SUBS.day, SUBS.date, SUBS.month].map((c) => ring(c, DIAL.sub - 0.02, DIAL.sub + 0.09, [-0.46, TOP + 0.02], 96)),
     ]),
+    logo: raisedLogo({ width: LOGO_WIDTH, foot: LOGO_Y - (LOGO.height / 2 - 1) * unit, face: KIT.seat - TOP }),
     print: merge([...lines, rail(O, outer), rail(SUBS.day, DIAL.inner), rail(SUBS.month, DIAL.inner)].map((r) => slab(r, [TOP - 0.01, TOP + 0.004], 0))),
   };
 }

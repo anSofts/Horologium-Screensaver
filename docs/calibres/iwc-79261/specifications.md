@@ -40,7 +40,7 @@ The calendar never goes back. From 20:00 to 02:00 IWC forbids the correction, an
 
 - The changes that IWC made to the 7750, its finish, and the nine jewels that are not located.
 - Forces: whether the lever is strong enough at the end of February is not computed.
-- The dial of IWC. Dial and hands are an original design, silver, with the calendar in blue and the chronograph in red. They carry no brand.
+- The dial of IWC. Dial and hands are an original design, silver, with the calendar in blue and the chronograph in red. The only name on them is the logo of this project.
 
 ## Calibre and module
 

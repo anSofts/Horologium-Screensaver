@@ -260,7 +260,7 @@ Il calendario segue il brevetto del 1987, ormai scaduto, il cui disegno principa
 - **Fa lo stesso errore dell'originale**: mostra il 29 febbraio 2100, un giorno che non esiste.
 - **La corona muove tutto insieme**, un giorno alla volta e solo in avanti.
 - **Il movimento è quello del 7750**, cronografo compreso, riusato e non copiato.
-- **Quadrante originale**, senza alcun marchio.
+- **Quadrante originale** con il logo Horologium, a metà strada fra la luna e il centro.
 
 Le [note tecniche](docs/it/calibres/iwc-79261/specifications.md) riportano specifiche, [fonti con le loro contraddizioni](docs/it/calibres/iwc-79261/sources.md) e [cinematica](docs/it/calibres/iwc-79261/kinematic-analysis.md). Il blocco del calendario è un modulo che non appartiene a nessun calibro.
 

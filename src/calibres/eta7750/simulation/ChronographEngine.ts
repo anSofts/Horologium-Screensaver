@@ -46,7 +46,7 @@ export abstract class ChronographEngine extends WatchEngine implements CalibreEn
     ...ESCAPEMENT, vph: DOCUMENTED.vph, escape: AXES.escape, pallet: AXES.pallet, balance: AXES.balance,
   });
   readonly energy: EnergyModel;
-  override readonly rotor = new RotorModel();
+  override readonly rotor = new RotorModel('single');
   /** Ring of 31 teeth under the dial, moved by one tooth a day. */
   override readonly calendar = new CalendarModel(31);
   readonly chronograph = new Chronograph();

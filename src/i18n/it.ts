@@ -356,7 +356,7 @@ const it = {
   'rotor.demo.note': 'Oscillazione prestabilita, utile per osservare la Magic Lever nei due versi.',
   'rotor.inertial.note': 'La massa cerca il punto più basso. Il moto è qualitativo: massa, attriti e resistenza della carica non sono misurati.',
   'rotor.single.manual.note': 'Trascina la striscia per ruotare la massa. La molla si carica in un solo verso.',
-  'rotor.single.demo.note': 'Oscillazione prestabilita, utile per confrontare il verso che carica con quello libero.',
+  'rotor.single.demo.note': 'Rotazione prestabilita, sempre nel verso che carica. Per vedere il verso libero scegli Manuale e trascina la striscia.',
   'rotor.single.winds': 'Carica',
   'rotor.single.windsValue': 'in senso orario, visto dal fondello',
   'rotor.single.free': 'Gira libero',
