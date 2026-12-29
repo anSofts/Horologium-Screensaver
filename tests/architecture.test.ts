@@ -70,3 +70,11 @@ it('no modules of the calibres import each other in a circle, counting types', (
   };
   for (const file of each(/^calibres\//)) visit(file, []);
 });
+
+it('the modules shared by calibres stand on their own: none knows a calibre, and the shared engine knows none of them', () => {
+  const module = /^calibres\/common\/(tourbillon|perpetual|fusee|gmt|coaxial)\//;
+  for (const file of files.keys()) {
+    if (module.test(file)) for (const target of imports(file)) expect(own(target), `${file} imports ${target}`).toBeUndefined();
+    if (file.startsWith('simulation/')) for (const target of imports(file)) expect(target, `${file} imports ${target}`).not.toMatch(module);
+  }
+});
