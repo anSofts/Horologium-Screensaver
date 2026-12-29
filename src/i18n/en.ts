@@ -327,6 +327,7 @@ const en: Record<keyof typeof it, string> = {
   'regulator.screw': 'Eccentric screw',
   'regulator.index': 'Index',
   'regulator.length': 'Active length of the hairspring',
+  'regulator.inertia': 'Inertia of the balance',
   'regulator.rate': 'Rate',
   'regulator.reset': 'Middle position',
   'regulator.note': 'The screw moves the index, the index shortens or lengthens the part of the hairspring that works, and the frequency follows. Away from the middle the hands leave the system time. The range belongs to the model: the maker does not publish it. Beat and play of the pins are separate adjustments, fixed here.',

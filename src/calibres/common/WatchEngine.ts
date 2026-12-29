@@ -6,7 +6,7 @@ import type { CrownPosition, MovementState } from '../../simulation/MovementStat
 import type { RotorModel } from '../../simulation/RotorModel';
 import { SimulationClock, type WallTime } from '../../simulation/SimulationClock';
 import type { FlyerZone } from './gmt/SecondZone';
-import type { Regulator } from './Regulator';
+import type { RegulatorControl } from '../types';
 import { crownRole, type CalibreBehaviour, type CrownRole } from './behaviour';
 
 export const TAU = Math.PI * 2;
@@ -35,7 +35,7 @@ export abstract class WatchEngine {
   abstract readonly state: MovementState;
   readonly calendar?: CalendarModel;
   readonly rotor?: RotorModel;
-  readonly regulator?: Regulator;
+  readonly regulator?: RegulatorControl & { readonly factor: number };
   readonly secondZone?: FlyerZone;
   readonly clock = new SimulationClock();
 

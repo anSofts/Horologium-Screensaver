@@ -325,6 +325,7 @@ const it = {
   'regulator.screw': 'Vite eccentrica',
   'regulator.index': 'Racchetta',
   'regulator.length': 'Lunghezza attiva della spirale',
+  'regulator.inertia': 'Inerzia del bilanciere',
   'regulator.rate': 'Marcia',
   'regulator.reset': 'Posizione centrale',
   'regulator.note': 'La vite sposta la racchetta, la racchetta accorcia o allunga la parte di spirale che lavora, e la frequenza la segue. Fuori dal centro le lancette lasciano l’ora di sistema. L’intervallo è del modello: il costruttore non lo pubblica. Punto morto e gioco delle spinette sono regolazioni distinte, qui fisse.',

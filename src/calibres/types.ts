@@ -80,14 +80,16 @@ export interface ChronographControl {
   press(p: PusherId): void;
 }
 
-/** Fine timing of the rate through the active length of the hairspring. */
+/** Fine timing of the rate: through the active length of the hairspring, or through the inertia of a free-sprung balance. */
 export interface RegulatorReadout {
-  /** Rotation of the eccentric screw or of the index lever from its middle position, degrees; + = faster. */
+  /** Rotation of the eccentric screw, of the index lever or of the screws of the balance from the middle, degrees; + = faster. */
   readonly turnDeg: number;
-  /** Rotation of the index about the balance axis, degrees. */
-  readonly indexDeg: number;
-  /** Length of the hairspring that bends, mm. */
-  readonly activeLength: number;
+  /** Rotation of the index about the balance axis, degrees; null without an index. */
+  readonly indexDeg: number | null;
+  /** Length of the hairspring that bends, mm; null where nothing changes it. */
+  readonly activeLength: number | null;
+  /** Relative change of the moment of inertia of the balance; missing where it is fixed. */
+  readonly inertia?: number;
   /** Oscillations per second. */
   readonly frequency: number;
   /** Gain (+) or loss (-) in seconds a day. */
