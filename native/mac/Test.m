@@ -154,6 +154,14 @@ int main(int argc, const char **argv) {
         pump(.4);
         fields = [clock valueForKey:@"fields"];
         check([fields[@"digital"] integerValue] == 0, @"reopen");
+        // Cinematic shows the digital time as on, and gives back the choice made for the other modes.
+        NSPopUpButton *modes = fields[@"mode"];
+        [modes selectItemAtIndex:3];
+        [NSApp sendAction:NSSelectorFromString(@"refresh:") to:clock from:modes];
+        check([fields[@"digital"] integerValue] == 1 && ![fields[@"digital"] isEnabled] && [fields[@"interval"] isEnabled] && ![fields[@"fps"] isEnabled], @"cinematic forces the digital time");
+        [modes selectItemAtIndex:0];
+        [NSApp sendAction:NSSelectorFromString(@"refresh:") to:clock from:modes];
+        check([fields[@"digital"] integerValue] == 0 && [fields[@"digital"] isEnabled] && ![fields[@"interval"] isEnabled], @"choice of the digital time given back");
         [fields[@"digital"] performClick:nil];
         [(NSPopUpButton *)fields[@"calibre"] selectItemWithTitle:@"Valjoux 7750"];
         [NSApp sendAction:NSSelectorFromString(@"save:") to:clock from:nil];
@@ -191,6 +199,22 @@ int main(int argc, const char **argv) {
         // The whole runtime, not only the model, for every calibre.
         [clock stopAnimation];
         [window setContentSize:NSMakeSize(900,600)];
+        // The mode in which the calibre itself opens and turns, with the time written under it although the option is off.
+        for (NSString *calibre in @[@"NH35A", @"Valjoux 7750", @"ETA 2824-2", @"Unitas 6497-1", @"Miyota 9075", @"IWC 79261", @"Omega 8800", @"Breguet 569"]) {
+            memory.data = [NSJSONSerialization dataWithJSONObject:@{@"calibre":calibre, @"mode":@"cinematic", @"digital":@NO} options:0 error:nil];
+            clock = [[isolated alloc] initWithFrame:NSMakeRect(0,0,900,600) isPreview:YES];
+            window.contentView = clock;
+            [clock startAnimation];
+            web = inspect(clock);
+            pump(2);
+            int shown = [[clock valueForKey:@"pictures"] intValue];
+            pump(2);
+            shown = [[clock valueForKey:@"pictures"] intValue] - shown;
+            NSLog(@"%@ cinematic: %.1f pictures a second", calibre, shown / 2.);
+            check([js(web, @"document.body.dataset.renderer === 'three' && document.getElementById('aux').hidden && /^[0-9:]{8}$/.test(document.getElementById('extra').textContent)") isEqual:@YES], [calibre stringByAppendingString:@" cinematic"]);
+            check(shown / 2. > 40, @"an animated mode runs well above the pace of a dial");
+            [clock stopAnimation];
+        }
         for (NSString *calibre in @[@"NH35A", @"Valjoux 7750", @"ETA 2824-2", @"Unitas 6497-1", @"Miyota 9075", @"IWC 79261", @"Omega 8800", @"Breguet 569"]) {
             memory.data = [NSJSONSerialization dataWithJSONObject:@{@"calibre":calibre} options:0 error:nil];
             clock = [[isolated alloc] initWithFrame:NSMakeRect(0,0,900,600) isPreview:YES];

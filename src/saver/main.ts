@@ -35,10 +35,13 @@ function start(c: Config) {
     lastMotion = -Infinity;
   const origin = performance.now();
   let cal = select(c.calibre, 0, 0);
-  const period = 1000 / (c.quality === 'eco' ? 15 : c.fps);
+  // Turning and open, a calibre cannot always be read: Cinematic writes the time under it.
+  const digital = c.digital || c.mode === 'cinematic';
+  // With wheels or the whole calibre in motion, fewer pictures would show as jerks.
+  const period = 1000 / (c.quality === 'eco' ? 15 : c.mode === 'classic' ? c.fps : 60);
   function layout() {
     const wide = innerWidth >= innerHeight,
-      secondary = ['mechanical', 'cinematic'].includes(c.mode);
+      secondary = c.mode === 'mechanical';
     const short = Math.min(innerWidth, innerHeight),
       long = Math.max(innerWidth, innerHeight);
     const extension = cal.rightExtension ?? 0;
@@ -46,9 +49,9 @@ function start(c: Config) {
       innerWidth / (1.08 + 2 * extension),
       (short * c.size) / 100,
       secondary ? long * 0.7 : Infinity,
-      c.digital || c.brand || c.name ? short * 0.8 : Infinity,
+      digital || c.brand || c.name ? short * 0.8 : Infinity,
     );
-    const gap = secondary ? size * (wide ? extension + 0.05 : c.digital ? 0.14 : 0.05) : 0;
+    const gap = secondary ? size * (wide ? extension + 0.05 : digital ? 0.14 : 0.05) : 0;
     const side = Math.min(short * 0.34, Math.max(0, long - size - gap - size * 0.06));
     const offset = side + gap;
     main.style.width = main.style.height = size + 'px';
@@ -91,7 +94,7 @@ function start(c: Config) {
       );
       lastMotion = ms;
     }
-    if (c.digital) {
+    if (digital) {
       const h = now.getHours(),
         t =
           [c.format === '12' ? h % 12 || 12 : h, now.getMinutes(), now.getSeconds()]
@@ -199,7 +202,7 @@ function start(c: Config) {
     horoTick: (part = false) => {
       nativeFrame = ready = true;
       draw(performance.now());
-      const piece = part && model && cal.lively ? cutPiece(cal.lively) : null;
+      const piece = part && model && cal.lively && c.mode === 'classic' ? cutPiece(cal.lively) : null;
       if (piece) return piece;
       patch.hidden = true;
       canvas.style.visibility = '';

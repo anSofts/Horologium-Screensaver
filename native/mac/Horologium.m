@@ -31,6 +31,8 @@
 @property(nonatomic) NSInteger pictures;
 @property(nonatomic) NSInteger counted;
 @property(nonatomic) NSTimeInterval countedFrom;
+// The digital time as chosen, while Cinematic shows it as on.
+@property(nonatomic) NSInteger chosenDigital;
 @end
 
 // Shared by the views of the process: macOS makes the view that it shows just after it has announced the start.
@@ -187,10 +189,17 @@ static NSHashTable<HorologiumView *> *views;
     self.needsDisplay = YES;
 }
 
-// Pictures a second. A balance in sight turns by more than 4000 degrees a second at its fastest: it gets the pace chosen
-// in the options. The dials of the other calibres move in small steps, for which 6 are enough.
+// Every mode but Classic shows wheels, or the whole calibre, in motion.
+- (BOOL)animated {
+    NSString *mode = self.config[@"mode"];
+    return mode && ![mode isEqual:@"classic"];
+}
+
+// Pictures a second. The animated modes get 60. In Classic a balance in sight turns by more than 4000 degrees a second at
+// its fastest: it gets the pace chosen in the options. The other dials move in small steps, for which 6 are enough.
 - (double)pace {
     NSDictionary *config = self.config;
+    if (self.animated) return [config[@"quality"] isEqual:@"eco"] ? 15 : 60;
     if (![config[@"calibre"] isEqual:@"Breguet 569"] && ![config[@"rotation"] boolValue]) return 6;
     double chosen = [config[@"fps"] doubleValue] ?: 30;
     return [config[@"quality"] isEqual:@"eco"] ? 15 : MIN(60, MAX(15, chosen));
@@ -266,7 +275,8 @@ static NSHashTable<HorologiumView *> *views;
     }
     if (!self.dial || self.dial.loading || self.whole || self.pending > 1) return;
     // The whole picture six times a second, alone, as it changes the page; in between only the part that moves fast.
-    BOOL whole = moment - self.wholeAt > .16 || !self.ready;
+    // An animated mode changes everywhere: every picture is of the whole, and none waits for the one before.
+    BOOL whole = !self.ready || (!self.animated && moment - self.wholeAt > .16);
     if (whole && self.pending) return;
     if (whole) {
         self.whole = YES;
@@ -380,6 +390,15 @@ static NSHashTable<HorologiumView *> *views;
     NSPopUpButton *mode = (id)self.fields[@"mode"];
     BOOL cinematic = [mode.selectedItem.representedObject isEqual:@"cinematic"];
     self.fields[@"speed"].enabled = self.fields[@"interval"].enabled = cinematic;
+    // The animated modes run at 60 by themselves.
+    self.fields[@"fps"].enabled = [mode.selectedItem.representedObject isEqual:@"classic"];
+    // Cinematic always writes the time: the box shows it, and what was chosen for the other modes is kept.
+    NSControl *digital = self.fields[@"digital"];
+    if (cinematic == digital.enabled) {
+        if (cinematic) self.chosenDigital = digital.integerValue;
+        digital.integerValue = cinematic ? NSControlStateValueOn : self.chosenDigital;
+        digital.enabled = !cinematic;
+    }
 }
 
 - (void)populate:(NSDictionary *)values {
@@ -395,6 +414,7 @@ static NSHashTable<HorologiumView *> *views;
             field.integerValue = [value isKindOfClass:NSNumber.class] ? [value integerValue] : [fallback integerValue];
         }
     }
+    ((NSControl *)self.fields[@"digital"]).enabled = YES; // the value just set is the chosen one
     [self refresh:nil];
 }
 
@@ -508,6 +528,8 @@ static NSHashTable<HorologiumView *> *views;
         NSControl *control = self.fields[key];
         if ([control isKindOfClass:NSPopUpButton.class])
             config[key] = ((NSPopUpButton *)control).selectedItem.representedObject;
+        else if (control == self.fields[@"digital"] && !control.enabled)
+            config[key] = self.chosenDigital ? @YES : @NO;
         else if ([control isKindOfClass:NSButton.class])
             config[key] = control.integerValue == NSControlStateValueOn ? @YES : @NO;
         else config[key] = @(control.integerValue);

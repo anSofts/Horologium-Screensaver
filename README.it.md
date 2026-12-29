@@ -25,6 +25,19 @@ Un salvaschermo nativo per **macOS, Windows e Linux** che trasforma lo schermo i
 
 Scegline uno, oppure falli alternare.
 
+## Modalità
+
+Ogni calibro le ha tutte e quattro.
+
+| Modalità | Cosa si vede |
+| --- | --- |
+| **Classic** | Il quadrante, fermo |
+| **Skeleton** | Un quadrante trasparente con i meccanismi che ha sotto |
+| **Mechanical** | Il quadrante e, accanto, il fondello del movimento |
+| **Cinematic** | Il calibro stesso si smonta lentamente, si ricompone e gira di 360° mentre le sue lancette segnano l'ora. L'ora digitale è sempre accesa |
+
+Skeleton, Mechanical e Cinematic vanno a 60 immagini al secondo, o 15 con Risparmio energetico. Consumano più di Classic.
+
 ## Installazione
 
 | Sistema | Pacchetto | Come si avvia |

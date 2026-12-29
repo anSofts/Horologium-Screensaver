@@ -56,6 +56,8 @@ Il test AppKit ha rilevato Three.js anche in stato hidden. In Impostazioni di Si
 
 Build 19, versione 2.6.0. Con il Breguet 569, o con l'alternanza dei calibri, il modulo segue i fotogrammi al secondo scelti nelle opzioni (15, 30 o 60; 15 con Risparmio energetico), perché il bilanciere è in vista. Gli altri quadranti restano a 6 immagini al secondo.
 
+Skeleton, Mechanical e Cinematic cambiano tutta l'immagine: il modulo ne chiede 60 al secondo, 15 con Risparmio energetico, e le copia intere. Misure del 29 dicembre 2026 con `tools/screensaver/pace.m`, stesso Mac e stesso schermo di sotto, Cinematic durante l'apertura: 60 immagini al secondo su tutti gli otto calibri, processo grafico di WebKit fra il 112% e il 130% di un core. Mechanical, su 8800, 79261 e 569: 60 fra il 100% e il 138%. Skeleton, sugli stessi: 60 fra il 76% e il 114%. Il 569 in Classic, nella stessa prova, è al 34%.
+
 La copia dell'immagine è la parte più costosa. Il modulo copia l'intero orologio 6 volte al secondo e, fra una copia e l'altra, solo il riquadro della gabbia, che la pagina ritaglia in una superficie piccola (`lively` nel registro). Una pagina web mostrata senza copia arriva a 60 aggiornamenti al secondo anche nell'host, ma non appare: provato il 28 dicembre 2026 su macOS 26.7.3.
 
 Misure dello stesso giorno su Mac con Apple Silicon, vista di 1800 × 1169 punti a densità 2, con `tools/screensaver/pace.m`: 59 immagini al secondo su 60 richieste, processo grafico di WebKit al 37% di un core. Copiando sempre tutto erano circa 140% nel programma di prova, e nell'host vero solo 24 immagini al secondo.

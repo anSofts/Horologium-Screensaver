@@ -9,7 +9,7 @@ static void pump(double s){ NSDate *u=[NSDate dateWithTimeIntervalSinceNow:s]; w
 int main(int c,const char**v){ @autoreleasepool {
  [NSApplication sharedApplication]; [NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory]; [NSApp finishLaunching]; gaps=[NSMutableArray new];
  Class k=[NSBundle bundleWithPath:@(v[1])].principalClass; Mem *m=[Mem new];
- m.data=[NSJSONSerialization dataWithJSONObject:@{@"calibre":@(v[2]),@"fps":@(atoi(v[3])),@"digital":@YES,@"shift":@(getenv("NOSHIFT")==NULL),@"dim":@(getenv("NODIM")==NULL)} options:0 error:nil];
+ m.data=[NSJSONSerialization dataWithJSONObject:@{@"calibre":@(v[2]),@"fps":@(atoi(v[3])),@"digital":@YES,@"mode":@(getenv("MODE")?:"classic"),@"interval":@20,@"shift":@(getenv("NOSHIFT")==NULL),@"dim":@(getenv("NODIM")==NULL)} options:0 error:nil];
  Class t=objc_allocateClassPair(k,"PaceView",0);
  class_addMethod(t,NSSelectorFromString(@"preferences"),imp_implementationWithBlock(^id(id o){return m;}),"@@:");
  class_addMethod(t,NSSelectorFromString(@"wantedPace"),imp_implementationWithBlock(^double(id o){return [[o valueForKey:@"pace"] doubleValue];}),"d@:");
