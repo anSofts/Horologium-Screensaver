@@ -2,6 +2,7 @@ import { clean, settings, type Config } from './settings';
 import { select, type Model } from './registry';
 import { fallback } from './fallback';
 import { plainClock } from './plain';
+import { whole } from './pixels';
 let raw = window.horo?.config;
 if (!window.horo)
   try {
@@ -39,6 +40,8 @@ function start(c: Config) {
   const digital = c.digital || c.mode === 'cinematic';
   // With wheels or the whole calibre in motion, fewer pictures would show as jerks.
   const period = 1000 / (c.quality === 'eco' ? 15 : c.mode === 'classic' ? c.fps : 60);
+  let place = { x: 0, y: 0, size: 0 },
+    light = 1;
   function layout() {
     const wide = innerWidth >= innerHeight,
       secondary = c.mode === 'mechanical';
@@ -54,14 +57,12 @@ function start(c: Config) {
     const gap = secondary ? size * (wide ? extension + 0.05 : digital ? 0.14 : 0.05) : 0;
     const side = Math.min(short * 0.34, Math.max(0, long - size - gap - size * 0.06));
     const offset = side + gap;
-    main.style.width = main.style.height = size + 'px';
-    main.style.left = (innerWidth - (wide && secondary ? offset : 0)) / 2 + 'px';
-    main.style.top = (innerHeight - (!wide && secondary ? offset : 0)) / 2 + 'px';
+    place = { x: (innerWidth - (wide && secondary ? offset : 0)) / 2, y: (innerHeight - (!wide && secondary ? offset : 0)) / 2, size };
     extra.style.fontSize = size * 0.059 + 'px';
     signature.style.fontSize = size * 0.034 + 'px';
-    aux.style.width = aux.style.height = side + 'px';
-    aux.style.left = (wide ? (long + size - side + gap) / 2 : (short - side) / 2) + 'px';
-    aux.style.top = (wide ? (short - side) / 2 : (long + size - side + gap) / 2) + 'px';
+    aux.style.width = aux.style.height = whole(side) + 'px';
+    aux.style.left = whole(wide ? (long + size - side + gap) / 2 : (short - side) / 2) + 'px';
+    aux.style.top = whole(wide ? (short - side) / 2 : (long + size - side + gap) / 2) + 'px';
     lastMotion = -Infinity;
   }
   function release() {
@@ -81,17 +82,14 @@ function start(c: Config) {
     if (ms - lastMotion >= 100) {
       const scale = c.shift ? 0.994 + 0.006 * Math.cos(elapsed / 107) : 1;
       const drift = c.shift ? 1.6 : 0;
-      main.style.transform =
-        'translate(' +
-        (-50 + drift * Math.sin(elapsed / 77)) +
-        '%,' +
-        (-50 + drift * Math.sin(elapsed / 59)) +
-        '%) scale(' +
-        scale +
-        ')';
-      main.style.opacity = aux.style.opacity = String(
-        (c.brightness / 100) * (c.dim ? 1 - 0.3 * Math.min(1, Math.max(0, (elapsed - 300) / 30)) : 1),
-      );
+      // By whole pixels: see `fit`.
+      const side = whole(place.size * scale);
+      main.style.width = main.style.height = side + 'px';
+      main.style.left = whole(place.x - side / 2 + (place.size * drift * Math.sin(elapsed / 77)) / 100) + 'px';
+      main.style.top = whole(place.y - side / 2 + (place.size * drift * Math.sin(elapsed / 59)) / 100) + 'px';
+      light = (c.brightness / 100) * (c.dim ? 1 - 0.3 * Math.min(1, Math.max(0, (elapsed - 300) / 30)) : 1);
+      // A host that copies pictures darkens them itself: here it would cost another pass over every pixel.
+      main.style.opacity = aux.style.opacity = String(nativeFrame ? 1 : light);
       lastMotion = ms;
     }
     if (digital) {
@@ -189,7 +187,7 @@ function start(c: Config) {
     // Whole points inside the region: its edge must not carry the black around it.
     const r = patch.getBoundingClientRect();
     const [a, b] = [Math.ceil(r.left), Math.ceil(r.top)];
-    return { renderer: 'three', part: true, x: a, y: b, w: Math.floor(r.right) - a, h: Math.floor(r.bottom) - b };
+    return { renderer: 'three', part: true, light, x: a, y: b, w: Math.floor(r.right) - a, h: Math.floor(r.bottom) - b };
   }
   // ScreenSaverView can be visible while WebKit reports a hidden document.
   Object.assign(window, {
@@ -214,7 +212,7 @@ function start(c: Config) {
       const y = Math.floor(Math.min(...bounds.map(r => r.top))) - 1;
       const w = Math.ceil(Math.max(...bounds.map(r => r.right))) + 1 - x;
       const h = Math.ceil(Math.max(...bounds.map(r => r.bottom))) + 1 - y;
-      return { renderer: document.body.dataset.renderer, x, y, w, h };
+      return { renderer: document.body.dataset.renderer, light, x, y, w, h };
     },
   });
   layout();

@@ -1,5 +1,7 @@
 #import <ScreenSaver/ScreenSaver.h>
 #import <WebKit/WebKit.h>
+#import <QuartzCore/QuartzCore.h>
+#import <IOSurface/IOSurfaceObjC.h>
 #import <os/log.h>
 #import <pwd.h>
 
@@ -10,7 +12,7 @@
 @property(nonatomic,strong) NSDictionary *schema;
 @property(nonatomic) BOOL secondary;
 @property(nonatomic) BOOL ready;
-@property(nonatomic,strong) NSImage *frameImage;
+@property(nonatomic,strong) id frameImage; // an IOSurface
 @property(nonatomic) NSRect frameRect;
 @property(nonatomic) NSTimeInterval sampledAt;
 // Pictures asked of WebKit and not yet received.
@@ -24,9 +26,16 @@
 @property(nonatomic) NSTimeInterval lookedAt;
 @property(nonatomic,strong) NSDate *fileDate;
 // The region that moves fast, newer than frameImage.
-@property(nonatomic,strong) NSImage *partImage;
+@property(nonatomic,strong) id partImage;
 @property(nonatomic) NSRect partRect;
 @property(nonatomic) BOOL whole;
+// The pictures go to layers of their own, as surfaces that the graphics processor reads. Drawn in the view, or given to the
+// layers as images, each would have its colours converted by the processor on the main thread: in the host of the screen
+// saver that alone held the animated modes at 35 pictures a second.
+@property(nonatomic,strong) CALayer *wholeLayer;
+@property(nonatomic,strong) CALayer *partLayer;
+// Brightness and dimming, which the page leaves to the layers.
+@property(nonatomic) float light;
 @property(nonatomic) NSTimeInterval wholeAt;
 @property(nonatomic) NSInteger pictures;
 @property(nonatomic) NSInteger counted;
@@ -43,6 +52,9 @@ static NSHashTable<HorologiumView *> *views;
 - (instancetype)initWithFrame:(NSRect)frame isPreview:(BOOL)preview {
     if ((self = [super initWithFrame:frame isPreview:preview])) {
         self.animationTimeInterval = 1.0 / 6; // also drive the clock if WebKit considers the view hidden
+        self.wantsLayer = YES;
+        self.wholeLayer = [CALayer layer];
+        self.partLayer = [CALayer layer];
         if (!views) views = [NSHashTable weakObjectsHashTable];
         [views addObject:self];
         NSDistributedNotificationCenter *center = NSDistributedNotificationCenter.defaultCenter;
@@ -186,6 +198,7 @@ static NSHashTable<HorologiumView *> *views;
     self.wholeAt = 0;
     self.ready = NO;
     self.pending = 0;
+    [self showPictures];
     self.needsDisplay = YES;
 }
 
@@ -271,9 +284,10 @@ static NSHashTable<HorologiumView *> *views;
     if (wanted < self.pace && moment - self.askedAt < 1 / wanted - .01) return;
     if (wanted > 1 && moment - MAX(self.sampledAt, self.watchedSince) > .65) {
         self.ready = NO;
+        [self showPictures];
         self.needsDisplay = YES;
     }
-    if (!self.dial || self.dial.loading || self.whole || self.pending > 1) return;
+    if (!self.dial || self.dial.loading || self.whole || self.pending > (self.animated ? 2 : 1)) return;
     // The whole picture six times a second, alone, as it changes the page; in between only the part that moves fast.
     // An animated mode changes everywhere: every picture is of the whole, and none waits for the one before.
     BOOL whole = !self.ready || (!self.animated && moment - self.wholeAt > .16);
@@ -305,27 +319,103 @@ static NSHashTable<HorologiumView *> *views;
         [web takeSnapshotWithConfiguration:options completionHandler:^(NSImage *image, NSError *failure) {
             if (!web || web != owner.dial) return;
             over();
-            if (!image || failure || !NSEqualSizes(original, web.bounds.size) || NSDate.timeIntervalSinceReferenceDate-moment > .65 || moment < owner.sampledAt) return;
-            if (!owner.ready) NSLog(@"Horologium AppKit frame %@ preview=%d",mode[@"renderer"],owner.isPreview);
-            NSRect place = NSMakeRect(area.origin.x, owner.isFlipped ? area.origin.y : original.height - NSMaxY(area),
-                                      area.size.width, area.size.height);
-            owner.sampledAt = moment;
-            owner.pictures++;
-            [owner countPicture];
-            if (part) {
-                if (!owner.frameImage) return;
-                owner.partImage = image;
-                owner.partRect = place;
-                [owner setNeedsDisplayInRect:place];
-            } else {
-                owner.frameImage = image;
-                owner.frameRect = place;
-                owner.partImage = nil;
-                owner.ready = YES;
-                owner.needsDisplay = YES;
-            }
+            if (!image || failure) return;
+            dispatch_async(HorologiumView.copying, ^{
+                id surface = [HorologiumView surfaceOf:image];
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    if (!surface || !web || web != owner.dial || !NSEqualSizes(original, web.bounds.size) ||
+                        NSDate.timeIntervalSinceReferenceDate-moment > .65 || moment < owner.sampledAt) return;
+                    if (!owner.ready) NSLog(@"Horologium AppKit frame %@ preview=%d",mode[@"renderer"],owner.isPreview);
+                    NSRect place = NSMakeRect(area.origin.x, owner.isFlipped ? area.origin.y : original.height - NSMaxY(area),
+                                              area.size.width, area.size.height);
+                    owner.sampledAt = moment;
+                    owner.light = [mode[@"light"] ?: @1 floatValue];
+                    owner.pictures++;
+                    [owner countPicture];
+                    if (part) {
+                        if (!owner.frameImage) return;
+                        owner.partImage = surface;
+                        owner.partRect = place;
+                        [owner showPictures];
+                    } else {
+                        owner.frameImage = surface;
+                        owner.frameRect = place;
+                        owner.partImage = nil;
+                        if (!owner.ready) owner.needsDisplay = YES; // the plain clock goes
+                        owner.ready = YES;
+                        [owner showPictures];
+                    }
+                });
+            });
         }];
     }];
+}
+
+// What the layers show follows the pictures held; with none of them, the plain clock of drawRect is in sight.
+- (void)showPictures {
+    [CATransaction begin];
+    CATransaction.disableActions = YES;
+    for (CALayer *layer in @[self.wholeLayer, self.partLayer])
+        if (layer.superlayer != self.layer) [self.layer addSublayer:layer];
+    BOOL shown = self.ready && self.frameImage;
+    self.wholeLayer.hidden = !shown;
+    self.wholeLayer.opacity = self.partLayer.opacity = self.light;
+    self.partLayer.hidden = !shown || !self.partImage;
+    if (!shown) self.wholeLayer.contents = nil;
+    else [self put:self.frameImage in:self.wholeLayer at:self.frameRect];
+    if (self.partLayer.hidden) self.partLayer.contents = nil;
+    else [self put:self.partImage in:self.partLayer at:self.partRect];
+    [CATransaction commit];
+}
+
+- (void)put:(id)picture in:(CALayer *)layer at:(NSRect)place {
+    if (picture != layer.contents) layer.contents = picture;
+    layer.frame = place;
+}
+
+// The pixels as they are, with the name of their colours: what shows them converts them. A surface that nobody uses any
+// more is taken again, as making one costs more than filling it.
++ (id)surfaceOf:(NSImage *)image {
+    static NSMutableArray<IOSurface *> *pool;
+    if (!pool) pool = [NSMutableArray array];
+    CGImageRef picture = [image CGImageForProposedRect:nil context:nil hints:nil];
+    if (!picture) return nil;
+    size_t w = CGImageGetWidth(picture), h = CGImageGetHeight(picture);
+    CGColorSpaceRef space = CGImageGetColorSpace(picture);
+    IOSurface *surface = nil;
+    // The last four may be on their way to the screen, without anybody using them yet.
+    for (NSUInteger i = 0; i + 4 < pool.count && !surface; i++)
+        if (!pool[i].inUse && (size_t)pool[i].width == w && (size_t)pool[i].height == h) surface = pool[i];
+    if (surface) [pool removeObject:surface];
+    else surface = [[IOSurface alloc] initWithProperties:@{IOSurfacePropertyKeyWidth: @(w), IOSurfacePropertyKeyHeight: @(h),
+        IOSurfacePropertyKeyBytesPerElement: @4, IOSurfacePropertyKeyPixelFormat: @((uint32_t)'BGRA')}];
+    if (!surface) return nil;
+    [surface lockWithOptions:0 seed:nil];
+    CGContextRef pen = CGBitmapContextCreate(surface.baseAddress, w, h, 8, surface.bytesPerRow, space,
+        (CGBitmapInfo)kCGImageAlphaPremultipliedFirst | kCGBitmapByteOrder32Little);
+    if (pen) {
+        CGContextSetBlendMode(pen, kCGBlendModeCopy);
+        CGContextSetInterpolationQuality(pen, kCGInterpolationNone);
+        CGContextDrawImage(pen, CGRectMake(0, 0, w, h), picture);
+        CGContextRelease(pen);
+    }
+    [surface unlockWithOptions:0 seed:nil];
+    if (!pen) return nil;
+    CFPropertyListRef colours = CGColorSpaceCopyPropertyList(space);
+    if (colours) IOSurfaceSetValue((__bridge IOSurfaceRef)surface, kIOSurfaceColorSpace, colours);
+    if (colours) CFRelease(colours);
+    [pool addObject:surface];
+    while (pool.count > 8) [pool removeObjectAtIndex:0];
+    return surface;
+}
+
++ (dispatch_queue_t)copying {
+    static dispatch_queue_t queue;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        queue = dispatch_queue_create("it.ansofts.horologium.copying", dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INTERACTIVE, 0));
+    });
+    return queue;
 }
 
 // The pace that is really reached, for `log show`, every ten seconds.
@@ -342,12 +432,7 @@ static NSHashTable<HorologiumView *> *views;
     [NSColor.blackColor setFill];
     NSRectFill(rect);
     if (self.secondary && [self.config[@"monitors"] isEqual:@"primary"]) return;
-    if (self.ready && self.frameImage) {
-        if (!self.partImage || !NSContainsRect(self.partRect, rect))
-            [self.frameImage drawInRect:self.frameRect fromRect:NSZeroRect operation:NSCompositingOperationCopy fraction:1 respectFlipped:YES hints:nil];
-        [self.partImage drawInRect:self.partRect fromRect:NSZeroRect operation:NSCompositingOperationCopy fraction:1 respectFlipped:YES hints:nil];
-        return;
-    }
+    if (self.ready && self.frameImage) return; // the layers cover it
     // A cold or terminated WebKit process must not leave the screen blank.
     NSDateComponents *now = [NSCalendar.autoupdatingCurrentCalendar components:NSCalendarUnitHour|NSCalendarUnitMinute|NSCalendarUnitSecond fromDate:NSDate.date];
     NSRect bounds = self.bounds;

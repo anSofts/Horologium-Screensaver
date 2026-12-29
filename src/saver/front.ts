@@ -4,6 +4,7 @@ import { CalibreMaterials, disposeTree } from '../core/CalibreMaterials';
 import type { CalibreMovement } from '../calibres/types';
 import type { MovementState } from '../simulation/MovementState';
 import { Cinematic, opening, TURN } from './cinematic';
+import { fit, whole } from './pixels';
 import type { Config } from './settings';
 import type { Model } from './registry';
 
@@ -28,9 +29,8 @@ export interface Front {
   dress?(movement: CalibreMovement): void;
 }
 
-/** Widest picture of Cinematic over its height, and the most pixels it is drawn with. */
+/** Widest picture of Cinematic over its height. */
 const WIDE = 1.75;
-const MOST_PIXELS = 3_200_000;
 /** Dial plates by the name of their material; the first piece of a dial is always its plate. */
 const PLATE = /^(dial|counter|ceramicGloss)/;
 const DIAL_SIDE = /^dial$|Hand$/;
@@ -97,8 +97,6 @@ export function frontModel(c: Config, canvas: HTMLCanvasElement, aux: HTMLCanvas
       });
   } else show(cinematic ? () => true : dialSide);
   scene.add(cinematic ? cinematic.stage : movement.group);
-  if (cinematic) canvas.style.width = '100%';
-  else canvas.style.width = `${100 * f.aspect}%`;
   if (back) aux.hidden = false;
 
   let ratio = 2, slow = 0, start = -1, aspect = f.aspect;
@@ -129,11 +127,7 @@ export function frontModel(c: Config, canvas: HTMLCanvasElement, aux: HTMLCanvas
     const t = (ms - start) / 1000, open = opening(t, c.interval);
     // As wide as the screen allows: the open stack is longer than it is tall.
     const room = T.MathUtils.clamp((innerWidth * 0.96) / Math.max(1, canvas.clientHeight), 1, WIDE);
-    if (Math.abs(room - aspect) > 1e-3 || !canvas.style.left) {
-      aspect = room;
-      canvas.style.width = `${100 * aspect}%`;
-      canvas.style.left = `${50 * (1 - aspect)}%`;
-    }
+    if (Math.abs(room - aspect) > 5e-3) aspect = room;
     cinematic.pose(open, (2 * Math.PI * t * c.speed) / TURN, aspect);
     lighting.fitShadow(cinematic.reach(open));
   }
@@ -146,9 +140,12 @@ export function frontModel(c: Config, canvas: HTMLCanvasElement, aux: HTMLCanvas
     draw(now, ms) {
       const began = performance.now();
       pose(now, ms);
-      let width = Math.max(1, Math.min(3072, Math.round(canvas.clientWidth * density())));
-      if (cinematic) width = Math.min(width, Math.round(Math.sqrt(MOST_PIXELS * aspect)));
-      render(renderer, scene, cinematic?.camera ?? camera, width, Math.round(width / aspect));
+      const { width, height } = fit(canvas, aspect, density());
+      if (cinematic) {
+        const across = canvas.parentElement!.getBoundingClientRect().width;
+        canvas.style.left = whole((across - parseFloat(canvas.style.width)) / 2) + 'px';
+      }
+      render(renderer, scene, cinematic?.camera ?? camera, width, height);
       if (back) {
         const size = Math.max(1, Math.min(1024, Math.round(aux.clientWidth * density())));
         behind((s) => render(back.renderer, s, rear, size, size));

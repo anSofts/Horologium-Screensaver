@@ -9,6 +9,7 @@ import { NH35Movement } from '../movement/NH35Movement';
 import { dims } from '../data';
 import { CivilDrive } from './clock';
 import { frontModel } from './front';
+import { fit } from './pixels';
 import { MODES } from './modes';
 import type { Config } from './settings';
 import type { Calibre, Model } from './registry';
@@ -75,7 +76,6 @@ export const nh35: Calibre = {
       back = new T.Scene();
     const radius = ctx.def('spacer').dimensions.outerDiameter / 2 + 0.04;
     const aspect = 1 + (nh35.rightExtension ?? 0);
-    canvas.style.width = aspect * 100 + '%';
     function camera(r: number) {
       const cam = new T.OrthographicCamera(-r, r, r, -r, 0.1, 200);
       cam.position.z = 75;
@@ -161,9 +161,8 @@ export const nh35: Calibre = {
         aux.hidden = false;
       }
     }
-    function render(r: T.WebGLRenderer, s: T.Scene, cam: T.Camera, size: number) {
+    function render(r: T.WebGLRenderer, s: T.Scene, cam: T.Camera, size: number, height = size) {
       if (r.getContext().isContextLost()) throw Error('Context lost');
-      const height = cam === front ? Math.round(size / aspect) : size;
       if (r.domElement.width !== size || r.domElement.height !== height) r.setSize(size, height, false);
       r.render(s, cam);
     }
@@ -171,13 +170,7 @@ export const nh35: Calibre = {
       draw(now, ms) {
         const state = drive.sample(now, ms);
         const d = state.dateIndex + 1;
-        const width = Math.max(
-          1,
-          Math.min(
-            3072,
-            Math.round(canvas.clientWidth * Math.min(devicePixelRatio, c.quality === 'eco' ? 1 : ratio)),
-          ),
-        );
+        const { width, height } = fit(canvas, aspect, c.quality === 'eco' ? 1 : ratio);
         if (
           !skeleton &&
           !secondary &&
@@ -217,7 +210,7 @@ export const nh35: Calibre = {
           lastWidth !== width ||
           skeleton
         )
-          render(renderer, scene, front, width);
+          render(renderer, scene, front, width, height);
         lastTime = state.handTime;
         lastBeat = state.beat;
         lastDay = d;

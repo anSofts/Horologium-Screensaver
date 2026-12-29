@@ -1,6 +1,7 @@
 #import <ScreenSaver/ScreenSaver.h>
 #import <WebKit/WebKit.h>
 #import <objc/runtime.h>
+#import <IOSurface/IOSurfaceObjC.h>
 
 @interface ScreenSaverView (HoroKeysTest)
 - (BOOL)handleChronographKey:(NSEvent *)event;
@@ -22,6 +23,29 @@ static void check(BOOL condition, NSString *message) {
         exit(1);
     }
     NSLog(@"OK %@", message);
+}
+
+// The surface that the layer of the view shows, as an image.
+static NSImage *presented(ScreenSaverView *view) {
+    IOSurface *surface = [view valueForKey:@"frameImage"];
+    CALayer *layer = [view valueForKey:@"wholeLayer"];
+    if (!surface || layer.contents != surface || layer.hidden || layer.superlayer != view.layer) return nil;
+    CFTypeRef colours = IOSurfaceCopyValue((__bridge IOSurfaceRef)surface, kIOSurfaceColorSpace);
+    CGColorSpaceRef space = colours ? CGColorSpaceCreateWithPropertyList(colours) : NULL;
+    if (!space) return nil;
+    [surface lockWithOptions:kIOSurfaceLockReadOnly seed:nil];
+    CGContextRef pen = CGBitmapContextCreate(surface.baseAddress, surface.width, surface.height, 8, surface.bytesPerRow, space,
+        (CGBitmapInfo)kCGImageAlphaPremultipliedFirst | kCGBitmapByteOrder32Little);
+    CGImageRef picture = CGBitmapContextCreateImage(pen);
+    [surface unlockWithOptions:kIOSurfaceLockReadOnly seed:nil];
+    NSBitmapImageRep *pixels = [[NSBitmapImageRep alloc] initWithCGImage:picture];
+    NSImage *image = [[NSImage alloc] initWithSize:pixels.size];
+    [image addRepresentation:pixels];
+    CGImageRelease(picture);
+    CGContextRelease(pen);
+    CGColorSpaceRelease(space);
+    CFRelease(colours);
+    return image;
 }
 
 static void pump(double seconds) {
@@ -108,7 +132,8 @@ int main(int argc, const char **argv) {
         WKWebView *web = inspect(clock);
         pump(2);
         NSLog(@"warmup %@",js(web, @"[document.body.dataset.renderer,document.visibilityState]"));
-        NSImage *frame = [clock valueForKey:@"frameImage"];
+        NSImage *frame = presented(clock);
+        check(frame != nil, @"the layer shows the picture, colours named");
         NSLog(@"backing %@ snapshot %ld x %ld WebGL %@", NSStringFromRect([clock convertRectToBacking:clock.bounds]), (long)frame.representations.firstObject.pixelsWide,(long)frame.representations.firstObject.pixelsHigh,js(web,@"(()=>{let c=document.querySelector('#model'),g=c.getContext('webgl2');return JSON.stringify([c.clientWidth,c.clientHeight,g.drawingBufferWidth,g.drawingBufferHeight,g.getContextAttributes().antialias,g.getParameter(g.SAMPLES)])})()"));
         [frame.TIFFRepresentation writeToFile:@"presented.tiff" atomically:YES];
         if (getenv("MEASURE_ONLY")) return 0;
@@ -121,9 +146,10 @@ int main(int argc, const char **argv) {
             for (int i=0;i<60;i++) @autoreleasepool {
                 js(web,[NSString stringWithFormat:@"window.sec=%d",i]);
                 pump(.40);
-                NSImage *next = [clock valueForKey:@"frameImage"];
-                check(next && next != frame, @"fresh frame");
-                frame = next;
+                id before = [clock valueForKey:@"frameImage"];
+                pump(.2);
+                check([clock valueForKey:@"frameImage"] != before, @"fresh frame");
+                frame = presented(clock);
                 NSBitmapImageRep *bitmap = [NSBitmapImageRep imageRepWithData:frame.TIFFRepresentation];
                 NSData *png = [bitmap representationUsingType:NSBitmapImageFileTypePNG properties:@{}];
                 [png writeToFile:[NSString stringWithFormat:@"angle-%02d.png",i] atomically:YES];
