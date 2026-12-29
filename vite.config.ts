@@ -67,7 +67,7 @@ export default defineConfig({
   appType: 'mpa',
   plugins: [calibrePages()],
   server: { port: 5173 },
-  build: { target: 'es2022', chunkSizeWarningLimit: 1200, rollupOptions: { input: ['index.html', TEMPLATE] } },
+  build: { target: 'es2022', chunkSizeWarningLimit: 1200, rollupOptions: { input: ['index.html', 'escapements/index.html', TEMPLATE] } },
   test: {
     environment: 'node',
     // Each worker is a process with its own compiler and garbage collector. One for every core makes them wait for each other

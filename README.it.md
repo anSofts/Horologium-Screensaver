@@ -21,6 +21,7 @@ Un salvaschermo nativo per **macOS, Windows e Linux** che trasforma lo schermo i
 | **Miyota 9075** | GMT automatico | Seconda scala di 24 ore con la sua lancetta, data |
 | **Breguet 569** | Tourbillon a carica manuale con conoide e catena | Il movimento a vista: la gabbia fa un giro al minuto |
 | **IWC 79261** | Cronografo automatico con calendario perpetuo | Giorno, data, mese, anno a quattro cifre e luna; il calendario cambia alle 0:00:01 |
+| **Omega 8800** | Automatico con scappamento Co-Axial | Quadrante diver in ceramica nera con onde, lancette scheletrate, data a ore 6 |
 
 Scegline uno, oppure falli alternare.
 

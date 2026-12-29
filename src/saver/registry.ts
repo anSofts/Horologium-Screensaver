@@ -6,6 +6,7 @@ import { eta7750Saver } from './eta7750';
 import { iwc79261Saver } from './iwc79261';
 import { miyota9075Saver } from './miyota9075';
 import { nh35 } from './nh35';
+import { omega8800Saver } from './omega8800';
 export interface Model {
   draw(now: Date, ms: number): void;
   /** Compiles the shaders without holding the page: the first drawing is then immediate. */
@@ -22,7 +23,7 @@ export interface Calibre {
   lively?: { x: number; y: number; size: number };
   create: (options: Config, canvas: HTMLCanvasElement, aux: HTMLCanvasElement) => Model;
 }
-export const registry: Calibre[] = [nh35, eta7750Saver, eta2824Saver, eta6497Saver, miyota9075Saver, breguet569Saver, iwc79261Saver];
+export const registry: Calibre[] = [nh35, eta7750Saver, eta2824Saver, eta6497Saver, miyota9075Saver, breguet569Saver, iwc79261Saver, omega8800Saver];
 export function select(id: string, rotationSeconds: number, elapsed: number) {
   const start = Math.max(
     0,

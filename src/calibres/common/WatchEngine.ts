@@ -1,12 +1,12 @@
 import { CalendarModel } from '../../simulation/CalendarModel';
 import type { EnergyModel } from '../../simulation/EnergyModel';
-import type { EscapementSample, EscapementStateMachine } from '../../simulation/EscapementStateMachine';
+import type { Escapement, EscapementSample } from '../../simulation/Escapement';
 import type { GearGraph } from '../../simulation/GearGraph';
 import type { CrownPosition, MovementState } from '../../simulation/MovementState';
 import type { RotorModel } from '../../simulation/RotorModel';
 import { SimulationClock, type WallTime } from '../../simulation/SimulationClock';
 import type { FlyerZone } from './gmt/SecondZone';
-import type { Regulator } from './Regulator';
+import type { RegulatorControl } from '../types';
 import { crownRole, type CalibreBehaviour, type CrownRole } from './behaviour';
 
 export const TAU = Math.PI * 2;
@@ -28,14 +28,14 @@ const sample = (): EscapementSample => ({ phase: 'lockEntry', balance: 0, fork: 
  */
 export abstract class WatchEngine {
   abstract readonly graph: GearGraph;
-  abstract readonly escapement: EscapementStateMachine;
+  abstract readonly escapement: Escapement;
   abstract readonly energy: EnergyModel;
   /** Turns of the ratchet wheel for one turn of the crown. */
   abstract readonly ratchetPerCrown: number;
   abstract readonly state: MovementState;
   readonly calendar?: CalendarModel;
   readonly rotor?: RotorModel;
-  readonly regulator?: Regulator;
+  readonly regulator?: RegulatorControl & { readonly factor: number };
   readonly secondZone?: FlyerZone;
   readonly clock = new SimulationClock();
 

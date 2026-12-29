@@ -2,15 +2,16 @@ import type * as THREE from 'three';
 import type { IMaterialLibrary } from '../../core/contracts';
 import type { ComponentDef } from '../../data/types';
 import type { MovementPart } from '../../movement/MovementPart';
+import type { Escapement } from '../../simulation/Escapement';
 import type { EscapementStateMachine } from '../../simulation/EscapementStateMachine';
 import type { GearGraph } from '../../simulation/GearGraph';
 import type { MovementState } from '../../simulation/MovementState';
 import { BuildContext } from './BuildContext';
 
 /** What the builders need from the engine: gears, escapement and the state that the poses read. */
-export interface EngineSource<S extends MovementState> {
+export interface EngineSource<S extends MovementState, E extends Escapement = EscapementStateMachine> {
   readonly graph: GearGraph;
-  readonly escapement: EscapementStateMachine;
+  readonly escapement: E;
   readonly state: S;
 }
 

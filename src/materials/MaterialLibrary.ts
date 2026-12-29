@@ -16,7 +16,7 @@ interface Finish {
   grain?: {
     texture: GrainName;
     /** Direction of the strokes on the flat faces; the walls always carry turning marks. */
-    pattern: 'straight' | 'circular' | 'radial';
+    pattern: 'straight' | 'circular' | 'radial' | 'arabesque';
     /** Tiles per mm along and across the strokes. */
     scale: readonly [number, number];
     /** Slope of the scratches and amplitude of the roughness variation. */
@@ -116,6 +116,14 @@ const FINISHES: Record<MaterialName, Finish> = {
     grain: { texture: 'brushed', pattern: 'straight', scale: [0.1, 0.32], slope: 0.2, rough: 0.2, angle: 68 },
     cut: { color: 0xaeb4bc, direction: -1, spacing: 7 },
   },
+  // The same coating over Geneva waves in arabesque: bands that leave the centre in a curve, each turned on its own.
+  arabesque: {
+    color: 0xb9bcc1, metalness: 1, roughness: 0.33, anisotropy: 0.55,
+    grain: { texture: 'brushed', pattern: 'arabesque', scale: [0.35, 0.5], slope: 0.17, rough: 0.16 },
+    cut: { color: 0xaeb4bc, direction: -1, spacing: 7 },
+  },
+  // Colour at the bottom of an engraving.
+  redEnamel: { color: 0x4e080b, metalness: 0, roughness: 0.5, clearcoat: 0.15, cut: { color: 0xa8262a, direction: 1, spacing: 4 } },
   // Anodised aluminium wheel of the automatic winding.
   redAnodised: {
     color: 0x9c3226, metalness: 0.85, roughness: 0.34, anisotropy: 0.3,
@@ -170,6 +178,18 @@ const FINISHES: Record<MaterialName, Finish> = {
   },
   // Matt luminous paste, warm with a shade of green, which reflects and does not glow.
   lumeSoft: { color: 0xd9e3c2, metalness: 0, roughness: 0.82, cut: { color: 0xd2dcc0, direction: 1, spacing: 4 } },
+  // Black zirconia, polished flat and then faintly matted: no metal, so little light comes back and none of it is coloured.
+  dialCeramic: {
+    color: 0x0e0f11, metalness: 0, roughness: 0.46, clearcoat: 0.12, specular: 0.38,
+    grain: { texture: 'blasted', pattern: 'straight', scale: [0.5, 0.5], slope: 0.02, rough: 0.06 },
+    cut: { color: 0x4a4e54, direction: -1, spacing: 6 },
+  },
+  // The same ceramic at the bottom of the engraving, where hardly any light arrives.
+  ceramicGloss: { color: 0x010101, metalness: 0, roughness: 1, specular: 0, cut: { color: 0x33363b, direction: 1, spacing: 5 } },
+  // Silicon: grey-blue, smooth, half a metal to the eye.
+  silicon: { color: 0x4f5a78, metalness: 0.75, roughness: 0.16, cut: { color: 0x6a7aa8, direction: 1, spacing: 3 } },
+  // Blackened steel of screws, barrel and balance.
+  blackSteel: { color: 0x2b2d33, metalness: 0.9, roughness: 0.28, cut: { color: 0x3d4148, direction: -1, spacing: 4 } },
   print: { color: 0xe6e8ea, metalness: 0, roughness: 0.6, cut: { color: 0xe6e8ea, direction: 1, spacing: 4 } },
 };
 
@@ -244,6 +264,16 @@ vec3 nhT;
       vec2 nhD = nhPos.xy / max( nhR, 1e-4 );
       vec2 nhA = vec2( - nhD.y, nhD.x );
       nhUv = vec2( nhR * nhGrain.x, abs( atan( nhD.y, nhD.x ) ) * 10.0 * nhGrain.y );
+    #elif defined( NH_ARABESQUE )
+      float nhR = length( nhPos.xy );
+      float nhAt = atan( nhPos.y, nhPos.x );
+      // A whole number of bands, so that none is cut where the angle starts again.
+      float nhBand = fract( nhAt * 5.4112681 + 0.085 * nhR + 0.55 * sin( nhR * 0.5 ) ) - 0.5;
+      vec2 nhD = nhPos.xy / max( nhR, 1e-4 );
+      float nhC = cos( nhBand * 1.5 ), nhW = sin( nhBand * 1.5 );
+      vec2 nhA = vec2( nhD.x * nhC - nhD.y * nhW, nhD.x * nhW + nhD.y * nhC );
+      nhUv = vec2( abs( nhAt ) * 5.0 * nhGrain.x, ( nhR + nhBand * 0.9 ) * nhGrain.y );
+      normal = normalize( normal + ( nhAxisY * nhD.x - nhAxisX * nhD.y ) * nhBand * 0.2 );
     #else
       vec2 nhA = nhAcross;
       nhUv = vec2( ( nhPos.x * nhA.y - nhPos.y * nhA.x ) * nhGrain.x, dot( nhPos.xy, nhA ) * nhGrain.y );
@@ -452,7 +482,7 @@ export class MaterialLibrary implements IMaterialLibrary {
     const map = { value: grainTexture(g.texture) };
     const grain = { value: new THREE.Vector4(g.scale[0], g.scale[1], g.slope, g.rough) };
     const across = { value: new THREE.Vector2(Math.cos(angle), Math.sin(angle)) };
-    const define = g.pattern === 'circular' ? '#define NH_CIRCULAR\n' : g.pattern === 'radial' ? '#define NH_RADIAL\n' : '';
+    const define = g.pattern === 'circular' ? '#define NH_CIRCULAR\n' : g.pattern === 'radial' ? '#define NH_RADIAL\n' : g.pattern === 'arabesque' ? '#define NH_ARABESQUE\n' : '';
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, { nhGrainMap: map, nhGrain: grain, nhAcross: across });
       s.vertexShader = s.vertexShader.replace('#include <common>', VERTEX_PARS).replace('#include <begin_vertex>', VERTEX_MAIN);

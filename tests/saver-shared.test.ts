@@ -5,6 +5,7 @@ import { Miyota9075Engine } from '../src/calibres/miyota9075/simulation/Miyota90
 import { Iwc79261Engine } from '../src/calibres/iwc79261/simulation/Iwc79261Engine';
 import { breguet569 } from '../src/calibres/breguet569';
 import { iwc79261 } from '../src/calibres/iwc79261';
+import { Omega8800Engine } from '../src/calibres/omega8800/simulation/Omega8800Engine';
 import { VISIBLE } from '../src/saver/iwc79261';
 import { COVERED } from '../src/saver/breguet569';
 import { SharedCivilDrive } from '../src/saver/civil-clock';
@@ -20,9 +21,10 @@ describe.each([
   ['9075', () => new Miyota9075Engine(), 'fourth'],
   ['569', () => new Breguet569Engine(), 'cage'],
   ['79261', () => new Iwc79261Engine(), 'seconds'],
+  ['8800', () => new Omega8800Engine(), 'seconds'],
 ] as const)('screen saver time of the %s', (id, create, seconds) => {
   it('is right after jumps, sleep and an exhausted spring', () => {
-    const d = new SharedCivilDrive<Eta6497Engine | Miyota9075Engine | Breguet569Engine | Iwc79261Engine>(create());
+    const d = new SharedCivilDrive<Eta6497Engine | Miyota9075Engine | Breguet569Engine | Iwc79261Engine | Omega8800Engine>(create());
     for (const [i, date] of DATES.entries()) {
       d.engine.energy.energy = 0;
       const now = new Date(date), s = d.sample(now, i * 3600000), wall = readSystemCalendar(now);
@@ -36,7 +38,7 @@ describe.each([
     }
   });
   it('goes on from there at the pace of the clock', () => {
-    const d = new SharedCivilDrive<Eta6497Engine | Miyota9075Engine | Breguet569Engine | Iwc79261Engine>(create());
+    const d = new SharedCivilDrive<Eta6497Engine | Miyota9075Engine | Breguet569Engine | Iwc79261Engine | Omega8800Engine>(create());
     const start = new Date(2026, 11, 28, 10, 9, 0).getTime();
     const from = d.sample(new Date(start), 0).angles[seconds];
     for (let ms = 50; ms <= 15000; ms += 50) d.sample(new Date(start + ms), ms);

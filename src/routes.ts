@@ -4,9 +4,10 @@ import type { Lang } from './state/AppApi';
 
 /**
  * Addresses. The site is a set of static files that works in any folder: `<site>/` is the landing page and
- * `<site>/calibres/<slug>/` opens a calibre. No address depends on where the site is.
+ * `<site>/calibres/<slug>/` opens a calibre,
+ * `<site>/escapements/` compares two escapements. No address depends on where the site is.
  */
-const PAGE = /^(.*\/)calibres\/([^/]+)(?:\/(?:index\.html)?)?$/;
+const PAGE = /^(.*\/)(?:calibres\/([^/]+)|escapements)(?:\/(?:index\.html)?)?$/;
 
 /** Calibre named by the path; null on any other page. */
 export function calibreFromPath(pathname: string): CalibreId | null {
@@ -36,6 +37,13 @@ export function urlForLanding(href: string): string {
   url.search = '';
   url.hash = '';
   return urlForLang(url.href, lang);
+}
+
+/** Address of the escapement lab, in the language of the page it is asked from. */
+export function urlForLab(href: string): string {
+  const url = new URL(urlForLanding(href));
+  url.pathname += 'escapements/';
+  return url.href;
 }
 
 export function langFromSearch(search: string): Lang {

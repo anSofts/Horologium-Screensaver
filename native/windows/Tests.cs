@@ -69,7 +69,7 @@ class Tests
         string schema = File.ReadAllText(args[0]);
         var options = Options.Read(schema, true);
         Check(options.Count == 20 && options[0].Key == "calibre" && options[0].Label == "Calibro" && Options.Read(schema, false)[0].Label == "Calibre");
-        Check(options[0].Choices.Length == 7 && Array.IndexOf(options[0].Choices, "IWC 79261") == 6);
+        Check(options[0].Choices.Length == 8 && Array.IndexOf(options[0].Choices, "Omega 8800") == 7);
         var fps = options.Find(o => o.Key == "fps");
         Check((double)fps.Default == 30 && fps.Choices.Length == 3 && fps.ChoiceNames[2] == "60");
         Check(options.Find(o => o.Key == "monitors").ChoiceNames[1] == "Solo principale" && options.Find(o => o.Key == "date").Default is bool);
