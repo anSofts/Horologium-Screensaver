@@ -4,11 +4,11 @@
 
 [![Licenza: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 
-Un salvaschermo nativo per **macOS, Windows e Linux** che trasforma lo schermo in un orologio meccanico. Sette calibri disegnati in 3D mostrano l'ora del tuo computer. A muovere le lancette è un treno di ingranaggi simulato, non un'animazione.
+Un salvaschermo nativo per **macOS, Windows e Linux** che trasforma lo schermo in un orologio meccanico. Otto calibri disegnati in 3D mostrano l'ora del tuo computer. A muovere le lancette è un treno di ingranaggi simulato, non un'animazione.
 
 **[Scarica l'ultima versione](https://github.com/anSofts/Horologium-Screensaver/releases/latest)**
 
-![I sette calibri come li mostra il salvaschermo](docs/screensaver/images/calibres.jpg)
+![Gli otto calibri come li mostra il salvaschermo](docs/screensaver/images/calibres.jpg)
 
 ## Calibri
 
@@ -65,9 +65,9 @@ Durante il caricamento compare un orologio semplice, che resta se il 3D non è d
 
 ## Provato su
 
-- macOS 26.7.3, Apple silicon: versione 2.5.0
-- Parrot Security 7.4, ARM64, Plasma su Wayland, in una macchina virtuale: versione 2.5.0
-- Windows 11, 64 bit: ultima beta prima della 2.3.0, rimasta in funzione per diverse ore. Il pacchetto della 2.5.0 non è ancora stato eseguito su Windows
+- macOS 26.7.3, Apple silicon: versione 2.6.0
+- Parrot Security 7.4, ARM64, Plasma su Wayland, in una macchina virtuale: versione 2.6.0
+- Windows 11, 64 bit: ultima beta prima della 2.3.0, rimasta in funzione per diverse ore. Il pacchetto della 2.6.0 non è ancora stato eseguito su Windows
 
 Non ancora provato: Mac Intel, Windows 10, Windows su ARM, altri sistemi Linux. Su Windows resta da confermare l'avvio automatico dopo il tempo di inattività. [Dettagli](docs/screensaver/PIATTAFORME.md).
 

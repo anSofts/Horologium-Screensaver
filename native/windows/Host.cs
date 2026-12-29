@@ -8,7 +8,7 @@ using Microsoft.Web.WebView2.WinForms;
 
 [assembly: System.Reflection.AssemblyTitle("Horologium Screensaver")]
 [assembly: System.Reflection.AssemblyProduct("Horologium Screensaver")]
-[assembly: System.Reflection.AssemblyVersion("2.5.0.0")]
+[assembly: System.Reflection.AssemblyVersion("2.6.0.0")]
 
 // The program may stand alone in the system folder, the only one that Windows always lists: its libraries and its page are in
 // the folder of the installation. No type of WebView2 may be named here, or it would be looked for before Find is in place.

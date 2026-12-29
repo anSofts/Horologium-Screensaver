@@ -4,11 +4,11 @@
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 
-A native screen saver for **macOS, Windows and Linux** that turns your display into a mechanical watch. Seven calibres are drawn in 3D and show the time of your computer. The hands are driven by a simulated gear train, not by an animation.
+A native screen saver for **macOS, Windows and Linux** that turns your display into a mechanical watch. Eight calibres are drawn in 3D and show the time of your computer. The hands are driven by a simulated gear train, not by an animation.
 
 **[Download the latest version](https://github.com/anSofts/Horologium-Screensaver/releases/latest)**
 
-![The seven calibres as the screen saver shows them](docs/screensaver/images/calibres.jpg)
+![The eight calibres as the screen saver shows them](docs/screensaver/images/calibres.jpg)
 
 ## Calibres
 
@@ -65,9 +65,9 @@ A simple clock appears while the model loads, and stays if 3D is not available.
 
 ## Tested on
 
-- macOS 26.7.3, Apple silicon: version 2.5.0
-- Parrot Security 7.4, ARM64, Plasma on Wayland, in a virtual machine: version 2.5.0
-- Windows 11, 64 bit: the last beta before 2.3.0, which ran for several hours. The package of 2.5.0 has not been run on Windows yet
+- macOS 26.7.3, Apple silicon: version 2.6.0
+- Parrot Security 7.4, ARM64, Plasma on Wayland, in a virtual machine: version 2.6.0
+- Windows 11, 64 bit: the last beta before 2.3.0, which ran for several hours. The package of 2.6.0 has not been run on Windows yet
 
 Not tried yet: Intel Macs, Windows 10, Windows on ARM, other Linux systems. On Windows, starting by itself after the idle time is still to be confirmed. [Details, in Italian](docs/screensaver/PIATTAFORME.md).
 
