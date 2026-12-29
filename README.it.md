@@ -24,7 +24,7 @@ Il sito si apre su una pagina con i sette calibri, in inglese (predefinito) e in
 | **ETA/Unitas 6497-1** | Carica manuale con piccoli secondi | `calibres/6497-1/` | Versione 2.3.0 |
 | **Miyota 9075** | Automatico flyer GMT con data | `calibres/9075/` | Versione 2.3.0 |
 | **Breguet 569** | Tourbillon a carica manuale con conoide e catena | `calibres/569/` | Versione 2.3.0 |
-| **IWC 79261** | Cronografo automatico con calendario perpetuo | `calibres/79261/` | Prossima versione |
+| **IWC 79261** | Cronografo automatico con calendario perpetuo | `calibres/79261/` | Versione 2.5.0 |
 
 I collegamenti della versione 2.0, come `?calibre=eta7750`, continuano a funzionare. `?lang=it` apre qualsiasi pagina in italiano.
 

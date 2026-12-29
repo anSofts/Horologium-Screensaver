@@ -4,11 +4,11 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.5.0] - 2026-12-29
 
 ### Added
 
-- IWC 79261, the seventh calibre: the chronograph of the 7750 with the perpetual calendar block of Kurt Klaus. Day, date, month, year in four figures and moon, moved by one lever and set together by the crown. 183 components, 24 modes, 28 lessons. The calendar comes from notches and teeth, not from the calendar of the computer, and shows 29 February 2100 as the original does.
+- IWC 79261, the seventh calibre: the chronograph of the 7750 with the perpetual calendar block of Kurt Klaus. Day, date, month, year in four figures and moon, moved by one lever and set together by the crown. 183 components, 24 modes, 28 lessons. The calendar comes from notches and teeth, not from the calendar of the computer, and shows 29 February 2100 as the original does. The change comes at 0:00:01, by choice of the model: IWC only says between 0:00 and 1:00. Its dial is an original design. See its [sources and limits](docs/calibres/iwc-79261/sources.md).
 - Accelerated time up to a day a second, on every calibre, with new speeds of 600× and 86400×. A bar shows the multiplier and the simulated time, and brings the speed back to normal. See [TIME_WARP](docs/TIME_WARP.md).
 - Continuous power, a mode for demonstration in which the movement runs without using its spring. It is off unless asked for, and the interface says when it is on.
 

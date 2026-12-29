@@ -24,7 +24,7 @@ The site opens on a page with the seven calibres, in English (default) and Itali
 | **ETA/Unitas 6497-1** | Hand-wound with small seconds | `calibres/6497-1/` | Version 2.3.0 |
 | **Miyota 9075** | Automatic flyer GMT with date | `calibres/9075/` | Version 2.3.0 |
 | **Breguet 569** | Hand-wound tourbillon with fusee and chain | `calibres/569/` | Version 2.3.0 |
-| **IWC 79261** | Automatic chronograph with perpetual calendar | `calibres/79261/` | Next version |
+| **IWC 79261** | Automatic chronograph with perpetual calendar | `calibres/79261/` | Version 2.5.0 |
 
 Links of version 2.0, such as `?calibre=eta7750`, keep working. `?lang=it` opens any page in Italian.
 
