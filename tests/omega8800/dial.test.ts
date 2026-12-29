@@ -3,7 +3,7 @@ import { DIAL_MOUNT as MOUNT } from '../../src/calibres/omega8800/data/mount';
 import { DATE_RING, MOVEMENT_RADIUS } from '../../src/calibres/omega8800/data/layout';
 import { dial, DIAL } from '../../src/calibres/omega8800/display/dialParts';
 import { original } from '../../src/calibres/omega8800/display/original';
-import { HAND_LENGTHS, hourHand, minuteHand, secondHand } from '../../src/calibres/omega8800/display/hands';
+import { HAND_LENGTHS, HAND_LEVELS, hourHand, minuteHand, secondHand } from '../../src/calibres/omega8800/display/hands';
 
 const reach = (g: { getAttribute(n: 'position'): { count: number; getX(i: number): number; getY(i: number): number } }): number => {
   const p = g.getAttribute('position');
@@ -71,5 +71,22 @@ it('finishes the hands like the frames of the applied markers', () => {
     expect(original.register.find((c) => c.id === id)?.material, id).toBe('polished');
     // The metal has no material of its own, so it takes the one of the register.
     expect((hands[id][0] as { material?: unknown }).material, id).toBeUndefined();
+  }
+});
+
+it('gives the polished faces a crown in their normals only: every point stays on the two planes of the roof', () => {
+  for (const [hand, level] of [[hourHand(), HAND_LEVELS.hour], [minuteHand(), HAND_LEVELS.minute]] as const) {
+    const [p, n] = [hand.body.getAttribute('position'), hand.body.getAttribute('normal')];
+    const top = MOUNT.seatZ + level + HAND_LEVELS.thickness;
+    let [low, high, faces] = [90, 0, 0];
+    for (let i = 0; i < p.count; i++) {
+      if (n.getZ(i) < 0.8 || p.getZ(i) < top - 0.135) continue;
+      expect(p.getZ(i)).toBeCloseTo(top - 0.07 * Math.abs(p.getX(i)), 5);
+      expect(Math.hypot(n.getX(i), n.getY(i), n.getZ(i))).toBeCloseTo(1, 5);
+      const lean = (Math.acos(Math.min(1, n.getZ(i))) * 180) / Math.PI;
+      [low, high, faces] = [Math.min(low, lean), Math.max(high, lean), faces + 1];
+    }
+    expect(faces).toBeGreaterThan(500);
+    expect(high - low).toBeGreaterThan(15);
   }
 });
