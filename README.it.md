@@ -93,4 +93,4 @@ I movimenti vengono da **[Horologium](https://github.com/anSofts/horologium)**, 
 
 Copyright (C) 2026 Anthony Alessio Tralongo. [GNU Affero General Public License, versione 3](LICENSE). I componenti di terze parti mantengono le proprie licenze: vedi le [attribuzioni](THIRD_PARTY_NOTICES.it.md).
 
-Progetto indipendente, non affiliato a Omega, ETA, Unitas, Valjoux, Breguet, Swatch Group, IWC, Richemont, Miyota, Citizen, TMI, Seiko o altri produttori. I nomi dei prodotti servono solo a identificare i movimenti. Quadranti e lancette sono disegni originali.
+Progetto indipendente, non affiliato a Omega, ETA, Unitas, Valjoux, Breguet, Swatch Group, IWC, Richemont, Miyota, Citizen, TMI, Seiko o altri produttori. I nomi dei prodotti servono solo a identificare i movimenti. Quadranti e lancette sono disegni originali, tranne quelli dell'8800, che raffigurano l'orologio studiato, con il logo Horologium.

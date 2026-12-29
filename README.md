@@ -93,4 +93,4 @@ The movements come from **[Horologium](https://github.com/anSofts/horologium)**,
 
 Copyright (C) 2026 Anthony Alessio Tralongo. [GNU Affero General Public License, version 3](LICENSE). Third-party components keep their own licenses: see the [notices](THIRD_PARTY_NOTICES.md).
 
-This is an independent project, not affiliated with Omega, ETA, Unitas, Valjoux, Breguet, the Swatch Group, IWC, Richemont, Miyota, Citizen, TMI, Seiko or any other manufacturer. Product names are used only to identify the movements. Dials and hands are original designs.
+This is an independent project, not affiliated with Omega, ETA, Unitas, Valjoux, Breguet, the Swatch Group, IWC, Richemont, Miyota, Citizen, TMI, Seiko or any other manufacturer. Product names are used only to identify the movements. Dials and hands are original designs, except those of the 8800, which depict the watch that was studied, with the Horologium logo.
