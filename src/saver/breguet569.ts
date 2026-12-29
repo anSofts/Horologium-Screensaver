@@ -3,6 +3,7 @@ import { Breguet569Engine } from '../calibres/breguet569/simulation/Breguet569En
 import { Breguet569Movement } from '../calibres/breguet569/movement/Breguet569Movement';
 import { SharedCivilDrive } from './civil-clock';
 import { frontModel } from './front';
+import { MODES } from './modes';
 import type { Calibre } from './registry';
 
 /**
@@ -33,14 +34,16 @@ const LIVELY = {
 
 /** Everything is on show on the dial side: small dial, fusee and chain, and the cage that turns once a minute. */
 export const breguet569Saver: Calibre = {
-  id: 'Breguet 569', calendar: false, modes: ['classic'], rightExtension: 0.2, lively: LIVELY,
-  create(c, canvas) {
+  id: 'Breguet 569', calendar: false, modes: MODES, rightExtension: 0.2, lively: LIVELY,
+  create(c, canvas, aux) {
     const drive = new SharedCivilDrive(new Breguet569Engine());
-    return frontModel(c, canvas, {
+    return frontModel(c, canvas, aux, {
       radius: HALF, aspect: 1.2,
       build: (library) => Breguet569Movement.create(drive.engine, library),
       sample: (now, ms) => drive.sample(now, ms),
       covered: new Set(COVERED),
+      // The dial is small: what covers the movement is the plate.
+      clear: ['mainPlate'],
     });
   },
 };

@@ -92,6 +92,10 @@ internal sealed class SettingsForm : Form
             else if (controls[o.Key] is CheckBox box) box.Checked = (bool)v;
             else if (controls[o.Key] is NumericUpDown number) number.Value = Math.Max(number.Minimum, Math.Min(number.Maximum, (decimal)(double)v));
         }
+        // The value of the options is the chosen one, whatever the mode shown before had made of the box.
+        var digital = (CheckBox)controls["digital"];
+        digital.Enabled = true;
+        digital.Checked = (bool)values["digital"];
         Relate();
     }
 
@@ -101,22 +105,34 @@ internal sealed class SettingsForm : Form
         foreach (var o in options)
         {
             if (controls[o.Key] is ComboBox list) values[o.Key] = o.Choices[Math.Max(0, list.SelectedIndex)];
-            else if (controls[o.Key] is CheckBox box) values[o.Key] = box.Checked;
+            else if (controls[o.Key] is CheckBox box) values[o.Key] = o.Key == "digital" && !box.Enabled ? chosenDigital : box.Checked;
             else values[o.Key] = (double)((NumericUpDown)controls[o.Key]).Value;
         }
         return values;
     }
+
+    // The digital time as chosen, while Cinematic shows it as on.
+    bool chosenDigital;
 
     // Options that have no effect with the others as they are.
     void Relate()
     {
         if (controls.Count < options.Count) return;
         var now = Current();
-        bool nh35 = Equals(now["calibre"], "NH35A");
-        controls["mode"].Enabled = nh35;
-        controls["speed"].Enabled = controls["interval"].Enabled = nh35 && Equals(now["mode"], "cinematic");
+        bool cinematic = Equals(now["mode"], "cinematic");
+        controls["speed"].Enabled = controls["interval"].Enabled = cinematic;
+        // The animated modes run at 60 by themselves.
+        controls["fps"].Enabled = Equals(now["mode"], "classic");
+        // Cinematic always writes the time: the box shows it, and what was chosen for the other modes is kept.
+        var digital = (CheckBox)controls["digital"];
+        if (cinematic == digital.Enabled)
+        {
+            if (cinematic) chosenDigital = digital.Checked;
+            digital.Enabled = !cinematic;
+            digital.Checked = cinematic || chosenDigital;
+        }
         controls["period"].Enabled = Equals(now["rotation"], true);
-        controls["format"].Enabled = Equals(now["digital"], true);
+        controls["format"].Enabled = digital.Checked;
     }
 
     bool Store()

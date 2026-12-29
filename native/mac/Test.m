@@ -1,6 +1,7 @@
 #import <ScreenSaver/ScreenSaver.h>
 #import <WebKit/WebKit.h>
 #import <objc/runtime.h>
+#import <IOSurface/IOSurfaceObjC.h>
 
 @interface ScreenSaverView (HoroKeysTest)
 - (BOOL)handleChronographKey:(NSEvent *)event;
@@ -22,6 +23,29 @@ static void check(BOOL condition, NSString *message) {
         exit(1);
     }
     NSLog(@"OK %@", message);
+}
+
+// The surface that the layer of the view shows, as an image.
+static NSImage *presented(ScreenSaverView *view) {
+    IOSurface *surface = [view valueForKey:@"frameImage"];
+    CALayer *layer = [view valueForKey:@"wholeLayer"];
+    if (!surface || layer.contents != surface || layer.hidden || layer.superlayer != view.layer) return nil;
+    CFTypeRef colours = IOSurfaceCopyValue((__bridge IOSurfaceRef)surface, kIOSurfaceColorSpace);
+    CGColorSpaceRef space = colours ? CGColorSpaceCreateWithPropertyList(colours) : NULL;
+    if (!space) return nil;
+    [surface lockWithOptions:kIOSurfaceLockReadOnly seed:nil];
+    CGContextRef pen = CGBitmapContextCreate(surface.baseAddress, surface.width, surface.height, 8, surface.bytesPerRow, space,
+        (CGBitmapInfo)kCGImageAlphaPremultipliedFirst | kCGBitmapByteOrder32Little);
+    CGImageRef picture = CGBitmapContextCreateImage(pen);
+    [surface unlockWithOptions:kIOSurfaceLockReadOnly seed:nil];
+    NSBitmapImageRep *pixels = [[NSBitmapImageRep alloc] initWithCGImage:picture];
+    NSImage *image = [[NSImage alloc] initWithSize:pixels.size];
+    [image addRepresentation:pixels];
+    CGImageRelease(picture);
+    CGContextRelease(pen);
+    CGColorSpaceRelease(space);
+    CFRelease(colours);
+    return image;
 }
 
 static void pump(double seconds) {
@@ -108,7 +132,8 @@ int main(int argc, const char **argv) {
         WKWebView *web = inspect(clock);
         pump(2);
         NSLog(@"warmup %@",js(web, @"[document.body.dataset.renderer,document.visibilityState]"));
-        NSImage *frame = [clock valueForKey:@"frameImage"];
+        NSImage *frame = presented(clock);
+        check(frame != nil, @"the layer shows the picture, colours named");
         NSLog(@"backing %@ snapshot %ld x %ld WebGL %@", NSStringFromRect([clock convertRectToBacking:clock.bounds]), (long)frame.representations.firstObject.pixelsWide,(long)frame.representations.firstObject.pixelsHigh,js(web,@"(()=>{let c=document.querySelector('#model'),g=c.getContext('webgl2');return JSON.stringify([c.clientWidth,c.clientHeight,g.drawingBufferWidth,g.drawingBufferHeight,g.getContextAttributes().antialias,g.getParameter(g.SAMPLES)])})()"));
         [frame.TIFFRepresentation writeToFile:@"presented.tiff" atomically:YES];
         if (getenv("MEASURE_ONLY")) return 0;
@@ -121,9 +146,10 @@ int main(int argc, const char **argv) {
             for (int i=0;i<60;i++) @autoreleasepool {
                 js(web,[NSString stringWithFormat:@"window.sec=%d",i]);
                 pump(.40);
-                NSImage *next = [clock valueForKey:@"frameImage"];
-                check(next && next != frame, @"fresh frame");
-                frame = next;
+                id before = [clock valueForKey:@"frameImage"];
+                pump(.2);
+                check([clock valueForKey:@"frameImage"] != before, @"fresh frame");
+                frame = presented(clock);
                 NSBitmapImageRep *bitmap = [NSBitmapImageRep imageRepWithData:frame.TIFFRepresentation];
                 NSData *png = [bitmap representationUsingType:NSBitmapImageFileTypePNG properties:@{}];
                 [png writeToFile:[NSString stringWithFormat:@"angle-%02d.png",i] atomically:YES];
@@ -139,6 +165,20 @@ int main(int argc, const char **argv) {
         } else {
             NSLog(@"WebGL probe unavailable");
         }
+        // A version installed over the one that runs: another file at the same address. Here nothing may end, only be noticed.
+        NSString *program = [NSBundle bundleForClass:view].executablePath, *aside = [program stringByAppendingString:@".old"];
+        BOOL (*outdated)(id, SEL) = (void *)[view methodForSelector:NSSelectorFromString(@"outdated")];
+        check(!outdated(view, NSSelectorFromString(@"outdated")), @"the version that runs is the one installed");
+        [NSFileManager.defaultManager moveItemAtPath:program toPath:aside error:nil];
+        check(!outdated(view, NSSelectorFromString(@"outdated")), @"a missing file is not a new version");
+        [NSFileManager.defaultManager copyItemAtPath:aside toPath:program error:nil];
+        check(outdated(view, NSSelectorFromString(@"outdated")), @"a new version is noticed");
+        void (*leave)(id, SEL, BOOL) = (void *)[view methodForSelector:NSSelectorFromString(@"leaveIfOutdated:")];
+        leave(view, NSSelectorFromString(@"leaveIfOutdated:"), YES);
+        check(YES, @"only the process of macOS ends");
+        [NSFileManager.defaultManager removeItemAtPath:program error:nil];
+        [NSFileManager.defaultManager moveItemAtPath:aside toPath:program error:nil];
+        check(!outdated(view, NSSelectorFromString(@"outdated")), @"the first file is back");
         check(clock.hasConfigureSheet, @"sheet available");
         NSWindow *panel = clock.configureSheet;
         [window beginSheet:panel completionHandler:nil];
@@ -154,6 +194,14 @@ int main(int argc, const char **argv) {
         pump(.4);
         fields = [clock valueForKey:@"fields"];
         check([fields[@"digital"] integerValue] == 0, @"reopen");
+        // Cinematic shows the digital time as on, and gives back the choice made for the other modes.
+        NSPopUpButton *modes = fields[@"mode"];
+        [modes selectItemAtIndex:3];
+        [NSApp sendAction:NSSelectorFromString(@"refresh:") to:clock from:modes];
+        check([fields[@"digital"] integerValue] == 1 && ![fields[@"digital"] isEnabled] && [fields[@"interval"] isEnabled] && ![fields[@"fps"] isEnabled], @"cinematic forces the digital time");
+        [modes selectItemAtIndex:0];
+        [NSApp sendAction:NSSelectorFromString(@"refresh:") to:clock from:modes];
+        check([fields[@"digital"] integerValue] == 0 && [fields[@"digital"] isEnabled] && ![fields[@"interval"] isEnabled], @"choice of the digital time given back");
         [fields[@"digital"] performClick:nil];
         [(NSPopUpButton *)fields[@"calibre"] selectItemWithTitle:@"Valjoux 7750"];
         [NSApp sendAction:NSSelectorFromString(@"save:") to:clock from:nil];
@@ -191,6 +239,22 @@ int main(int argc, const char **argv) {
         // The whole runtime, not only the model, for every calibre.
         [clock stopAnimation];
         [window setContentSize:NSMakeSize(900,600)];
+        // The mode in which the calibre itself opens and turns, with the time written under it although the option is off.
+        for (NSString *calibre in @[@"NH35A", @"Valjoux 7750", @"ETA 2824-2", @"Unitas 6497-1", @"Miyota 9075", @"IWC 79261", @"Omega 8800", @"Breguet 569"]) {
+            memory.data = [NSJSONSerialization dataWithJSONObject:@{@"calibre":calibre, @"mode":@"cinematic", @"digital":@NO} options:0 error:nil];
+            clock = [[isolated alloc] initWithFrame:NSMakeRect(0,0,900,600) isPreview:YES];
+            window.contentView = clock;
+            [clock startAnimation];
+            web = inspect(clock);
+            pump(2);
+            int shown = [[clock valueForKey:@"pictures"] intValue];
+            pump(2);
+            shown = [[clock valueForKey:@"pictures"] intValue] - shown;
+            NSLog(@"%@ cinematic: %.1f pictures a second", calibre, shown / 2.);
+            check([js(web, @"document.body.dataset.renderer === 'three' && document.getElementById('aux').hidden && /^[0-9:]{8}$/.test(document.getElementById('extra').textContent)") isEqual:@YES], [calibre stringByAppendingString:@" cinematic"]);
+            check(shown / 2. > 40, @"an animated mode runs well above the pace of a dial");
+            [clock stopAnimation];
+        }
         for (NSString *calibre in @[@"NH35A", @"Valjoux 7750", @"ETA 2824-2", @"Unitas 6497-1", @"Miyota 9075", @"IWC 79261", @"Omega 8800", @"Breguet 569"]) {
             memory.data = [NSJSONSerialization dataWithJSONObject:@{@"calibre":calibre} options:0 error:nil];
             clock = [[isolated alloc] initWithFrame:NSMakeRect(0,0,900,600) isPreview:YES];

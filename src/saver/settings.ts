@@ -1,3 +1,4 @@
+import { MODES } from './modes';
 import { registry, select } from './registry';
 export const defaults = {
   calibre: registry[0].id,
@@ -52,7 +53,7 @@ export const choices: Partial<Record<Key, (string | number)[]>> = {
   format: ['12', '24'],
   monitors: ['all', 'primary'],
   language: ['auto', 'it', 'en'],
-  mode: ['classic', 'skeleton', 'mechanical', 'cinematic'],
+  mode: [...MODES],
   fps: [15, 30, 60],
   quality: ['auto', 'eco', 'high'],
   speed: [0.5, 1, 2],
@@ -138,12 +139,15 @@ export function settings(c: Config) {
     box.append(l);
   }
   const field = (k: Key) => document.getElementById(k) as HTMLInputElement;
+  let chosen = c.digital;
   const read = () =>
     clean(
       Object.fromEntries(
         keys.map((k) => [
           k,
-          typeof defaults[k] === 'boolean'
+          k === 'digital' && field(k).disabled
+            ? chosen
+            : typeof defaults[k] === 'boolean'
             ? field(k).checked
             : typeof defaults[k] === 'number'
               ? Number(field(k).value)
@@ -159,7 +163,17 @@ export function settings(c: Config) {
     if (!cal.modes.includes(field('mode').value)) field('mode').value = 'classic';
     field('rotation').disabled = registry.length === 1;
     field('period').disabled = field('rotation').disabled || !field('rotation').checked;
-    field('interval').disabled = field('speed').disabled = field('mode').value !== 'cinematic';
+    const cinematic = field('mode').value === 'cinematic';
+    field('interval').disabled = field('speed').disabled = !cinematic;
+    // The animated modes run at 60 by themselves.
+    field('fps').disabled = field('mode').value !== 'classic';
+    // Cinematic always writes the time: the box shows it, and what was chosen for the other modes is kept.
+    const digital = field('digital');
+    if (cinematic !== digital.disabled) {
+      if (cinematic) chosen = digital.checked;
+      digital.checked = cinematic || chosen;
+      digital.disabled = cinematic;
+    }
   }
   refresh();
   f.onchange = (ev) => {

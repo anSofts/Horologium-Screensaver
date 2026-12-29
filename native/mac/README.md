@@ -54,7 +54,16 @@ Il test AppKit ha rilevato Three.js anche in stato hidden. In Impostazioni di Si
 
 ## Calibri 6497-1, 9075, 569 e 79261, frequenza e consumo
 
-Build 19, versione 2.6.0. Con il Breguet 569, o con l'alternanza dei calibri, il modulo segue i fotogrammi al secondo scelti nelle opzioni (15, 30 o 60; 15 con Risparmio energetico), perché il bilanciere è in vista. Gli altri quadranti restano a 6 immagini al secondo.
+Build 20, versione 2.6.0. Con il Breguet 569, o con l'alternanza dei calibri, il modulo segue i fotogrammi al secondo scelti nelle opzioni (15, 30 o 60; 15 con Risparmio energetico), perché il bilanciere è in vista. Gli altri quadranti restano a 6 immagini al secondo.
+
+Skeleton, Mechanical e Cinematic cambiano tutta l'immagine: il modulo ne chiede 60 al secondo, 15 con Risparmio energetico, e le copia intere. Misure del 29 dicembre 2026, stesso Mac e stesso schermo di sotto, Omega 8800 nel salvaschermo vero: 60 immagini al secondo in Mechanical e in Cinematic, lette nel registro. Processo grafico di WebKit, con `tools/screensaver/pace.m`: circa 150% di un core in Cinematic, 120% in Mechanical, 93% in Skeleton. Il 569 in Classic è al 34%.
+
+Nel salvaschermo vero WebKit crede la finestra fuori dallo schermo e lavora sul processore: `HIDE=1` con `pace.m` riproduce questa condizione. Due cose fermavano il modulo a 35 immagini al secondo:
+
+- la conversione dei colori nel filo principale: ora i pixel vanno, così come sono, in superfici che la scheda grafica mostra e converte (`surfaceOf:`);
+- il ricampionamento di ogni immagine, dovuto a posizioni e misure non intere: ora la pagina disegna pixel per pixel e si sposta di pixel interi (`src/saver/pixels.ts`), e luminosità e attenuazione le applica il livello del Mac.
+
+macOS tiene aperto `legacyScreenSaver` per giorni, con il codice della prima versione incontrata e la pagina nuova. Il modulo se ne accorge dal proprio file e, a salvaschermo spento e con qualcuno al computer, chiude quel processo (`leaveIfOutdated:`); macOS ne apre un altro all'avvio seguente. Le build fino alla 19 non lo fanno: per il primo aggiornamento serve uscire dalla sessione e rientrare.
 
 La copia dell'immagine è la parte più costosa. Il modulo copia l'intero orologio 6 volte al secondo e, fra una copia e l'altra, solo il riquadro della gabbia, che la pagina ritaglia in una superficie piccola (`lively` nel registro). Una pagina web mostrata senza copia arriva a 60 aggiornamenti al secondo anche nell'host, ma non appare: provato il 28 dicembre 2026 su macOS 26.7.3.
 

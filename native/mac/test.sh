@@ -8,5 +8,5 @@ stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 ditto -x -k "$zip" "$stage"
 node probe.mjs "$stage/probe.js"
-xcrun clang -O2 -Wall -Werror -Wno-arc-performSelector-leaks -fobjc-arc -framework Cocoa -framework WebKit -framework ScreenSaver Test.m -o "$stage/test"
+xcrun clang -O2 -Wall -Werror -Wno-arc-performSelector-leaks -fobjc-arc -framework Cocoa -framework WebKit -framework ScreenSaver -framework QuartzCore -framework IOSurface Test.m -o "$stage/test"
 (cd "$output" && /usr/bin/time -l "$stage/test" "$stage/Horologium.saver" "$stage/probe.js")

@@ -25,6 +25,19 @@ A native screen saver for **macOS, Windows and Linux** that turns your display i
 
 Choose one, or let them take turns.
 
+## Modes
+
+Every calibre has all four.
+
+| Mode | What you see |
+| --- | --- |
+| **Classic** | The dial, still |
+| **Skeleton** | A see-through dial with the work under it |
+| **Mechanical** | The dial, and the back of the movement beside it |
+| **Cinematic** | The calibre itself slowly comes apart, goes back together and turns through 360° while its hands keep the time. The digital time is always on |
+
+Skeleton, Mechanical and Cinematic run at 60 pictures a second, or 15 with Energy saver. They use more power than Classic.
+
 ## Install
 
 | System | Package | How to start |

@@ -8,25 +8,74 @@ import { buildMotionWorks } from '../movement/MotionWorks';
 import { NH35Movement } from '../movement/NH35Movement';
 import { dims } from '../data';
 import { CivilDrive } from './clock';
-import type { Calibre } from './registry';
+import { frontModel } from './front';
+import { fit } from './pixels';
+import { MODES } from './modes';
+import type { Config } from './settings';
+import type { Calibre, Model } from './registry';
+import type { MovementPart } from '../movement/MovementPart';
+
+/** Matt black dial and hands in flat colours. */
+function highContrast(dial: MovementPart, [hour, minute, seconds]: MovementPart[]): T.Material[] {
+  const plate = dial.meshes[0].material as T.MeshPhysicalMaterial;
+  plate.color.set(0);
+  plate.clearcoat = 0;
+  const made: T.Material[] = [];
+  const basic = (color: number) => {
+    const m = new T.MeshBasicMaterial({ color, toneMapped: false });
+    made.push(m);
+    return m;
+  };
+  for (const mesh of hour.meshes) mesh.scale.x = 1.65;
+  // The second piece of a hand is its lume; metal may come in more than one piece.
+  const paint = (hand: MovementPart, lume: number) =>
+    hand.meshes.forEach((mesh, i) => (mesh.material = basic(i === 1 ? lume : 0x101822)));
+  paint(hour, 0xffff00);
+  paint(minute, 0xffffff);
+  for (const m of seconds.meshes) m.material = basic(0xff5132);
+  return made;
+}
+
+/** The complete calibre, which Cinematic takes apart. */
+function whole(c: Config, canvas: HTMLCanvasElement, aux: HTMLCanvasElement): Model {
+  const drive = new CivilDrive();
+  let paint: T.Material[] = [];
+  const model = frontModel(c, canvas, aux, {
+    radius: 15,
+    aspect: 1.18,
+    build: (library) => NH35Movement.create(drive.engine, library),
+    sample: (now, ms) => drive.sample(now, ms),
+    absent: c.date ? [] : ['dateDial'],
+    dress(m) {
+      if (c.contrast) paint = highContrast(m.part('dial'), ['hourHand', 'minuteHand', 'secondHand'].map((id) => m.part(id)));
+    },
+  });
+  return {
+    ...model,
+    dispose() {
+      model.dispose();
+      for (const m of paint) m.dispose();
+    },
+  };
+}
 
 export const nh35: Calibre = {
   id: 'NH35A',
   calendar: true,
   rightExtension: 0.18,
-  modes: ['classic', 'skeleton', 'mechanical', 'cinematic'],
+  modes: MODES,
   create(c, canvas, aux) {
+    if (c.mode === 'cinematic') return whole(c, canvas, aux);
     const drive = new CivilDrive(),
       lib = new CalibreMaterials();
     const skeleton = c.mode === 'skeleton',
-      secondary = ['mechanical', 'cinematic'].includes(c.mode);
+      secondary = c.mode === 'mechanical';
     const ctx = new BuildContext(drive.engine.graph, lib);
     buildMotionWorks(ctx);
     const scene = new T.Scene(),
       back = new T.Scene();
     const radius = ctx.def('spacer').dimensions.outerDiameter / 2 + 0.04;
     const aspect = 1 + (nh35.rightExtension ?? 0);
-    canvas.style.width = aspect * 100 + '%';
     function camera(r: number) {
       const cam = new T.OrthographicCamera(-r, r, r, -r, 0.1, 200);
       cam.position.z = 75;
@@ -73,19 +122,7 @@ export const nh35: Calibre = {
       plate.transparent = true;
       plate.opacity = c.contrast ? 0.78 : 0.54;
     }
-    if (c.contrast) {
-      plate.color.set(0);
-      plate.clearcoat = 0;
-      const basic = (color: number) => new T.MeshBasicMaterial({ color, toneMapped: false });
-      const [hour, minute, seconds] = hands;
-      for (const mesh of hour.meshes) mesh.scale.x = 1.65;
-      // The second piece of a hand is its lume; metal may come in more than one piece.
-      const paint = (hand: typeof hour, lume: number) =>
-        hand.meshes.forEach((mesh, i) => (mesh.material = basic(i === 1 ? lume : 0x101822)));
-      paint(hour, 0xffff00);
-      paint(minute, 0xffffff);
-      for (const m of seconds.meshes) m.material = basic(0xff5132);
-    }
+    if (c.contrast) highContrast(dial, hands);
     const label = document.createElement('canvas');
     label.width = 256;
     label.height = 164;
@@ -124,9 +161,8 @@ export const nh35: Calibre = {
         aux.hidden = false;
       }
     }
-    function render(r: T.WebGLRenderer, s: T.Scene, cam: T.Camera, size: number) {
+    function render(r: T.WebGLRenderer, s: T.Scene, cam: T.Camera, size: number, height = size) {
       if (r.getContext().isContextLost()) throw Error('Context lost');
-      const height = cam === front ? Math.round(size / aspect) : size;
       if (r.domElement.width !== size || r.domElement.height !== height) r.setSize(size, height, false);
       r.render(s, cam);
     }
@@ -134,13 +170,7 @@ export const nh35: Calibre = {
       draw(now, ms) {
         const state = drive.sample(now, ms);
         const d = state.dateIndex + 1;
-        const width = Math.max(
-          1,
-          Math.min(
-            3072,
-            Math.round(canvas.clientWidth * Math.min(devicePixelRatio, c.quality === 'eco' ? 1 : ratio)),
-          ),
-        );
+        const { width, height } = fit(canvas, aspect, c.quality === 'eco' ? 1 : ratio);
         if (
           !skeleton &&
           !secondary &&
@@ -164,14 +194,7 @@ export const nh35: Calibre = {
         if (movement) {
           movement.update(state);
           if (secondary) {
-            const phase = (ms * 0.001 * Math.PI * 2) / c.interval;
-            movement.group.rotation.set(
-              c.mode === 'cinematic' ? 0.32 * Math.sin(phase) : 0,
-              Math.PI + (c.mode === 'cinematic' ? ms * 0.00022 * c.speed : 0),
-              0,
-            );
-            if (c.mode === 'cinematic')
-              for (const p of movement.all) p.root.position.z = p.home.z * (1 + 1.6 * (1 - Math.cos(phase)));
+            movement.group.rotation.y = Math.PI;
             render(
               detail!,
               back,
@@ -187,12 +210,12 @@ export const nh35: Calibre = {
           lastWidth !== width ||
           skeleton
         )
-          render(renderer, scene, front, width);
+          render(renderer, scene, front, width, height);
         lastTime = state.handTime;
         lastBeat = state.beat;
         lastDay = d;
         lastWidth = width;
-        if (c.quality === 'auto' && performance.now() - start > 1000 / c.fps && ++slow >= 5) {
+        if (c.quality === 'auto' && performance.now() - start > 1000 / (c.mode === 'classic' ? c.fps : 60) && ++slow >= 5) {
           ratio = Math.max(0.75, ratio - 0.25);
           slow = 0;
         }
