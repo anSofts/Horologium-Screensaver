@@ -6,7 +6,7 @@ import { assembled, common, join, moved, nearest, section, type Segments } from 
 
 /** Co-axial escapement measured on the built meshes: contacts, order, sliding and clearance in plan. */
 const DEG = Math.PI / 180;
-const log = (...v: unknown[]): void => { if (process.env.QA_LOG) process.stdout.write(`QA ${v.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' ')}\n`); };
+const log = (...v: unknown[]): void => { if (process.env.QA_LOG) console.log(`QA ${v.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' ')}`); };
 const { engine, movement } = assembled();
 const HZ = 3.5;
 const BODIES: Record<string, readonly string[]> = {

@@ -6,7 +6,7 @@ import { assembled, section, type Segments } from './qa-tools.test';
 
 /** Teeth counted on the meshes and speeds measured on the posed parts of the 8800. The numbers are written here independently. */
 const TAU = Math.PI * 2;
-const log = (...v: unknown[]): void => { if (process.env.QA_LOG) process.stdout.write(`QA ${v.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' ')}\n`); };
+const log = (...v: unknown[]): void => { if (process.env.QA_LOG) console.log(`QA ${v.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' ')}`); };
 
 interface Rim { teeth: number; tip: number; root: number }
 /** Outer profile of a section about an axis: teeth are the runs above the middle between tip and root. */

@@ -8,7 +8,7 @@ import { assembled, bounds, common, section, spans, type Box, type Common, type 
  * Interferences cut every 0.03 to 0.04 mm on the meshes, without the volume below which tests/omega8800/geometry.test.ts is silent
  * (0.005 mm3 on cells of 0.08 mm). Pairs in KNOWN are explained; those marked DEFECT are proved one by one in qa-defects.test.ts.
  */
-const log = (...v: unknown[]): void => { if (process.env.QA_LOG) process.stdout.write(`QA ${v.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' ')}\n`); };
+const log = (...v: unknown[]): void => { if (process.env.QA_LOG) console.log(`QA ${v.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' ')}`); };
 type Found = Common & { below: number; thick: number };
 function scan(movement: ReturnType<typeof assembled>['movement'], only?: (a: string, b: string) => boolean, least = 0.01): Map<string, Found> {
   const ext = movement.all.map((p) => ({ p, b: new THREE.Box3().setFromObject(p.root, true) }));

@@ -11,7 +11,7 @@ import { assembled, common, nearest, section, type Segments } from './qa-tools.t
  * once the model is corrected it turns red, and `.fails` has to be taken away.
  */
 const TAU = Math.PI * 2;
-const log = (...v: unknown[]): void => { if (process.env.QA_LOG) process.stdout.write(`QA ${v.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' ')}\n`); };
+const log = (...v: unknown[]): void => { if (process.env.QA_LOG) console.log(`QA ${v.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' ')}`); };
 const setup = (p: CrownPosition = 0) => {
   const { engine, movement } = assembled();
   engine.setCrown(p);
@@ -83,7 +83,7 @@ describe('defects of the 8800', () => {
   });
   it.fails('9. the stem turns free in its slot in the plate', () => {
     const { cut } = setup();
-    const c = common(cut('stem', 1.8), cut('mainPlate', 1.8));
+    const c = common(cut('stem', 1.48), cut('mainPlate', 1.48));
     log('D9', c);
     expect(c.depth).toBeLessThan(0.01);
   });
