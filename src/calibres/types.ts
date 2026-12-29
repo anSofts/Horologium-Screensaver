@@ -3,7 +3,7 @@ import type { IMaterialLibrary } from '../core/contracts';
 import type { AssemblyStage, ComponentDef, Confidence, LocalizedText, ModeSpec, SourceDef } from '../data/types';
 import type { MovementPart } from '../movement/MovementPart';
 import type { EnergySupply } from '../simulation/EnergyModel';
-import type { EscapementStateMachine } from '../simulation/EscapementStateMachine';
+import type { Escapement } from '../simulation/Escapement';
 import type { GearGraph } from '../simulation/GearGraph';
 import type { CrownPosition, MovementState } from '../simulation/MovementState';
 import type { RotorModel } from '../simulation/RotorModel';
@@ -16,7 +16,7 @@ import type { CaseMount, DialMount } from './common/mounts';
 
 /** Contracts that every calibre implements. Shared code (App, interaction, ui) knows calibres only through these. */
 
-export type CalibreId = 'nh35a' | 'eta7750' | 'eta2824' | 'eta6497' | 'miyota9075' | 'breguet569' | 'iwc79261';
+export type CalibreId = 'nh35a' | 'eta7750' | 'eta2824' | 'eta6497' | 'miyota9075' | 'breguet569' | 'iwc79261' | 'omega8800';
 
 export interface CalibreCapabilities {
   chronograph: boolean;
@@ -80,14 +80,16 @@ export interface ChronographControl {
   press(p: PusherId): void;
 }
 
-/** Fine timing of the rate through the active length of the hairspring. */
+/** Fine timing of the rate: through the active length of the hairspring, or through the inertia of a free-sprung balance. */
 export interface RegulatorReadout {
-  /** Rotation of the eccentric screw or of the index lever from its middle position, degrees; + = faster. */
+  /** Rotation of the eccentric screw, of the index lever or of the screws of the balance from the middle, degrees; + = faster. */
   readonly turnDeg: number;
-  /** Rotation of the index about the balance axis, degrees. */
-  readonly indexDeg: number;
-  /** Length of the hairspring that bends, mm. */
-  readonly activeLength: number;
+  /** Rotation of the index about the balance axis, degrees; null without an index. */
+  readonly indexDeg: number | null;
+  /** Length of the hairspring that bends, mm; null where nothing changes it. */
+  readonly activeLength: number | null;
+  /** Relative change of the moment of inertia of the balance; missing where it is fixed. */
+  readonly inertia?: number;
   /** Oscillations per second. */
   readonly frequency: number;
   /** Gain (+) or loss (-) in seconds a day. */
@@ -118,7 +120,7 @@ export interface CalibreEngine {
   readonly behaviour: CalibreBehaviour;
   readonly graph: GearGraph;
   readonly clock: SimulationClock;
-  readonly escapement: EscapementStateMachine;
+  readonly escapement: Escapement;
   /** Missing in a movement that is only wound by hand. */
   readonly rotor?: RotorModel;
   readonly state: MovementState;
@@ -126,6 +128,8 @@ export interface CalibreEngine {
   readonly energy: { energy: number; supply: EnergySupply; readonly powered: boolean; readonly turns: number; readonly fullTurns: number; readonly remainingHours: number };
   /** Simulated seconds during which the movement has run since the last reset. */
   readonly simulated: number;
+  /** Runs the train by a time of its own, without the clock of the device. */
+  advance(seconds: number): void;
   /** Missing in a movement without a date. */
   readonly calendar?: { readonly date: number };
   /** Month, year and moon, for a movement with a perpetual calendar: read from its wheels. */

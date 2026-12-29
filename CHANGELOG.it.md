@@ -4,6 +4,19 @@
 
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e le versioni seguono il [versionamento semantico](https://semver.org/lang/it/).
 
+## [Non pubblicato]
+
+### Aggiunto
+
+- Omega 8800, l'ottavo calibro: movimento automatico a 3,5 Hz con scappamento Co-Axial, bilanciere senza racchetta e data a ore 6. 119 componenti, 14 modalità, 15 lezioni, smontaggio in 20 fasi. Omega non pubblica disegni né denti: gli assi vengono dalle sue fotografie, il resto è una ricostruzione dichiarata.
+- Scappamento co-assiale come modulo che non appartiene a nessun calibro, risolto dai suoi contatti. Vedi [COAXIAL_MODULE](docs/it/COAXIAL_MODULE.md).
+- Laboratorio degli scappamenti: ancora svizzera e Co-Axial affiancati, a fase uguale o a tempo uguale, passo per passo, con pezzi, contatti e percorso dell'energia di ogni fase. Vedi [ESCAPEMENT_LAB](docs/it/ESCAPEMENT_LAB.md).
+- Regolazione fine con l'inerzia del bilanciere, per i movimenti senza racchetta.
+
+### Modificato
+
+- Il motore condiviso riceve lo scappamento attraverso un contratto, con fasi, percorso dell'energia e contatti. Forme e moto dei sette calibri precedenti sono invariati.
+
 ## [2.5.0] - 2026-12-29
 
 ### Aggiunto

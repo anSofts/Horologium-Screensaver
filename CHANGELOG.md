@@ -4,6 +4,19 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Omega 8800, the eighth calibre: automatic movement at 3.5 Hz with the Co-Axial escapement, a free-sprung balance and the date at 6. 119 components, 14 modes, 15 lessons, disassembly in 20 stages. Omega publishes no drawing and no tooth count: axes come from its photographs, the rest is a declared reconstruction.
+- Co-axial escapement as a module that belongs to no calibre, solved from its contacts. See [COAXIAL_MODULE](docs/COAXIAL_MODULE.md).
+- Escapement lab: Swiss lever and Co-Axial side by side, at equal phase or equal time, step by step, with parts, contacts and way of the energy of every phase. See [ESCAPEMENT_LAB](docs/ESCAPEMENT_LAB.md).
+- Fine timing by the inertia of the balance, for movements without an index.
+
+### Changed
+
+- The shared engine takes its escapement through a contract, with phases, way of the energy and contacts. Shapes and motion of the seven earlier calibres are unchanged.
+
 ## [2.5.0] - 2026-12-29
 
 ### Added

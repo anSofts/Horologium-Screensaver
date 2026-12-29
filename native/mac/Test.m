@@ -191,7 +191,7 @@ int main(int argc, const char **argv) {
         // The whole runtime, not only the model, for every calibre.
         [clock stopAnimation];
         [window setContentSize:NSMakeSize(900,600)];
-        for (NSString *calibre in @[@"NH35A", @"Valjoux 7750", @"ETA 2824-2", @"Unitas 6497-1", @"Miyota 9075", @"IWC 79261", @"Breguet 569"]) {
+        for (NSString *calibre in @[@"NH35A", @"Valjoux 7750", @"ETA 2824-2", @"Unitas 6497-1", @"Miyota 9075", @"IWC 79261", @"Omega 8800", @"Breguet 569"]) {
             memory.data = [NSJSONSerialization dataWithJSONObject:@{@"calibre":calibre} options:0 error:nil];
             clock = [[isolated alloc] initWithFrame:NSMakeRect(0,0,900,600) isPreview:YES];
             window.contentView = clock;

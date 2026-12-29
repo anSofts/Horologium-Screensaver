@@ -9,6 +9,8 @@ main { flex: 1; }
 .intro { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px 48px; padding: clamp(12px, 3vh, 36px) 0 clamp(20px, 3vh, 36px); }
 .intro h1 { font-size: clamp(28px, 3.4vw, 46px); line-height: 1.12; font-weight: 500; letter-spacing: -0.02em; text-wrap: balance; }
 .intro p { margin-top: 12px; max-width: 58ch; color: var(--dim); text-wrap: pretty; }
+.intro .lab-link { color: var(--dim); }
+.intro .lab-link:hover { color: var(--text); }
 
 .choice { display: flex; gap: 4px; margin-inline: -12px; }
 .choice button { min-height: 44px; min-width: 44px; padding: 0 12px; color: var(--dim); text-align: center; border-bottom: 1px solid transparent; }

@@ -12,6 +12,7 @@ const LOADERS: Record<CalibreId, Loader> = {
   miyota9075: async () => (await import('./miyota9075')).miyota9075,
   breguet569: async () => (await import('./breguet569')).breguet569,
   iwc79261: async () => (await import('./iwc79261')).iwc79261,
+  omega8800: async () => (await import('./omega8800')).omega8800,
 };
 
 /** Every calibre. Only the specification cards are loaded with the page; code and data come on demand. */

@@ -21,6 +21,7 @@ A native screen saver for **macOS, Windows and Linux** that turns your display i
 | **Miyota 9075** | Automatic GMT | Second scale of 24 hours with its own hand, date |
 | **Breguet 569** | Hand-wound tourbillon with fusee and chain | The open movement: the cage turns once a minute |
 | **IWC 79261** | Automatic chronograph with perpetual calendar | Day, date, month, year in four figures and moon; the calendar changes at 0:00:01 |
+| **Omega 8800** | Automatic with Co-Axial escapement | Black ceramic diver dial with waves, skeleton hands, date at 6 |
 
 Choose one, or let them take turns.
 
