@@ -23,8 +23,8 @@ export const DIAL = {
   logo: { width: 6.8, foot: 4.95 },
   /** Lettering chosen by the owner of the project on a sketch: a name in red under the logo, three lines over the date. */
   name: { text: 'Seamaster', y: 3.95, size: 1.5, width: 6 },
-  lines: [{ text: 'CO-AXIAL', y: -4.5, width: 5.1 }, { text: 'CALIBRE 8800', y: -5.75, width: 7.4 }, { text: 'AUTOMATIC', y: -7, width: 6.1 }],
-  lineSize: 0.95,
+  lines: [{ text: 'CO-AXIAL', y: -4.5, width: 5.1 }, { text: 'MASTER CHRONOMETER', y: -5.75, width: 8.9 }, { text: 'AUTOMATIC', y: -7, width: 6.1 }],
+  lineSize: 0.88,
 } as const;
 
 const turned = (pts: readonly Pt[], a: number, c: Pt = [0, 0]): Pt[] => pts.map(([x, y]) => [c[0] + x * Math.cos(a) - y * Math.sin(a), c[1] + x * Math.sin(a) + y * Math.cos(a)]);
