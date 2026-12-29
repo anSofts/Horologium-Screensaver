@@ -1,7 +1,7 @@
 import type { RotorMode } from './MovementState';
 
 /**
- * Rotor drive. 'demo' is a prescribed oscillation; 'inertial' integrates a damped pendulum under
+ * Rotor drive. 'demo' is a prescribed motion: a swing, or a rotation in the winding direction where only one direction winds; 'inertial' integrates a damped pendulum under
  * a virtual tilt of the watch. The inertial mode is qualitative: mass, bearing friction and
  * winding resistance are normalised, not measured.
  */
@@ -14,6 +14,9 @@ export class RotorModel {
   gravityDirection = -Math.PI / 2;
   private phase = 0;
   private pending = 0;
+
+  /** `winds`: whether the calibre is wound by both directions or only anticlockwise as seen from the dial. */
+  constructor(private readonly winds: 'both' | 'single' = 'both') {}
 
   /** Manual drag: queues a rotation applied on the next step. */
   drag(delta: number): void {
@@ -32,8 +35,11 @@ export class RotorModel {
     const before = this.angle;
     if (this.mode === 'demo') {
       this.phase += dt;
-      // Two swings of different amplitude so that both winding directions are clearly visible.
-      this.velocity = 5.2 * Math.sin(this.phase * 1.7) + 1.4 * Math.sin(this.phase * 0.61);
+      this.velocity = this.winds === 'single'
+        // Now faster, now slower, never back: the direction that winds.
+        ? 3.4 + 1.8 * Math.sin(this.phase * 1.7)
+        // Two swings of different amplitude so that both winding directions are clearly visible.
+        : 5.2 * Math.sin(this.phase * 1.7) + 1.4 * Math.sin(this.phase * 0.61);
       this.angle += this.velocity * dt;
     } else if (this.mode === 'inertial') {
       const n = Math.max(1, Math.ceil(dt / 0.004));

@@ -5,6 +5,8 @@ import { COUNTERS, dial, DIAL, HAND_LEVELS, LOGO_BOX } from '../src/calibres/eta
 import { eta6497 } from '../src/calibres/eta6497';
 import { AXES } from '../src/calibres/eta6497/data/layout';
 import { COUNTER, dial as unitasDial, HAND_LEVELS as UNITAS_LEVELS } from '../src/calibres/eta6497/display/dialParts';
+import { dial as iwcDial, DIAL as IWC, HAND_LEVELS as IWC_LEVELS, SUBS } from '../src/calibres/iwc79261/display/dialParts';
+import { DIAL_SEAT as IWC_SEAT } from '../src/calibres/iwc79261/data/layout';
 import { nh35a } from '../src/calibres/nh35a';
 import { dims } from '../src/calibres/nh35a/data';
 import { createDial } from '../src/calibres/nh35a/display/dialParts';
@@ -86,4 +88,32 @@ it('stands under the 12 of the 6497-1, clear of hub, numeral and counter, below 
   expect(Math.hypot(min.x - AXES.seconds[0], min.y - AXES.seconds[1])).toBeGreaterThan(COUNTER.radius + 1);
   expect(max.z).toBeLessThan(DIAL_SEAT - UNITAS_LEVELS.hour - 0.2);
   for (const id of ['hourHand', 'minuteHand', 'secondHand']) expect(unitas.find((c) => c.id === id)!.material).toBe(logoFinish('brownGold'));
+});
+
+it('stands on the 79261 exactly half way between the moon opening and the centre, clear of marks, rings and hands', () => {
+  const { logo, print } = iwcDial();
+  logo.computeBoundingBox();
+  const box = logo.boundingBox!;
+  expect((box.min.y + box.max.y) / 2).toBeCloseTo((SUBS.moon[1] + 0) / 2, 2);
+  expect(Math.abs((box.min.x + box.max.x) / 2)).toBeLessThan(0.05);
+  // Over the hub of the hour hand and under the opening.
+  expect(box.min.y).toBeGreaterThan(1.4 + 0.5);
+  expect(box.max.y).toBeLessThan(SUBS.moon[1] - 1);
+  expect(box.max.z).toBeLessThan(IWC_SEAT - IWC_LEVELS.hour - 0.3);
+  const p = logo.getAttribute('position');
+  const points = Array.from({ length: p.count }, (_, i) => [p.getX(i), p.getY(i)] as const);
+  for (const c of [SUBS.day, SUBS.date]) expect(points.reduce((d, [x, y]) => Math.min(d, Math.hypot(x - c[0], y - c[1])), Infinity)).toBeGreaterThan(IWC.sub + 0.3);
+  // No mark of the minute counter touches it; only the three behind the symbol are missing.
+  const q = print.getAttribute('position');
+  const marks = new Set<number>();
+  let gap = Infinity;
+  for (let i = 0; i < q.count; i++) {
+    const [x, y] = [q.getX(i), q.getY(i)];
+    const r = Math.hypot(x - SUBS.moon[0], y - SUBS.moon[1]);
+    if (r < 3.8 || r > 4.3) continue;
+    marks.add(((Math.round((Math.atan2(x, y - SUBS.moon[1]) / (2 * Math.PI)) * 30) % 30) + 30) % 30);
+    for (const [a, b] of points) gap = Math.min(gap, Math.hypot(a - x, b - y));
+  }
+  expect(gap).toBeGreaterThan(0.1);
+  expect(Array.from({ length: 30 }, (_, i) => i).filter((i) => !marks.has(i))).toEqual([14, 15, 16]);
 });
