@@ -12,6 +12,7 @@ export class ReserveSection implements Panel {
   private readonly remaining;
   private readonly turns;
   private readonly bridle;
+  private readonly supply: HTMLElement;
 
   constructor(private readonly ctx: UiContext) {
     this.remaining = readout(ctx, 'reserve.remaining');
@@ -21,8 +22,9 @@ export class ReserveSection implements Panel {
     ctx.label(this.meter, 'reserve.gauge');
     this.meter.append(this.fill);
     const scale = h('div', { class: 'gauge-scale num', 'aria-hidden': 'true' }, ...['0', '25', '50', '75', '100'].map((v) => h('span', {}, v)));
+    this.supply = ctx.text(h('p', { class: 'warning' }), 'reserve.demonstration');
     const s = section(ctx, 'reserve.title');
-    s.body.append(this.percent, this.meter, scale,
+    s.body.append(this.supply, this.percent, this.meter, scale,
       h('dl', { class: 'rows' }, this.remaining.el, this.turns.el, this.bridle.el),
       ctx.text(h('p', { class: 'note' }), 'reserve.note'));
     this.el = s.el;
@@ -31,6 +33,10 @@ export class ReserveSection implements Panel {
   refresh(): void {
     // A hooked spring has no bridle: at full wind it stops the crown.
     this.bridle.el.hidden = this.ctx.api.definition.behaviour.mainspring === 'hooked';
+    // While the spring is not used, no time is left to count.
+    const demonstration = this.ctx.api.state.supply === 'demonstration';
+    this.supply.hidden = !demonstration;
+    this.remaining.el.hidden = demonstration;
     this.tick();
   }
 

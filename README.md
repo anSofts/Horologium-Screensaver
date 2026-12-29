@@ -12,9 +12,9 @@ An interactive, browser-based 3D mechanical watch simulator built with Three.js,
 
 The same calibres are also a screen saver for macOS, Windows and Linux: **[Horologium Screensaver](https://github.com/anSofts/Horologium-Screensaver)**.
 
-![Landing page with the six calibres](docs/screenshots/landing.webp)
+![Landing page with the seven calibres](docs/screenshots/landing.webp)
 
-The site opens on a page with the six calibres, in English (default) and Italian. Inside a simulation, the title in the header changes calibre:
+The site opens on a page with the seven calibres, in English (default) and Italian. Inside a simulation, the title in the header changes calibre:
 
 | Calibre | Type | Address | Available since |
 | --- | --- | --- | --- |
@@ -24,14 +24,15 @@ The site opens on a page with the six calibres, in English (default) and Italian
 | **ETA/Unitas 6497-1** | Hand-wound with small seconds | `calibres/6497-1/` | Version 2.3.0 |
 | **Miyota 9075** | Automatic flyer GMT with date | `calibres/9075/` | Version 2.3.0 |
 | **Breguet 569** | Hand-wound tourbillon with fusee and chain | `calibres/569/` | Version 2.3.0 |
+| **IWC 79261** | Automatic chronograph with perpetual calendar | `calibres/79261/` | Next version |
 
 Links of version 2.0, such as `?calibre=eta7750`, keep working. `?lang=it` opens any page in Italian.
 
-> Horologium is an independent educational project. It is not affiliated with, endorsed by or sponsored by TMI (Time Module), Seiko, ETA, Unitas, Valjoux, Breguet, the Swatch Group, Miyota, Citizen or any other manufacturer. Product names belong to their owners and are used only to identify the movements.
+> Horologium is an independent educational project. It is not affiliated with, endorsed by or sponsored by TMI (Time Module), Seiko, ETA, Unitas, Valjoux, Breguet, the Swatch Group, IWC, Richemont, Miyota, Citizen or any other manufacturer. Product names belong to their owners and are used only to identify the movements.
 
 ## Contents
 
-[Screenshots](#screenshots) · [Goals](#educational-goals) · [Features](#features) · [NH35A](#nh35a-specifications) · [Valjoux 7750](#eta-valjoux-7750) · [ETA 2824-2](#eta-2824-2) · [ETA/Unitas 6497-1](#etaunitas-6497-1) · [Miyota 9075](#miyota-9075) · [Breguet 569](#breguet-569) · [Architecture](#architecture) · [Kinematic engine](#kinematic-engine) · [Getting started](#getting-started) · [Privacy](#privacy) · [Compatibility](#compatibility) · [Sources](#sources) · [Limitations](#limitations) · [Roadmap](#roadmap) · [Contributing](#contributing) · [License](#license)
+[Screenshots](#screenshots) · [Goals](#educational-goals) · [Features](#features) · [NH35A](#nh35a-specifications) · [Valjoux 7750](#eta-valjoux-7750) · [ETA 2824-2](#eta-2824-2) · [ETA/Unitas 6497-1](#etaunitas-6497-1) · [Miyota 9075](#miyota-9075) · [Breguet 569](#breguet-569) · [IWC 79261](#iwc-79261) · [Architecture](#architecture) · [Kinematic engine](#kinematic-engine) · [Getting started](#getting-started) · [Privacy](#privacy) · [Compatibility](#compatibility) · [Sources](#sources) · [Limitations](#limitations) · [Roadmap](#roadmap) · [Contributing](#contributing) · [License](#license)
 
 ## Screenshots
 
@@ -59,7 +60,7 @@ The list describes the NH35A; the chronograph is described [below](#eta-valjoux-
 - **111 components** with procedural geometry, a searchable tree and a data sheet for each part: function, TMI code when documented, dimensions, sources and confidence level.
 - **Twelve modes**: complete, exploded, going train, escapement, automatic, manual winding, calendar, crown and levers, energy flow, X-ray, section and disassembly.
 - **System time**: hours, minutes, seconds and date follow the clock of the device.
-- **Time control** from 0.01× to 3600×, pause, reset and a step through single escapement phases.
+- **Time control** from 0.01× to 86400×, a day in a second, with the [simulated time always on screen](docs/TIME_WARP.md), pause, reset and a step through single escapement phases.
 - **Three crown positions**: winding, quick date and time setting with stop seconds, with a warning during the 21:00–04:00 interval in which quick date setting is forbidden.
 - **Rotor** at rest, turned by hand, in a demonstration swing or moved by a qualitative inertial model.
 - **Disassembly and reassembly** in 14 stages that follow the TMI figure order.
@@ -237,11 +238,39 @@ There is no published drawing: the model is a reconstruction from photographs, s
 
 The [technical notes](docs/calibres/breguet-569/) list specifications, reconstruction and kinematics. The [tourbillon core](docs/TOURBILLON_MODULE.md) is shared and belongs to no calibre.
 
+## IWC 79261
+
+| Characteristic | Value |
+| --- | --- |
+| Type | Automatic chronograph with perpetual calendar, year in four figures and moon |
+| Base | Valjoux 7750, with the calendar block designed by Kurt Klaus |
+| Frequency | 28,800 vibrations per hour (4 Hz) |
+| Jewels | 39 |
+| Power reserve | 44 hours |
+| Diameter and height | 30.0 and 9.2 mm in the model; IWC publishes neither |
+
+The calendar follows the patent of 1987, now expired, whose main drawing is to scale. What it does not show is reconstructed and declared. The model has no connection with IWC.
+
+| Dial | Calendar block |
+| --- | --- |
+| ![Silver dial with blue calendar hands, red chronograph hands, moon and year](docs/screenshots/iwc-79261/dial.webp) | ![Lever, date wheel, step disc, moon and year rings](docs/screenshots/iwc-79261/calendar.webp) |
+| **Memory of the months** | **Year** |
+| ![Lever with its feeler on the disc of 48 steps](docs/screenshots/iwc-79261/months.webp) | ![Rings of years and decades with the slide of the centuries](docs/screenshots/iwc-79261/year.webp) |
+
+- **183 components**, 24 display modes and 28 lessons with sources and declared approximations.
+- **No calendar in the program.** The length of a month is the depth of a notch; months, years and centuries are teeth that catch each other. It agrees with the real calendar on every day from 1901 to 28 February 2100.
+- **It makes the same mistake as the original**: it shows 29 February 2100, a day that does not exist.
+- **The crown moves everything together**, one day at a time and only forward.
+- **The movement is that of the 7750**, chronograph included, reused and not copied.
+- **Original dial**, without any brand.
+
+The [technical notes](docs/calibres/iwc-79261/specifications.md) list specifications, [sources with their contradictions](docs/calibres/iwc-79261/sources.md) and [kinematics](docs/calibres/iwc-79261/kinematic-analysis.md). The calendar block is a module that belongs to no calibre.
+
 ## Architecture
 
 Each calibre is a module with its own data, engine, parts, modes and lessons, loaded on demand. It also [declares its behaviours](docs/CALIBRE_BEHAVIOURS.md): what each crown position does, whether the balance stops, how the spring ends. The shared code knows calibres only through the contracts in `src/calibres/types.ts`.
 
-The simulation does not depend on rendering, and shared code imports nothing from a single calibre: tests enforce both. A few files in `data/`, `geometry/`, `movement/` and `simulation/` only pass on modules of the NH35A, for programs that import the earlier addresses.
+The simulation does not depend on rendering, and shared code imports nothing from a single calibre: tests enforce both. One calibre may be built on another: the 79261 on the 7750. A few files in `data/`, `geometry/`, `movement/` and `simulation/` only pass on modules of the NH35A, for programs that import the earlier addresses.
 
 ```
 src/
@@ -252,6 +281,7 @@ src/
     eta7750/    the same for the 7750
     eta2824/    the same for the 2824-2
     eta6497/    the same for the 6497-1
+    iwc79261/   built on the 7750, with the block of common/perpetual
     common/     engine base and construction helpers
   data/         shared types and logo
   simulation/   models shared by the engines, with no Three.js dependency
@@ -351,6 +381,7 @@ For the 6497-1:
 
 For the 9075: [complete list](docs/calibres/miyota-9075/specifications.md#sources).
 For the 569: [complete list](docs/calibres/breguet-569/specifications.md).
+For the 79261: [US patent 4,674,889](https://patents.google.com/patent/US4674889A/en), 1987 (expired), and the [complete list](docs/calibres/iwc-79261/sources.md).
 
 The documents are linked, not redistributed. Detailed technical notes:
 
@@ -366,6 +397,7 @@ The documents are linked, not redistributed. Detailed technical notes:
 - 6497-1: [specifications](docs/calibres/eta-6497-1/specifications.md), [geometry](docs/calibres/eta-6497-1/geometry-reconstruction.md), [kinematics](docs/calibres/eta-6497-1/kinematic-analysis.md)
 - 9075: [specifications](docs/calibres/miyota-9075/specifications.md), [geometry](docs/calibres/miyota-9075/geometry-reconstruction.md), [kinematics](docs/calibres/miyota-9075/kinematic-analysis.md)
 - 569: [specifications](docs/calibres/breguet-569/specifications.md), [geometry](docs/calibres/breguet-569/geometry-reconstruction.md), [kinematics](docs/calibres/breguet-569/kinematic-analysis.md)
+- 79261: [specifications](docs/calibres/iwc-79261/specifications.md), [sources](docs/calibres/iwc-79261/sources.md), [kinematics](docs/calibres/iwc-79261/kinematic-analysis.md)
 
 ## Limitations
 
@@ -373,6 +405,7 @@ The documents are linked, not redistributed. Detailed technical notes:
 - 7750: the outlines of plates, bridges and levers are simplified, and some hidden winding pinions are estimated. The chronograph levers follow the 1975 patent and differ in details from the parts made today.
 - 2824-2: a few teeth of the self-winding module could be one off, and the parts hidden in the drawings are assumed.
 - 6497-1: several internal heights, the hooked end of the mainspring and the 35 crown turns of a full wind are reconstructed or estimated.
+- 79261: thickness of the calendar block, its drive by the movement, teeth of the moon train and shapes hidden in the patent are reconstructed or estimated. What IWC changed in the 7750 is not published.
 - No official tooth counts were found. They are reconstructed from drawings or estimated from kinematic constraints.
 - Most internal heights and thicknesses are estimated.
 - The number of dates advanced per crown turn is estimated.

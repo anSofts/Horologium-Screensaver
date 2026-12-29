@@ -12,9 +12,9 @@ Un simulatore 3D interattivo di orologi meccanici, eseguito nel browser e realiz
 
 Gli stessi calibri sono anche un salvaschermo per macOS, Windows e Linux: **[Horologium Screensaver](https://github.com/anSofts/Horologium-Screensaver)**.
 
-![Pagina iniziale con i sei calibri](docs/screenshots/landing.webp)
+![Pagina iniziale con i sette calibri](docs/screenshots/landing.webp)
 
-Il sito si apre su una pagina con i sei calibri, in inglese (predefinito) e in italiano. Dentro una simulazione, il titolo in alto cambia calibro:
+Il sito si apre su una pagina con i sette calibri, in inglese (predefinito) e in italiano. Dentro una simulazione, il titolo in alto cambia calibro:
 
 | Calibro | Tipo | Indirizzo | Disponibile da |
 | --- | --- | --- | --- |
@@ -24,14 +24,15 @@ Il sito si apre su una pagina con i sei calibri, in inglese (predefinito) e in i
 | **ETA/Unitas 6497-1** | Carica manuale con piccoli secondi | `calibres/6497-1/` | Versione 2.3.0 |
 | **Miyota 9075** | Automatico flyer GMT con data | `calibres/9075/` | Versione 2.3.0 |
 | **Breguet 569** | Tourbillon a carica manuale con conoide e catena | `calibres/569/` | Versione 2.3.0 |
+| **IWC 79261** | Cronografo automatico con calendario perpetuo | `calibres/79261/` | Prossima versione |
 
 I collegamenti della versione 2.0, come `?calibre=eta7750`, continuano a funzionare. `?lang=it` apre qualsiasi pagina in italiano.
 
-> Horologium è un progetto didattico indipendente. Non è affiliato, approvato o sponsorizzato da TMI (Time Module), Seiko, ETA, Unitas, Valjoux, Breguet, Swatch Group, Miyota, Citizen o altri produttori. I nomi dei prodotti appartengono ai rispettivi titolari e servono solo a identificare i movimenti.
+> Horologium è un progetto didattico indipendente. Non è affiliato, approvato o sponsorizzato da TMI (Time Module), Seiko, ETA, Unitas, Valjoux, Breguet, Swatch Group, IWC, Richemont, Miyota, Citizen o altri produttori. I nomi dei prodotti appartengono ai rispettivi titolari e servono solo a identificare i movimenti.
 
 ## Indice
 
-[Schermate](#schermate) · [Obiettivi](#obiettivi-didattici) · [Funzioni](#funzioni) · [NH35A](#specifiche-dellnh35a) · [Valjoux 7750](#eta-valjoux-7750) · [ETA 2824-2](#eta-2824-2) · [ETA/Unitas 6497-1](#etaunitas-6497-1) · [Miyota 9075](#miyota-9075) · [Breguet 569](#breguet-569) · [Architettura](#architettura) · [Motore cinematico](#motore-cinematico) · [Uso in locale](#uso-in-locale) · [Privacy](#privacy) · [Compatibilità](#compatibilità) · [Fonti](#fonti) · [Limiti](#limiti) · [Roadmap](#roadmap) · [Contribuire](#contribuire) · [Licenza](#licenza)
+[Schermate](#schermate) · [Obiettivi](#obiettivi-didattici) · [Funzioni](#funzioni) · [NH35A](#specifiche-dellnh35a) · [Valjoux 7750](#eta-valjoux-7750) · [ETA 2824-2](#eta-2824-2) · [ETA/Unitas 6497-1](#etaunitas-6497-1) · [Miyota 9075](#miyota-9075) · [Breguet 569](#breguet-569) · [IWC 79261](#iwc-79261) · [Architettura](#architettura) · [Motore cinematico](#motore-cinematico) · [Uso in locale](#uso-in-locale) · [Privacy](#privacy) · [Compatibilità](#compatibilità) · [Fonti](#fonti) · [Limiti](#limiti) · [Roadmap](#roadmap) · [Contribuire](#contribuire) · [Licenza](#licenza)
 
 ## Schermate
 
@@ -57,7 +58,7 @@ L'elenco descrive l'NH35A; il cronografo è descritto [più avanti](#eta-valjoux
 - **111 componenti** con geometria procedurale, elenco con ricerca e una scheda per ogni parte: funzione, codice TMI quando è documentato, dimensioni, fonti e grado di affidabilità.
 - **Dodici modalità**: completo, esploso, treno del tempo, scappamento, automatico, carica manuale, calendario, corona e leve, flusso di energia, raggi X, sezione e smontaggio.
 - **Ora di sistema**: ore, minuti, secondi e data seguono l'orologio del dispositivo.
-- **Controllo del tempo** da 0,01× a 3600×, pausa, azzeramento e passo di una singola fase dello scappamento.
+- **Controllo del tempo** da 0,01× a 86400×, un giorno al secondo, con il [tempo simulato sempre a schermo](docs/it/TIME_WARP.md), pausa, azzeramento e passo di una singola fase dello scappamento.
 - **Corona a tre posizioni**: carica, correzione rapida della data e messa all'ora con fermo dei secondi. Un avviso segnala l'intervallo 21:00–04:00, in cui la correzione rapida è vietata.
 - **Rotore** fermo, mosso a mano, in oscillazione dimostrativa o secondo un modello inerziale qualitativo.
 - **Smontaggio e rimontaggio** in 14 fasi, nell'ordine delle figure TMI.
@@ -235,11 +236,39 @@ Non esiste un disegno pubblicato: il modello è una ricostruzione da fotografie,
 
 Le [note tecniche](docs/it/calibres/breguet-569/) riportano specifiche, ricostruzione e cinematica. Il [nucleo del tourbillon](docs/it/TOURBILLON_MODULE.md) è condiviso e non appartiene a nessun calibro.
 
+## IWC 79261
+
+| Caratteristica | Valore |
+| --- | --- |
+| Tipo | Cronografo automatico con calendario perpetuo, anno a quattro cifre e luna |
+| Base | Valjoux 7750, con il blocco del calendario progettato da Kurt Klaus |
+| Frequenza | 28.800 alternanze all'ora (4 Hz) |
+| Rubini | 39 |
+| Riserva di marcia | 44 ore |
+| Diametro e spessore | 30,0 e 9,2 mm nel modello; IWC non pubblica nessuno dei due |
+
+Il calendario segue il brevetto del 1987, ormai scaduto, il cui disegno principale è in scala. Quello che non mostra è ricostruito e dichiarato. Il modello non ha legami con IWC.
+
+| Quadrante | Blocco del calendario |
+| --- | --- |
+| ![Quadrante argento con lancette blu del calendario, rosse del cronografo, luna e anno](docs/screenshots/iwc-79261/dial.webp) | ![Leva, ruota della data, disco a gradini, luna e anelli dell'anno](docs/screenshots/iwc-79261/calendar.webp) |
+| **Memoria dei mesi** | **Anno** |
+| ![Leva con il tastatore sul disco dei 48 gradini](docs/screenshots/iwc-79261/months.webp) | ![Anelli degli anni e delle decine con il cursore dei secoli](docs/screenshots/iwc-79261/year.webp) |
+
+- **183 componenti**, 24 modalità e 28 lezioni con fonti e approssimazioni dichiarate.
+- **Nessun calendario nel programma.** La durata di un mese è la profondità di una tacca; mesi, anni e secoli sono denti che si prendono l'un l'altro. Concorda con il calendario vero in ogni giorno dal 1901 al 28 febbraio 2100.
+- **Fa lo stesso errore dell'originale**: mostra il 29 febbraio 2100, un giorno che non esiste.
+- **La corona muove tutto insieme**, un giorno alla volta e solo in avanti.
+- **Il movimento è quello del 7750**, cronografo compreso, riusato e non copiato.
+- **Quadrante originale**, senza alcun marchio.
+
+Le [note tecniche](docs/it/calibres/iwc-79261/specifications.md) riportano specifiche, [fonti con le loro contraddizioni](docs/it/calibres/iwc-79261/sources.md) e [cinematica](docs/it/calibres/iwc-79261/kinematic-analysis.md). Il blocco del calendario è un modulo che non appartiene a nessun calibro.
+
 ## Architettura
 
 Ogni calibro è un modulo con dati, motore, parti, modalità e lezioni propri, caricato quando serve. [Dichiara anche i suoi comportamenti](docs/it/CALIBRE_BEHAVIOURS.md): che cosa fa ogni posizione della corona, se il bilanciere si ferma, come termina la molla. Il codice condiviso conosce i calibri solo attraverso i contratti di `src/calibres/types.ts`.
 
-La simulazione non dipende dal rendering e il codice condiviso non importa nulla da un singolo calibro: i test controllano entrambe le cose. Alcuni file in `data/`, `geometry/`, `movement/` e `simulation/` rimandano soltanto ai moduli dell'NH35A, per i programmi che usano gli indirizzi precedenti.
+La simulazione non dipende dal rendering e il codice condiviso non importa nulla da un singolo calibro: i test controllano entrambe le cose. Un calibro può essere costruito su un altro: il 79261 sul 7750. Alcuni file in `data/`, `geometry/`, `movement/` e `simulation/` rimandano soltanto ai moduli dell'NH35A, per i programmi che usano gli indirizzi precedenti.
 
 ```
 src/
@@ -250,6 +279,7 @@ src/
     eta7750/    lo stesso per il 7750
     eta2824/    lo stesso per il 2824-2
     eta6497/    lo stesso per il 6497-1
+    iwc79261/   costruito sul 7750, con il blocco di common/perpetual
     common/     base dei motori e strumenti di costruzione
   data/         tipi condivisi e logo
   simulation/   modelli condivisi dai motori, senza dipendenze da Three.js
@@ -361,6 +391,7 @@ I documenti sono collegati, non ridistribuiti. Note tecniche dettagliate:
 - 6497-1: [specifiche](docs/it/calibres/eta-6497-1/specifications.md), [geometria](docs/it/calibres/eta-6497-1/geometry-reconstruction.md), [cinematica](docs/it/calibres/eta-6497-1/kinematic-analysis.md)
 - 9075: [specifiche](docs/it/calibres/miyota-9075/specifications.md), [geometria](docs/it/calibres/miyota-9075/geometry-reconstruction.md), [cinematica](docs/it/calibres/miyota-9075/kinematic-analysis.md)
 - 569: [specifiche](docs/it/calibres/breguet-569/specifications.md), [geometria](docs/it/calibres/breguet-569/geometry-reconstruction.md), [cinematica](docs/it/calibres/breguet-569/kinematic-analysis.md)
+- 79261: [specifiche](docs/it/calibres/iwc-79261/specifications.md), [fonti](docs/it/calibres/iwc-79261/sources.md), [cinematica](docs/it/calibres/iwc-79261/kinematic-analysis.md)
 
 ## Limiti
 
@@ -370,6 +401,7 @@ I documenti sono collegati, non ridistribuiti. Note tecniche dettagliate:
 - 9075: altezze interne, corsa dell'albero, viti e spire della spirale sono stimate; il verso della corona in B e C è dedotto.
 - 569: tutto è misurato su fotografie. Altezze interne, interno di tamburo e conoide, diversi pignoni, angolo di levata e ampiezza sono ricostruiti o stimati. La gravità non è simulata.
 - 2824-2: alcuni denti del modulo automatico possono sbagliare di uno, e i pezzi nascosti nei disegni sono ipotizzati.
+- 79261: spessore del blocco calendario, il suo comando dal movimento, denti del ruotismo della luna e forme nascoste nel brevetto sono ricostruiti o stimati. Che cosa IWC abbia cambiato nel 7750 non è pubblicato.
 - Non sono stati trovati numeri di denti ufficiali. Sono ricostruiti dai disegni o stimati dai vincoli cinematici.
 - Quasi tutte le altezze interne e gli spessori sono stimati.
 - Il numero di date per giro di corona è stimato.

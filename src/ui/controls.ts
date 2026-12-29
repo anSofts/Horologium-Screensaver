@@ -108,15 +108,23 @@ export function toggle(ctx: UiContext, key: I18nKey, onChange: (on: boolean) => 
   };
 }
 
-/** Native select whose option texts follow the language. */
+/** Native select whose option texts follow the language. Options with a `group` go under its name. */
 export function select(
-  ctx: UiContext, label: I18nKey, items: readonly { value: string; text: () => string }[], onPick: (v: string) => void,
+  ctx: UiContext, label: I18nKey, items: readonly { value: string; text: () => string; group?: I18nKey }[], onPick: (v: string) => void,
 ): HTMLSelectElement {
   const el = ctx.label(h('select', { class: 'select' }), label, true);
+  const groups = new Map<I18nKey, HTMLOptGroupElement>();
   for (const item of items) {
     const option = h('option', { value: item.value });
     ctx.bind(() => { option.textContent = item.text(); });
-    el.append(option);
+    const { group } = item;
+    if (group && !groups.has(group)) {
+      const list = h('optgroup');
+      ctx.bind(() => { list.label = t(group); });
+      groups.set(group, list);
+      el.append(list);
+    }
+    ((group && groups.get(group)) ?? el).append(option);
   }
   el.addEventListener('change', () => onPick(el.value));
   return el;

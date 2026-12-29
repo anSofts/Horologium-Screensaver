@@ -45,6 +45,19 @@ export function weekday(index: number): string {
   return names[index] ?? '';
 }
 
+const months = new Map<string, readonly string[]>();
+/** Name of a month, 0 = January. */
+export function monthName(index: number): string {
+  const lang = getLang();
+  let names = months.get(lang);
+  if (!names) {
+    const format = new Intl.DateTimeFormat(lang, { month: 'long', timeZone: 'UTC' });
+    names = Array.from({ length: 12 }, (_, i) => format.format(Date.UTC(2024, i, 1)));
+    months.set(lang, names);
+  }
+  return names[index] ?? '';
+}
+
 /** Elapsed time with tenths, 0:00:00.0. */
 export function stopwatch(seconds: number): string {
   // A hair below a whole tenth is that tenth.

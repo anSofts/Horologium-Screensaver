@@ -122,6 +122,7 @@ export class TourController {
     this.api.setCrownPosition(0);
     this.api.setPlaying(true);
     this.api.setSpeed(1);
+    this.api.setSupply('spring');
     this.api.setLeverSpeed(1);
     this.api.setRotorMode(DEFAULT_PRESENTATION.rotorMode);
     this.api.setOption('barrelLid', true);

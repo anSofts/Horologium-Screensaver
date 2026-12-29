@@ -8,6 +8,12 @@ export interface EnergyData {
 }
 
 /**
+ * Where the train takes its power. 'demonstration' is not a watch: the movement runs without using the spring, even when the
+ * spring is down. It is never chosen by the program and the interface says when it is on.
+ */
+export type EnergySupply = 'spring' | 'demonstration';
+
+/**
  * Didactic energy store expressed in mainspring turns, so that it stays consistent with the
  * barrel kinematics. On the NH35A: TMI gives 8 ratchet turns for a full wind, the train gives one drum turn
  * every 7 h, hence 41 h use 41 / 7 = 5.86 turns and about 2.14 turns stay in the spring when
@@ -21,6 +27,7 @@ export class EnergyModel {
   turns: number;
   /** Cumulative turns absorbed by the slipping bridle. */
   slipTurns = 0;
+  supply: EnergySupply = 'spring';
 
   constructor(private readonly data: EnergyData) {
     this.fullTurns = data.ratchetTurnsToFull;
@@ -35,6 +42,11 @@ export class EnergyModel {
   }
   set energy(value: number) {
     this.turns = this.stopTurns + clamp(value, 0, 1) * this.usableTurns;
+  }
+
+  /** Whether something drives the train. */
+  get powered(): boolean {
+    return this.supply === 'demonstration' || this.energy > 0;
   }
 
   get woundFraction(): number {
@@ -56,6 +68,7 @@ export class EnergyModel {
 
   /** Consumes running time; returns the seconds the movement could actually run. */
   consume(seconds: number): number {
+    if (this.supply === 'demonstration') return seconds;
     const perSecond = 1 / (this.data.barrelHoursPerTurn * 3600);
     const available = Math.max(0, this.turns - this.stopTurns) / perSecond;
     if (seconds >= available) {

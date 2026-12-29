@@ -12,5 +12,5 @@ export function stepOnce(store: Store, engine: CalibreEngine): NoticeKey | null 
   const done = engine.stepPhase();
   showTransport(store, engine);
   if (done) return null;
-  return engine.energy.energy <= 0 ? 'reserveEmpty' : 'hacked';
+  return engine.energy.powered ? 'hacked' : 'reserveEmpty';
 }

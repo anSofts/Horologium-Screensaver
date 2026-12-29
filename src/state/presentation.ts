@@ -20,6 +20,7 @@ export const DEFAULT_PRESENTATION = {
   playing: true,
   systemTime: true,
   speed: 1,
+  supply: 'spring',
   rotorMode: 'inertial',
   rotorTiltDeg: 60,
   rotorDirectionDeg: -90,
@@ -47,6 +48,7 @@ export function presentEngine(engine: CalibreEngine, s: Readonly<AppState>): voi
   engine.reset();
   engine.clock.speed = s.speed;
   engine.clock.running = s.playing;
+  engine.energy.supply = s.supply;
   engine.escapement.amplitude = s.amplitudeDeg * DEG;
   if (engine.rotor) {
     engine.rotor.mode = s.rotorMode;

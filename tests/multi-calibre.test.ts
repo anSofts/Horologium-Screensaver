@@ -15,7 +15,7 @@ import { HEAVY } from './helpers/limits';
 
 describe('registry', () => {
   it('lists every calibre once, with a card in both languages', () => {
-    expect(CALIBRES.map((c) => c.meta.id)).toEqual(['nh35a', 'eta7750', 'eta2824', 'eta6497', 'miyota9075', 'breguet569']);
+    expect(CALIBRES.map((c) => c.meta.id)).toEqual(['nh35a', 'eta7750', 'eta2824', 'eta6497', 'miyota9075', 'breguet569', 'iwc79261']);
     for (const { meta } of CALIBRES) {
       expect(meta.maker && meta.name, meta.id).toBeTruthy();
       for (const x of [meta.kind, ...meta.specs.flatMap((s) => [s.label, s.value])]) {
@@ -72,7 +72,7 @@ describe('NH35A definition', () => {
 describe('time read-outs', () => {
   it('counts weekdays from Monday', () => {
     const friday = new Date(2026, 11, 25, 12);
-    expect(readSystemCalendar(friday)).toEqual({ ...readSystemTime(friday), weekday: 4, instant: friday.getTime() / 1000 });
+    expect(readSystemCalendar(friday)).toEqual({ ...readSystemTime(friday), weekday: 4, month: 11, year: 2026, instant: friday.getTime() / 1000 });
     expect(readSystemCalendar(new Date(2026, 11, 27)).weekday).toBe(6);
     expect(weekday(0)).toBe('Mon');
     expect(weekday(6)).toBe('Sun');
