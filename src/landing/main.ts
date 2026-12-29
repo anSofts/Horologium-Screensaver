@@ -1,7 +1,7 @@
 import { CATALOGUE, type CatalogueEntry } from '../calibres/catalogue';
 import { calibreFromSearch } from '../calibres/legacy';
 import type { LocalizedText } from '../data/types';
-import { langFromSearch, urlForCalibre, urlForLang } from '../routes';
+import { langFromSearch, urlForCalibre, urlForLab, urlForLang } from '../routes';
 import type { Lang } from '../state/AppApi';
 import { h } from '../ui/dom';
 import '../styles/base.css';
@@ -21,6 +21,7 @@ const T = {
   side: text('Side shown', 'Lato mostrato'),
   dial: text('Dial', 'Quadrante'),
   movement: text('Movement', 'Movimento'),
+  lab: text('Compare two escapements side by side', 'Confronta due scappamenti affiancati'),
   open: text('Open the simulation', 'Apri la simulazione'),
   dialOf: text('dial side, from the 3D model', 'lato quadrante, dal modello 3D'),
   movementOf: text('movement side, from the 3D model', 'lato movimento, dal modello 3D'),
@@ -74,7 +75,7 @@ function render(root: HTMLElement): void {
       })),
     h('main', {},
       h('div', { class: 'intro' },
-        h('div', {}, h('h1', {}, tx(T.headline)), h('p', {}, tx(T.intro))),
+        h('div', {}, h('h1', {}, tx(T.headline)), h('p', {}, tx(T.intro)), h('p', {}, h('a', { class: 'lab-link', href: urlForLang(urlForLab(location.href), lang) }, tx(T.lab)))),
         segmented(T.side, [['dial', tx(T.dial)], ['movement', tx(T.movement)]], side, (s) => {
           side = s;
           root.dataset.side = s;

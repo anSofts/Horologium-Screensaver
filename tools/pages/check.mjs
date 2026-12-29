@@ -104,6 +104,30 @@ try {
   }
   await size(1440, 900);
 
+  // The escapement lab: two movements in one graphics context, and one common time.
+  await go('');
+  await until(LANDING);
+  await js("document.querySelector('.lab-link').click()");
+  const LAB = "document.querySelectorAll('.story').length === 2";
+  check('LAB-1', 'the landing page leads to the lab, one canvas, two views', [true, '/escapements/', 1, 2], [await until(LAB, 30), await here(), await js("document.querySelectorAll('canvas').length"), await js("document.querySelectorAll('.pane').length")]);
+  await go('escapements/?debug&lang=it');
+  await until('window.__lab', 30);
+  check('LAB-2', 'in Italian, equal phase: the same position on both sides', ['it', 'phase', true], await js("[document.documentElement.lang, __lab.mode, __lab.positions[0] === __lab.positions[1]]"));
+  await js('__lab.restart()');
+  check('LAB-3', 'a step pauses, changes a phase and says which side', [false, true, true], await js("(() => { const a = __lab.phases; const c = __lab.step(); return [__lab.playing, c.length > 0 && a.every((p, i) => (p !== __lab.phases[i]) === c.includes(i)), document.querySelector('.stepped').textContent.length > 0]; })()"));
+  await js("__lab.setMode('time'); __lab.setPhase(0.5)");
+  check('LAB-4', 'equal time: each side states its frequency, and the positions differ exactly when the frequencies do', [2, true], await js(`(() => {
+    const hz = [...document.querySelectorAll('.caption')].map((c) => /([\\d.,]+) Hz/.exec(c.textContent)?.[1]).filter(Boolean);
+    return [hz.length, (__lab.positions[0] !== __lab.positions[1]) === (hz[0] !== hz[1])];
+  })()`));
+  await js('__lab.setPlaying(true); window.start = __lab.phase; 0');
+  check('LAB-5', 'play runs the common time', true, await until('__lab.phase > window.start', 3));
+  for (const [width, height] of [[390, 844], [1440, 900]]) {
+    await size(width, height, width < 768);
+    await pause(200);
+    check(`LAB-W${width}`, 'horizontal overflow, px', 0, await js('Math.max(0, document.documentElement.scrollWidth - innerWidth)'));
+  }
+
   for (const [slug, calibre, rotor] of CALIBRES) {
     await go(`calibres/${slug}/?debug`);
     check(`URI-${slug}`, 'direct access', true, await until(ready(calibre)));
