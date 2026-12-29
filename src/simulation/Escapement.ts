@@ -1,8 +1,8 @@
-/** Phases of the lever escapement, and the two impulses that only the co-axial one has. */
+/** Phases of the lever escapement, and those that only the co-axial one has: its two impulses and the drop after each of them. */
 export type EscapementPhase =
   | 'lockEntry' | 'unlockEntry' | 'impulseEntry' | 'dropEntry'
   | 'lockExit' | 'unlockExit' | 'impulseExit' | 'dropExit'
-  | 'impulseDirect' | 'impulseIndirect';
+  | 'impulseDirect' | 'dropDirect' | 'impulseIndirect' | 'dropIndirect';
 
 export interface EscapementSample {
   phase: EscapementPhase;

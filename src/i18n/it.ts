@@ -263,6 +263,8 @@ const it = {
   'phase.dropEntry': 'Caduta, leva d’entrata',
   'phase.impulseDirect': 'Impulso diretto, dalla ruota al bilanciere',
   'phase.impulseIndirect': 'Impulso indiretto, attraverso l’ancora',
+  'phase.dropDirect': 'Caduta dopo l’impulso diretto',
+  'phase.dropIndirect': 'Caduta dopo l’impulso indiretto',
   'phase.lockExit': 'Riposo, leva d’uscita',
   'phase.unlockExit': 'Disimpegno, leva d’uscita',
   'phase.impulseExit': 'Impulso, leva d’uscita',

@@ -20,7 +20,11 @@ export const DIAL = {
   marker: { height: 0.42, border: 0.21, chamfer: 0.075, recess: 0.08 },
   track: { inner: 14.45, minute: 14.7, outer: 15.65 },
   date: MOUNT.window6,
-  logo: { width: 6.4, foot: 3.9 }, wording: { y: 2.7, width: 5.2, lower: -5.35, lowerWidth: 5.6 },
+  logo: { width: 6.8, foot: 4.95 },
+  /** Lettering chosen by the owner of the project on a sketch: a name in red under the logo, three lines over the date. */
+  name: { text: 'Seamaster', y: 3.95, size: 1.5, width: 6 },
+  lines: [{ text: 'CO-AXIAL', y: -4.5, width: 5.1 }, { text: 'CALIBRE 8800', y: -5.75, width: 7.4 }, { text: 'AUTOMATIC', y: -7, width: 6.1 }],
+  lineSize: 0.95,
 } as const;
 
 const turned = (pts: readonly Pt[], a: number, c: Pt = [0, 0]): Pt[] => pts.map(([x, y]) => [c[0] + x * Math.cos(a) - y * Math.sin(a), c[1] + x * Math.sin(a) + y * Math.cos(a)]);
@@ -30,9 +34,9 @@ const joined = (r: readonly Region[]): Region => union(r[0], ...r.slice(1));
 /** Waves cut by the laser: every line stops short of the lettering and of the window, as on the reference. */
 function waves(): Region {
   const { pitch, height, length, width, reach } = DIAL.waves;
-  const { logo, date, wording } = DIAL;
+  const { logo, date, name, lines: words } = DIAL;
   const kept = [
-    [-logo.width / 2 - 0.5, 2.15, logo.width / 2 + 0.5, logo.foot + logo.width / 2 + 0.35], [-wording.lowerWidth / 2 - 0.45, wording.lower - 0.55, wording.lowerWidth / 2 + 0.45, wording.lower + 0.55],
+    [-logo.width / 2 - 0.5, name.y - 0.85, logo.width / 2 + 0.5, logo.foot + logo.width / 2 + 0.3], [-words[1].width / 2 - 0.45, words[2].y - 0.75, words[1].width / 2 + 0.45, words[0].y + 0.75],
     [-date.half - 0.35, date.y0 - 0.35, date.half + 0.35, date.y1 + 0.35],
   ] as const;
   const free = ([x, y]: Pt): boolean => Math.hypot(x, y) < reach && !kept.some(([x0, y0, x1, y1]) => x > x0 && x < x1 && y > y0 && y < y1);
