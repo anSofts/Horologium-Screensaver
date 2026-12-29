@@ -1,6 +1,6 @@
 # Horologium Screensaver
 
-**Versione 2.4.0, la stessa di Horologium, di cui segue la numerazione.** Per leggere l'ora basta avviare Classic Clock: il quadrante del calibro scelto è frontale, su fondo nero. L'ora segue il computer, anche se il suo orologio è regolato male. Per una presentazione breve vedi il [README](README.it.md).
+**Versione 2.5.0, la stessa di Horologium, di cui segue la numerazione.** Per leggere l'ora basta avviare Classic Clock: il quadrante del calibro scelto è frontale, su fondo nero. L'ora segue il computer, anche se il suo orologio è regolato male. Per una presentazione breve vedi il [README](README.it.md).
 
 ## Scegli il pacchetto
 
