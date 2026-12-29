@@ -12,9 +12,9 @@ Un simulatore 3D interattivo di orologi meccanici, eseguito nel browser e realiz
 
 Gli stessi calibri sono anche un salvaschermo per macOS, Windows e Linux: **[Horologium Screensaver](https://github.com/anSofts/Horologium-Screensaver)**.
 
-![Pagina iniziale con i sette calibri](docs/screenshots/landing.webp)
+![Pagina iniziale con i otto calibri](docs/screenshots/landing.webp)
 
-Il sito si apre su una pagina con i sette calibri, in inglese (predefinito) e in italiano. Dentro una simulazione, il titolo in alto cambia calibro:
+Il sito si apre su una pagina con i otto calibri, in inglese (predefinito) e in italiano. Dentro una simulazione, il titolo in alto cambia calibro:
 
 | Calibro | Tipo | Indirizzo | Disponibile da |
 | --- | --- | --- | --- |
@@ -25,14 +25,17 @@ Il sito si apre su una pagina con i sette calibri, in inglese (predefinito) e in
 | **Miyota 9075** | Automatico flyer GMT con data | `calibres/9075/` | Versione 2.3.0 |
 | **Breguet 569** | Tourbillon a carica manuale con conoide e catena | `calibres/569/` | Versione 2.3.0 |
 | **IWC 79261** | Cronografo automatico con calendario perpetuo | `calibres/79261/` | Versione 2.5.0 |
+| **Omega 8800** | Automatico con scappamento Co-Axial e data | `calibres/8800/` | Prossima versione |
+
+Il [laboratorio degli scappamenti](docs/it/ESCAPEMENT_LAB.md), in `escapements/`, affianca un'ancora svizzera e il Co-Axial.
 
 I collegamenti della versione 2.0, come `?calibre=eta7750`, continuano a funzionare. `?lang=it` apre qualsiasi pagina in italiano.
 
-> Horologium è un progetto didattico indipendente. Non è affiliato, approvato o sponsorizzato da TMI (Time Module), Seiko, ETA, Unitas, Valjoux, Breguet, Swatch Group, IWC, Richemont, Miyota, Citizen o altri produttori. I nomi dei prodotti appartengono ai rispettivi titolari e servono solo a identificare i movimenti.
+> Horologium è un progetto didattico indipendente. Non è affiliato, approvato o sponsorizzato da TMI (Time Module), Seiko, ETA, Unitas, Valjoux, Breguet, Swatch Group, IWC, Richemont, Miyota, Citizen, Omega o altri produttori. I nomi dei prodotti appartengono ai rispettivi titolari e servono solo a identificare i movimenti.
 
 ## Indice
 
-[Schermate](#schermate) · [Obiettivi](#obiettivi-didattici) · [Funzioni](#funzioni) · [NH35A](#specifiche-dellnh35a) · [Valjoux 7750](#eta-valjoux-7750) · [ETA 2824-2](#eta-2824-2) · [ETA/Unitas 6497-1](#etaunitas-6497-1) · [Miyota 9075](#miyota-9075) · [Breguet 569](#breguet-569) · [IWC 79261](#iwc-79261) · [Architettura](#architettura) · [Motore cinematico](#motore-cinematico) · [Uso in locale](#uso-in-locale) · [Privacy](#privacy) · [Compatibilità](#compatibilità) · [Fonti](#fonti) · [Limiti](#limiti) · [Roadmap](#roadmap) · [Contribuire](#contribuire) · [Licenza](#licenza)
+[Schermate](#schermate) · [Obiettivi](#obiettivi-didattici) · [Funzioni](#funzioni) · [NH35A](#specifiche-dellnh35a) · [Valjoux 7750](#eta-valjoux-7750) · [ETA 2824-2](#eta-2824-2) · [ETA/Unitas 6497-1](#etaunitas-6497-1) · [Miyota 9075](#miyota-9075) · [Breguet 569](#breguet-569) · [IWC 79261](#iwc-79261) · [Omega 8800](#omega-8800) · [Architettura](#architettura) · [Motore cinematico](#motore-cinematico) · [Uso in locale](#uso-in-locale) · [Privacy](#privacy) · [Compatibilità](#compatibilità) · [Fonti](#fonti) · [Limiti](#limiti) · [Roadmap](#roadmap) · [Contribuire](#contribuire) · [Licenza](#licenza)
 
 ## Schermate
 
@@ -264,6 +267,26 @@ Il calendario segue il brevetto del 1987, ormai scaduto, il cui disegno principa
 
 Le [note tecniche](docs/it/calibres/iwc-79261/specifications.md) riportano specifiche, [fonti con le loro contraddizioni](docs/it/calibres/iwc-79261/sources.md) e [cinematica](docs/it/calibres/iwc-79261/kinematic-analysis.md). Il blocco del calendario è un modulo che non appartiene a nessun calibro.
 
+## Omega 8800
+
+| Caratteristica | Valore |
+| --- | --- |
+| Tipo | Automatico con secondi al centro e data a ore 6 |
+| Scappamento | Co-Axial: un impulso diretto e uno indiretto |
+| Frequenza | 25.200 alternanze l'ora (3,5 Hz) |
+| Rubini | 35 (fonte secondaria) |
+| Riserva di marcia | 55 ore |
+| Diametro e spessore | 26 e 4,6 mm (fonti secondarie) |
+
+**Omega non pubblica disegni né denti di questo movimento.** Bilanciere, ponti, rotore e alcuni rubini sono stati misurati sulle sue fotografie; il resto, lato quadrante e tutti gli ingranaggi compresi, è una ricostruzione che chiude sui dati pubblicati. Ogni pezzo dichiara quanto se ne sa. Il modello non ha alcun legame con Omega.
+
+- **119 componenti**, 14 modalità, 15 lezioni e uno smontaggio in 20 fasi.
+- **Lo scappamento è risolto dai suoi contatti**: riposi, cadute e i due impulsi seguono da che cosa tocca che cosa. È un [modulo a sé](docs/it/COAXIAL_MODULE.md), utilizzabile da altri calibri.
+- **Regolato con l'inerzia**: quattro viti nel bilanciere, nessuna racchetta.
+- **Quadrante originale** in ceramica nera con il logo Horologium.
+
+Le [note tecniche](docs/it/calibres/omega-8800/specifications.md) riportano specifiche, [fonti e che cosa provano](docs/it/calibres/omega-8800/sources.md) e [cinematica](docs/it/calibres/omega-8800/kinematic-analysis.md).
+
 ## Architettura
 
 Ogni calibro è un modulo con dati, motore, parti, modalità e lezioni propri, caricato quando serve. [Dichiara anche i suoi comportamenti](docs/it/CALIBRE_BEHAVIOURS.md): che cosa fa ogni posizione della corona, se il bilanciere si ferma, come termina la molla. Il codice condiviso conosce i calibri solo attraverso i contratti di `src/calibres/types.ts`.
@@ -280,6 +303,7 @@ src/
     eta2824/    lo stesso per il 2824-2
     eta6497/    lo stesso per il 6497-1
     iwc79261/   costruito sul 7750, con il blocco di common/perpetual
+    omega8800/  con lo scappamento di common/coaxial
     common/     base dei motori e strumenti di costruzione
   data/         tipi condivisi e logo
   simulation/   modelli condivisi dai motori, senza dipendenze da Three.js
@@ -392,6 +416,7 @@ I documenti sono collegati, non ridistribuiti. Note tecniche dettagliate:
 - 9075: [specifiche](docs/it/calibres/miyota-9075/specifications.md), [geometria](docs/it/calibres/miyota-9075/geometry-reconstruction.md), [cinematica](docs/it/calibres/miyota-9075/kinematic-analysis.md)
 - 569: [specifiche](docs/it/calibres/breguet-569/specifications.md), [geometria](docs/it/calibres/breguet-569/geometry-reconstruction.md), [cinematica](docs/it/calibres/breguet-569/kinematic-analysis.md)
 - 79261: [specifiche](docs/it/calibres/iwc-79261/specifications.md), [fonti](docs/it/calibres/iwc-79261/sources.md), [cinematica](docs/it/calibres/iwc-79261/kinematic-analysis.md)
+- 8800: [specifiche](docs/it/calibres/omega-8800/specifications.md), [fonti](docs/it/calibres/omega-8800/sources.md), [cinematica](docs/it/calibres/omega-8800/kinematic-analysis.md), [modulo co-assiale](docs/it/COAXIAL_MODULE.md)
 
 ## Limiti
 
@@ -402,6 +427,7 @@ I documenti sono collegati, non ridistribuiti. Note tecniche dettagliate:
 - 569: tutto è misurato su fotografie. Altezze interne, interno di tamburo e conoide, diversi pignoni, angolo di levata e ampiezza sono ricostruiti o stimati. La gravità non è simulata.
 - 2824-2: alcuni denti del modulo automatico possono sbagliare di uno, e i pezzi nascosti nei disegni sono ipotizzati.
 - 79261: spessore del blocco calendario, il suo comando dal movimento, denti del ruotismo della luna e forme nascoste nel brevetto sono ricostruiti o stimati. Che cosa IWC abbia cambiato nel 7750 non è pubblicato.
+- 8800: non esistono denti pubblicati, esplosi o immagini del lato quadrante. Tutti gli ingranaggi, il lato quadrante e quasi tutti i livelli sono ricostruiti; gli assi visti nelle fotografie hanno una scala incerta di circa l'8 %.
 - Non sono stati trovati numeri di denti ufficiali. Sono ricostruiti dai disegni o stimati dai vincoli cinematici.
 - Quasi tutte le altezze interne e gli spessori sono stimati.
 - Il numero di date per giro di corona è stimato.
