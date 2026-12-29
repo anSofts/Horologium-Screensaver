@@ -165,6 +165,20 @@ int main(int argc, const char **argv) {
         } else {
             NSLog(@"WebGL probe unavailable");
         }
+        // A version installed over the one that runs: another file at the same address. Here nothing may end, only be noticed.
+        NSString *program = [NSBundle bundleForClass:view].executablePath, *aside = [program stringByAppendingString:@".old"];
+        BOOL (*outdated)(id, SEL) = (void *)[view methodForSelector:NSSelectorFromString(@"outdated")];
+        check(!outdated(view, NSSelectorFromString(@"outdated")), @"the version that runs is the one installed");
+        [NSFileManager.defaultManager moveItemAtPath:program toPath:aside error:nil];
+        check(!outdated(view, NSSelectorFromString(@"outdated")), @"a missing file is not a new version");
+        [NSFileManager.defaultManager copyItemAtPath:aside toPath:program error:nil];
+        check(outdated(view, NSSelectorFromString(@"outdated")), @"a new version is noticed");
+        void (*leave)(id, SEL, BOOL) = (void *)[view methodForSelector:NSSelectorFromString(@"leaveIfOutdated:")];
+        leave(view, NSSelectorFromString(@"leaveIfOutdated:"), YES);
+        check(YES, @"only the process of macOS ends");
+        [NSFileManager.defaultManager removeItemAtPath:program error:nil];
+        [NSFileManager.defaultManager moveItemAtPath:aside toPath:program error:nil];
+        check(!outdated(view, NSSelectorFromString(@"outdated")), @"the first file is back");
         check(clock.hasConfigureSheet, @"sheet available");
         NSWindow *panel = clock.configureSheet;
         [window beginSheet:panel completionHandler:nil];

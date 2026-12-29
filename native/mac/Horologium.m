@@ -4,6 +4,7 @@
 #import <IOSurface/IOSurfaceObjC.h>
 #import <os/log.h>
 #import <pwd.h>
+#import <sys/stat.h>
 
 @interface HorologiumView : ScreenSaverView <WKNavigationDelegate>
 @property(nonatomic,strong) WKWebView *dial;
@@ -49,6 +50,34 @@ static BOOL saverRunning = NO;
 static NSHashTable<HorologiumView *> *views;
 
 @implementation HorologiumView
+// The file of this code as it was when it was loaded.
+static struct stat loaded;
++ (void)initialize {
+    if (self == HorologiumView.class && stat([NSBundle bundleForClass:self].executablePath.fileSystemRepresentation, &loaded)) loaded.st_ino = 0;
+}
+
+// Another version has been installed over this one. A file that is missing may be on its way: that is not yet a new version.
++ (BOOL)outdated {
+    struct stat now;
+    if (!loaded.st_ino || stat([NSBundle bundleForClass:HorologiumView.class].executablePath.fileSystemRepresentation, &now)) return NO;
+    return now.st_ino != loaded.st_ino || now.st_mtime != loaded.st_mtime || now.st_size != loaded.st_size;
+}
+
+// macOS keeps the process of the screen savers for days, with the code of the version that it met first, while the page is
+// read anew each time. It makes another at the next start. `off`: the screen saver has certainly ended.
++ (void)leaveIfOutdated:(BOOL)off {
+    if (!off || !HorologiumView.outdated) return;
+    if (![NSBundle.mainBundle.bundleIdentifier isEqual:@"com.apple.ScreenSaver.Engine.legacyScreenSaver"]) return;
+    os_log(OS_LOG_DEFAULT, "Horologium has been updated: the process of the earlier version ends");
+    exit(0);
+}
+
+// Any input ends a screen saver: with some in the last seconds, none is on, not even that of another module.
+- (BOOL)certainlyOff {
+    return !saverRunning && !self.settingsInFront &&
+        CGEventSourceSecondsSinceLastEventType(kCGEventSourceStateCombinedSessionState, kCGAnyInputEventType) < 5;
+}
+
 - (instancetype)initWithFrame:(NSRect)frame isPreview:(BOOL)preview {
     if ((self = [super initWithFrame:frame isPreview:preview])) {
         self.animationTimeInterval = 1.0 / 6; // also drive the clock if WebKit considers the view hidden
@@ -267,6 +296,11 @@ static NSHashTable<HorologiumView *> *views;
         return;
     }
     if (self.ended) {
+        NSTimeInterval now = NSDate.timeIntervalSinceReferenceDate;
+        if (now - self.lookedAt > 2) {
+            self.lookedAt = now;
+            [HorologiumView leaveIfOutdated:self.certainlyOff];
+        }
         // System Settings shows this same view as its preview.
         if (!self.settingsInFront) return;
         self.ended = NO;
@@ -282,6 +316,7 @@ static NSHashTable<HorologiumView *> *views;
         self.watchedSince = moment;
     }
     if (wanted < self.pace && moment - self.askedAt < 1 / wanted - .01) return;
+    if (wanted == 1) [HorologiumView leaveIfOutdated:self.certainlyOff]; // a view that never heard of the end
     if (wanted > 1 && moment - MAX(self.sampledAt, self.watchedSince) > .65) {
         self.ready = NO;
         [self showPictures];

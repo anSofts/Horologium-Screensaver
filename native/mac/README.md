@@ -63,7 +63,7 @@ Nel salvaschermo vero WebKit crede la finestra fuori dallo schermo e lavora sul 
 - la conversione dei colori nel filo principale: ora i pixel vanno, così come sono, in superfici che la scheda grafica mostra e converte (`surfaceOf:`);
 - il ricampionamento di ogni immagine, dovuto a posizioni e misure non intere: ora la pagina disegna pixel per pixel e si sposta di pixel interi (`src/saver/pixels.ts`), e luminosità e attenuazione le applica il livello del Mac.
 
-Dopo un aggiornamento macOS può tenere aperto `legacyScreenSaver` con il codice precedente e la pagina nuova: finché non riparte, la frequenza è quella vecchia.
+macOS tiene aperto `legacyScreenSaver` per giorni, con il codice della prima versione incontrata e la pagina nuova. Il modulo se ne accorge dal proprio file e, a salvaschermo spento e con qualcuno al computer, chiude quel processo (`leaveIfOutdated:`); macOS ne apre un altro all'avvio seguente. Le versioni fino alla 2.6.0 pubblicata non lo fanno: per il primo aggiornamento serve uscire dalla sessione e rientrare.
 
 La copia dell'immagine è la parte più costosa. Il modulo copia l'intero orologio 6 volte al secondo e, fra una copia e l'altra, solo il riquadro della gabbia, che la pagina ritaglia in una superficie piccola (`lively` nel registro). Una pagina web mostrata senza copia arriva a 60 aggiornamenti al secondo anche nell'host, ma non appare: provato il 28 dicembre 2026 su macOS 26.7.3.
 
